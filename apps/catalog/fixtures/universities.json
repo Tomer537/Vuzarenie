@@ -1,122 +1,1102 @@
 [
-  {"model": "catalog.university", "pk": 1, "fields": {
-    "name": "Московский государственный университет имени М. В. Ломоносова",
-    "slug": "mgu", "city": "Москва", "website": "https://msu.ru",
-    "description": "Классический университет с широким набором направлений: естественные, точные, гуманитарные и социальные науки."}},
-  {"model": "catalog.university", "pk": 2, "fields": {
-    "name": "Санкт-Петербургский государственный университет",
-    "slug": "spbgu", "city": "Санкт-Петербург", "website": "https://spbu.ru",
-    "description": "Классический университет с широким набором направлений: от математики и физики до права и международных отношений."}},
-  {"model": "catalog.university", "pk": 3, "fields": {
-    "name": "Московский физико-технический институт (национальный исследовательский университет)",
-    "slug": "mfti", "city": "Долгопрудный", "website": "https://mipt.ru",
-    "description": "Технический университет с упором на физику, математику и информатику. Студенты старших курсов учатся на базовых кафедрах при научных институтах и компаниях."}},
-  {"model": "catalog.university", "pk": 4, "fields": {
-    "name": "Национальный исследовательский университет «Высшая школа экономики»",
-    "slug": "vshe", "city": "Москва", "website": "https://hse.ru",
-    "description": "Исследовательский университет: экономика, менеджмент, право, социальные и компьютерные науки, дизайн. Кампусы в Москве, Санкт-Петербурге, Нижнем Новгороде и Перми."}},
-  {"model": "catalog.university", "pk": 5, "fields": {
-    "name": "Московский государственный технический университет имени Н. Э. Баумана",
-    "slug": "bauman", "city": "Москва", "website": "https://bmstu.ru",
-    "description": "Инженерный университет: машиностроение, робототехника, информатика, ракетно-космическая техника."}},
-  {"model": "catalog.university", "pk": 6, "fields": {
-    "name": "Национальный исследовательский ядерный университет «МИФИ»",
-    "slug": "mifi", "city": "Москва", "website": "https://mephi.ru",
-    "description": "Ядерная физика, энергетика, информационная безопасность и IT."}},
-  {"model": "catalog.university", "pk": 7, "fields": {
-    "name": "Московский государственный институт международных отношений (университет) МИД России",
-    "slug": "mgimo", "city": "Москва", "website": "https://mgimo.ru",
-    "description": "Международные отношения, экономика, право, журналистика и иностранные языки."}},
-  {"model": "catalog.university", "pk": 8, "fields": {
-    "name": "Национальный исследовательский университет ИТМО",
-    "slug": "itmo", "city": "Санкт-Петербург", "website": "https://itmo.ru",
-    "description": "Сильные направления в IT и программировании, фотонике и оптике."}},
-  {"model": "catalog.university", "pk": 9, "fields": {
-    "name": "Новосибирский национальный исследовательский государственный университет",
-    "slug": "ngu", "city": "Новосибирск", "website": "https://nsu.ru",
-    "description": "Классический университет в новосибирском Академгородке, тесно связан с институтами Сибирского отделения РАН: математика, физика, естественные науки."}},
-  {"model": "catalog.university", "pk": 10, "fields": {
-    "name": "Национальный исследовательский Томский государственный университет",
-    "slug": "tgu", "city": "Томск", "website": "https://tsu.ru",
-    "description": "Первый университет в Сибири. Классический университет: естественные, гуманитарные и IT-направления."}},
-  {"model": "catalog.university", "pk": 11, "fields": {
-    "name": "Уральский федеральный университет имени первого Президента России Б. Н. Ельцина",
-    "slug": "urfu", "city": "Екатеринбург", "website": "https://urfu.ru",
-    "description": "Многопрофильный университет: инженерные, естественные, гуманитарные и экономические направления."}},
-  {"model": "catalog.university", "pk": 12, "fields": {
-    "name": "Казанский (Приволжский) федеральный университет",
-    "slug": "kfu", "city": "Казань", "website": "https://kpfu.ru",
-    "description": "Один из старейших университетов России: классические и медицинские направления, IT, педагогика."}},
-  {"model": "catalog.university", "pk": 13, "fields": {
-    "name": "Российская академия народного хозяйства и государственной службы при Президенте Российской Федерации",
-    "slug": "ranhigs", "city": "Москва", "website": "https://ranepa.ru",
-    "description": "Государственное управление, экономика, право и менеджмент. Филиалы во многих регионах."}},
-  {"model": "catalog.university", "pk": 14, "fields": {
-    "name": "Финансовый университет при Правительстве Российской Федерации",
-    "slug": "finuniver", "city": "Москва", "website": "https://fa.ru",
-    "description": "Экономика и финансы: финансы и кредит, бухгалтерский учёт, налоги, бизнес-информатика."}},
-  {"model": "catalog.university", "pk": 15, "fields": {
-    "name": "Санкт-Петербургский политехнический университет Петра Великого",
-    "slug": "spbpu", "city": "Санкт-Петербург", "website": "https://spbstu.ru",
-    "description": "Технический университет: инженерия, энергетика, строительство, IT и экономика."}},
-  {"model": "catalog.university", "pk": 16, "fields": {
-    "name": "Национальный исследовательский Томский политехнический университет",
-    "slug": "tpu", "city": "Томск", "website": "https://tpu.ru",
-    "description": "Инженерный университет: энергетика, нефтегазовое дело, ядерные технологии, IT."}},
-  {"model": "catalog.university", "pk": 17, "fields": {
-    "name": "Национальный исследовательский технологический университет «МИСИС»",
-    "slug": "misis", "city": "Москва", "website": "https://misis.ru",
-    "description": "Материаловедение, металлургия, горное дело и IT."}},
-  {"model": "catalog.university", "pk": 18, "fields": {
-    "name": "Российский университет дружбы народов имени Патриса Лумумбы",
-    "slug": "rudn", "city": "Москва", "website": "https://rudn.ru",
-    "description": "Многопрофильный университет с большой долей иностранных студентов: медицина, право, экономика, филология, инженерия."}},
-  {"model": "catalog.university", "pk": 19, "fields": {
-    "name": "Первый Московский государственный медицинский университет имени И. М. Сеченова",
-    "slug": "sechenov", "city": "Москва", "website": "https://sechenov.ru",
-    "description": "Медицинский университет: лечебное дело, стоматология, фармация, медико-профилактическое дело."}},
-  {"model": "catalog.university", "pk": 20, "fields": {
-    "name": "Российский национальный исследовательский медицинский университет имени Н. И. Пирогова",
-    "slug": "pirogov", "city": "Москва", "website": "https://rsmu.ru",
-    "description": "Медицинский университет: лечебное дело, педиатрия, медицинская биохимия и биофизика."}},
-  {"model": "catalog.university", "pk": 21, "fields": {
-    "name": "Южный федеральный университет",
-    "slug": "yufu", "city": "Ростов-на-Дону", "website": "https://sfedu.ru",
-    "description": "Многопрофильный университет юга России: естественные, инженерные, гуманитарные и IT-направления. Кампусы в Ростове-на-Дону и Таганроге."}},
-  {"model": "catalog.university", "pk": 22, "fields": {
-    "name": "Дальневосточный федеральный университет",
-    "slug": "dvfu", "city": "Владивосток", "website": "https://dvfu.ru",
-    "description": "Кампус на острове Русский: IT, экономика, востоковедение, морские науки, медицина."}},
-  {"model": "catalog.university", "pk": 23, "fields": {
-    "name": "Сибирский федеральный университет",
-    "slug": "sfu", "city": "Красноярск", "website": "https://sfu-kras.ru",
-    "description": "Многопрофильный университет: инженерия, горное дело, IT, естественные и гуманитарные науки."}},
-  {"model": "catalog.university", "pk": 24, "fields": {
-    "name": "Самарский национальный исследовательский университет имени академика С. П. Королёва",
-    "slug": "samara", "city": "Самара", "website": "https://ssau.ru",
-    "description": "Аэрокосмические и классические направления: авиационная и ракетная техника, IT, естественные и гуманитарные науки."}},
-  {"model": "catalog.university", "pk": 25, "fields": {
-    "name": "Национальный исследовательский Нижегородский государственный университет имени Н. И. Лобачевского",
-    "slug": "nngu", "city": "Нижний Новгород", "website": "https://unn.ru",
-    "description": "Классический университет: физика, радиофизика, IT, биология, экономика и право."}},
-  {"model": "catalog.university", "pk": 26, "fields": {
-    "name": "Российский экономический университет имени Г. В. Плеханова",
-    "slug": "reu", "city": "Москва", "website": "https://rea.ru",
-    "description": "Экономика, менеджмент, торговля, маркетинг и IT."}},
-  {"model": "catalog.university", "pk": 27, "fields": {
-    "name": "Московский авиационный институт (национальный исследовательский университет)",
-    "slug": "mai", "city": "Москва", "website": "https://mai.ru",
-    "description": "Авиастроение, ракетная техника, двигатели и IT."}},
-  {"model": "catalog.university", "pk": 28, "fields": {
-    "name": "Российский государственный педагогический университет имени А. И. Герцена",
-    "slug": "gercen", "city": "Санкт-Петербург", "website": "https://herzen.spb.ru",
-    "description": "Педагогический университет: подготовка учителей, психология, лингвистика и гуманитарные науки."}},
-  {"model": "catalog.university", "pk": 29, "fields": {
-    "name": "МИРЭА — Российский технологический университет",
-    "slug": "mirea", "city": "Москва", "website": "https://mirea.ru",
-    "description": "IT, радиоэлектроника, химические технологии и кибербезопасность."}},
-  {"model": "catalog.university", "pk": 30, "fields": {
-    "name": "Российский государственный университет нефти и газа (национальный исследовательский университет) имени И. М. Губкина",
-    "slug": "gubkin", "city": "Москва", "website": "https://gubkin.ru",
-    "description": "Разведка и добыча нефти и газа, переработка, трубопроводный транспорт, экономика топливно-энергетического комплекса."}}
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный университет имени М. В. Ломоносова",
+      "short_name": "МГУ",
+      "slug": "mgu",
+      "city": "Москва",
+      "website": "https://msu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский физико-технический институт",
+      "short_name": "МФТИ",
+      "slug": "mipt",
+      "city": "Долгопрудный",
+      "website": "https://mipt.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский университет «Высшая школа экономики»",
+      "short_name": "НИУ ВШЭ",
+      "slug": "hse",
+      "city": "Москва",
+      "website": "https://www.hse.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный технический университет имени Н. Э. Баумана",
+      "short_name": "МГТУ им. Н. Э. Баумана",
+      "slug": "bmstu",
+      "city": "Москва",
+      "website": "https://bmstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский ядерный университет «МИФИ»",
+      "short_name": "НИЯУ МИФИ",
+      "slug": "mephi",
+      "city": "Москва",
+      "website": "https://mephi.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный институт международных отношений МИД России",
+      "short_name": "МГИМО",
+      "slug": "mgimo",
+      "city": "Москва",
+      "website": "https://mgimo.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российская академия народного хозяйства и государственной службы при Президенте РФ",
+      "short_name": "РАНХиГС",
+      "slug": "ranepa",
+      "city": "Москва",
+      "website": "https://www.ranepa.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Финансовый университет при Правительстве Российской Федерации",
+      "short_name": "Финансовый университет",
+      "slug": "fa",
+      "city": "Москва",
+      "website": "https://www.fa.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский университет дружбы народов имени Патриса Лумумбы",
+      "short_name": "РУДН",
+      "slug": "rudn",
+      "city": "Москва",
+      "website": "https://www.rudn.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Первый Московский государственный медицинский университет имени И. М. Сеченова",
+      "short_name": "Сеченовский университет",
+      "slug": "sechenov",
+      "city": "Москва",
+      "website": "https://www.sechenov.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский национальный исследовательский медицинский университет имени Н. И. Пирогова",
+      "short_name": "РНИМУ им. Пирогова",
+      "slug": "rsmu",
+      "city": "Москва",
+      "website": "https://rsmu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Университет науки и технологий МИСИС",
+      "short_name": "НИТУ МИСИС",
+      "slug": "misis",
+      "city": "Москва",
+      "website": "https://misis.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский университет «МЭИ»",
+      "short_name": "НИУ МЭИ",
+      "slug": "mpei",
+      "city": "Москва",
+      "website": "https://mpei.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский авиационный институт",
+      "short_name": "МАИ",
+      "slug": "mai",
+      "city": "Москва",
+      "website": "https://mai.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "МИРЭА — Российский технологический университет",
+      "short_name": "РТУ МИРЭА",
+      "slug": "mirea",
+      "city": "Москва",
+      "website": "https://www.mirea.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский экономический университет имени Г. В. Плеханова",
+      "short_name": "РЭУ им. Плеханова",
+      "slug": "rea",
+      "city": "Москва",
+      "website": "https://www.rea.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный гуманитарный университет",
+      "short_name": "РГГУ",
+      "slug": "rsuh",
+      "city": "Москва",
+      "website": "https://www.rsuh.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский педагогический государственный университет",
+      "short_name": "МПГУ",
+      "slug": "mpgu",
+      "city": "Москва",
+      "website": "https://mpgu.su",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский Московский государственный строительный университет",
+      "short_name": "НИУ МГСУ",
+      "slug": "mgsu",
+      "city": "Москва",
+      "website": "https://mgsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский университет транспорта",
+      "short_name": "РУТ (МИИТ)",
+      "slug": "miit",
+      "city": "Москва",
+      "website": "https://www.miit.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный университет нефти и газа имени И. М. Губкина",
+      "short_name": "РГУ нефти и газа им. Губкина",
+      "slug": "gubkin",
+      "city": "Москва",
+      "website": "https://www.gubkin.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский химико-технологический университет имени Д. И. Менделеева",
+      "short_name": "РХТУ им. Менделеева",
+      "slug": "muctr",
+      "city": "Москва",
+      "website": "https://www.muctr.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский политехнический университет",
+      "short_name": "Московский Политех",
+      "slug": "mospolytech",
+      "city": "Москва",
+      "website": "https://mospolytech.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский городской педагогический университет",
+      "short_name": "МГПУ",
+      "slug": "mgpu",
+      "city": "Москва",
+      "website": "https://www.mgpu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный лингвистический университет",
+      "short_name": "МГЛУ",
+      "slug": "mglu",
+      "city": "Москва",
+      "website": "https://linguanet.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный юридический университет имени О. Е. Кутафина",
+      "short_name": "МГЮА",
+      "slug": "msal",
+      "city": "Москва",
+      "website": "https://msal.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Всероссийская академия внешней торговли Министерства экономического развития РФ",
+      "short_name": "ВАВТ",
+      "slug": "vavt",
+      "city": "Москва",
+      "website": "https://www.vavt.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный университет правосудия",
+      "short_name": "РГУП",
+      "slug": "rgup",
+      "city": "Москва",
+      "website": "https://rgup.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский технический университет связи и информатики",
+      "short_name": "МТУСИ",
+      "slug": "mtuci",
+      "city": "Москва",
+      "website": "https://mtuci.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский университет «Московский институт электронной техники»",
+      "short_name": "НИУ МИЭТ",
+      "slug": "miet",
+      "city": "Москва",
+      "website": "https://www.miet.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Государственный университет управления",
+      "short_name": "ГУУ",
+      "slug": "guu",
+      "city": "Москва",
+      "website": "https://guu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный аграрный университет — МСХА имени К. А. Тимирязева",
+      "short_name": "РГАУ-МСХА им. Тимирязева",
+      "slug": "timacad",
+      "city": "Москва",
+      "website": "https://www.timacad.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный психолого-педагогический университет",
+      "short_name": "МГППУ",
+      "slug": "mgppu",
+      "city": "Москва",
+      "website": "https://mgppu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский университет спорта «ГЦОЛИФК»",
+      "short_name": "РУС «ГЦОЛИФК»",
+      "slug": "sportedu",
+      "city": "Москва",
+      "website": "https://sportedu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский архитектурный институт",
+      "short_name": "МАРХИ",
+      "slug": "marhi",
+      "city": "Москва",
+      "website": "https://marhi.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный университет геодезии и картографии",
+      "short_name": "МИИГАиК",
+      "slug": "miigaik",
+      "city": "Москва",
+      "website": "https://www.miigaik.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный социальный университет",
+      "short_name": "РГСУ",
+      "slug": "rgsu",
+      "city": "Москва",
+      "website": "https://rgsu.net",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный университет имени А. Н. Косыгина",
+      "short_name": "РГУ им. Косыгина",
+      "slug": "kosygin",
+      "city": "Москва",
+      "website": "https://kosygin-rgu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Московский государственный университет пищевых производств",
+      "short_name": "МГУПП",
+      "slug": "mgupp",
+      "city": "Москва",
+      "website": "https://mgupp.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный университет",
+      "short_name": "СПбГУ",
+      "slug": "spbu",
+      "city": "Санкт-Петербург",
+      "website": "https://spbu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский университет ИТМО",
+      "short_name": "ИТМО",
+      "slug": "itmo",
+      "city": "Санкт-Петербург",
+      "website": "https://itmo.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский политехнический университет Петра Великого",
+      "short_name": "СПбПУ",
+      "slug": "spbstu",
+      "city": "Санкт-Петербург",
+      "website": "https://www.spbstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный электротехнический университет «ЛЭТИ» им. В. И. Ульянова (Ленина)",
+      "short_name": "СПбГЭТУ «ЛЭТИ»",
+      "slug": "leti",
+      "city": "Санкт-Петербург",
+      "website": "https://etu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский горный университет императрицы Екатерины II",
+      "short_name": "Горный университет",
+      "slug": "spmi",
+      "city": "Санкт-Петербург",
+      "website": "https://spmi.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Российский государственный педагогический университет имени А. И. Герцена",
+      "short_name": "РГПУ им. Герцена",
+      "slug": "herzen",
+      "city": "Санкт-Петербург",
+      "website": "https://www.herzen.spb.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный экономический университет",
+      "short_name": "СПбГЭУ",
+      "slug": "unecon",
+      "city": "Санкт-Петербург",
+      "website": "https://unecon.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Балтийский государственный технический университет «ВОЕНМЕХ» им. Д. Ф. Устинова",
+      "short_name": "БГТУ «Военмех»",
+      "slug": "voenmeh",
+      "city": "Санкт-Петербург",
+      "website": "https://voenmeh.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный университет аэрокосмического приборостроения",
+      "short_name": "ГУАП",
+      "slug": "guap",
+      "city": "Санкт-Петербург",
+      "website": "https://guap.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный университет телекоммуникаций им. проф. М. А. Бонч-Бруевича",
+      "short_name": "СПбГУТ",
+      "slug": "sut",
+      "city": "Санкт-Петербург",
+      "website": "https://www.sut.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Первый Санкт-Петербургский государственный медицинский университет имени академика И. П. Павлова",
+      "short_name": "ПСПбГМУ им. Павлова",
+      "slug": "1spbgmu",
+      "city": "Санкт-Петербург",
+      "website": "https://www.1spbgmu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный архитектурно-строительный университет",
+      "short_name": "СПбГАСУ",
+      "slug": "spbgasu",
+      "city": "Санкт-Петербург",
+      "website": "https://www.spbgasu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный технологический институт (технический университет)",
+      "short_name": "СПбГТИ(ТУ)",
+      "slug": "technolog",
+      "city": "Санкт-Петербург",
+      "website": "https://technolog.edu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Петербургский государственный университет путей сообщения Императора Александра I",
+      "short_name": "ПГУПС",
+      "slug": "pgups",
+      "city": "Санкт-Петербург",
+      "website": "https://www.pgups.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Санкт-Петербургский государственный морской технический университет",
+      "short_name": "СПбГМТУ",
+      "slug": "smtu",
+      "city": "Санкт-Петербург",
+      "website": "https://www.smtu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Новосибирский национальный исследовательский государственный университет",
+      "short_name": "НГУ",
+      "slug": "nsu",
+      "city": "Новосибирск",
+      "website": "https://www.nsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Новосибирский государственный технический университет",
+      "short_name": "НГТУ",
+      "slug": "nstu",
+      "city": "Новосибирск",
+      "website": "https://www.nstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский Томский государственный университет",
+      "short_name": "ТГУ",
+      "slug": "tsu",
+      "city": "Томск",
+      "website": "https://www.tsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский Томский политехнический университет",
+      "short_name": "ТПУ",
+      "slug": "tpu",
+      "city": "Томск",
+      "website": "https://tpu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Томский государственный университет систем управления и радиоэлектроники",
+      "short_name": "ТУСУР",
+      "slug": "tusur",
+      "city": "Томск",
+      "website": "https://tusur.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Сибирский государственный медицинский университет",
+      "short_name": "СибГМУ",
+      "slug": "ssmu",
+      "city": "Томск",
+      "website": "https://www.ssmu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Уральский федеральный университет имени первого Президента России Б. Н. Ельцина",
+      "short_name": "УрФУ",
+      "slug": "urfu",
+      "city": "Екатеринбург",
+      "website": "https://urfu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Уральский государственный экономический университет",
+      "short_name": "УрГЭУ",
+      "slug": "usue",
+      "city": "Екатеринбург",
+      "website": "https://www.usue.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Уральский государственный юридический университет имени В. Ф. Яковлева",
+      "short_name": "УрГЮУ",
+      "slug": "usla",
+      "city": "Екатеринбург",
+      "website": "https://www.usla.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Казанский (Приволжский) федеральный университет",
+      "short_name": "КФУ",
+      "slug": "kpfu",
+      "city": "Казань",
+      "website": "https://kpfu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Казанский национальный исследовательский технический университет им. А. Н. Туполева — КАИ",
+      "short_name": "КНИТУ-КАИ",
+      "slug": "kai",
+      "city": "Казань",
+      "website": "https://kai.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Казанский национальный исследовательский технологический университет",
+      "short_name": "КНИТУ (КХТИ)",
+      "slug": "kstu",
+      "city": "Казань",
+      "website": "https://www.kstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Казанский государственный медицинский университет",
+      "short_name": "Казанский ГМУ",
+      "slug": "kazangmu",
+      "city": "Казань",
+      "website": "https://kazangmu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Университет Иннополис",
+      "short_name": "Иннополис",
+      "slug": "innopolis",
+      "city": "Иннополис",
+      "website": "https://innopolis.university",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский Нижегородский государственный университет им. Н. И. Лобачевского",
+      "short_name": "ННГУ им. Лобачевского",
+      "slug": "unn",
+      "city": "Нижний Новгород",
+      "website": "https://www.unn.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Нижегородский государственный технический университет им. Р. Е. Алексеева",
+      "short_name": "НГТУ им. Алексеева",
+      "slug": "nntu",
+      "city": "Нижний Новгород",
+      "website": "https://www.nntu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Самарский национальный исследовательский университет имени академика С. П. Королёва",
+      "short_name": "Самарский университет",
+      "slug": "ssau",
+      "city": "Самара",
+      "website": "https://ssau.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Южный федеральный университет",
+      "short_name": "ЮФУ",
+      "slug": "sfedu",
+      "city": "Ростов-на-Дону",
+      "website": "https://sfedu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Донской государственный технический университет",
+      "short_name": "ДГТУ",
+      "slug": "donstu",
+      "city": "Ростов-на-Дону",
+      "website": "https://donstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Сибирский федеральный университет",
+      "short_name": "СФУ",
+      "slug": "sfu",
+      "city": "Красноярск",
+      "website": "https://www.sfu-kras.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Дальневосточный федеральный университет",
+      "short_name": "ДВФУ",
+      "slug": "dvfu",
+      "city": "Владивосток",
+      "website": "https://www.dvfu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Балтийский федеральный университет имени Иммануила Канта",
+      "short_name": "БФУ им. Канта",
+      "slug": "kantiana",
+      "city": "Калининград",
+      "website": "https://kantiana.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Северо-Кавказский федеральный университет",
+      "short_name": "СКФУ",
+      "slug": "ncfu",
+      "city": "Ставрополь",
+      "website": "https://www.ncfu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Северный (Арктический) федеральный университет имени М. В. Ломоносова",
+      "short_name": "САФУ",
+      "slug": "narfu",
+      "city": "Архангельск",
+      "website": "https://narfu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Северо-Восточный федеральный университет имени М. К. Аммосова",
+      "short_name": "СВФУ",
+      "slug": "svfu",
+      "city": "Якутск",
+      "website": "https://www.s-vfu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Крымский федеральный университет имени В. И. Вернадского",
+      "short_name": "КФУ им. Вернадского",
+      "slug": "cfuv",
+      "city": "Симферополь",
+      "website": "https://cfuv.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Южно-Уральский государственный университет",
+      "short_name": "ЮУрГУ",
+      "slug": "susu",
+      "city": "Челябинск",
+      "website": "https://www.susu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Пермский государственный национальный исследовательский университет",
+      "short_name": "ПГНИУ",
+      "slug": "psu",
+      "city": "Пермь",
+      "website": "https://www.psu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Пермский национальный исследовательский политехнический университет",
+      "short_name": "ПНИПУ",
+      "slug": "pstu",
+      "city": "Пермь",
+      "website": "https://pstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Тюменский государственный университет",
+      "short_name": "ТюмГУ",
+      "slug": "utmn",
+      "city": "Тюмень",
+      "website": "https://www.utmn.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Воронежский государственный университет",
+      "short_name": "ВГУ",
+      "slug": "vsu",
+      "city": "Воронеж",
+      "website": "https://www.vsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Саратовский национальный исследовательский государственный университет имени Н. Г. Чернышевского",
+      "short_name": "СГУ",
+      "slug": "sgu",
+      "city": "Саратов",
+      "website": "https://www.sgu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Белгородский государственный национальный исследовательский университет",
+      "short_name": "НИУ «БелГУ»",
+      "slug": "bsu",
+      "city": "Белгород",
+      "website": "https://bsuedu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Кубанский государственный университет",
+      "short_name": "КубГУ",
+      "slug": "kubsu",
+      "city": "Краснодар",
+      "website": "https://www.kubsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Омский государственный технический университет",
+      "short_name": "ОмГТУ",
+      "slug": "omgtu",
+      "city": "Омск",
+      "website": "https://omgtu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Иркутский национальный исследовательский технический университет",
+      "short_name": "ИРНИТУ",
+      "slug": "istu",
+      "city": "Иркутск",
+      "website": "https://www.istu.edu",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Иркутский государственный университет",
+      "short_name": "ИГУ",
+      "slug": "isu",
+      "city": "Иркутск",
+      "website": "https://isu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Алтайский государственный университет",
+      "short_name": "АлтГУ",
+      "slug": "asu",
+      "city": "Барнаул",
+      "website": "https://www.asu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Уфимский университет науки и технологий",
+      "short_name": "УУНиТ",
+      "slug": "uust",
+      "city": "Уфа",
+      "website": "https://uust.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Удмуртский государственный университет",
+      "short_name": "УдГУ",
+      "slug": "udsu",
+      "city": "Ижевск",
+      "website": "https://udsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Волгоградский государственный технический университет",
+      "short_name": "ВолгГТУ",
+      "slug": "vstu",
+      "city": "Волгоград",
+      "website": "https://www.vstu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Волгоградский государственный университет",
+      "short_name": "ВолГУ",
+      "slug": "volsu",
+      "city": "Волгоград",
+      "website": "https://volsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Ярославский государственный университет им. П. Г. Демидова",
+      "short_name": "ЯрГУ им. Демидова",
+      "slug": "uniyar",
+      "city": "Ярославль",
+      "website": "https://www.uniyar.ac.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Тульский государственный университет",
+      "short_name": "ТулГУ",
+      "slug": "tulsu",
+      "city": "Тула",
+      "website": "https://tsu.tula.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Петрозаводский государственный университет",
+      "short_name": "ПетрГУ",
+      "slug": "petrsu",
+      "city": "Петрозаводск",
+      "website": "https://petrsu.ru",
+      "description": ""
+    }
+  },
+  {
+    "model": "catalog.university",
+    "fields": {
+      "name": "Национальный исследовательский Мордовский государственный университет им. Н. П. Огарёва",
+      "short_name": "МГУ им. Огарёва",
+      "slug": "mrsu",
+      "city": "Саранск",
+      "website": "https://mrsu.ru",
+      "description": ""
+    }
+  }
 ]
