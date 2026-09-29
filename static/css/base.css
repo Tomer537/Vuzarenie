@@ -77,3 +77,6 @@ h2 { font-size: 24px; color: var(--accent); }
   padding-bottom: calc(var(--space) * 3);
 }
 .footer a { color: var(--text-muted); }
+
+/* Отступ между соседними блоками внутри страницы */
+.main > * + * { margin-top: calc(var(--space) * 3); }

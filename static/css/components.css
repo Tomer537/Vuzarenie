@@ -1,0 +1,77 @@
+/* Кнопка: общее для всех видов */
+.btn {
+  display: inline-block;
+  padding: var(--space) calc(var(--space) * 3);
+  border: 1px solid var(--line-hover);
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 150ms, background 150ms, color 150ms;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Основная: белая заливка, тёмный текст */
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.btn--primary:hover { background: var(--text); color: var(--bg); }
+
+/* Недоступная */
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Сетка карточек: сама подстраивает число колонок под ширину экрана */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: calc(var(--space) * 2);
+}
+
+/* Карточка */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: calc(var(--space) * 3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 150ms;
+}
+.card:hover { border-color: var(--line-hover); }
+
+.card__title { font-size: 20px; color: var(--accent); }
+.card__meta { font-size: 14px; color: var(--text-muted); }
+
+.card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: calc(var(--space) * 2);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Метка */
+.tag {
+  display: inline-block;
+  padding: 2px var(--space);
+  border: 1px solid var(--line-hover);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Акцентная метка: белая рамка и текст, для важного */
+.tag--accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.card__footer { gap: calc(var(--space) * 2); }
+.card__footer a { white-space: nowrap; }
