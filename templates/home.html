@@ -5,4 +5,34 @@
 {% block content %}
   <h1>Выберите вуз по данным, а не по слухам</h1>
   <p>Проверка каркаса: шапка, подвал и стили подключены.</p>
+  <p>
+    <a href="/test/" class="btn btn--primary">Пройти тест</a>
+    <a href="/feed/" class="btn">Смотреть вузы</a>
+  </p>
+  
+  <h2>Пример карточек</h2>
+  <div class="cards">
+    <article class="card">
+      <h3 class="card__title">МГУ им. Ломоносова</h3>
+      <p class="card__meta">Москва</p>
+      <p>
+        <span class="tag tag--accent">бюджет</span>
+        <span class="tag">платное</span>
+      </p>
+      <p>Информатика, Прикладная математика</p>
+      <div class="card__footer">
+        <span>☆ В избранное · 12 комментариев</span>
+        <a href="#">Подробнее →</a>
+      </div>
+    </article>
+    <article class="card">
+      <h3 class="card__title">СПбГУ</h3>
+      <p class="card__meta">Санкт-Петербург</p>
+      <p>Физика</p>
+      <div class="card__footer">
+        <span>☆ В избранное · 3 комментария</span>
+        <a href="#">Подробнее →</a>
+      </div>
+    </article>
+  </div>
 {% endblock %}
