@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>{{ university.name }}</title>
+</head>
+<body>
+  <h1>{{ university.name }}</h1>
+  <p>Город: {{ university.city }}</p>
+
+  {% if university.website %}
+    <p><a href="{{ university.website }}">Сайт вуза</a></p>
+  {% endif %}
+
+  <p>{{ university.description }}</p>
+</body>
+</html>
