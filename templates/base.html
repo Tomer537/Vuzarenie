@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Navigator{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="header__logo">Navigator</a>
+      <nav class="header__nav">
+        <a href="/feed/">Вузы</a>
+        <a href="/test/">Тест</a>
+        {% if user.is_authenticated %}
+          <a href="/profile/">Профиль</a>
+        {% else %}
+          <a href="/login/">Войти</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="/privacy/">Политика обработки данных</a>
+      <span>Данные о вузах: источник и дата проверки указаны на каждой странице</span>
+    </div>
+  </footer>
+</body>
+</html>
