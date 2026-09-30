@@ -6,7 +6,7 @@ from collections import defaultdict
 
 from django.db.models import Count
 
-from apps.catalog.models import Direction
+from apps.catalog.models import Direction, Program
 
 from .models import InterestArea, InterestType
 
@@ -75,3 +75,35 @@ def get_scores(request):
         if latest:
             return latest.scores
     return request.session.get(SESSION_KEY)
+
+
+def result_context(scores):
+    """Всё для показа результата: все типы, топ-2 и подходящие области."""
+    types = ranked_types(scores)
+    top = types[:2]
+    return {
+        "types": types,
+        "top": top,
+        "areas": areas_for([t.code for t in top]),
+    }
+
+
+def promising_direction(user, areas):
+    """«Самое перспективное направление» для профиля.
+
+    1) Первое направление из подходящих областей, по которому есть программы
+       в лайкнутых вузах, — вместе с этими программами.
+    2) Если таких нет — первое подходящее направление, по которому вообще есть программы.
+    Возвращает (направление или None, список программ в лайкнутых вузах).
+    """
+    liked_programs = Program.objects.filter(university__favorites__user=user).select_related("university")
+    for area in areas:
+        for direction in area.directions:
+            programs = list(liked_programs.filter(direction=direction))
+            if programs:
+                return direction, programs
+    for area in areas:
+        for direction in area.directions:
+            if direction.programs_count:
+                return direction, []
+    return None, []
