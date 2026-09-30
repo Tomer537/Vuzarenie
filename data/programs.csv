@@ -1,0 +1,209 @@
+university,direction,name,study_form,duration_years,tuition_fee,url,checked_at
+mgu,01.05.01,Математика,full,,557580,https://vuzopedia.ru/vuz/1/programs/bakispec/1,2026-10-01
+mgu,01.03.02,Прикладная математика и информатика,full,4,557580,https://vuzopedia.ru/vuz/1/programs/bakispec/3,2026-10-01
+mgu,02.03.02,Фундаментальная информатика и информационные системы,full,4,557580,https://vuzopedia.ru/vuz/1/programs/bakispec/4,2026-10-01
+mgu,03.05.01,Астрономия,full,,593530,https://vuzopedia.ru/vuz/1/programs/bakispec/5,2026-10-01
+mgu,04.05.01,Фундаментальная и прикладная химия,full,,593530,https://vuzopedia.ru/vuz/1/programs/bakispec/7,2026-10-01
+mgu,06.05.01,Биоинженерия и биоинформатика,full,,593530,https://vuzopedia.ru/vuz/1/programs/bakispec/11,2026-10-01
+mgu,39.03.01,Социология,full,4,557580,https://msk.postupi.online/vuz/mgu/programma/626/,2026-10-01
+mgu,38.03.02,Менеджмент,full,4,557580,https://msk.postupi.online/vuz/mgu/programma/622/,2026-10-01
+mgu,40.03.01,Международно-правовой профиль,full,4,750000,https://msk.postupi.online/vuz/mgu/programma/631/,2026-10-01
+mgu,45.03.03,Фундаментальная и прикладная лингвистика,full,4,557580,https://msk.postupi.online/vuz/mgu/programma/674/,2026-10-01
+mipt,01.03.02,Математика,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/12258/,2026-10-01
+mipt,01.03.02,Информатика,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/10949/,2026-10-01
+mipt,03.03.01,Общая и прикладная физика,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/21500/,2026-10-01
+mipt,03.03.01,Физика перспективных технологий,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/15443/,2026-10-01
+mipt,03.03.01,Беспилотные авиационные системы,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/17445/,2026-10-01
+mipt,16.03.01,Техническая физика космических летательных аппаратов,full,4,1181000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/12255/,2026-10-01
+mipt,19.03.01,Биотехнология,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/1112/,2026-10-01
+mipt,09.03.01,Программная инженерия,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/15440/,2026-10-01
+mipt,09.03.01,Системное программирование,full,4,1014000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/13914/,2026-10-01
+mipt,09.03.04,Разработка программно-информационных систем. Высоконагруженные системы,full,4,1187000,https://dolgoprudniy.postupi.online/vuz/mfti/programma/19704/,2026-10-01
+hse,38.03.01,Мировая экономика,full,4,1020000,https://msk.postupi.online/vuz/niu-vshe/programma/1067/,2026-10-01
+hse,38.03.05,Бизнес-информатика. Бизнес-аналитика,full,4,1100000,https://msk.postupi.online/vuz/niu-vshe/programma/579/,2026-10-01
+hse,38.03.02,Управление бизнесом. Финансовый менеджмент,full,4,1100000,https://msk.postupi.online/vuz/niu-vshe/programma/565/,2026-10-01
+hse,41.03.05,Международные отношения,full,4,740000,https://msk.postupi.online/vuz/niu-vshe/programma/863/,2026-10-01
+hse,37.03.01,Психология. Психологическое консультирование,full,4,750000,https://msk.postupi.online/vuz/niu-vshe/programma/3370/,2026-10-01
+hse,10.05.01,Компьютерная безопасность,full,,700000,https://msk.postupi.online/vuz/niu-vshe/programma/6750/,2026-10-01
+hse,54.03.01,"Дизайн. Анимация, CGI и визуальные эффекты",full,4,1080000,https://msk.postupi.online/vuz/niu-vshe/programma/11382/,2026-10-01
+hse,40.03.01,Юриспруденция. Частное право и экономика,full,4,700000,https://msk.postupi.online/vuz/niu-vshe/programma/2331/,2026-10-01
+hse,39.03.01,Социология. Экономическая социология,full,4,590000,https://msk.postupi.online/vuz/niu-vshe/programma/2323/,2026-10-01
+hse,01.03.01,Математика (совместный бакалавриат),full,4,560000,https://msk.postupi.online/vuz/niu-vshe/programma/6634/,2026-10-01
+bmstu,10.05.03,Обеспечение информационной безопасности автоматизированных систем,full,,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/634/,2026-10-01
+bmstu,24.05.02,Электроракетные двигатели и энергоустановки космических аппаратов,full,,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/1804/,2026-10-01
+bmstu,01.03.04,"Математическое моделирование, вычислительные технологии и искусственный интеллект",full,4,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/3123/,2026-10-01
+bmstu,15.03.06,Проектирование и интеллектуальное управление робототехническими системами,full,4,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/21890/,2026-10-01
+bmstu,24.03.01,Композитные конструкции ракет и космических аппаратов,full,4,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/2030/,2026-10-01
+bmstu,14.05.01,Конструирование ядерных реакторов и технологических установок,full,,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/808/,2026-10-01
+bmstu,15.03.04,Цифровые технологии в автоматизации производства,full,4,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/5279/,2026-10-01
+bmstu,38.03.05,Технологии электронного бизнеса,full,4,699000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/766/,2026-10-01
+bmstu,28.03.02,Наноинженерия в машиностроении,full,4,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/3135/,2026-10-01
+bmstu,24.05.06,Проектирование систем управления ракетно-космическими комплексами,full,,529000,https://msk.postupi.online/vuz/mgtu-im-n-e-baumana/programma/2041/,2026-10-01
+mephi,14.05.02,Проектирование и эксплуатация атомных станций,full,,600000,https://msk.postupi.online/vuz/niyau-mifi/programma/805/,2026-10-01
+mephi,14.05.01,Ядерные материалы: учёт и безопасное обращение,full,,600000,https://msk.postupi.online/vuz/niyau-mifi/programma/1412/,2026-10-01
+mephi,03.05.02,Полупроводниковая квантовая электроника,full,,600000,https://msk.postupi.online/vuz/niyau-mifi/programma/21738/,2026-10-01
+mephi,16.03.02,Управляемый термоядерный синтез,full,4,520000,https://msk.postupi.online/vuz/niyau-mifi/programma/8475/,2026-10-01
+mephi,10.03.01,Безопасность компьютерных систем,full,4,530000,https://msk.postupi.online/vuz/niyau-mifi/programma/9460/,2026-10-01
+mephi,01.03.02,Математика и науки о данных,full,4,530000,https://msk.postupi.online/vuz/niyau-mifi/programma/12258/,2026-10-01
+mephi,03.03.01,Физика и инжиниринг новых материалов,full,4,490000,https://msk.postupi.online/vuz/niyau-mifi/programma/15816/,2026-10-01
+mephi,09.03.03,Мобильные и адаптивные приложения,full,4,520000,https://msk.postupi.online/vuz/niyau-mifi/programma/21708/,2026-10-01
+mephi,38.05.01,Экономико-правовое обеспечение экономической безопасности,full,,460000,https://msk.postupi.online/vuz/niyau-mifi/programma/601/,2026-10-01
+mgimo,41.03.05,Международные отношения,full,4,850000,https://msk.postupi.online/vuz/mgimo/programma/863/,2026-10-01
+mgimo,40.03.01,Международно-правовая юриспруденция. Административное и финансовое право,full,4,860000,https://msk.postupi.online/vuz/mgimo/programma/5173/,2026-10-01
+mgimo,41.03.04,Технологии публичной политики,full,4,900000,https://msk.postupi.online/vuz/mgimo/programma/5886/,2026-10-01
+mgimo,38.03.04,Государственное обеспечение национальной безопасности,full,4,900000,https://msk.postupi.online/vuz/mgimo/programma/1002/,2026-10-01
+mgimo,42.03.01,Связи с общественностью и международное энергетическое сотрудничество,full,4,852000,https://msk.postupi.online/vuz/mgimo/programma/2268/,2026-10-01
+mgimo,38.03.01,Международные экономические отношения. Бизнес-аналитика,full,4,924000,https://msk.postupi.online/vuz/mgimo/programma/1440/,2026-10-01
+mgimo,40.03.01,Международное право и сравнительное правоведение,full,4,650000,https://msk.postupi.online/vuz/mgimo/programma/2259/,2026-10-01
+mgimo,38.03.02,Международный бизнес и международное энергетическое сотрудничество,full,4,1052000,https://msk.postupi.online/vuz/mgimo/programma/2270/,2026-10-01
+mgimo,38.03.04,Цифровое государственное управление,full,4,900000,https://msk.postupi.online/vuz/mgimo/programma/6412/,2026-10-01
+ranepa,09.03.03,Цифровые технологии и разработка информационных систем,full,4,475000,https://msk.postupi.online/vuz/ranhigs/programma/550/,2026-10-01
+ranepa,38.03.01,Экономический анализ в современном мире,full,4,680000,https://msk.postupi.online/vuz/ranhigs/programma/557/,2026-10-01
+ranepa,38.03.02,Финансовый менеджмент и инвестиции,full,4,750000,https://msk.postupi.online/vuz/ranhigs/programma/565/,2026-10-01
+ranepa,38.03.04,Правовое обеспечение государственного и муниципального управления,full,4,650000,https://msk.postupi.online/vuz/ranhigs/programma/573/,2026-10-01
+ranepa,38.03.05,Бизнес-информатика,full,4,485000,https://msk.postupi.online/vuz/ranhigs/programma/579/,2026-10-01
+ranepa,41.03.05,"Международные отношения: политика, экономика, бизнес",full,4,750000,https://msk.postupi.online/vuz/ranhigs/programma/592/,2026-10-01
+ranepa,40.05.01,Международно-правовая специализация,full,,495000,https://msk.postupi.online/vuz/ranhigs/programma/607/,2026-10-01
+ranepa,42.03.02,Конвергентная журналистика,full,4,650000,https://msk.postupi.online/vuz/ranhigs/programma/716/,2026-10-01
+ranepa,37.03.01,Психологическое консультирование и коучинг,full,4,450000,https://msk.postupi.online/vuz/ranhigs/programma/1125/,2026-10-01
+ranepa,39.03.01,Социология рекламы и медиаисследования,full,4,525000,https://msk.postupi.online/vuz/ranhigs/programma/8606/,2026-10-01
+fa,38.03.01,"Мировая экономика, мировые финансы и международный бизнес",full,4,640000,https://msk.postupi.online/vuz/fu/programma/523/,2026-10-01
+fa,38.03.01,Управление финансовыми рисками и страхование,full,4,650000,https://msk.postupi.online/vuz/fu/programma/562/,2026-10-01
+fa,38.03.06,Электронная коммерция,full,4,490000,https://msk.postupi.online/vuz/fu/programma/545/,2026-10-01
+fa,09.03.04,Разработка и внедрение информационно-аналитических систем,full,4,460000,https://msk.postupi.online/vuz/fu/programma/1095/,2026-10-01
+fa,38.03.05,Цифровая трансформация управления бизнесом,full,4,550000,https://msk.postupi.online/vuz/fu/programma/11943/,2026-10-01
+fa,37.03.01,Психология виртуальной среды и медиапространства,full,4,440000,https://msk.postupi.online/vuz/fu/programma/12702/,2026-10-01
+fa,10.03.01,Безопасность автоматизированных систем,full,4,490000,https://msk.postupi.online/vuz/fu/programma/16402/,2026-10-01
+fa,38.05.02,"Внешняя торговля, таможенное и валютное регулирование",full,,450000,https://msk.postupi.online/vuz/fu/programma/21194/,2026-10-01
+fa,42.03.01,Интегрированные коммуникации,full,4,630000,https://msk.postupi.online/vuz/fu/programma/6913/,2026-10-01
+fa,40.05.01,Государственно-правовая специализация,full,,450000,https://msk.postupi.online/vuz/fu/programma/605/,2026-10-01
+misis,38.03.05,Бизнес-аналитика,full,4,390000,https://msk.postupi.online/vuz/misis/programma/579/,2026-10-01
+misis,38.03.01,Цифровая экономика,full,4,390000,https://msk.postupi.online/vuz/misis/programma/5164/,2026-10-01
+misis,38.03.02,Управление цепями поставок и логистикой,full,4,390000,https://msk.postupi.online/vuz/misis/programma/888/,2026-10-01
+misis,09.03.01,Системная и программная инженерия,full,4,440000,https://msk.postupi.online/vuz/misis/programma/10505/,2026-10-01
+misis,09.03.02,Программное обеспечение корпоративных информационных систем,full,4,440000,https://msk.postupi.online/vuz/misis/programma/4887/,2026-10-01
+misis,13.03.02,Управление энергетическими ресурсами,full,4,459000,https://msk.postupi.online/vuz/misis/programma/1621/,2026-10-01
+misis,19.03.01,Биоматериаловедение,full,4,490000,https://msk.postupi.online/vuz/misis/programma/19455/,2026-10-01
+misis,21.05.04,Электротехнические системы горных предприятий,full,,510000,https://msk.postupi.online/vuz/misis/programma/1650/,2026-10-01
+misis,21.05.04,Горно-геологические информационные системы,full,,510000,https://msk.postupi.online/vuz/misis/programma/4374/,2026-10-01
+misis,22.03.01,Металловедение и термическая обработка,full,4,,https://msk.postupi.online/vuz/misis/programma/1636/,2026-10-01
+rudn,41.03.05,Международные отношения,full,4,600000,https://msk.postupi.online/vuz/rudn/programma/863/,2026-10-01
+rudn,38.03.01,Проектный анализ и моделирование в экономике,full,4,590000,https://msk.postupi.online/vuz/rudn/programma/1616/,2026-10-01
+rudn,38.03.05,Бизнес-информатика,full,4,500000,https://msk.postupi.online/vuz/rudn/programma/763/,2026-10-01
+rudn,33.05.01,Фармация,full,,400000,https://msk.postupi.online/vuz/rudn/programma/775/,2026-10-01
+rudn,31.05.03,Стоматология,full,,890000,https://msk.postupi.online/vuz/rudn/programma/978/,2026-10-01
+rudn,36.05.01,Ветеринария,full,,250000,https://msk.postupi.online/vuz/rudn/programma/1683/,2026-10-01
+rudn,45.03.02,Лингвистика,full,4,265000,https://msk.postupi.online/vuz/rudn/programma/855/,2026-10-01
+rudn,07.03.03,Дизайн промышленных и социальных объектов,full,4,420000,https://msk.postupi.online/vuz/rudn/programma/10759/,2026-10-01
+rudn,21.03.01,Разработка нефтяных и газовых месторождений,full,4,230000,https://msk.postupi.online/vuz/rudn/programma/1950/,2026-10-01
+rudn,39.03.01,Социология,full,4,210000,https://msk.postupi.online/vuz/rudn/programma/626/,2026-10-01
+sechenov,31.05.01,Лечебное дело,full,,1100000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/774/,2026-10-01
+sechenov,31.05.02,Педиатрия,full,,850000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/1185/,2026-10-01
+sechenov,31.05.03,Стоматология,full,,1150000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/978/,2026-10-01
+sechenov,33.05.01,Фармация,full,,850000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/775/,2026-10-01
+sechenov,32.05.01,Медико-профилактическое дело,full,,850000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/1186/,2026-10-01
+sechenov,30.05.01,Медицинская биохимия,full,,850000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/1184/,2026-10-01
+sechenov,06.05.01,Биоинженерия и биоинформатика,full,,850000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/467/,2026-10-01
+sechenov,37.05.01,Патопсихологическая диагностика и психотерапия,full,,850000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/1189/,2026-10-01
+sechenov,19.03.01,Медицинская биотехнология,full,4,605000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/1188/,2026-10-01
+sechenov,38.03.02,Менеджмент в здравоохранении,full,4,363000,https://msk.postupi.online/vuz/pmgmu-im-i-m-sechenova/programma/1191/,2026-10-01
+rsmu,31.05.01,Лечебное дело,full,,980000,https://msk.postupi.online/vuz/rnimu/programma/774/,2026-10-01
+rsmu,31.05.02,Педиатрия,full,,800000,https://msk.postupi.online/vuz/rnimu/programma/1185/,2026-10-01
+rsmu,31.05.03,Стоматология,full,,1100000,https://msk.postupi.online/vuz/rnimu/programma/978/,2026-10-01
+rsmu,33.05.01,Фармация,full,,900000,https://msk.postupi.online/vuz/rnimu/programma/775/,2026-10-01
+rsmu,30.05.01,Медицинская биохимия,full,,900000,https://msk.postupi.online/vuz/rnimu/programma/1184/,2026-10-01
+rsmu,30.05.02,Медицинская биофизика,full,,900000,https://msk.postupi.online/vuz/rnimu/programma/1183/,2026-10-01
+rsmu,30.05.03,Биоинформатика,full,,900000,https://msk.postupi.online/vuz/rnimu/programma/15660/,2026-10-01
+rsmu,06.05.02,Биомедицина,full,,900000,https://msk.postupi.online/vuz/rnimu/programma/16225/,2026-10-01
+rsmu,37.05.01,Клиническая психология в здравоохранении,full,,700000,https://msk.postupi.online/vuz/rnimu/programma/824/,2026-10-01
+rsmu,37.05.02,Психология безопасности,full,,750000,https://msk.postupi.online/vuz/rnimu/programma/13201/,2026-10-01
+rea,38.03.02,Управление финансами компании,full,4,650000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/565/,2026-10-01
+rea,38.03.01,Экономика и управление предпринимательским проектом,full,4,1050000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/1709/,2026-10-01
+rea,38.03.02,Логистика и управление цепями поставок,full,4,695000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/888/,2026-10-01
+rea,38.05.02,Таможенная логистика,full,,400000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/2838/,2026-10-01
+rea,02.03.03,Системное и интернет-программирование,full,4,490000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/1116/,2026-10-01
+rea,10.03.01,Безопасность автоматизированных систем,full,4,490000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/1119/,2026-10-01
+rea,38.03.05,Информационная бизнес-аналитика в цифровой среде,full,4,600000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/13062/,2026-10-01
+rea,54.03.01,Интерактивный дизайн и медиа-арт,full,4,840000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/5372/,2026-10-01
+rea,40.03.01,Международное право и сравнительное правоведение,full,4,575000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/2259/,2026-10-01
+rea,42.03.05,Продюсирование в кино и медиа,full,4,990000,https://msk.postupi.online/vuz/reu-im-g-v-plehanova/programma/4381/,2026-10-01
+mai,24.03.04,Комплексное проектирование жизненного цикла изделия,full,4,490000,https://msk.postupi.online/vuz/mai-niu/programma/15150/,2026-10-01
+mai,24.05.01,Проектирование информационных систем связи космических аппаратов,full,,490000,https://msk.postupi.online/vuz/mai-niu/programma/16605/,2026-10-01
+mai,24.05.02,Испытания и сертификация двигателей летательных аппаратов,full,,490000,https://msk.postupi.online/vuz/mai-niu/programma/16612/,2026-10-01
+mai,24.05.06,Системы управления беспилотными летательными аппаратами,full,,490000,https://msk.postupi.online/vuz/mai-niu/programma/1820/,2026-10-01
+mai,24.05.06,Управляющие пилотажно-навигационные комплексы летательных аппаратов,full,,490000,https://msk.postupi.online/vuz/mai-niu/programma/1818/,2026-10-01
+mai,11.05.01,Радиоэлектронная борьба,full,,445000,https://msk.postupi.online/vuz/mai-niu/programma/1792/,2026-10-01
+mai,13.03.01,Мультифизическое цифровое моделирование в аэрокосмической технике,full,4,445000,https://msk.postupi.online/vuz/mai-niu/programma/21980/,2026-10-01
+mai,12.03.04,Инженерное дело в аэрокосмической медицине,full,4,445000,https://msk.postupi.online/vuz/mai-niu/programma/1752/,2026-10-01
+mai,01.03.04,Математическое и программное обеспечение систем обработки информации,full,4,390000,https://msk.postupi.online/vuz/mai-niu/programma/4022/,2026-10-01
+mai,02.03.02,Информатика и компьютерные науки,full,4,425000,https://msk.postupi.online/vuz/mai-niu/programma/48/,2026-10-01
+mirea,01.03.02,Математическое моделирование и вычислительная математика,full,4,379000,https://msk.postupi.online/vuz/mirea/programma/23/,2026-10-01
+mirea,10.03.01,Организация и технологии защиты информации,full,4,420000,https://msk.postupi.online/vuz/mirea/programma/82/,2026-10-01
+mirea,10.05.01,Разработка защищённого программного обеспечения,full,,420000,https://msk.postupi.online/vuz/mirea/programma/6750/,2026-10-01
+mirea,10.05.04,Технологии информационно-аналитического мониторинга,full,,420000,https://msk.postupi.online/vuz/mirea/programma/3063/,2026-10-01
+mirea,09.03.04,Разработка и дизайн компьютерных игр,full,4,450000,https://msk.postupi.online/vuz/mirea/programma/11839/,2026-10-01
+mirea,09.03.02,Технологии искусственного интеллекта и анализ данных,full,4,420000,https://msk.postupi.online/vuz/mirea/programma/13128/,2026-10-01
+mirea,11.03.02,Инфокоммуникационные системы и сети,full,4,420000,https://msk.postupi.online/vuz/mirea/programma/886/,2026-10-01
+mirea,15.03.06,Роботизированные беспилотные авиационные системы,full,4,420000,https://msk.postupi.online/vuz/mirea/programma/16301/,2026-10-01
+mirea,18.03.01,Химическая технология природных энергоносителей,full,4,420000,https://msk.postupi.online/vuz/mirea/programma/1109/,2026-10-01
+mirea,04.03.01,Медицинская и фармацевтическая химия,full,4,420000,https://msk.postupi.online/vuz/mirea/programma/160/,2026-10-01
+gubkin,21.05.06,Разработка и эксплуатация нефтяных месторождений,full,,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/3202/,2026-10-01
+gubkin,21.05.06,Технология бурения нефтяных и газовых скважин на суше и море,full,,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/3201/,2026-10-01
+gubkin,21.05.06,Транспорт и хранение углеводородов,full,,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/9159/,2026-10-01
+gubkin,21.03.01,Эксплуатация и обслуживание объектов добычи нефти,full,4,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/1948/,2026-10-01
+gubkin,10.05.03,Анализ безопасности информационных систем,full,,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/1007/,2026-10-01
+gubkin,27.03.04,Системы и средства автоматизации технологических процессов,full,4,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/2192/,2026-10-01
+gubkin,01.03.04,Математическое моделирование в технике и экономике,full,4,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/1101/,2026-10-01
+gubkin,09.03.01,Интегрированные автоматизированные информационные системы,full,4,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/1741/,2026-10-01
+gubkin,18.03.02,Экология нефтегазового комплекса,full,4,646000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/2194/,2026-10-01
+gubkin,38.05.01,Экономико-правовое обеспечение экономической безопасности,full,,595000,https://msk.postupi.online/vuz/rgung-im-i-m-gubkina/programma/601/,2026-10-01
+spbu,41.03.05,Международные отношения,full,4,460200,https://spb.postupi.online/vuz/spbgu/programma/863/,2026-10-01
+spbu,38.03.01,Экономико-математические методы,full,4,384600,https://spb.postupi.online/vuz/spbgu/programma/979/,2026-10-01
+spbu,38.03.02,Менеджмент,full,4,610000,https://spb.postupi.online/vuz/spbgu/programma/622/,2026-10-01
+spbu,38.03.05,Бизнес-информатика,full,4,406600,https://spb.postupi.online/vuz/spbgu/programma/763/,2026-10-01
+spbu,39.03.01,Социология,full,4,319900,https://spb.postupi.online/vuz/spbgu/programma/626/,2026-10-01
+spbu,46.03.01,Всеобщая история,full,4,342200,https://spb.postupi.online/vuz/spbgu/programma/2753/,2026-10-01
+spbu,45.03.01,Классическая филология,full,4,442800,https://spb.postupi.online/vuz/spbgu/programma/812/,2026-10-01
+spbu,37.05.01,Клиническая психология,full,,495000,https://spb.postupi.online/vuz/spbgu/programma/824/,2026-10-01
+spbu,31.05.03,Стоматология,full,,461100,https://spb.postupi.online/vuz/spbgu/programma/978/,2026-10-01
+spbu,03.05.01,Астрономия,full,,335100,https://spb.postupi.online/vuz/spbgu/programma/744/,2026-10-01
+itmo,01.03.02,Компьютерные технологии,full,4,649000,https://spb.postupi.online/vuz/universitet-itmo/programma/15879/,2026-10-01
+itmo,09.03.01,Компьютерные системы и технологии,full,4,599000,https://spb.postupi.online/vuz/universitet-itmo/programma/10948/,2026-10-01
+itmo,09.03.04,Нейротехнологии и программирование,full,4,599000,https://spb.postupi.online/vuz/universitet-itmo/programma/2967/,2026-10-01
+itmo,02.03.03,Инженерия искусственного интеллекта,full,4,599000,https://spb.postupi.online/vuz/universitet-itmo/programma/16906/,2026-10-01
+itmo,10.03.01,Технологии защиты информации,full,4,599000,https://spb.postupi.online/vuz/universitet-itmo/programma/82/,2026-10-01
+itmo,11.03.02,Технологии разработки компьютерных игр,full,4,599000,https://spb.postupi.online/vuz/universitet-itmo/programma/15881/,2026-10-01
+itmo,12.03.01,Робототехника и искусственный интеллект,full,4,420000,https://spb.postupi.online/vuz/universitet-itmo/programma/14164/,2026-10-01
+itmo,03.03.02,Теоретическая и экспериментальная физика,full,4,420000,https://spb.postupi.online/vuz/universitet-itmo/programma/15258/,2026-10-01
+itmo,38.03.05,Бизнес-информатика и управление на основе данных,full,4,549000,https://spb.postupi.online/vuz/universitet-itmo/programma/20365/,2026-10-01
+itmo,54.03.01,Компьютерные технологии в дизайне,full,4,599000,https://spb.postupi.online/vuz/universitet-itmo/programma/20363/,2026-10-01
+nsu,02.03.01,Системное программирование,full,4,241500,https://nsk.postupi.online/vuz/ngu/programma/2904/,2026-10-01
+nsu,04.05.01,Физическая химия,full,,302500,https://nsk.postupi.online/vuz/ngu/programma/1243/,2026-10-01
+nsu,04.05.01,Органическая химия,full,,302500,https://nsk.postupi.online/vuz/ngu/programma/1246/,2026-10-01
+nsu,38.03.02,Менеджмент,full,4,288000,https://nsk.postupi.online/vuz/ngu/programma/622/,2026-10-01
+nsu,38.03.05,Бизнес-информатика,full,4,288000,https://nsk.postupi.online/vuz/ngu/programma/763/,2026-10-01
+nsu,40.03.01,Юрист в сфере экономической деятельности,full,4,258000,https://nsk.postupi.online/vuz/ngu/programma/651/,2026-10-01
+nsu,45.03.03,Математическая и прикладная лингвистика,full,4,243000,https://nsk.postupi.online/vuz/ngu/programma/674/,2026-10-01
+nsu,37.03.01,Организационная психология,full,4,288000,https://nsk.postupi.online/vuz/ngu/programma/1125/,2026-10-01
+nsu,46.03.01,Всеобщая история,full,4,226000,https://nsk.postupi.online/vuz/ngu/programma/2753/,2026-10-01
+nsu,47.03.01,Философия науки,full,4,237000,https://nsk.postupi.online/vuz/ngu/programma/1504/,2026-10-01
+tsu,10.05.01,Безопасность компьютерных систем,full,,244000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/1080/,2026-10-01
+tsu,12.03.05,Инженерия лазерных и квантовых информационных систем,full,4,244000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/21230/,2026-10-01
+tsu,40.03.01,Юриспруденция,full,4,132000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/368/,2026-10-01
+tsu,45.03.03,Фундаментальная и прикладная лингвистика,full,4,215000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/899/,2026-10-01
+tsu,45.03.01,Русская филология,full,4,215000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/315/,2026-10-01
+tsu,42.03.02,Журналистика и новые медиа,full,4,224000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/5552/,2026-10-01
+tsu,54.03.01,Графический дизайн,full,4,392000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/72/,2026-10-01
+tsu,36.05.01,Ветеринария,full,,76000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/1683/,2026-10-01
+tsu,38.05.01,Экономическая безопасность,full,,215000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/620/,2026-10-01
+tsu,39.03.01,Социология,full,4,215000,https://tomsk.postupi.online/vuz/nacionalnyj-issledovatelskij-tomskij-gosudarstvennyj-universitet/programma/626/,2026-10-01
+kpfu,01.03.02,Прикладная математика и информатика,full,4,250908,https://kazan.postupi.online/vuz/kfu/programma/7/,2026-10-01
+kpfu,03.05.01,Астрофизика и космология,full,,235008,https://kazan.postupi.online/vuz/kfu/programma/9324/,2026-10-01
+kpfu,05.03.01,Геофизика,full,4,247968,https://kazan.postupi.online/vuz/kfu/programma/163/,2026-10-01
+kpfu,31.05.01,Лечебное дело,full,,349752,https://kazan.postupi.online/vuz/kfu/programma/774/,2026-10-01
+kpfu,30.05.01,Медицинская биохимия,full,,329952,https://kazan.postupi.online/vuz/kfu/programma/1184/,2026-10-01
+kpfu,38.03.02,Менеджмент и юридическое сопровождение бизнеса,full,4,332004,https://kazan.postupi.online/vuz/kfu/programma/5558/,2026-10-01
+kpfu,38.03.01,"Бухгалтерский учёт, анализ и аудит",full,4,194004,https://kazan.postupi.online/vuz/kfu/programma/390/,2026-10-01
+kpfu,40.05.04,Судебная деятельность,full,,278388,https://kazan.postupi.online/vuz/kfu/programma/8493/,2026-10-01
+kpfu,45.03.02,Перевод и переводоведение (испанский и английский),full,4,290664,https://kazan.postupi.online/vuz/kfu/programma/5204/,2026-10-01
+kpfu,58.03.01,Языки и литературы стран Азии и Африки (японский),full,4,277200,https://kazan.postupi.online/vuz/kfu/programma/1920/,2026-10-01
