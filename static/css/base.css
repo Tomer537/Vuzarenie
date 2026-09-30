@@ -85,6 +85,9 @@ a:hover { color: var(--accent-hover); }
 }
 .skip-link:focus-visible { transform: none; color: var(--on-accent); }
 
+/* Атрибут hidden побеждает display из классов (.btn, flex и т. п.) */
+[hidden] { display: none !important; }
+
 /* Текст только для программ чтения с экрана */
 .visually-hidden {
   position: absolute;
