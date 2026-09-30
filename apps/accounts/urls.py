@@ -17,6 +17,7 @@ urlpatterns = [
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),  # только POST
     path("profile/", views.profile, name="profile"),
+    path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("privacy/", views.privacy, name="privacy"),
     path("university/<slug:slug>/like/", views.toggle_favorite, name="toggle_favorite"),
 ]

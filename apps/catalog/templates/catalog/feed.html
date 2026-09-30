@@ -36,7 +36,7 @@
             </div>
           {% endif %}
           <div class="card__footer">
-            <span>Программ: {{ university.programs_count }}</span>
+            <span>Программ: {{ university.programs_count }} · Отзывов: {{ university.comments_count }}</span>
             <div class="card__actions">
               {% include "components/like_button.html" with modifier="like--compact" %}
               <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
