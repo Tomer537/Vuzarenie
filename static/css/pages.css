@@ -1,187 +1,138 @@
-/* Стили отдельных страниц. Временные: потом переделаем */
+/* Композиции страниц. Компоненты — в components.css, значения — токены из tokens.css.
+   План: docs/Визуальный-план-v2.md, раздел 11. */
 
-/* Заголовок страницы: название слева, действие справа */
+/* ===== Заголовок страницы: название слева, действия справа ===== */
 .page-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: calc(var(--space) * 2);
-  padding-bottom: calc(var(--space) * 3);
-  border-bottom: 1px solid var(--line);
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-5);
+  border-bottom: var(--border) solid var(--line);
 }
-.page-head__sub { color: var(--text-muted); margin-top: var(--space); }
-.page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--space) * 2); }
+.page-head__sub { margin-top: var(--sp-2); color: var(--text-2); }
+.page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
-/* Меню разделов страницы вуза */
-.tabs {
-  display: flex;
-  gap: calc(var(--space) * 3);
-  overflow-x: auto;
-  border-bottom: 1px solid var(--line);
-}
-.tabs a {
-  padding: var(--space) 0;
-  border-bottom: 2px solid transparent;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.tabs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.tabs a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
+/* ===== Разделы страницы ===== */
+.section { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+.section > * + * { margin-top: var(--sp-4); }
+.main > .section { margin-top: var(--sp-8); }
 
-/* Раздел страницы */
-.section { scroll-margin-top: calc(var(--space) * 2); }
-.section > * + * { margin-top: calc(var(--space) * 2); }
-.main > .section { margin-top: calc(var(--space) * 6); }
-
-.prose { max-width: 70ch; }
-
-/* Направление и его программы */
-.direction { background: var(--surface); border: 1px solid var(--line); }
+/* ===== Страница вуза: направление и его программы ===== */
+.direction { overflow: hidden; }
 .direction__head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--space);
-  padding: calc(var(--space) * 2) calc(var(--space) * 3);
-  border-bottom: 1px solid var(--line);
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--card-pad);
+  border-bottom: var(--border) solid var(--line);
 }
-.direction__head h3 { font-size: 18px; color: var(--accent); }
-.direction__code {
-  font-size: 14px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
+.direction__head h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
+.direction__code { color: var(--text-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
 .program {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space);
-  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--card-pad);
 }
-.program + .program { border-top: 1px solid var(--line); }
-.program__tags { display: flex; flex-wrap: wrap; gap: var(--space); }
+.program + .program { border-top: var(--border) solid var(--line); }
+.program__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
-/* Таблица баллов: на телефоне прокручивается внутри рамки */
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table th,
-.table td {
-  padding: calc(var(--space) * 1.5) calc(var(--space) * 2);
-  text-align: left;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--line);
+/* ===== Вход и регистрация: одна стеклянная карточка по центру ===== */
+.auth {
+  max-width: var(--auth-width);
+  margin-inline: auto;
+  padding: var(--sp-5);
 }
-.table th { background: var(--surface); color: var(--text-muted); font-weight: 400; }
-.table tbody tr:last-child td { border-bottom: 0; }
-.table .num { font-variant-numeric: tabular-nums; }
-.table a { text-decoration: underline; text-underline-offset: 3px; }
-.table__empty { color: var(--text-muted); }
+@media (min-width: 600px) {
+  .auth { padding: var(--sp-6); }
+}
+.auth > * + * { margin-top: var(--sp-5); }
+.auth h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 
-/* Подписи и пустые состояния */
-.note { font-size: 14px; color: var(--text-muted); }
-.empty {
-  padding: calc(var(--space) * 3);
-  border: 1px dashed var(--line);
-  color: var(--text-muted);
+/* ===== Тест (10.10) ===== */
+.quiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-width: var(--quiz-width);
+  margin-inline: auto;
+}
+.quiz__error {
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--border) solid var(--danger);
+  border-radius: var(--r-md);
+  color: var(--danger);
 }
 
-/* Вход и регистрация: узкая колонка по центру */
-.auth { max-width: 400px; margin: 0 auto; }
-.auth > * + * { margin-top: calc(var(--space) * 3); }
+.quiz__progress { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); font-size: var(--fs-small); }
+.quiz__bar { height: var(--border-strong); background: var(--line); }
+.quiz__bar-fill { height: 100%; background: var(--text); transition: width var(--dur-slow) var(--ease); }
 
-/* Ссылки внутри пустых состояний */
-.empty a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.question { padding: var(--sp-5); }
+/* legend внутри fieldset браузер рисует на рамке; float возвращает его внутрь блока */
+.question__text { float: left; width: 100%; padding: 0 0 var(--sp-5); font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.question__text + * { clear: both; }
+.question__num { color: var(--text-2); }
 
-/* ===== Тест ===== */
-/* Атрибут hidden должен побеждать display из классов (.btn, flex и т. п.) */
-[hidden] { display: none !important; }
-
-.quiz { display: flex; flex-direction: column; gap: calc(var(--space) * 3); max-width: 720px; }
-.quiz__error { padding: calc(var(--space) * 2); border: 1px solid var(--accent); color: var(--accent); }
-
-.quiz__progress { display: flex; flex-direction: column; gap: var(--space); font-size: 14px; color: var(--text-muted); }
-.quiz__bar { height: 2px; background: var(--line); }
-.quiz__bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 200ms; }
-
-.question {
-  margin: 0;
-  padding: calc(var(--space) * 3);
-  border: 1px solid var(--line);
-  background: var(--surface);
+/* Варианты ответа: крупные вторичные кнопки, столбиком на телефоне, в ряд шире */
+.question__choices { display: flex; flex-direction: column; gap: var(--sp-2); }
+@media (min-width: 600px) {
+  .question__choices { flex-direction: row; flex-wrap: wrap; }
 }
-.question__text { padding: 0; font-size: 18px; color: var(--accent); }
-.question__num { color: var(--text-muted); }
-.question__choices { display: flex; flex-wrap: wrap; gap: var(--space); margin-top: calc(var(--space) * 2); }
-
-/* Вариант ответа: сама радиокнопка скрыта, кликается вся рамка */
 .choice { cursor: pointer; }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice span {
-  display: inline-block;
-  padding: var(--space) calc(var(--space) * 3);
-  border: 1px solid var(--line-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h-lg);
+  padding-inline: var(--btn-pad-x-lg);
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--r-md);
   color: var(--text);
-  transition: border-color 150ms, background 150ms, color 150ms;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
-.choice:hover span { border-color: var(--accent); }
-.choice input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice:hover span { border-color: var(--text); }
+.choice input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.choice input:focus-visible + span { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 
-/* В пошаговом режиме вопрос крупнее */
-.quiz--steps .question { padding: calc(var(--space) * 5) calc(var(--space) * 4); }
-.quiz--steps .question__text { font-size: 22px; }
+/* Пошаговый режим (включает quiz.js): вопрос крупнее */
+@media (min-width: 600px) {
+  .quiz--steps .question { padding: var(--sp-7) var(--sp-6); }
+}
 .quiz--steps .question__num { display: none; }
 
-.quiz__nav { display: flex; gap: calc(var(--space) * 2); }
+.quiz__nav { display: flex; gap: var(--sp-4); }
 
 /* ===== Результат теста ===== */
-.scores { display: flex; flex-direction: column; gap: calc(var(--space) * 1.5); max-width: 720px; }
-.scores__row { display: grid; grid-template-columns: 200px 1fr 48px; align-items: center; gap: calc(var(--space) * 2); }
-.scores__name { font-size: 14px; }
-.scores__bar { height: 8px; border: 1px solid var(--line); }
-.scores__fill { height: 100%; background: var(--line-hover); }
-.scores__fill--top { background: var(--accent); }
-.scores__value { font-size: 14px; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) {
-  .scores__row { grid-template-columns: 1fr 48px; }
-  .scores__bar { grid-column: 1 / -1; grid-row: 2; }
+.scores { display: flex; flex-direction: column; gap: var(--sp-3); max-width: var(--quiz-width); }
+.scores__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--scores-value-w);
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+.scores__name { font-size: var(--fs-small); }
+.scores__bar { grid-column: 1 / -1; grid-row: 2; height: var(--sp-1); overflow: hidden; border-radius: var(--r-sm); background: var(--line); }
+.scores__fill { height: 100%; background: var(--line-strong); }
+.scores__fill--top { background: var(--text); }
+.scores__value { color: var(--text-2); font-size: var(--fs-small); text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 600px) {
+  .scores__row { grid-template-columns: var(--scores-name-w) minmax(0, 1fr) var(--scores-value-w); }
+  .scores__bar { grid-column: auto; grid-row: auto; }
 }
 
-.result__actions { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 2); margin-top: calc(var(--space) * 6); }
+.result__actions { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-7); }
 
-/* ===== Лента по результату теста ===== */
-.feed__hint { font-size: 14px; color: var(--text-muted); }
-.feed__hint a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.card__tags { display: flex; flex-wrap: wrap; gap: var(--space); }
-
-/* ===== Комментарии ===== */
-.comment-form { max-width: 720px; }
-.comment-form textarea {
-  width: 100%;
-  padding: var(--space) calc(var(--space) * 2);
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  resize: vertical;
-}
-.comment-form textarea:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-.comment-form .btn { align-self: flex-start; }
-.comment { max-width: 720px; padding: calc(var(--space) * 2) 0; border-bottom: 1px solid var(--line); }
-.comment__meta { font-size: 14px; color: var(--text-muted); }
-.comment__text { margin-top: var(--space); }
-.comment__meta a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
-.comment__meta a:hover { color: var(--accent); }
-.form__actions { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 2); }
-.btn--danger { border-color: var(--line); color: var(--text-muted); }
-.btn--danger:hover { border-color: var(--accent); color: var(--accent); }
-.page-head__sub a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
-.comment--reply { margin-left: calc(var(--space) * 4); padding: calc(var(--space) * 1.5) 0 calc(var(--space) * 1.5) calc(var(--space) * 2); border-bottom: 0; border-left: 1px solid var(--line); }
-.comment__reply { margin-top: var(--space); }
-.comment__reply summary { cursor: pointer; font-size: 14px; color: var(--text-muted); }
-.comment__reply summary:hover { color: var(--accent); }
-.comment__reply .comment-form { margin-top: var(--space); }
+/* ===== Лента ===== */
+.feed__hint { color: var(--text-2); font-size: var(--fs-small); }
