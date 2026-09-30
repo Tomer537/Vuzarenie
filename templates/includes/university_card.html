@@ -1,0 +1,17 @@
+{# Карточка вуза для главной и профиля. Разметка как в ленте (feed.html) #}
+<article class="card">
+  <h3 class="card__title">
+    <a href="{% url 'university_detail' university.slug %}">
+      {{ university.short_name|default:university.name }}
+    </a>
+  </h3>
+  {% if university.short_name %}<p>{{ university.name }}</p>{% endif %}
+  <p class="card__meta">{{ university.city }}</p>
+  <div class="card__footer">
+    <span>Программ: {{ university.programs_count }}</span>
+    <div class="card__actions">
+      {% include "components/like_button.html" with modifier="like--compact" %}
+      <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
+    </div>
+  </div>
+</article>

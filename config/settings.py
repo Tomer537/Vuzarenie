@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.scores",
     "apps.accounts",
+    "apps.quiz",
 ]
 
 MIDDLEWARE = [
@@ -111,6 +112,11 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 AUTH_USER_MODEL = "accounts.User"
+
+# Куда отправлять на вход и после входа/выхода
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "profile"
+LOGOUT_REDIRECT_URL = "home"
 
 
 # Internationalization

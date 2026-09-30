@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — Navigator{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Профиль</h1>
+      <p class="page-head__sub">{{ user.email }}</p>
+    </div>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Выйти</button>
+    </form>
+  </div>
+
+  <section class="section">
+    <h2>Избранные вузы</h2>
+    {% if universities %}
+      <div class="cards">
+        {% for university in universities %}
+          {% include "includes/university_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">
+        Вы пока ничего не лайкнули. <a href="{% url 'feed' %}">Смотреть вузы →</a>
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <h2>Результат теста</h2>
+    <p class="empty">
+      Тест ещё не пройден. <a href="{% url 'quiz' %}">Пройти тест →</a>
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Самое перспективное направление</h2>
+    <p class="empty">Появится после прохождения теста.</p>
+  </section>
+{% endblock %}
