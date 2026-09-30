@@ -1,0 +1,22 @@
+{% comment %}
+  Слой плавающих фигур (план, разделы 2, 7.2, 8.3–8.4). Декоративный: aria-hidden.
+  Нужны от view (функция выбора фигур, раздел 8.4):
+    figures — список словарей:
+      svg    — содержимое SVG (вставляется целиком, иначе не работает currentColor)
+      depth  — "near" | "mid" | "far"
+      x, y   — позиция слота в процентах, например "8%", "32%" (от ширины и высоты страницы)
+      dur    — необязательно: цикл плавания, например "17s" (иначе середина диапазона глубины)
+      delay  — необязательно: отрицательная задержка старта, например "-6s"
+    figures_quiet — True для «тихих» страниц (вуз, профиль, служебные)
+  Нет figures — слой не выводится.
+{% endcomment %}
+{% if figures %}
+  <div class="figures{% if figures_quiet %} figures--quiet{% endif %}" aria-hidden="true">
+    {% for f in figures %}
+      <div class="fig fig--{{ f.depth }}" data-depth="{{ f.depth }}"
+           style="--x: {{ f.x }}; --y: {{ f.y }};{% if f.dur %} --float-dur: {{ f.dur }};{% endif %}{% if f.delay %} --float-delay: {{ f.delay }};{% endif %}">
+        <div class="fig__inner">{{ f.svg }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

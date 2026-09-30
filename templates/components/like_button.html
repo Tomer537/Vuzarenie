@@ -1,7 +1,8 @@
 {% comment %}
   Кнопка лайка вуза.
   Нужны: university; liked_ids — id лайкнутых вузов (передаёт view).
-  modifier="like--compact" — только значок, для карточек.
+  Кнопка-иконка (план 10.4): подпись видна только программам чтения с экрана.
+  modifier — необязательный дополнительный класс.
   Работает обычной формой (POST + перезагрузка), без JS.
 {% endcomment %}
 {% if user.is_authenticated %}
@@ -9,11 +10,12 @@
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <button type="submit" class="like {{ modifier }}" data-slug="{{ university.slug }}"
-            aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}">
+            aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}"
+            title="{% if university.id in liked_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
       <svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/>
       </svg>
-      <span class="like__label">Нравится</span>
+      <span class="like__label">{% if university.id in liked_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}</span>
     </button>
   </form>
 {% else %}
@@ -22,6 +24,6 @@
     <svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/>
     </svg>
-    <span class="like__label">Нравится</span>
+    <span class="like__label">Добавить в избранное</span>
   </a>
 {% endif %}

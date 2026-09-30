@@ -1,0 +1,69 @@
+// Меню телефона (план 10.2): бургер открывает полноэкранную панель.
+// Закрытие: крестик, Esc, выбор пункта. Пока открыто — страница не прокручивается,
+// фокус ходит только по бургеру и панели и после закрытия возвращается на бургер.
+(() => {
+  const burger = document.querySelector('[data-nav-toggle]');
+  const panel = document.getElementById('nav-panel');
+  if (!burger || !panel) return;
+
+  const html = document.documentElement;
+  const phone = matchMedia('(max-width: 599.98px)');
+  let hideTimer;
+
+  const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
+
+  // Длительность перехода панели из CSS (0.4s; при «уменьшить движение» почти 0)
+  const panelDuration = () => parseFloat(getComputedStyle(panel).transitionDuration) * 1000 || 0;
+
+  function open() {
+    clearTimeout(hideTimer);
+    panel.hidden = false;
+    html.classList.add('nav-open');
+    burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-label', 'Закрыть меню');
+    // Два кадра: браузер успевает отрисовать панель прозрачной, и переход запускается
+    requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+    document.addEventListener('keydown', onKeydown);
+  }
+
+  function close({ returnFocus = true } = {}) {
+    panel.classList.remove('is-open');
+    html.classList.remove('nav-open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Открыть меню');
+    document.removeEventListener('keydown', onKeydown);
+    hideTimer = setTimeout(() => { panel.hidden = true; }, panelDuration());
+    if (returnFocus) burger.focus();
+  }
+
+  // Esc закрывает; Tab не выпускает фокус за пределы бургера и панели
+  function onKeydown(event) {
+    if (event.key === 'Escape') {
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const items = [burger, ...panel.querySelectorAll('a[href], button:not([disabled])')];
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  burger.addEventListener('click', () => (isOpen() ? close() : open()));
+
+  // Выбор пункта закрывает меню (переход по ссылке всё равно произойдёт)
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close({ returnFocus: false });
+  });
+
+  // Экран стал шире телефона — меню больше не нужно
+  phone.addEventListener('change', (event) => {
+    if (!event.matches && isOpen()) close({ returnFocus: false });
+  });
+})();

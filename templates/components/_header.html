@@ -1,0 +1,81 @@
+{% comment %}
+  Шапка-стекло (план 10.1) и меню телефона (10.2).
+  До 600 px пункты прячутся в бургер (только при работающем JS, см. nav.js);
+  без JS пункты остаются в шапке и переносятся на новую строку.
+{% endcomment %}
+{% with section=request.resolver_match.url_name %}
+<header class="site-header">
+  <div class="site-header__bar">
+    <a href="{% url 'home' %}" class="site-header__logo">
+      {# Знак-заглушка «ромб с кругом», до выбора логотипа (план, раздел 15) #}
+      <svg class="site-header__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/>
+        <circle cx="12" cy="12" r="3.5"/>
+      </svg>
+      <span>Navigator</span>
+    </a>
+
+    <nav class="site-header__nav" aria-label="Основное меню">
+      <a href="{% url 'feed' %}" class="site-header__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
+      <a href="{% url 'quiz' %}" class="site-header__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
+    </nav>
+
+    <div class="site-header__actions">
+      <button type="button" class="btn btn--icon theme-toggle site-header__wide" data-theme-toggle
+              aria-label="{% if theme == 'light' %}Включить тёмную тему{% else %}Включить светлую тему{% endif %}">
+        {% include "components/_icon_theme.html" %}
+      </button>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="btn btn--icon site-header__wide" aria-label="Профиль"
+           {% if section == 'profile' or section == 'profile_edit' %}aria-current="page"{% endif %}>
+          {# Tabler Icons (MIT): user #}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+          </svg>
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn site-header__wide">Войти</a>
+      {% endif %}
+
+      <button type="button" class="btn btn--icon burger" data-nav-toggle
+              aria-expanded="false" aria-controls="nav-panel" aria-label="Открыть меню">
+        {# Tabler Icons (MIT): menu-2 и x #}
+        <svg class="burger__open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg class="burger__close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-panel" id="nav-panel" hidden>
+  <nav class="nav-panel__nav" aria-label="Меню">
+    <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
+    <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'profile' %}" class="nav-panel__link"{% if section == 'profile' or section == 'profile_edit' %} aria-current="page"{% endif %}>Профиль</a>
+    {% endif %}
+  </nav>
+
+  <div class="nav-panel__footer">
+    <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle
+            aria-label="{% if theme == 'light' %}Включить тёмную тему{% else %}Включить светлую тему{% endif %}">
+      {% include "components/_icon_theme.html" %}
+    </button>
+    {% if user.is_authenticated %}
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn">Выйти</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn">Войти</a>
+      <a href="{% url 'register' %}" class="btn btn--text">Регистрация</a>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

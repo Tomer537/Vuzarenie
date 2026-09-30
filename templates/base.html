@@ -1,46 +1,39 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="{{ theme|default:'dark' }}"{% if interest_code %} data-interest="{{ interest_code }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Navigator{% endblock %}</title>
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" href="{% static 'fonts/golos-text-600.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layers.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% static 'js/nav.js' %}" defer></script>
+  <script src="{% static 'js/motion.js' %}" defer></script>
 </head>
 <body>
-  <header class="header">
-    <div class="container header__inner">
-      <a href="{% url 'home' %}" class="header__logo">Navigator</a>
-      <nav class="header__nav">
-        <a href="{% url 'feed' %}">Вузы</a>
-        <a href="{% url 'quiz' %}">Тест</a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'profile' %}">Профиль</a>
-          <form action="{% url 'logout' %}" method="post" class="header__logout">
-            {% csrf_token %}
-            <button type="submit" class="header__link-button">Выйти</button>
-          </form>
-        {% else %}
-          <a href="{% url 'login' %}">Войти</a>
-          <a href="{% url 'register' %}" class="btn">Регистрация</a>
-        {% endif %}
-      </nav>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-    </div>
-  </header>
+  <div class="page">
+    {% block figures %}{% include "components/_figures.html" %}{% endblock %}
+    {% include "components/_header.html" %}
 
-  <main class="container main">
-    {% block content %}{% endblock %}
-  </main>
+    <main id="main" class="container main">
+      {% block content %}{% endblock %}
+    </main>
 
-  <footer class="footer">
-    <div class="container footer__inner">
-      <a href="{% url 'privacy' %}">Политика обработки данных</a>
-      <span>Данные о вузах: источник и дата проверки указаны на каждой странице</span>
-    </div>
-  </footer>
+    <footer class="footer">
+      <div class="container footer__inner">
+        <a href="{% url 'privacy' %}">Политика обработки данных</a>
+        <span>Данные о вузах: источник и дата проверки указаны на каждой странице</span>
+      </div>
+    </footer>
+  </div>
 
   {% block scripts %}{% endblock %}
 </body>
