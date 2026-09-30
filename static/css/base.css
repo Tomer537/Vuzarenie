@@ -106,27 +106,7 @@ a:hover { color: var(--accent-hover); }
   padding-inline: var(--gutter);
 }
 
-/* 7. Шапка (временная; стеклянная — на шаге 3) */
-.header { border-bottom: var(--border) solid var(--line); }
-.header__inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: var(--header-h);
-}
-.header__logo { font-weight: var(--fw-semibold); color: var(--text); }
-.header__nav { display: flex; align-items: center; gap: var(--sp-5); }
-
-/* Кнопка «Выйти» выглядит как обычная ссылка */
-.header__logout { display: contents; }
-.header__link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-.header__link-button:hover { color: var(--accent-hover); }
+/* 7. Шапка и меню телефона — в components.css */
 
 /* 8. Основная часть */
 .main {
