@@ -38,8 +38,18 @@ class LoginForm(AuthenticationForm):
         )
 
 
+def clean_display_name(value):
+    """Общая проверка имени для регистрации и профиля."""
+    value = " ".join(value.split())  # убираем лишние пробелы
+    if len(value) < 2:
+        raise forms.ValidationError("Имя должно быть не короче 2 символов.")
+    if "@" in value or "http" in value.lower():
+        raise forms.ValidationError("Не указывайте в имени почту или ссылки.")
+    return value
+
+
 class RegisterForm(UserCreationForm):
-    """Регистрация: email, пароль дважды и обязательное согласие."""
+    """Регистрация: email, имя, пароль дважды и обязательное согласие."""
 
     consent = forms.BooleanField(
         required=True,
@@ -48,14 +58,33 @@ class RegisterForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("email",)
+        fields = ("email", "name")
         widgets = {"email": forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["name"].required = True  # в модели необязательное, но при регистрации спрашиваем
         # Ссылку строим здесь, а не при импорте модуля: иначе reverse()
         # срабатывает до загрузки адресов и получается циклический импорт.
         self.fields["consent"].label = mark_safe(
             f'Согласен с <a href="{reverse("privacy")}" target="_blank">'
             "политикой обработки данных</a>"
         )
+
+    def clean_name(self):
+        return clean_display_name(self.cleaned_data["name"])
+
+
+class ProfileForm(forms.ModelForm):
+    """Изменение имени в профиле."""
+
+    class Meta:
+        model = User
+        fields = ("name",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["name"].required = True
+
+    def clean_name(self):
+        return clean_display_name(self.cleaned_data["name"])

@@ -1,5 +1,8 @@
 from django.shortcuts import redirect, render
 
+from . import figures
+from .models import InterestArea
+
 from . import services
 from .models import Question, QuizResult
 
@@ -34,3 +37,16 @@ def result(request):
         return redirect("quiz")  # теста ещё не было
 
     return render(request, "quiz/result.html", services.result_context(scores))
+
+
+def dev_figures(request):
+    """Проверочная страница фигур (только при DEBUG, см. config/urls.py).
+
+    В шаблон templates/dev/figures.html приходит areas: список областей,
+    у каждой code, name и figures — [{"name", "path", "svg"}, …].
+    """
+    areas = [
+        {"code": a.code, "name": a.name, "figures": figures.area_figures(a.code)}
+        for a in InterestArea.objects.order_by("pk")
+    ]
+    return render(request, "dev/figures.html", {"areas": areas})

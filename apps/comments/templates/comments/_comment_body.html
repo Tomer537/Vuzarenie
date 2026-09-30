@@ -1,0 +1,8 @@
+{# Шапка и текст одного комментария. Нужны: comment, user #}
+<p class="comment__meta">
+  {{ comment.author_name }} · {{ comment.created_at|date:"d.m.Y" }}{% if comment.edited_at %} · изменён{% endif %}
+  {% if comment.user_id == user.id %}
+    · <a href="{% url 'edit_comment' comment.pk %}">Изменить</a>
+  {% endif %}
+</p>
+<p class="comment__text">{{ comment.text|linebreaksbr }}</p>
