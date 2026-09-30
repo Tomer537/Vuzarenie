@@ -1,0 +1,75 @@
+/* Слои страницы: фон → фигуры → контент (план, разделы 2, 7, 8.3, 9.4–9.6).
+   Только токены из tokens.css. */
+
+/* ===== Обёртка страницы: от неё считаются позиции фигур (в % высоты документа) ===== */
+.page {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+.main,
+.footer { position: relative; z-index: var(--z-content); }
+
+/* ===== Слой фигур: никогда не ловит клики и фокус ===== */
+.figures {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-figures);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Внешняя обёртка двигается параллаксом (motion.js пишет transform),
+   внутренняя плавает CSS-анимацией — два transform не мешают друг другу */
+.fig {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--fig-size);
+  height: var(--fig-size);
+  color: var(--figure);
+  will-change: transform;
+  transition: color var(--dur-tint) var(--ease-float);
+}
+.fig__inner {
+  width: 100%;
+  height: 100%;
+  animation: fig-float var(--float-dur, var(--float-default)) var(--ease-float) var(--float-delay, 0s) infinite alternate;
+}
+.fig svg { display: block; width: 100%; height: 100%; }
+
+.fig--near { --fig-size: var(--fig-near); --float-default: var(--float-near); opacity: var(--fig-op-near); }
+.fig--mid  { --fig-size: var(--fig-mid);  --float-default: var(--float-mid);  opacity: var(--fig-op-mid); }
+.fig--far  { --fig-size: var(--fig-far);  --float-default: var(--float-far);  opacity: var(--fig-op-far); }
+
+@keyframes fig-float {
+  from { transform: translate(0, 0) rotate(var(--float-rot-from)); }
+  to   { transform: translate(var(--float-x), var(--float-y)) rotate(var(--float-rot-to)); }
+}
+
+/* «Тихие» страницы (вуз, профиль, служебные): без ближней глубины,
+   бледнее на ступень, плавание медленнее */
+.figures--quiet .fig--near { display: none; }
+.figures--quiet .fig--mid { opacity: var(--fig-op-far); }
+.figures--quiet .fig--far { opacity: calc(var(--fig-op-far) * var(--quiet-op)); }
+.figures--quiet .fig__inner {
+  animation-duration: calc(var(--float-dur, var(--float-default)) * var(--quiet-slow));
+}
+
+/* ===== Всплытие блоков при прокрутке (9.5) =====
+   Прячем только при работающем JS: без него (и для поисковика) всё видно сразу */
+.js .reveal {
+  transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease);
+}
+.js .reveal:not(.is-visible) { opacity: 0; transform: translateY(var(--sp-4)); }
+
+/* ===== Уменьшенное движение (9.6) ===== */
+@media (prefers-reduced-motion: reduce) {
+  .fig__inner { animation: none; }
+  .js .reveal:not(.is-visible) { opacity: 1; transform: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  /* смены цвета остаются, не дольше --dur-base */
+  body, .fig { transition-duration: var(--dur-base) !important; }
+}
