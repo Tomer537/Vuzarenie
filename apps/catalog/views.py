@@ -1,6 +1,8 @@
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
 
+from apps.quiz import services as quiz_services
+
 from .models import University
 
 
@@ -36,10 +38,15 @@ def university_detail(request, slug):
 
 def feed(request):
     universities = _with_counts(University.objects.all())
-    return render(request, "catalog/feed.html", {
-        "universities": universities,
-        "liked_ids": _liked_ids(request),
-    })
+    context = {"liked_ids": _liked_ids(request), "personalized": False}
+
+    scores = quiz_services.get_scores(request)  # последний результат теста или None
+    if scores:
+        universities, top = quiz_services.personalize_feed(universities, scores)
+        context.update(personalized=True, top=top)
+
+    context["universities"] = universities
+    return render(request, "catalog/feed.html", context)
 
 
 def home(request):
