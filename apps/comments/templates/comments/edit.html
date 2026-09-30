@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Изменить отзыв — Navigator{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <div class="page-head">
+      <div>
+        <h1>Изменить отзыв</h1>
+        <p class="page-head__sub">{{ comment.university.short_name|default:comment.university.name }} · {{ comment.created_at|date:"d.m.Y" }}</p>
+      </div>
+    </div>
+
+    <form method="post" class="form comment-form">
+      {% csrf_token %}
+      <label for="{{ form.text.id_for_label }}" class="field__label">{{ form.text.label }}</label>
+      {{ form.text }}
+      {% for error in form.text.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">Сохранить</button>
+        <a href="{{ back }}" class="btn">Отмена</a>
+      </div>
+    </form>
+
+    {# Удаление отдельной формой: POST, чтобы нельзя было удалить переходом по ссылке #}
+    <form method="post" action="{% url 'delete_comment' comment.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--danger">Удалить отзыв</button>
+    </form>
+  </div>
+{% endblock %}

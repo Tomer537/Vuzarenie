@@ -16,6 +16,9 @@ MAX_POINTS = max(points for points, _ in CHOICES)
 
 SESSION_KEY = "quiz_scores"
 
+# Порядок типов при равных баллах (как в админке и фикстуре)
+TYPE_ORDER = ["realistic", "investigative", "artistic", "social", "enterprising", "conventional"]
+
 
 def read_answers(data, questions):
     """Достаёт ответы из формы. Возвращает ({id вопроса: баллы}, сколько пропущено)."""
@@ -31,7 +34,7 @@ def read_answers(data, questions):
 
 
 def calculate_scores(questions, answers):
-    """Баллы по каждому типу в процентах от максимума: {"I": 88, "R": 63, ...}."""
+    """Баллы по каждому типу в процентах от максимума: {"investigative": 88, "realistic": 63, ...}."""
     got = defaultdict(int)
     possible = defaultdict(int)
     for question in questions:
@@ -157,3 +160,11 @@ def personalize_feed(universities, scores, per_card=3):
     for u in universities:
         u.matched_directions = matched.get(u.id, [])
     return universities, top
+
+
+def main_type_code(scores):
+    """Код главного типа ('investigative' и т. п.) или None. Без запросов к базе."""
+    if not scores:
+        return None
+    order = {code: i for i, code in enumerate(TYPE_ORDER)}
+    return min(scores, key=lambda code: (-scores[code], order.get(code, 99)))
