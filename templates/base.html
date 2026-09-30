@@ -15,7 +15,7 @@
       <a href="/" class="header__logo">Navigator</a>
       <nav class="header__nav">
         <a href="/feed/">Вузы</a>
-        <a href="/test/">Тест</a>
+        <a href="{% url 'quiz' %}">Тест</a>
         {% if user.is_authenticated %}
           <a href="{% url 'profile' %}">Профиль</a>
         {% else %}
