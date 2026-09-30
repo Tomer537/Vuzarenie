@@ -31,13 +31,60 @@
 
   <section class="section">
     <h2>Результат теста</h2>
-    <p class="empty">
-      Тест ещё не пройден. <a href="{% url 'quiz' %}">Пройти тест →</a>
-    </p>
+    {% if result %}
+      <p class="note">Пройден {{ result.created_at|date:"d.m.Y" }}</p>
+      <div class="cards">
+        {% for t in top %}
+          <article class="card">
+            <p class="card__meta">{{ forloop.counter }}-й по силе · {{ t.score }}%</p>
+            <h3 class="card__title">{{ t.name }}</h3>
+            <p>{{ t.description }}</p>
+          </article>
+        {% endfor %}
+      </div>
+      <p>
+        Подходящие области:
+        {% for area in areas|slice:":3" %}{{ area.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+      </p>
+      <p>
+        <a href="{% url 'quiz_result' %}" class="btn">Подробнее</a>
+        <a href="{% url 'quiz' %}" class="btn">Пройти заново</a>
+      </p>
+    {% else %}
+      <p class="empty">
+        Тест ещё не пройден. <a href="{% url 'quiz' %}">Пройти тест →</a>
+      </p>
+    {% endif %}
   </section>
 
   <section class="section">
     <h2>Самое перспективное направление</h2>
-    <p class="empty">Появится после прохождения теста.</p>
+    {% if promising %}
+      <div class="direction">
+        <div class="direction__head">
+          <h3>{{ promising.name }}</h3>
+          <span class="direction__code">{{ promising.code }}</span>
+        </div>
+        {% for program in promising_programs %}
+          <div class="program">
+            <span class="program__name">{{ program.name }}</span>
+            <span class="program__tags">
+              <a href="{% url 'university_detail' program.university.slug %}" class="tag">
+                {{ program.university.short_name|default:program.university.name }}
+              </a>
+            </span>
+          </div>
+        {% empty %}
+          <div class="program">
+            <span class="note">Среди лайкнутых вузов пока нет программ по этому направлению.
+              <a href="{% url 'feed' %}">Найти вузы →</a></span>
+          </div>
+        {% endfor %}
+      </div>
+    {% elif result %}
+      <p class="empty">В нашей базе пока нет программ по подходящим направлениям.</p>
+    {% else %}
+      <p class="empty">Появится после прохождения теста.</p>
+    {% endif %}
   </section>
 {% endblock %}

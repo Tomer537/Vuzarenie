@@ -33,10 +33,4 @@ def result(request):
     if not scores:
         return redirect("quiz")  # теста ещё не было
 
-    types = services.ranked_types(scores)
-    top = types[:2]
-    return render(request, "quiz/result.html", {
-        "types": types,
-        "top": top,
-        "areas": services.areas_for([t.code for t in top]),
-    })
+    return render(request, "quiz/result.html", services.result_context(scores))

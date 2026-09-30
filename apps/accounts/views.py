@@ -7,6 +7,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.catalog.models import University
+from apps.quiz import services as quiz_services
 
 from .forms import RegisterForm
 from .models import Favorite
@@ -49,10 +50,17 @@ def profile(request):
         .annotate(programs_count=Count("programs", distinct=True))
         .order_by("-favorites__created_at")
     )
-    return render(request, "accounts/profile.html", {
+    context = {
         "universities": universities,
         "liked_ids": {u.id for u in universities},
-    })
+        "result": request.user.quiz_results.first(),  # последний результат или None
+    }
+    if context["result"]:
+        context.update(quiz_services.result_context(context["result"].scores))
+        direction, programs = quiz_services.promising_direction(request.user, context["areas"])
+        context["promising"] = direction
+        context["promising_programs"] = programs
+    return render(request, "accounts/profile.html", context)
 
 
 @login_required
