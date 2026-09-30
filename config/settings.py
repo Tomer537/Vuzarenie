@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.scores",
     "apps.accounts",
+    "apps.quiz",
 ]
 
 MIDDLEWARE = [

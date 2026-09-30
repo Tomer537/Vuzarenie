@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Результат теста — Navigator{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Ваш результат</h1>
+      <p class="page-head__sub">Это подсказка, с чего начать поиск, а не приговор. Интересы меняются, и это нормально.</p>
+    </div>
+    <a href="{% url 'quiz' %}" class="btn">Пройти заново</a>
+  </div>
+
+  <section class="section">
+    <h2>Ваши ведущие типы интересов</h2>
+    <div class="cards">
+      {% for t in top %}
+        <article class="card">
+          <p class="card__meta">{{ forloop.counter }}-й по силе · {{ t.score }}%</p>
+          <h3 class="card__title">{{ t.name }}</h3>
+          <p>{{ t.description }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Все типы</h2>
+    <div class="scores">
+      {% for t in types %}
+        <div class="scores__row">
+          <span class="scores__name">{{ t.name }}</span>
+          <div class="scores__bar"><div class="scores__fill{% if forloop.counter <= 2 %} scores__fill--top{% endif %}" style="width: {{ t.score }}%"></div></div>
+          <span class="scores__value">{{ t.score }}%</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Подходящие области</h2>
+    {% for area in areas %}
+      <div class="direction">
+        <div class="direction__head">
+          <h3>{{ area.name }}</h3>
+          <span class="direction__code">
+            {% for t in area.interest_types.all %}{{ t.name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </span>
+        </div>
+        {% for d in area.directions %}
+          <div class="program">
+            <span class="program__name">{{ d.name }}</span>
+            <span class="program__tags">
+              <span class="tag">{{ d.code }}</span>
+              <span class="tag">программ: {{ d.programs_count }}</span>
+            </span>
+          </div>
+        {% empty %}
+          <div class="program"><span class="note">В нашей базе пока нет направлений из этой области.</span></div>
+        {% endfor %}
+      </div>
+    {% empty %}
+      <p class="empty">Подходящих областей не нашлось.</p>
+    {% endfor %}
+  </section>
+
+  <div class="result__actions">
+    <a href="{% url 'feed' %}" class="btn btn--primary">Смотреть подходящие вузы</a>
+    {% if not user.is_authenticated %}
+      <a href="{% url 'register' %}?next={% url 'quiz_result' %}" class="btn">Сохранить результат — зарегистрироваться</a>
+    {% endif %}
+  </div>
+{% endblock %}
