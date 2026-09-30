@@ -1,0 +1,202 @@
+/* Токены дизайна: все цвета, размеры, отступы, радиусы и тайминги сайта.
+   Источник значений — docs/Визуальный-план.md (v2), раздел 13.2.
+   В остальных CSS-файлах только var(--...), чисел и цветов напрямую не пишем.
+   Пометка [допущение] — токена нет в плане, добавлен для вёрстки без хардкода. */
+
+:root {
+  /* ---------- типографика (раздел 5) ---------- */
+  --font: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw-regular: 400;                            /* [допущение] */
+  --fw-semibold: 600;                           /* [допущение] */
+
+  --fs-display: clamp(40px, 6vw + 1rem, 72px);
+  --fs-h1: clamp(32px, 4vw + 0.5rem, 48px);
+  --fs-h2: clamp(24px, 2vw + 0.75rem, 32px);
+  --fs-h3: 24px;
+  --fs-h4: 20px;
+  --fs-lead: 18px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-tab: 15px;                               /* [допущение] вкладки, 10.6 */
+  --fs-caption: 12px;
+  --fs-score: 48px;
+
+  /* межстрочный и разрядка к шкале (таблица 5.2) [допущение: токены] */
+  --lh-display: 1.04;  --ls-display: -0.03em;
+  --lh-h1: 1.08;       --ls-h1: -0.025em;
+  --lh-h2: 1.15;       --ls-h2: -0.02em;
+  --lh-h3: 1.25;       --ls-h3: -0.01em;
+  --lh-h4: 1.3;
+  --lh-lead: 1.55;
+  --lh-body: 1.5;
+  --lh-small: 1.45;
+  --lh-caption: 1.4;   --ls-caption: 0.01em;
+  --lh-score: 1;       --ls-score: -0.03em;
+  --measure: 68ch;                              /* длина строки текста */
+
+  /* ---------- форма (раздел 6) ---------- */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-round: 50%;
+
+  --border: 1px;                                /* [допущение] все рамки */
+  --border-strong: 2px;                         /* [допущение] фокус, активная вкладка */
+  --focus-offset: 2px;                          /* [допущение] отступ обводки фокуса */
+
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+  --section-gap: clamp(64px, 8vw, 128px);
+
+  --container: 1280px;
+  --gutter: 16px;                               /* [допущение] поля контейнера, 6.4 */
+
+  /* размеры элементов управления (10.3, 10.5, 6.4) [допущение: токены] */
+  --control-h: 40px;
+  --control-h-lg: 48px;
+  --field-h: 44px;
+  --icon-btn: 44px;                             /* 40 от 600 px */
+  --icon-size: 20px;
+  --tap: 44px;                                  /* минимальная область нажатия */
+  --header-h: 56px;                             /* 64 от 600 px */
+  --header-offset: 8px;                         /* отступ «парящей» шапки */
+
+  --glass-blur: 13px;
+
+  /* ---------- движение (раздел 9) ---------- */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-float: ease-in-out;
+  --dur-press: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-step: 220ms;
+  --dur-slow: 400ms;
+  --dur-reveal: 500ms;
+  --dur-tint: 1400ms;
+
+  /* ---------- слои (раздел 2) ---------- */
+  --z-figures: 0;
+  --z-content: 1;
+  --z-header: 50;
+  --z-nav: 100;
+  --z-toast: 200;
+}
+
+/* Базовые значения выше — для телефона. Планшет и десктоп (6.4, 10.1, 10.3) */
+@media (min-width: 600px) {
+  :root { --gutter: 24px; --icon-btn: 40px; --header-h: 64px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 48px; }
+}
+
+/* ---------- тёмная тема (по умолчанию) ---------- */
+/* :root здесь — запасной вариант, если data-theme не пришёл с сервера */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E0E10;
+  --surface: #17171A;
+  --surface-raised: #1E1E22;
+  --line: #2E2E33;
+  --line-strong: #5A5A62;
+  --text: #ECECEE;
+  --text-2: #9A9AA3;
+  --text-3: #8A8A93;
+  --accent: #ECECEE;
+  --accent-hover: #FFFFFF;
+  --on-accent: #0E0E10;
+  --focus: #ECECEE;
+  --danger: #E58A8A;
+  --glass-bg: rgba(23, 23, 26, 0.54);
+  --glass-bg-hover: rgba(30, 30, 34, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-hover: rgba(255, 255, 255, 0.28);
+  --glass-fallback: rgba(23, 23, 26, 0.90);
+  --tag-border: rgba(255, 255, 255, 0.16);
+  --field-bg: rgba(255, 255, 255, 0.03);
+  --figure: var(--text);
+  --fig-op-near: 0.28;
+  --fig-op-mid: 0.22;
+  --fig-op-far: 0.16;
+
+  --type-realistic: #E8875F;
+  --type-investigative: #7BA7F0;
+  --type-artistic: #B892F0;
+  --type-social: #E88AB0;
+  --type-enterprising: #E9B64F;
+  --type-conventional: #6CC495;
+  --type-tag-bg: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- светлая тема ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F3;
+  --surface: #EBEBE8;
+  --surface-raised: #E2E2DE;
+  --line: #E2E2E0;
+  --line-strong: #A1A1AA;
+  --text: #111113;
+  --text-2: #5F5F66;
+  --text-3: #6B6B73;
+  --accent: #111113;
+  --accent-hover: #000000;
+  --on-accent: #FFFFFF;
+  --focus: #111113;
+  --danger: #C43C3C;
+  --glass-bg: rgba(226, 226, 222, 0.54);
+  --glass-bg-hover: rgba(220, 220, 216, 0.62);
+  --glass-border: rgba(0, 0, 0, 0.10);
+  --glass-border-hover: rgba(0, 0, 0, 0.22);
+  --glass-fallback: rgba(235, 235, 232, 0.92);
+  --tag-border: rgba(0, 0, 0, 0.16);
+  --field-bg: rgba(255, 255, 255, 0.6);
+  --figure: var(--text);
+  --fig-op-near: 0.20;
+  --fig-op-mid: 0.16;
+  --fig-op-far: 0.12;
+
+  --type-realistic: #C2562B;
+  --type-investigative: #2F6FD6;
+  --type-artistic: #8A4FD1;
+  --type-social: #C2457A;
+  --type-enterprising: #C98A12;
+  --type-conventional: #2E8B57;
+}
+
+/* ---------- окраска после теста: тёмная (4.4) ---------- */
+[data-theme="dark"][data-interest="realistic"]     { --bg: #13100F; --figure: var(--type-realistic); }
+[data-theme="dark"][data-interest="investigative"] { --bg: #0F1117; --figure: var(--type-investigative); }
+[data-theme="dark"][data-interest="artistic"]      { --bg: #110F16; --figure: var(--type-artistic); }
+[data-theme="dark"][data-interest="social"]        { --bg: #130E12; --figure: var(--type-social); }
+[data-theme="dark"][data-interest="enterprising"]  { --bg: #13110E; --figure: var(--type-enterprising); }
+[data-theme="dark"][data-interest="conventional"]  { --bg: #0E1211; --figure: var(--type-conventional); }
+
+/* ---------- окраска после теста: светлая ---------- */
+[data-theme="light"][data-interest="realistic"]     { --bg: #F6ECE6; --figure: var(--type-realistic); }
+[data-theme="light"][data-interest="investigative"] { --bg: #EBEFF8; --figure: var(--type-investigative); }
+[data-theme="light"][data-interest="artistic"]      { --bg: #F1ECF8; --figure: var(--type-artistic); }
+[data-theme="light"][data-interest="social"]        { --bg: #F7EBF0; --figure: var(--type-social); }
+[data-theme="light"][data-interest="enterprising"]  { --bg: #F7F0E2; --figure: var(--type-enterprising); }
+[data-theme="light"][data-interest="conventional"]  { --bg: #EAF3ED; --figure: var(--type-conventional); }
+
+/* ---------- метки типов в светлой теме: фон / текст (4.3) ---------- */
+/* В тёмной: фон --type-tag-bg, текст var(--type-<код>) — это в components.css */
+[data-theme="light"] .tag--realistic     { background: #F6E3D9; color: #8A3A1B; }
+[data-theme="light"] .tag--investigative { background: #E1EAF9; color: #1F4E9C; }
+[data-theme="light"] .tag--artistic      { background: #ECE2F9; color: #5B2E94; }
+[data-theme="light"] .tag--social        { background: #F8E1EA; color: #8A2B53; }
+[data-theme="light"] .tag--enterprising  { background: #F6EAD0; color: #7A520A; }
+[data-theme="light"] .tag--conventional  { background: #DDEFE3; color: #1D5C39; }
+
+/* ---------- ВРЕМЕННО: старые имена переменных ----------
+   Нужны, пока components.css и pages.css не переписаны под новые токены.
+   Удалить вместе с переписыванием (этап A, шаг 3). */
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  --text-muted: var(--text-2);
+  --line-hover: var(--line-strong);
+  --space: var(--sp-2);
+}
