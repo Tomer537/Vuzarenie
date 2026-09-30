@@ -32,6 +32,10 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     username = None  # убираем поле логина
     email = models.EmailField("Email", unique=True)
+    name = models.CharField(
+        "Имя на сайте", max_length=30, blank=True,
+        help_text="Показывается у комментариев. Email другим пользователям не виден.",
+    )
 
     USERNAME_FIELD = "email"  # вход по email
     REQUIRED_FIELDS = []      # createsuperuser спросит только email и пароль
@@ -44,6 +48,11 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+    @property
+    def display_name(self):
+        """Имя для показа на сайте. Если имя не задано, первые буквы почты: «da***»."""
+        return self.name or f"{self.email.split('@')[0][:2]}***"
 
 
 class Favorite(models.Model):

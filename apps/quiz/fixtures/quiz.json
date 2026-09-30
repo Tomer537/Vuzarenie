@@ -3,8 +3,8 @@
     "model": "quiz.interesttype",
     "pk": 1,
     "fields": {
-      "code": "R",
-      "name": "Практический",
+      "code": "realistic",
+      "name": "Практик",
       "description": "Вам нравится работать руками и с техникой, видеть осязаемый результат: собрать, починить, построить.",
       "order": 1
     }
@@ -13,8 +13,8 @@
     "model": "quiz.interesttype",
     "pk": 2,
     "fields": {
-      "code": "I",
-      "name": "Исследовательский",
+      "code": "investigative",
+      "name": "Исследователь",
       "description": "Вам интересно разбираться, как всё устроено: анализировать, решать сложные задачи, искать закономерности.",
       "order": 2
     }
@@ -23,8 +23,8 @@
     "model": "quiz.interesttype",
     "pk": 3,
     "fields": {
-      "code": "A",
-      "name": "Творческий",
+      "code": "artistic",
+      "name": "Творец",
       "description": "Вам важно самовыражение: придумывать, создавать новое, работать с образами, текстом, звуком.",
       "order": 3
     }
@@ -33,7 +33,7 @@
     "model": "quiz.interesttype",
     "pk": 4,
     "fields": {
-      "code": "S",
+      "code": "social",
       "name": "Социальный",
       "description": "Вам нравится работать с людьми: объяснять, помогать, поддерживать, учить.",
       "order": 4
@@ -43,8 +43,8 @@
     "model": "quiz.interesttype",
     "pk": 5,
     "fields": {
-      "code": "E",
-      "name": "Предпринимательский",
+      "code": "enterprising",
+      "name": "Предприниматель",
       "description": "Вам нравится вести за собой: организовывать, убеждать, принимать решения и отвечать за результат.",
       "order": 5
     }
@@ -53,8 +53,8 @@
     "model": "quiz.interesttype",
     "pk": 6,
     "fields": {
-      "code": "C",
-      "name": "Конвенциональный",
+      "code": "conventional",
+      "name": "Организатор",
       "description": "Вам комфортно с порядком и точностью: данные, документы, чёткие правила и внимание к деталям.",
       "order": 6
     }
@@ -303,7 +303,8 @@
     "model": "quiz.interestarea",
     "pk": 1,
     "fields": {
-      "name": "IT и программирование",
+      "name": "Программирование и IT",
+      "code": "it",
       "group_codes": "02, 09, 10",
       "interest_types": [
         2,
@@ -315,10 +316,12 @@
     "model": "quiz.interestarea",
     "pk": 2,
     "fields": {
-      "name": "Математика и естественные науки",
-      "group_codes": "01, 03, 04, 05, 06",
+      "name": "Математика и анализ данных",
+      "code": "math",
+      "group_codes": "01",
       "interest_types": [
-        2
+        2,
+        6
       ]
     }
   },
@@ -326,11 +329,12 @@
     "model": "quiz.interestarea",
     "pk": 3,
     "fields": {
-      "name": "Инженерия и техника",
-      "group_codes": "11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29",
+      "name": "Физика и энергетика",
+      "code": "physics",
+      "group_codes": "03, 11, 12, 13, 14",
       "interest_types": [
-        1,
-        2
+        2,
+        1
       ]
     }
   },
@@ -338,11 +342,12 @@
     "model": "quiz.interestarea",
     "pk": 4,
     "fields": {
-      "name": "Архитектура и строительство",
-      "group_codes": "07, 08",
+      "name": "Химия и материалы",
+      "code": "chemistry",
+      "group_codes": "04, 18, 19",
       "interest_types": [
-        1,
-        3
+        2,
+        1
       ]
     }
   },
@@ -350,7 +355,21 @@
     "model": "quiz.interestarea",
     "pk": 5,
     "fields": {
-      "name": "Медицина и здоровье",
+      "name": "Биология и экология",
+      "code": "biology",
+      "group_codes": "05, 06, 35, 36",
+      "interest_types": [
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "model": "quiz.interestarea",
+    "pk": 6,
+    "fields": {
+      "name": "Медицина и здравоохранение",
+      "code": "medicine",
       "group_codes": "30, 31, 32, 33, 34",
       "interest_types": [
         4,
@@ -360,21 +379,37 @@
   },
   {
     "model": "quiz.interestarea",
-    "pk": 6,
+    "pk": 7,
     "fields": {
-      "name": "Сельское хозяйство и экология",
-      "group_codes": "35, 36",
+      "name": "Машиностроение и робототехника",
+      "code": "engineering",
+      "group_codes": "15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29",
       "interest_types": [
-        1
+        1,
+        2
       ]
     }
   },
   {
     "model": "quiz.interestarea",
-    "pk": 7,
+    "pk": 8,
     "fields": {
-      "name": "Экономика и управление",
-      "group_codes": "38",
+      "name": "Архитектура и строительство",
+      "code": "architecture",
+      "group_codes": "07, 08",
+      "interest_types": [
+        1,
+        3
+      ]
+    }
+  },
+  {
+    "model": "quiz.interestarea",
+    "pk": 9,
+    "fields": {
+      "name": "Экономика и финансы",
+      "code": "economics",
+      "group_codes": "38.03.01, 38.03.05, 38.03.06, 38.05.01, 38.05.02",
       "interest_types": [
         5,
         6
@@ -383,9 +418,23 @@
   },
   {
     "model": "quiz.interestarea",
-    "pk": 8,
+    "pk": 10,
+    "fields": {
+      "name": "Менеджмент и предпринимательство",
+      "code": "management",
+      "group_codes": "38.03.02, 38.03.03, 38.03.04, 43",
+      "interest_types": [
+        5,
+        4
+      ]
+    }
+  },
+  {
+    "model": "quiz.interestarea",
+    "pk": 11,
     "fields": {
       "name": "Юриспруденция",
+      "code": "law",
       "group_codes": "40",
       "interest_types": [
         5,
@@ -395,9 +444,49 @@
   },
   {
     "model": "quiz.interestarea",
-    "pk": 9,
+    "pk": 12,
     "fields": {
-      "name": "Образование и психология",
+      "name": "Журналистика и медиа",
+      "code": "media",
+      "group_codes": "42",
+      "interest_types": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "model": "quiz.interestarea",
+    "pk": 13,
+    "fields": {
+      "name": "Лингвистика и филология",
+      "code": "philology",
+      "group_codes": "45",
+      "interest_types": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "model": "quiz.interestarea",
+    "pk": 14,
+    "fields": {
+      "name": "История и политология",
+      "code": "history",
+      "group_codes": "39, 41, 46, 47",
+      "interest_types": [
+        4,
+        2
+      ]
+    }
+  },
+  {
+    "model": "quiz.interestarea",
+    "pk": 15,
+    "fields": {
+      "name": "Психология и педагогика",
+      "code": "psychology",
       "group_codes": "37, 44, 49",
       "interest_types": [
         4
@@ -406,22 +495,10 @@
   },
   {
     "model": "quiz.interestarea",
-    "pk": 10,
+    "pk": 16,
     "fields": {
-      "name": "Общество, медиа и языки",
-      "group_codes": "39, 41, 42, 43, 45, 46, 47, 48",
-      "interest_types": [
-        4,
-        3,
-        5
-      ]
-    }
-  },
-  {
-    "model": "quiz.interestarea",
-    "pk": 11,
-    "fields": {
-      "name": "Искусство и дизайн",
+      "name": "Дизайн и искусство",
+      "code": "design",
       "group_codes": "50, 51, 52, 53, 54, 55",
       "interest_types": [
         3

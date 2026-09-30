@@ -21,6 +21,15 @@
       </div>
 
       <div class="field">
+        <label for="id_name" class="field__label">Имя на сайте</label>
+        <input type="text" name="name" id="id_name" class="input" maxlength="30"
+               autocomplete="nickname" required value="{{ form.name.value|default:'' }}"
+               aria-describedby="name-hint">
+        <p id="name-hint" class="field__hint">Видно у ваших отзывов. Можно никнейм, email другим не показываем.</p>
+        {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
         <label for="id_password1" class="field__label">Пароль</label>
         <input type="password" name="password1" id="id_password1" class="input"
                autocomplete="new-password" required aria-describedby="password-hint">

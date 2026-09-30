@@ -1,6 +1,6 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 from apps.catalog.models import University
 from apps.quiz import services as quiz_services
 
-from .forms import RegisterForm
+from .forms import ProfileForm, RegisterForm
 from .models import Favorite
 
 
@@ -47,7 +47,10 @@ def profile(request):
     universities = (
         University.objects
         .filter(favorites__user=request.user)
-        .annotate(programs_count=Count("programs", distinct=True))
+        .annotate(
+            programs_count=Count("programs", distinct=True),
+            comments_count=Count("comments", filter=Q(comments__status="published"), distinct=True),
+        )
         .order_by("-favorites__created_at")
     )
     context = {
@@ -72,6 +75,15 @@ def toggle_favorite(request, slug):
     if not created:
         favorite.delete()
     return redirect(_safe_next(request, reverse("university_detail", args=[university.slug])))
+
+
+@login_required
+def profile_edit(request):
+    form = ProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("profile")
+    return render(request, "accounts/profile_edit.html", {"form": form})
 
 
 def privacy(request):

@@ -157,3 +157,31 @@
 .feed__hint { font-size: 14px; color: var(--text-muted); }
 .feed__hint a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .card__tags { display: flex; flex-wrap: wrap; gap: var(--space); }
+
+/* ===== Комментарии ===== */
+.comment-form { max-width: 720px; }
+.comment-form textarea {
+  width: 100%;
+  padding: var(--space) calc(var(--space) * 2);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.comment-form textarea:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.comment-form .btn { align-self: flex-start; }
+.comment { max-width: 720px; padding: calc(var(--space) * 2) 0; border-bottom: 1px solid var(--line); }
+.comment__meta { font-size: 14px; color: var(--text-muted); }
+.comment__text { margin-top: var(--space); }
+.comment__meta a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.comment__meta a:hover { color: var(--accent); }
+.form__actions { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 2); }
+.btn--danger { border-color: var(--line); color: var(--text-muted); }
+.btn--danger:hover { border-color: var(--accent); color: var(--accent); }
+.page-head__sub a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.comment--reply { margin-left: calc(var(--space) * 4); padding: calc(var(--space) * 1.5) 0 calc(var(--space) * 1.5) calc(var(--space) * 2); border-bottom: 0; border-left: 1px solid var(--line); }
+.comment__reply { margin-top: var(--space); }
+.comment__reply summary { cursor: pointer; font-size: 14px; color: var(--text-muted); }
+.comment__reply summary:hover { color: var(--accent); }
+.comment__reply .comment-form { margin-top: var(--space); }
