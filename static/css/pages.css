@@ -152,3 +152,8 @@
 }
 
 .result__actions { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 2); margin-top: calc(var(--space) * 6); }
+
+/* ===== Лента по результату теста ===== */
+.feed__hint { font-size: 14px; color: var(--text-muted); }
+.feed__hint a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.card__tags { display: flex; flex-wrap: wrap; gap: var(--space); }

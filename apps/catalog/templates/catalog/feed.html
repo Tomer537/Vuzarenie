@@ -8,6 +8,13 @@
     <p class="page-head__sub">В каталоге: {{ universities|length }}</p>
   </div>
 
+  {% if personalized %}
+    <p class="feed__hint">
+      Подобрано по результату теста: {% for t in top %}{{ t.name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}
+      · <a href="{% url 'quiz' %}">Пройти заново</a>
+    </p>
+  {% endif %}
+
   {% if universities %}
     <div class="cards">
       {% for university in universities %}
@@ -21,6 +28,13 @@
             <p>{{ university.name }}</p>
           {% endif %}
           <p class="card__meta">{{ university.city }}</p>
+          {% if university.matched_directions %}
+            <div class="card__tags">
+              {% for d in university.matched_directions %}
+                <span class="tag tag--accent" title="{{ d.code }}">{{ d.name }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
           <div class="card__footer">
             <span>Программ: {{ university.programs_count }}</span>
             <div class="card__actions">
