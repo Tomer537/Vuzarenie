@@ -7,6 +7,7 @@
   --text-muted: #9A9AA3;  /* подписи */
   --text: #ECECEE;        /* основной текст */
   --accent: #FFFFFF;      /* заголовки, активное */
+  color-scheme: dark;
 
   --space: 8px;           /* шаг сетки: все отступы кратны 8 */
   --container: 1200px;
@@ -53,7 +54,21 @@ h2 { font-size: 24px; color: var(--accent); }
   height: calc(var(--space) * 8);
 }
 .header__logo { font-weight: 600; color: var(--accent); }
-.header__nav { display: flex; gap: calc(var(--space) * 3); }
+.header__nav { display: flex; align-items: center; gap: calc(var(--space) * 3); }
+
+/* Кнопка «Выйти» выглядит как обычная ссылка */
+.header__logout { display: contents; }
+.header__link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.header__link-button:hover { color: var(--accent); }
+.header__link-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 
 /* 6. Основная часть */
 .main {
