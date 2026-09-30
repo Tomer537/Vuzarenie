@@ -16,7 +16,6 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import TemplateView
 from apps.catalog import views
 
 
@@ -24,4 +23,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", views.home, name="home"),
     path("", include("apps.catalog.urls")),
+    path("", include("apps.accounts.urls")),
 ]

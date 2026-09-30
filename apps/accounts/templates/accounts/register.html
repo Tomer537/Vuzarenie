@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Navigator{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <div class="page-head">
+      <div>
+        <h1>Регистрация</h1>
+        <p class="page-head__sub">Нужны только email и пароль.</p>
+      </div>
+    </div>
+
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% include "accounts/_form_fields.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn--primary">Зарегистрироваться</button>
+    </form>
+
+    <p class="note">
+      Уже есть аккаунт?
+      <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a>
+    </p>
+  </div>
+{% endblock %}

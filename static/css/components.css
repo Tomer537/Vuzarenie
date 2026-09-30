@@ -75,3 +75,67 @@
 
 .card__footer { gap: calc(var(--space) * 2); }
 .card__footer a { white-space: nowrap; }
+/* Форма: поля друг под другом */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 3);
+}
+.form .btn { align-self: flex-start; }
+
+.field { display: flex; flex-direction: column; gap: var(--space); }
+.field label { font-size: 14px; color: var(--text-muted); }
+
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="text"] {
+  width: 100%;
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 150ms;
+}
+.field input:hover { border-color: var(--line-hover); }
+.field input:focus { outline: none; border-color: var(--accent); }
+
+/* Подсказка под полем (например, требования к паролю) */
+.field__help { font-size: 12px; color: var(--text-muted); }
+.field__help ul { padding-left: calc(var(--space) * 2); }
+
+/* Галочка согласия */
+.checkbox { display: flex; gap: var(--space); align-items: flex-start; cursor: pointer; }
+.checkbox input { margin-top: 4px; accent-color: var(--accent); }
+.field--checkbox label { color: var(--text); font-size: 14px; }
+.checkbox a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Ошибки: список от Django */
+.errorlist {
+  list-style: none;
+  font-size: 14px;
+  color: var(--accent);
+  border-left: 2px solid var(--accent);
+  padding-left: var(--space);
+}
+.form__errors .errorlist { padding: var(--space) calc(var(--space) * 2); border: 1px solid var(--accent); }
+
+/* Лайк: контурное сердце, при активном — залитое */
+.like-form { display: inline-flex; }
+.like {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px var(--space);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+.like:hover { border-color: var(--line-hover); color: var(--accent); }
+.like.is-active { border-color: var(--accent); color: var(--accent); }
+.like.is-active .like__icon path { fill: currentColor; }
+.like span { font-variant-numeric: tabular-nums; }
