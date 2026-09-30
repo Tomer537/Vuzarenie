@@ -102,6 +102,113 @@
 [data-theme="light"] .theme-toggle__sun { display: none; }
 [data-theme="light"] .theme-toggle__moon { display: block; }
 
+/* ===== Шапка-стекло (10.1) =====
+   Закреплена сверху и «парит»: отступ 8 px от краёв экрана, а на широком экране
+   край стекла стоит так, что логотип совпадает с краем контента. */
+.site-header {
+  position: sticky;
+  top: var(--header-offset);
+  z-index: var(--z-header);
+  margin-top: var(--header-offset);
+  padding-inline: max(var(--header-offset), calc(var(--gutter) - var(--sp-4)));
+}
+.site-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-6);
+  max-width: calc(var(--container) - 2 * var(--gutter) + 2 * var(--sp-4));
+  min-height: var(--header-h);
+  margin-inline: auto;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: var(--border) solid var(--glass-border);
+  border-radius: var(--r-lg);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header__bar { background: var(--glass-fallback); }
+}
+
+.site-header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: var(--fw-semibold);
+}
+.site-header__logo:hover { color: var(--text); }
+.site-header__mark { width: var(--icon-size); height: var(--icon-size); }
+
+.site-header__nav { display: flex; align-items: center; gap: var(--sp-5); }
+.site-header__link { color: var(--text-2); font-size: var(--fs-tab); }
+.site-header__link:hover,
+.site-header__link[aria-current] { color: var(--text); }
+
+.site-header__actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+.btn--icon[aria-current] { border-color: var(--text); }
+
+/* Бургер: только на телефоне и только с JS */
+.burger { display: none; }
+.burger__close,
+.burger[aria-expanded="true"] .burger__open { display: none; }
+.burger[aria-expanded="true"] .burger__close { display: block; }
+
+@media (max-width: 599.98px) {
+  .js .site-header__bar { flex-wrap: nowrap; }
+  .js .site-header__nav,
+  .js .site-header__wide { display: none; }
+  .js .burger { display: inline-flex; }
+}
+
+/* ===== Меню телефона (10.2): полноэкранное стекло ===== */
+.nav-panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-7);
+  overflow-y: auto;
+  padding:
+    calc(var(--header-offset) * 2 + var(--header-h) + var(--sp-6))
+    var(--gutter)
+    var(--sp-6);
+  /* Плотное стекло: крупные пункты лежат прямо над страницей и должны читаться [допущение] */
+  background: var(--glass-fallback);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+.nav-panel.is-open { opacity: 1; }
+
+/* Пока меню открыто: шапка поверх панели (там крестик), страница не прокручивается */
+.nav-open { overflow: hidden; }
+.nav-open .site-header { z-index: calc(var(--z-nav) + 1); }
+
+.nav-panel__nav { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
+.nav-panel__link {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  font-weight: var(--fw-semibold);
+  color: var(--text-2);
+  opacity: 0;
+  transform: translateY(var(--sp-4));
+  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), color var(--dur-fast) var(--ease);
+}
+.nav-panel__link[aria-current],
+.nav-panel__link:hover { color: var(--text); }
+.nav-panel.is-open .nav-panel__link { opacity: 1; transform: none; }
+/* Пункты всплывают по очереди */
+.nav-panel__link:nth-child(2) { transition-delay: var(--stagger); }
+.nav-panel__link:nth-child(3) { transition-delay: calc(var(--stagger) * 2); }
+.nav-panel__link:nth-child(4) { transition-delay: calc(var(--stagger) * 3); }
+
+.nav-panel__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+
 /* ===== Ссылки в тексте: подчёркнуты (5.2) ===== */
 .prose a,
 .note a,
@@ -413,5 +520,8 @@ a.tag:hover { border-color: var(--line-strong); color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   .btn:active,
   .like:active,
-  .card:has(.card__title a):hover { transform: none; }
+  .card:has(.card__title a):hover,
+  .nav-panel__link { transform: none; }
+  .nav-panel,
+  .nav-panel__link { transition-duration: 0.01ms; transition-delay: 0s; }
 }

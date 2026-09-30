@@ -12,41 +12,12 @@
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}">
   <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% static 'js/nav.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-  <header class="header">
-    <div class="container header__inner">
-      <a href="{% url 'home' %}" class="header__logo">Navigator</a>
-      <nav class="header__nav">
-        <a href="{% url 'feed' %}">Вузы</a>
-        <a href="{% url 'quiz' %}">Тест</a>
-        <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle
-                aria-label="{% if theme == 'light' %}Включить тёмную тему{% else %}Включить светлую тему{% endif %}">
-          {# Значки Tabler Icons (MIT): солнце видно в тёмной теме, луна — в светлой #}
-          <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M3 12h1m8-9v1m8 8h1m-9 8v1M5.6 5.6l.7.7m12.1-.7-.7.7m0 11.4.7.7m-12.1-.7-.7.7"/>
-          </svg>
-          <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3h.393a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 2.992z"/>
-          </svg>
-        </button>
-        {% if user.is_authenticated %}
-          <a href="{% url 'profile' %}">Профиль</a>
-          <form action="{% url 'logout' %}" method="post" class="header__logout">
-            {% csrf_token %}
-            <button type="submit" class="header__link-button">Выйти</button>
-          </form>
-        {% else %}
-          <a href="{% url 'login' %}">Войти</a>
-          <a href="{% url 'register' %}" class="btn">Регистрация</a>
-        {% endif %}
-      </nav>
-
-    </div>
-  </header>
+  {% include "components/_header.html" %}
 
   <main id="main" class="container main">
     {% block content %}{% endblock %}
