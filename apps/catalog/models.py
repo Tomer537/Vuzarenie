@@ -16,3 +16,58 @@ class University(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Direction(models.Model):
+    code = models.CharField("Код", max_length=8, unique=True)
+    name = models.CharField("Название", max_length=255)
+
+    @property
+    def level(self):
+        levels = {"03": "Бакалавриат", "05": "Специалитет", "04": "Магистратура"}
+        return levels.get(self.code[3:5], "")
+
+    class Meta:
+        verbose_name = "направление"
+        verbose_name_plural = "направления"
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} {self.name}"
+
+
+class Program(models.Model):
+    class StudyForm(models.TextChoices):
+        FULL_TIME = "full", "Очная"
+        MIXED = "mixed", "Очно-заочная"
+        PART_TIME = "part", "Заочная"
+
+    university = models.ForeignKey(
+        University,
+        on_delete=models.CASCADE,
+        related_name="programs",
+        verbose_name="Вуз",
+    )
+    direction = models.ForeignKey(
+        Direction,
+        on_delete=models.PROTECT,
+        related_name="programs",
+        verbose_name="Направление",
+    )
+    name = models.CharField("Название программы", max_length=255)
+    study_form = models.CharField(
+        "Форма обучения", max_length=10,
+        choices=StudyForm.choices, default=StudyForm.FULL_TIME,
+    )
+    duration_years = models.PositiveSmallIntegerField("Срок, лет", null=True, blank=True)
+    tuition_fee = models.PositiveIntegerField("Стоимость в год, ₽", null=True, blank=True)
+    url = models.URLField("Страница программы (источник)", blank=True)
+    checked_at = models.DateField("Дата проверки", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "программа"
+        verbose_name_plural = "программы"
+        ordering = ["university", "direction__code", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.university.short_name or self.university.name})"

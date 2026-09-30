@@ -1,0 +1,88 @@
+/* Стили отдельных страниц. Временные: потом переделаем */
+
+/* Заголовок страницы: название слева, действие справа */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: calc(var(--space) * 2);
+  padding-bottom: calc(var(--space) * 3);
+  border-bottom: 1px solid var(--line);
+}
+.page-head__sub { color: var(--text-muted); margin-top: var(--space); }
+
+/* Меню разделов страницы вуза */
+.tabs {
+  display: flex;
+  gap: calc(var(--space) * 3);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.tabs a {
+  padding: var(--space) 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.tabs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Раздел страницы */
+.section { scroll-margin-top: calc(var(--space) * 2); }
+.section > * + * { margin-top: calc(var(--space) * 2); }
+.main > .section { margin-top: calc(var(--space) * 6); }
+
+.prose { max-width: 70ch; }
+
+/* Направление и его программы */
+.direction { background: var(--surface); border: 1px solid var(--line); }
+.direction__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space);
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+  border-bottom: 1px solid var(--line);
+}
+.direction__head h3 { font-size: 18px; color: var(--accent); }
+.direction__code {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.program {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space);
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+}
+.program + .program { border-top: 1px solid var(--line); }
+.program__tags { display: flex; flex-wrap: wrap; gap: var(--space); }
+
+/* Таблица баллов: на телефоне прокручивается внутри рамки */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th,
+.table td {
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 2);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.table th { background: var(--surface); color: var(--text-muted); font-weight: 400; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .num { font-variant-numeric: tabular-nums; }
+.table a { text-decoration: underline; text-underline-offset: 3px; }
+.table__empty { color: var(--text-muted); }
+
+/* Подписи и пустые состояния */
+.note { font-size: 14px; color: var(--text-muted); }
+.empty {
+  padding: calc(var(--space) * 3);
+  border: 1px dashed var(--line);
+  color: var(--text-muted);
+}
