@@ -23,8 +23,12 @@
           <p class="card__meta">{{ university.city }}</p>
           <div class="card__footer">
             <span>Программ: {{ university.programs_count }}</span>
-            <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
+            <div class="card__actions">
+              {% include "components/like_button.html" with modifier="like--compact" %}
+              <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
+            </div>
           </div>
+
         </article>
       {% endfor %}
     </div>

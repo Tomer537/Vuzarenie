@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Navigator{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <h1>Регистрация</h1>
+
+    <form method="post" class="form">
+      {% csrf_token %}
+
+      {% for error in form.non_field_errors %}
+        <p class="form__error">{{ error }}</p>
+      {% endfor %}
+
+      <div class="field">
+        <label for="id_email" class="field__label">Email</label>
+        <input type="email" name="email" id="id_email" class="input"
+               autocomplete="email" required value="{{ form.email.value|default:'' }}">
+        {% for error in form.email.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="id_password1" class="field__label">Пароль</label>
+        <input type="password" name="password1" id="id_password1" class="input"
+               autocomplete="new-password" required aria-describedby="password-hint">
+        <p id="password-hint" class="field__hint">Не короче 8 символов, не только цифры.</p>
+        {% for error in form.password1.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="id_password2" class="field__label">Повторите пароль</label>
+        <input type="password" name="password2" id="id_password2" class="input"
+               autocomplete="new-password" required>
+        {% for error in form.password2.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label class="checkbox">
+          <input type="checkbox" name="consent" required>
+          <span>Согласен с <a href="/privacy/" target="_blank" rel="noopener">политикой обработки данных</a></span>
+        </label>
+        {% for error in form.consent.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn--primary">Зарегистрироваться</button>
+    </form>
+
+    <p class="note">Уже есть аккаунт? <a href="/login/">Войти</a></p>
+  </div>
+{% endblock %}

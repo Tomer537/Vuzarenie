@@ -1,0 +1,22 @@
+{% comment %}
+  Кнопка лайка вуза.
+  Нужны: university; liked_ids — id лайкнутых вузов (передаёт view).
+  modifier="like--compact" — только значок, для карточек.
+{% endcomment %}
+{% if user.is_authenticated %}
+  <button type="button" class="like {{ modifier }}" data-slug="{{ university.slug }}"
+          aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}">
+    <svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/>
+    </svg>
+    <span class="like__label">Нравится</span>
+  </button>
+{% else %}
+  <a href="/login/?next={{ request.get_full_path|urlencode }}" class="like {{ modifier }}"
+     title="Войдите, чтобы отметить вуз">
+    <svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/>
+    </svg>
+    <span class="like__label">Нравится</span>
+  </a>
+{% endif %}
