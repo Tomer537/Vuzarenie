@@ -31,6 +31,6 @@
       <button type="submit" class="btn btn--primary">Войти</button>
     </form>
 
-    <p class="note">Нет аккаунта? <a href="/register/">Зарегистрироваться</a></p>
+    <p class="note">Нет аккаунта? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>
   </div>
 {% endblock %}

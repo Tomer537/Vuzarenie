@@ -1,3 +1,70 @@
-from django.shortcuts import render
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.db.models import Count
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-# Create your views here.
+from apps.catalog.models import University
+
+from .forms import RegisterForm
+from .models import Favorite
+
+
+def _safe_next(request, default):
+    """Куда вернуть пользователя: адрес из ?next=, если он ведёт на наш сайт."""
+    next_url = request.POST.get("next") or request.GET.get("next")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return default
+
+
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("profile")
+
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)  # сразу входим, чтобы не вводить пароль ещё раз
+            return redirect(_safe_next(request, "profile"))
+    else:
+        form = RegisterForm()
+
+    return render(request, "accounts/register.html", {
+        "form": form,
+        "next": request.GET.get("next", ""),
+    })
+
+
+@login_required
+def profile(request):
+    universities = (
+        University.objects
+        .filter(favorites__user=request.user)
+        .annotate(programs_count=Count("programs", distinct=True))
+        .order_by("-favorites__created_at")
+    )
+    return render(request, "accounts/profile.html", {
+        "universities": universities,
+        "liked_ids": {u.id for u in universities},
+    })
+
+
+@login_required
+@require_POST
+def toggle_favorite(request, slug):
+    """Поставить лайк, если его нет, или убрать, если есть."""
+    university = get_object_or_404(University, slug=slug)
+    favorite, created = Favorite.objects.get_or_create(user=request.user, university=university)
+    if not created:
+        favorite.delete()
+    return redirect(_safe_next(request, reverse("university_detail", args=[university.slug])))
+
+
+def privacy(request):
+    return render(request, "accounts/privacy.html")

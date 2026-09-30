@@ -148,3 +148,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Форма вокруг кнопки лайка не должна ломать строку */
+.like-form { display: inline-flex; margin: 0; }

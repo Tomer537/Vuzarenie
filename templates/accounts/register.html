@@ -38,14 +38,15 @@
       <div class="field">
         <label class="checkbox">
           <input type="checkbox" name="consent" required>
-          <span>Согласен с <a href="/privacy/" target="_blank" rel="noopener">политикой обработки данных</a></span>
+          <span>Согласен с <a href="{% url 'privacy' %}" target="_blank" rel="noopener">политикой обработки данных</a></span>
         </label>
         {% for error in form.consent.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
       </div>
 
+      <input type="hidden" name="next" value="{{ next }}">
       <button type="submit" class="btn btn--primary">Зарегистрироваться</button>
     </form>
 
-    <p class="note">Уже есть аккаунт? <a href="/login/">Войти</a></p>
+    <p class="note">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
   </div>
 {% endblock %}

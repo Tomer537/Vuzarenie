@@ -1,10 +1,26 @@
-from django.shortcuts import render, get_object_or_404
-from .models import University
 from django.db.models import Count
+from django.shortcuts import get_object_or_404, render
+
+from .models import University
+
+
+def _liked_ids(request):
+    """id вузов, которые лайкнул текущий пользователь (для гостя пусто)."""
+    if request.user.is_authenticated:
+        return set(request.user.favorites.values_list("university_id", flat=True))
+    return set()
+
+
+def _with_counts(queryset):
+    # distinct=True: без него два Count в одном запросе перемножают друг друга
+    return queryset.annotate(
+        programs_count=Count("programs", distinct=True),
+        likes_count=Count("favorites", distinct=True),
+    )
 
 
 def university_detail(request, slug):
-    university = get_object_or_404(University, slug=slug)
+    university = get_object_or_404(_with_counts(University.objects.all()), slug=slug)
     programs = (
         university.programs
         .select_related("direction")
@@ -14,16 +30,21 @@ def university_detail(request, slug):
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
+        "liked_ids": _liked_ids(request),
     })
 
 
 def feed(request):
-    universities = University.objects.annotate(programs_count=Count("programs"))
-    return render(request, "catalog/feed.html", {"universities": universities})
+    universities = _with_counts(University.objects.all())
+    return render(request, "catalog/feed.html", {
+        "universities": universities,
+        "liked_ids": _liked_ids(request),
+    })
 
 
 def home(request):
-    universities = University.objects.annotate(
-        programs_count=Count("programs")
-    ).order_by("-programs_count", "name")[:6]
-    return render(request, "home.html", {"universities": universities})
+    universities = _with_counts(University.objects.all()).order_by("-programs_count", "name")[:6]
+    return render(request, "home.html", {
+        "universities": universities,
+        "liked_ids": _liked_ids(request),
+    })

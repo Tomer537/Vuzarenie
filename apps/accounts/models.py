@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.conf import settings
 
 
 class UserManager(BaseUserManager):
@@ -43,3 +44,33 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,      # ссылка на нашего User через настройку
+        on_delete=models.CASCADE,      # удалили пользователя, удалились его лайки
+        related_name="favorites",      # user.favorites.all()
+        verbose_name="Пользователь",
+    )
+    university = models.ForeignKey(
+        "catalog.University",          # строкой, чтобы не импортировать модель
+        on_delete=models.CASCADE,
+        related_name="favorites",      # university.favorites.count()
+        verbose_name="Вуз",
+    )
+    created_at = models.DateTimeField("Добавлено", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "лайк"
+        verbose_name_plural = "лайки"
+        ordering = ["-created_at"]     # свежие сверху
+        constraints = [
+            models.UniqueConstraint(   # один лайк на пару «пользователь + вуз»
+                fields=["user", "university"],
+                name="unique_favorite_per_user_university",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} → {self.university}"

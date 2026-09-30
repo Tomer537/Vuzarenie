@@ -12,19 +12,19 @@
 <body>
   <header class="header">
     <div class="container header__inner">
-      <a href="/" class="header__logo">Navigator</a>
+      <a href="{% url 'home' %}" class="header__logo">Navigator</a>
       <nav class="header__nav">
-        <a href="/feed/">Вузы</a>
-        <a href="/test/">Тест</a>
+        <a href="{% url 'feed' %}">Вузы</a>
+        <a href="{% url 'quiz' %}">Тест</a>
         {% if user.is_authenticated %}
-          <a href="/profile/">Профиль</a>
-          <form action="/logout/" method="post" class="header__logout">
+          <a href="{% url 'profile' %}">Профиль</a>
+          <form action="{% url 'logout' %}" method="post" class="header__logout">
             {% csrf_token %}
             <button type="submit" class="header__link-button">Выйти</button>
           </form>
         {% else %}
-          <a href="/login/">Войти</a>
-          <a href="/register/" class="btn">Регистрация</a>
+          <a href="{% url 'login' %}">Войти</a>
+          <a href="{% url 'register' %}" class="btn">Регистрация</a>
         {% endif %}
       </nav>
 
@@ -37,7 +37,7 @@
 
   <footer class="footer">
     <div class="container footer__inner">
-      <a href="/privacy/">Политика обработки данных</a>
+      <a href="{% url 'privacy' %}">Политика обработки данных</a>
       <span>Данные о вузах: источник и дата проверки указаны на каждой странице</span>
     </div>
   </footer>
