@@ -1,5 +1,5 @@
 // Переключатель темы: меняет data-theme на <html> и запоминает выбор в cookie на год.
-// Сервер (когда будет контекстный процессор theme) сразу отрисует нужную тему.
+// Сервер читает cookie (apps/quiz/context_processors.py) и сразу отрисует нужную тему.
 document.addEventListener('DOMContentLoaded', () => {
   const btn = document.querySelector('[data-theme-toggle]');
   if (!btn) return;
