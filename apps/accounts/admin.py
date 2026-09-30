@@ -10,12 +10,12 @@ class UserAdmin(BaseUserAdmin):
     add_form = UserCreationAdminForm
 
     ordering = ("email",)
-    list_display = ("email", "first_name", "last_name", "is_staff", "date_joined")
-    search_fields = ("email", "first_name", "last_name")
+    list_display = ("email", "name", "is_staff", "date_joined")
+    search_fields = ("email", "name")
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Личные данные", {"fields": ("first_name", "last_name")}),
+        ("Личные данные", {"fields": ("name", "first_name", "last_name")}),
         ("Права", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Даты", {"fields": ("last_login", "date_joined")}),
     )

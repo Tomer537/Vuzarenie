@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Имя на сайте — Navigator{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <h1>Имя на сайте</h1>
+
+    <form method="post" class="form">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_name" class="field__label">Имя</label>
+        <input type="text" name="name" id="id_name" class="input" maxlength="30"
+               required value="{{ form.name.value|default:'' }}">
+        <p class="field__hint">Видно у ваших отзывов. Можно никнейм.</p>
+        {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">Сохранить</button>
+        <a href="{% url 'profile' %}" class="btn">Отмена</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

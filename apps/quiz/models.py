@@ -6,7 +6,9 @@ from django.db.models import Q
 class InterestType(models.Model):
     """Один из 6 типов интересов по Холланду."""
 
-    code = models.CharField("Код", max_length=1, unique=True)  # R, I, A, S, E, C
+    # realistic, investigative, artistic, social, enterprising, conventional.
+    # Код же используется в CSS (цвет типа) и как ключ в QuizResult.scores.
+    code = models.CharField("Код", max_length=20, unique=True)
     name = models.CharField("Название", max_length=100)         # «Исследовательский»
     description = models.TextField("Описание", blank=True)      # показывается в результате
     order = models.PositiveSmallIntegerField("Порядок", default=0)
@@ -24,14 +26,16 @@ class InterestArea(models.Model):
     """Область (например, «IT»). Связывает типы интересов с направлениями."""
 
     name = models.CharField("Название", max_length=100)
+    # Латиницей: it, math, physics… Совпадает с папкой фигур static/figures/<code>/
+    code = models.SlugField("Код", max_length=20, unique=True)
     interest_types = models.ManyToManyField(
         InterestType, related_name="areas", verbose_name="Типы интересов",
     )
-    # Укрупнённые группы направлений: первые две цифры кода.
-    # «09, 10» подходит к 09.03.01, 09.05.01, 10.03.01 и т. д.
+    # Группы направлений (две цифры: «09» = все 09.xx.xx) или точные коды
+    # направлений («38.03.01»), через запятую.
     group_codes = models.CharField(
-        "Группы направлений", max_length=100,
-        help_text="Первые две цифры кодов через запятую, например: 09, 10",
+        "Группы и направления", max_length=200,
+        help_text="Через запятую: группы (09, 10) или точные коды (38.03.01)",
     )
 
     class Meta:
@@ -49,7 +53,10 @@ class InterestArea(models.Model):
         """Условие для отбора направлений этой области: code начинается с «09.» и т. п."""
         q = Q()
         for group in self.group_list():
-            q |= Q(**{f"{prefix}__startswith": f"{group}."})
+            if len(group) == 2:  # группа: 09 → 09.03.01, 09.05.01…
+                q |= Q(**{f"{prefix}__startswith": f"{group}."})
+            else:                # точный код направления
+                q |= Q(**{prefix: group})
         return q
 
 
@@ -80,7 +87,7 @@ class QuizResult(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
         related_name="quiz_results", verbose_name="Пользователь",
     )
-    # Баллы по типам в процентах: {"I": 88, "R": 63, ...}
+    # Баллы по типам в процентах: {"investigative": 88, "realistic": 63, ...}
     scores = models.JSONField("Баллы по типам")
     created_at = models.DateTimeField("Дата", auto_now_add=True)
 

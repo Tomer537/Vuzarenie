@@ -1,6 +1,8 @@
-from django.db.models import Count
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
+from apps.comments.forms import CommentForm
+from apps.comments.models import Comment
 from apps.quiz import services as quiz_services
 
 from .models import University
@@ -18,7 +20,23 @@ def _with_counts(queryset):
     return queryset.annotate(
         programs_count=Count("programs", distinct=True),
         likes_count=Count("favorites", distinct=True),
+        comments_count=Count("comments", filter=Q(comments__status="published"), distinct=True),
     )
+
+
+def _comments_for(university):
+    """Комментарии верхнего уровня (новые сверху) с ответами (старые сверху).
+
+    Удалённые автором показываем, только если на них есть видимые ответы.
+    """
+    replies = Comment.objects.filter(status="published").select_related("user").order_by("created_at")
+    comments = (
+        university.comments
+        .filter(parent=None, status__in=["published", "deleted"])
+        .select_related("user")
+        .prefetch_related(Prefetch("replies", queryset=replies, to_attr="visible_replies"))
+    )
+    return [c for c in comments if c.status == "published" or c.visible_replies]
 
 
 def university_detail(request, slug):
@@ -33,6 +51,8 @@ def university_detail(request, slug):
         "university": university,
         "programs": programs,
         "liked_ids": _liked_ids(request),
+        "comments": _comments_for(university),
+        "comment_form": CommentForm(),
     })
 
 
