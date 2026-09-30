@@ -95,6 +95,28 @@
   --dur-tint: 1400ms;
   --stagger: 60ms;                              /* шаг очереди: пункты меню, всплытие */
 
+  /* ---------- фигуры (8.3, 9.3) ---------- */
+  /* размер по глубине: телефон, от 600 px — десктоп */
+  --fig-near: 72px;
+  --fig-mid: 52px;
+  --fig-far: 36px;
+  /* цикл плавания по глубине (середина диапазона из 8.3) */
+  --float-near: 15s;
+  --float-mid: 17.5s;
+  --float-far: 20.5s;
+  /* амплитуда плавания */
+  --float-x: 18px;
+  --float-y: -14px;
+  --float-rot-from: -2deg;
+  --float-rot-to: 3deg;
+  /* «тихие» страницы: непрозрачность ниже, плавание медленнее ×1.3 */
+  --quiet-op: .75;
+  --quiet-slow: 1.3;
+  /* проверочная страница фигур (8.2): размеры 88 и 40 px */
+  --fig-check-lg: 88px;
+  --fig-check-sm: 40px;
+  --fig-check-cell: 240px;
+
   /* ---------- слои (раздел 2) ---------- */
   --z-figures: 0;
   --z-content: 1;
@@ -105,7 +127,10 @@
 
 /* Базовые значения выше — для телефона. Планшет и десктоп (6.4, 10.1, 10.3) */
 @media (min-width: 600px) {
-  :root { --gutter: 24px; --icon-btn: 40px; --header-h: 64px; --card-pad: 20px; }
+  :root {
+    --gutter: 24px; --icon-btn: 40px; --header-h: 64px; --card-pad: 20px;
+    --fig-near: 96px; --fig-mid: 72px; --fig-far: 48px;
+  }
 }
 @media (min-width: 1024px) {
   :root { --gutter: 48px; }

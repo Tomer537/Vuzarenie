@@ -136,3 +136,32 @@
 
 /* ===== Лента ===== */
 .feed__hint { color: var(--text-2); font-size: var(--fs-small); }
+
+/* ===== Проверочная страница фигур (/dev/figures/, только DEBUG) ===== */
+.fig-check {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--fig-check-cell), 1fr));
+  gap: var(--sp-4);
+}
+.fig-check__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: var(--border) solid var(--line);
+  border-radius: var(--r-lg);
+  color: var(--text-2);
+}
+.fig-check__swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+/* data-theme на плашке включает токены темы локально */
+.fig-check__swatch {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-2);
+  border: var(--border) solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+}
+.fig-check__swatch svg { width: var(--fig-check-lg); height: var(--fig-check-lg); }
+.fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }
