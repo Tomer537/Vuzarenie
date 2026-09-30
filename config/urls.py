@@ -14,6 +14,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include
 from apps.catalog import views
@@ -25,4 +26,13 @@ urlpatterns = [
     path("", include("apps.catalog.urls")),
     path("", include("apps.accounts.urls")),
     path("", include("apps.quiz.urls")),
+    path("", include("apps.comments.urls")),
 ]
+
+# Служебные страницы для разработки: только при DEBUG=True
+if settings.DEBUG:
+    from apps.quiz.views import dev_figures
+
+    urlpatterns += [
+        path("dev/figures/", dev_figures, name="dev_figures"),
+    ]

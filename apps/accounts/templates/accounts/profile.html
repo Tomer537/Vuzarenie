@@ -6,7 +6,7 @@
   <div class="page-head">
     <div>
       <h1>Профиль</h1>
-      <p class="page-head__sub">{{ user.email }}</p>
+      <p class="page-head__sub">{{ user.display_name }} · {{ user.email }} · <a href="{% url 'profile_edit' %}">Изменить имя</a></p>
     </div>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
