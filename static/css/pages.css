@@ -87,3 +87,7 @@
   border: 1px dashed var(--line);
   color: var(--text-muted);
 }
+
+/* Вход и регистрация: узкая колонка по центру */
+.auth { max-width: 400px; margin: 0 auto; }
+.auth > * + * { margin-top: calc(var(--space) * 3); }
