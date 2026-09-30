@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ university.short_name|default:university.name }} — Navigator{% endblock %}
 
@@ -10,10 +11,14 @@
         {% if university.short_name %}{{ university.name }}, {% endif %}{{ university.city }}
       </p>
     </div>
-    {% if university.website %}
-      <a href="{{ university.website }}" class="btn" target="_blank" rel="noopener">Сайт вуза</a>
-    {% endif %}
+    <div class="page-head__actions">
+      {% include "components/like_button.html" %}
+      {% if university.website %}
+        <a href="{{ university.website }}" class="btn" target="_blank" rel="noopener">Сайт вуза</a>
+      {% endif %}
+    </div>
   </div>
+
 
   <nav class="tabs" aria-label="Разделы страницы">
     <a href="#about">О вузе</a>
@@ -99,4 +104,8 @@
     <h2>Отзывы</h2>
     <p class="empty">Отзывы появятся позже.</p>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
 {% endblock %}

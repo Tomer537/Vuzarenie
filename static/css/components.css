@@ -75,3 +75,76 @@
 
 .card__footer { gap: calc(var(--space) * 2); }
 .card__footer a { white-space: nowrap; }
+.card__actions { display: flex; align-items: center; gap: var(--space); }
+
+
+/* Форма: поля друг под другом */
+.form { display: flex; flex-direction: column; gap: calc(var(--space) * 3); }
+.form__error {
+  padding: var(--space) calc(var(--space) * 2);
+  border: 1px solid var(--accent);
+  font-size: 14px;
+}
+
+/* Поле: подпись сверху, подсказка и ошибка под полем */
+.field { display: flex; flex-direction: column; gap: var(--space); }
+.field__label { font-size: 14px; color: var(--text-muted); }
+.field__hint { font-size: 12px; color: var(--text-muted); }
+.field__error { font-size: 14px; color: var(--accent); }
+
+/* Поле ввода */
+.input {
+  width: 100%;
+  padding: var(--space) calc(var(--space) * 2);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.input:hover { border-color: var(--line-hover); }
+.input:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Галочка с текстом */
+.checkbox { display: flex; align-items: flex-start; gap: var(--space); font-size: 14px; cursor: pointer; }
+.checkbox input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--accent); }
+.checkbox a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Лайк: контурное сердце — нет, закрашенное — лайкнуто */
+.like {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+  padding: var(--space) calc(var(--space) * 2);
+  border: 1px solid var(--line-hover);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+.like:hover { border-color: var(--accent); color: var(--accent); }
+.like:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.like__icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.like[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.like[aria-pressed="true"] .like__icon { fill: currentColor; }
+
+/* Компактная: только значок, текст остаётся для программ чтения с экрана */
+.like--compact { padding: var(--space); border-color: transparent; }
+.like--compact .like__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

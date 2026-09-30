@@ -11,6 +11,7 @@
   border-bottom: 1px solid var(--line);
 }
 .page-head__sub { color: var(--text-muted); margin-top: var(--space); }
+.page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--space) * 2); }
 
 /* Меню разделов страницы вуза */
 .tabs {
@@ -26,6 +27,7 @@
   white-space: nowrap;
 }
 .tabs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* Раздел страницы */
 .section { scroll-margin-top: calc(var(--space) * 2); }
@@ -86,3 +88,7 @@
   border: 1px dashed var(--line);
   color: var(--text-muted);
 }
+
+/* Вход и регистрация: узкая колонка по центру */
+.auth { max-width: 400px; margin: 0 auto; }
+.auth > * + * { margin-top: calc(var(--space) * 3); }
