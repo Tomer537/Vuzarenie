@@ -7,6 +7,7 @@
   --text-muted: #9A9AA3;  /* подписи */
   --text: #ECECEE;        /* основной текст */
   --accent: #FFFFFF;      /* заголовки, активное */
+  color-scheme: dark;
 
   --space: 8px;           /* шаг сетки: все отступы кратны 8 */
   --container: 1200px;
