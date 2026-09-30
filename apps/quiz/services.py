@@ -4,7 +4,7 @@
 """
 from collections import defaultdict
 
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from apps.catalog.models import Direction, Program
 
@@ -107,3 +107,53 @@ def promising_direction(user, areas):
             if direction.programs_count:
                 return direction, []
     return None, []
+
+
+def _areas_filter(areas, prefix):
+    """Одно условие «направление входит хотя бы в одну из областей»."""
+    q = Q()
+    for area in areas:
+        q |= area.direction_filter(prefix)
+    return q
+
+
+def personalize_feed(universities, scores, per_card=3):
+    """Лента по результату теста.
+
+    Вузы с программами в подходящих направлениях идут выше (чем больше таких
+    программ, тем выше), остальные остаются ниже. Каждому вузу добавляется
+    matched_directions — до per_card подходящих направлений для карточки.
+    Возвращает (список вузов, ведущие типы).
+    """
+    top = ranked_types(scores)[:2]
+    areas = list(InterestArea.objects.filter(interest_types__code__in=[t.code for t in top]).distinct())
+    match_q = _areas_filter(areas, "programs__direction__code")
+    if not match_q:  # у областей не указаны группы направлений
+        universities = list(universities)
+        for u in universities:
+            u.matched_directions = []
+        return universities, top
+
+    universities = list(
+        universities
+        .annotate(matched_count=Count("programs", filter=match_q, distinct=True))
+        .order_by("-matched_count", "name")
+    )
+
+    # Одним запросом берём подходящие программы всех вузов и раскладываем по вузам
+    matched = defaultdict(list)
+    programs = (
+        Program.objects
+        .filter(university_id__in=[u.id for u in universities])
+        .filter(_areas_filter(areas, "direction__code"))
+        .select_related("direction")
+        .order_by("direction__code")
+    )
+    for program in programs:
+        directions = matched[program.university_id]
+        if program.direction not in directions and len(directions) < per_card:
+            directions.append(program.direction)
+
+    for u in universities:
+        u.matched_directions = matched.get(u.id, [])
+    return universities, top
