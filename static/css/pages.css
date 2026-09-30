@@ -26,6 +26,7 @@
   white-space: nowrap;
 }
 .tabs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* Раздел страницы */
 .section { scroll-margin-top: calc(var(--space) * 2); }
