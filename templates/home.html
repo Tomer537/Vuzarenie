@@ -7,7 +7,7 @@
   <p>Проверка каркаса: шапка, подвал и стили подключены.</p>
   <p>
     <a href="{% url 'quiz' %}" class="btn btn--primary">Пройти тест</a>
-    <a href="/feed/" class="btn">Смотреть вузы</a>
+    <a href="{% url 'feed' %}" class="btn">Смотреть вузы</a>
   </p>
 
   <h2>Вузы</h2>
@@ -18,5 +18,5 @@
       <p>Вузов пока нет.</p>
     {% endfor %}
   </div>
-  <p><a href="/feed/">Все вузы →</a></p>
+  <p><a href="{% url 'feed' %}">Все вузы →</a></p>
 {% endblock %}

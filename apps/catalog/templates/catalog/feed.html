@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Вузы — Navigator{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <h1>Вузы</h1>
+    <p class="page-head__sub">В каталоге: {{ universities|length }}</p>
+  </div>
+
+  {% if universities %}
+    <div class="cards">
+      {% for university in universities %}
+        <article class="card">
+          <h3 class="card__title">
+            <a href="{% url 'university_detail' university.slug %}">
+              {{ university.short_name|default:university.name }}
+            </a>
+          </h3>
+          {% if university.short_name %}
+            <p>{{ university.name }}</p>
+          {% endif %}
+          <p class="card__meta">{{ university.city }}</p>
+          <div class="card__footer">
+            <span>Программ: {{ university.programs_count }}</span>
+            <div class="card__actions">
+              {% include "components/like_button.html" with modifier="like--compact" %}
+              <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
+            </div>
+          </div>
+
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Вузов пока нет. Добавьте первый в админке.</p>
+  {% endif %}
+{% endblock %}
