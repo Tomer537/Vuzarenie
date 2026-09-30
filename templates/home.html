@@ -9,30 +9,26 @@
     <a href="/test/" class="btn btn--primary">Пройти тест</a>
     <a href="/feed/" class="btn">Смотреть вузы</a>
   </p>
-  
-  <h2>Пример карточек</h2>
+
+  <h2>Вузы</h2>
   <div class="cards">
-    <article class="card">
-      <h3 class="card__title">МГУ им. Ломоносова</h3>
-      <p class="card__meta">Москва</p>
-      <p>
-        <span class="tag tag--accent">бюджет</span>
-        <span class="tag">платное</span>
-      </p>
-      <p>Информатика, Прикладная математика</p>
-      <div class="card__footer">
-        <span>☆ В избранное · 12 комментариев</span>
-        <a href="#">Подробнее →</a>
-      </div>
-    </article>
-    <article class="card">
-      <h3 class="card__title">СПбГУ</h3>
-      <p class="card__meta">Санкт-Петербург</p>
-      <p>Физика</p>
-      <div class="card__footer">
-        <span>☆ В избранное · 3 комментария</span>
-        <a href="#">Подробнее →</a>
-      </div>
-    </article>
+    {% for university in universities %}
+      <article class="card">
+        <h3 class="card__title">
+          <a href="{% url 'university_detail' university.slug %}">
+            {{ university.short_name|default:university.name }}
+          </a>
+        </h3>
+        {% if university.short_name %}<p>{{ university.name }}</p>{% endif %}
+        <p class="card__meta">{{ university.city }}</p>
+        <div class="card__footer">
+          <span>Программ: {{ university.programs_count }}</span>
+          <a href="{% url 'university_detail' university.slug %}">Подробнее →</a>
+        </div>
+      </article>
+    {% empty %}
+      <p>Вузов пока нет.</p>
+    {% endfor %}
   </div>
+  <p><a href="/feed/">Все вузы →</a></p>
 {% endblock %}
