@@ -1,0 +1,20 @@
+{# Кнопка лайка. Нужны: university (с likes_count), liked_ids #}
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'toggle_favorite' university.slug %}" class="like-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if university.id in liked_ids %}
+      <button type="submit" class="like is-active" aria-pressed="true" title="Убрать из избранного">
+        {% include "includes/heart.svg" %}<span>{{ university.likes_count }}</span>
+      </button>
+    {% else %}
+      <button type="submit" class="like" aria-pressed="false" title="Добавить в избранное">
+        {% include "includes/heart.svg" %}<span>{{ university.likes_count }}</span>
+      </button>
+    {% endif %}
+  </form>
+{% else %}
+  <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="like" title="Войдите, чтобы поставить лайк">
+    {% include "includes/heart.svg" %}<span>{{ university.likes_count }}</span>
+  </a>
+{% endif %}

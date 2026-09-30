@@ -11,21 +11,7 @@
   {% if universities %}
     <div class="cards">
       {% for university in universities %}
-        <article class="card">
-          <h3 class="card__title">
-            <a href="{% url 'university_detail' university.slug %}">
-              {{ university.short_name|default:university.name }}
-            </a>
-          </h3>
-          {% if university.short_name %}
-            <p>{{ university.name }}</p>
-          {% endif %}
-          <p class="card__meta">{{ university.city }}</p>
-          <div class="card__footer">
-            <span>Программ: {{ university.programs_count }}</span>
-            <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
-          </div>
-        </article>
+        {% include "includes/university_card.html" %}
       {% endfor %}
     </div>
   {% else %}

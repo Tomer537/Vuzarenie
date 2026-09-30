@@ -86,3 +86,11 @@
   border: 1px dashed var(--line);
   color: var(--text-muted);
 }
+
+/* Действия в шапке страницы вуза: лайк и «Сайт вуза» */
+.page-head__actions { display: flex; align-items: center; gap: calc(var(--space) * 2); }
+
+/* Вход и регистрация: узкая колонка */
+.auth { max-width: 440px; }
+.auth > * + * { margin-top: calc(var(--space) * 3); }
+.empty a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
