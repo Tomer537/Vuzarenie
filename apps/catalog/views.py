@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from .models import University
+from django.db.models import Count
 
 
 def university_detail(request, slug):
@@ -14,3 +15,15 @@ def university_detail(request, slug):
         "university": university,
         "programs": programs,
     })
+
+
+def feed(request):
+    universities = University.objects.annotate(programs_count=Count("programs"))
+    return render(request, "catalog/feed.html", {"universities": universities})
+
+
+def home(request):
+    universities = University.objects.annotate(
+        programs_count=Count("programs")
+    ).order_by("-programs_count", "name")[:6]
+    return render(request, "home.html", {"universities": universities})
