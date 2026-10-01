@@ -3,6 +3,7 @@
 SVG вставляется в разметку целиком (а не через <img>), иначе не работает currentColor.
 """
 import random
+from functools import lru_cache
 from pathlib import Path
 
 from django.conf import settings
@@ -38,19 +39,27 @@ def read_svg(path):
     return mark_safe(path.read_text(encoding="utf-8"))
 
 
-def area_figures(code):
-    """Все фигуры одной области: [{"name", "path", "svg"}, …]."""
+@lru_cache(maxsize=None)
+def _load_area(code):
+    """Читает фигуры области с диска. Результат кешируется до перезапуска сервера."""
     folder = FIGURES_DIR / code
     if not folder.is_dir():
-        return []
-    return [
-        {
-            "name": f.stem,
-            "path": f"figures/{code}/{f.name}",  # путь для {% static %}
-            "svg": read_svg(f),
-        }
+        return ()
+    return tuple(
+        (f.stem, f"figures/{code}/{f.name}", read_svg(f))  # путь — для {% static %}
         for f in sorted(folder.glob("*.svg"))
-    ]
+    )
+
+
+def area_figures(code):
+    """Все фигуры одной области: [{"name", "path", "svg"}, …].
+
+    При DEBUG читаем с диска каждый раз, чтобы новые SVG появлялись без перезапуска.
+    Словари каждый раз новые: figures_for дописывает в них type_code.
+    """
+    if settings.DEBUG:
+        _load_area.cache_clear()
+    return [{"name": n, "path": p, "svg": s} for n, p, s in _load_area(code)]
 
 
 def figures_for(page, area_codes=None, rng=None):
