@@ -371,6 +371,50 @@ a.tag--area:hover { color: var(--c-ink); }
 /* Разделитель не виден под подложкой наведения: убираем у соседней строки */
 .list__row--link:hover + .list__row { border-top-color: transparent; }
 
+/* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
+   Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
+   Группа шансов — подписью, не цветом; цвет типа только у точки области. */
+.program-card__area {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+/* Два числа рядом: проходной и запас. Подпись над числом, как в 12.11 */
+/* Две равные колонки: длинная подпись переносится внутри своей колонки, числа стоят на одной линии */
+.program-card__nums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-5);
+  margin-top: var(--sp-2);
+}
+.program-card__num { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--sp-1); }
+.program-card__num dt {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+}
+.program-card__area .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
+.program-card__num dd {
+  margin: 0;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  font-weight: var(--fw-semibold);
+}
+
+.program-card__problem { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+
+/* Причины: тихий список со строками (12.9), мельче основного текста */
+.program-card__reasons { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.program-card__reasons .list__row { padding-block: var(--sp-2); }
+.program-card__reasons:not(:has(li)) { display: none; }
+
+.program-card .card__footer { flex-wrap: wrap; }
+.program-card__actions { margin-left: auto; }
+.program-card__actions form { display: contents; }
+
 /* ===== Вкладки (12.7) ===== */
 .tabs {
   display: flex;

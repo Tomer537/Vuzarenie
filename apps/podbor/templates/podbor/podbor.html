@@ -49,7 +49,7 @@
       <p>{{ group.hint }}</p>
       {% if group.items %}
         <div class="cards">
-          {% for item in group.items %}{% include "podbor/_program_card.html" %}{% endfor %}
+          {% for item in group.items %}{% include "components/_program_card.html" %}{% endfor %}
         </div>
       {% else %}
         <p class="empty">Пока ничего.</p>
@@ -61,7 +61,7 @@
     <section class="section">
       <h2>Шансы пока не посчитать · {{ result.unknown_count }}</h2>
       <div class="cards">
-        {% for item in result.unknown %}{% include "podbor/_program_card.html" %}{% endfor %}
+        {% for item in result.unknown %}{% include "components/_program_card.html" %}{% endfor %}
       </div>
     </section>
   {% endif %}
