@@ -506,7 +506,6 @@ a.tag--area:hover { color: var(--c-ink); }
 /* Причины: тихий список со строками (12.9), мельче основного текста */
 .program-card__reasons { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .program-card__reasons .list__row { padding-block: var(--sp-2); }
-.program-card__reasons:not(:has(li)) { display: none; }
 
 .program-card .card__footer { flex-wrap: wrap; }
 .program-card__actions { margin-left: auto; }
