@@ -167,3 +167,70 @@
 }
 .fig-check__swatch svg { width: var(--fig-check-lg); height: var(--fig-check-lg); }
 .fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }
+
+/* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
+   Три раздела: заголовок; баллы + шансы + фильтры; результаты по группам. */
+.podbor-head__lead { margin-top: var(--sp-3); }
+.podbor-head__quiz { margin-top: var(--sp-4); }
+
+.podbor-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.podbor-exams .stats { margin-top: var(--sp-2); }
+.podbor-exams .card__footer { flex-wrap: wrap; }
+.podbor-chances__rest { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+
+/* Фильтры: <details>, открыты в разметке; на телефоне collapse.js сворачивает */
+.filters { gap: 0; }
+.filters__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  list-style: none;
+  cursor: pointer;
+}
+.filters__summary::-webkit-details-marker { display: none; }
+.filters__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+.filters__state { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.filters__chevron {
+  align-self: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-left: auto;
+  color: var(--text-2);
+  transition: transform var(--dur-base) var(--ease);
+}
+.filters[open] .filters__chevron { transform: rotate(180deg); }
+.filters__summary:hover .filters__chevron { color: var(--text); }
+.filters__form { margin-top: var(--sp-5); }
+.filters__areas { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.filters__areas legend { float: left; width: 100%; padding: 0; }  /* legend в потоке flex, иначе gap не работает */
+.filters__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+@media (min-width: 600px) {
+  .filters__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Результаты: группы внутри одного раздела, между ними меньше воздуха, чем между разделами */
+.results > * + * { margin-top: var(--sp-8); }
+.results__group { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
+.results__group > * + * { margin-top: var(--sp-5); }
+
+.group-head { display: flex; flex-direction: column; gap: var(--sp-2); }
+.group-head__title { display: flex; align-items: center; gap: var(--sp-3); }
+.group-head__title .chance { --chance-size: var(--sp-4); }
+.group-head__count { color: var(--text-2); font-weight: var(--fw-regular); }
+.group-head__hint { max-width: var(--measure); color: var(--text-2); }
+
+/* «Шансы пока не посчитать»: тихий список строк в одной карточке */
+.unknown-list { padding-block: var(--sp-2); }
+.unknown-row { align-items: flex-start; }
+.unknown-row .dot { margin-top: calc((var(--lh-body) * 1em - var(--dot)) / 2); }
+.unknown-row__name { display: block; }
+.unknown-row__meta { display: block; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.unknown-row__score { font-size: var(--fs-small); white-space: nowrap; }
+.unknown-row__save { position: relative; z-index: 1; }
+.unknown-row__save .btn { white-space: nowrap; }
+@media (max-width: 599.98px) {
+  .unknown-row { flex-wrap: wrap; }
+  .unknown-row__score,
+  .unknown-row__save { margin-left: calc(var(--dot) + var(--sp-3)); }
+}
