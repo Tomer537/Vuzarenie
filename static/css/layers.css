@@ -1,5 +1,5 @@
-/* Слои страницы: фон → фигуры → контент (план, разделы 2, 7, 8.3, 9.4–9.6).
-   Только токены из tokens.css. */
+/* Слои страницы: фон → зерно → фигуры → контент (визуальный план v3, разделы 2, 9.3, 11).
+   Только токены из tokens.css. Зерно — в base.css. */
 
 /* ===== Обёртка страницы: от неё считаются позиции фигур (в % высоты документа) ===== */
 .page {
@@ -22,17 +22,17 @@
   pointer-events: none;
 }
 
-/* Внешняя обёртка двигается параллаксом (motion.js пишет transform),
-   внутренняя плавает CSS-анимацией — два transform не мешают друг другу */
+/* Внешняя обёртка .fig двигается параллаксом (motion.js пишет transform),
+   внутренняя .fig__inner плавает CSS-анимацией — два transform не мешают друг другу.
+   Цвет — тип области: <div class="fig fig--mid c--investigative">; без типа — нейтральный. */
 .fig {
   position: absolute;
   left: var(--x);
   top: var(--y);
   width: var(--fig-size);
   height: var(--fig-size);
-  color: var(--figure);
+  color: var(--c, var(--text-2));
   will-change: transform;
-  transition: color var(--dur-tint) var(--ease-float);
 }
 .fig__inner {
   width: 100%;
@@ -41,36 +41,52 @@
 }
 .fig svg { display: block; width: 100%; height: 100%; }
 
-.fig--near { --fig-size: var(--fig-near); --float-default: var(--float-near); opacity: var(--fig-op-near); }
-.fig--mid  { --fig-size: var(--fig-mid);  --float-default: var(--float-mid);  opacity: var(--fig-op-mid); }
-.fig--far  { --fig-size: var(--fig-far);  --float-default: var(--float-far);  opacity: var(--fig-op-far); }
+/* Четыре глубины (9.3): размер, непрозрачность, цикл плавания по умолчанию.
+   Сервер обычно передаёт свой --float-dur (уже с замедлением для «тихих» страниц). */
+.fig--giant { --fig-size: var(--fig-giant); --float-default: var(--float-giant); opacity: var(--fig-op-giant); }
+.fig--near  { --fig-size: var(--fig-near);  --float-default: var(--float-near);  opacity: var(--fig-op-near); }
+.fig--mid   { --fig-size: var(--fig-mid);   --float-default: var(--float-mid);   opacity: var(--fig-op-mid); }
+.fig--far   { --fig-size: var(--fig-far);   --float-default: var(--float-far);   opacity: var(--fig-op-far); }
+
+/* Гигантская: линия в пикселях, а не в единицах холста (иначе на 640 px была бы ~32 px).
+   Плывёт с меньшей амплитудой. Ставится слотом у края экрана, частично срезана. */
+.fig--giant svg * { vector-effect: non-scaling-stroke; stroke-width: var(--fig-giant-stroke); }
+.fig--giant .fig__inner { animation-name: fig-float-giant; }
+
+/* На телефоне показываются только фигуры с mobile=True (9.4) */
+@media (max-width: 599.98px) {
+  .fig--no-phone { display: none; }
+}
 
 @keyframes fig-float {
   from { transform: translate(0, 0) rotate(var(--float-rot-from)); }
   to   { transform: translate(var(--float-x), var(--float-y)) rotate(var(--float-rot-to)); }
 }
-
-/* «Тихие» страницы (вуз, профиль, служебные): без ближней глубины,
-   бледнее на ступень, плавание медленнее */
-.figures--quiet .fig--near { display: none; }
-.figures--quiet .fig--mid { opacity: var(--fig-op-far); }
-.figures--quiet .fig--far { opacity: calc(var(--fig-op-far) * var(--quiet-op)); }
-.figures--quiet .fig__inner {
-  animation-duration: calc(var(--float-dur, var(--float-default)) * var(--quiet-slow));
+@keyframes fig-float-giant {
+  from { transform: translate(0, 0) rotate(var(--float-giant-rot-from)); }
+  to   { transform: translate(var(--float-giant-x), var(--float-giant-y)) rotate(var(--float-giant-rot-to)); }
 }
 
-/* ===== Всплытие блоков при прокрутке (9.5) =====
-   Прячем только при работающем JS: без него (и для поисковика) всё видно сразу */
-.js .reveal {
+/* «Тихие» страницы (вуз, профиль, служебные): без ближней глубины, плавание на 30% медленнее.
+   Замедляем только значение по умолчанию: серверный --float-dur уже замедлен. */
+.figures--quiet .fig--near { display: none; }
+.figures--quiet .fig { --float-default-quiet: calc(var(--float-default) * var(--quiet-slow)); }
+.figures--quiet .fig__inner { animation-duration: var(--float-dur, var(--float-default-quiet)); }
+
+/* ===== Всплытие блоков при прокрутке (11.5) =====
+   Прячем только когда motion.js реально запустился (класс has-motion на <html>):
+   без JS, при ошибке скрипта и при «уменьшить движение» всё видно сразу.
+   [допущение: в 14.3 было .js — но тогда при сбое motion.js блоки остались бы скрытыми] */
+.has-motion .reveal {
   transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease);
 }
-.js .reveal:not(.is-visible) { opacity: 0; transform: translateY(var(--sp-4)); }
+.has-motion .reveal:not(.is-visible) { opacity: 0; transform: translateY(var(--reveal-shift)); }
 
-/* ===== Уменьшенное движение (9.6) ===== */
+/* ===== Уменьшенное движение (11.6) ===== */
 @media (prefers-reduced-motion: reduce) {
   .fig__inner { animation: none; }
-  .js .reveal:not(.is-visible) { opacity: 1; transform: none; }
+  .has-motion .reveal:not(.is-visible) { opacity: 1; transform: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   /* смены цвета остаются, не дольше --dur-base */
-  body, .fig { transition-duration: var(--dur-base) !important; }
+  body { transition-duration: var(--dur-base) !important; }
 }
