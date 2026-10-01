@@ -231,6 +231,10 @@
   transition: border-color var(--dur-fast) var(--ease);
 }
 .form textarea { resize: vertical; }
+/* Числовое поле без браузерных стрелок: баллы и цену вводят с клавиатуры */
+.input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.input[type="number"]::-webkit-inner-spin-button,
+.input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .input::placeholder,
 .form textarea::placeholder { color: var(--text-3); }
 .input:hover,
@@ -307,6 +311,67 @@
   transform: translateY(-10%) rotate(45deg);
 }
 
+/* Выпадающий список: то же поле 12.6, своя стрелка вместо браузерной [допущение] */
+.select { position: relative; display: block; }
+.select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: calc(var(--field-pad-x) * 2 + var(--icon-size));
+  cursor: pointer;
+}
+.select__chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--field-pad-x);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--text-2);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Чип-чекбокс: интересы в фильтрах подбора [допущение: развитие метки области 12.8].
+   Не отмечен — нейтральный; отмечен — цвет типа (c--<тип>) и галочка: смысл не только цветом.
+   <label class="chip c--investigative"><input type="checkbox" class="chip__input"> <svg class="chip__check"> Название</label> */
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--control-h);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.chip:hover { background: var(--surface-3); color: var(--text); }
+.chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.chip__check { width: 0; height: var(--icon-size); flex: none; opacity: 0; transition: width var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }
+.chip:has(.chip__input:checked) { background: var(--c-tint, var(--surface-3)); color: var(--c-ink, var(--text)); }
+.chip:has(.chip__input:checked) .chip__check { width: var(--icon-size); opacity: 1; }
+.chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
+.chip:active { transform: scale(var(--press-scale)); }
+
+/* Значок группы шансов: форма, а не цвет (1.2.4, 1.2.5).
+   Надёжно — круг, реально — половина, мечта — контур, не посчитать — пунктирный контур. */
+.chance {
+  flex: none;
+  display: inline-block;
+  width: var(--chance-size);
+  height: var(--chance-size);
+  border: var(--border-strong) solid var(--text);
+  border-radius: var(--r-round);
+}
+.chance--safe { background: var(--text); }
+.chance--real { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
+.chance--unknown { border-style: dashed; border-color: var(--text-3); }
+
 /* ===== Метки (12.8) ===== */
 .tag {
   display: inline-flex;
@@ -371,6 +436,28 @@ a.tag--area:hover { color: var(--c-ink); }
 /* Разделитель не виден под подложкой наведения: убираем у соседней строки */
 .list__row--link:hover + .list__row { border-top-color: transparent; }
 
+/* ===== Числа с подписью (12.11): подпись над числом, числа одной линией =====
+   <dl class="stats"><div class="stat"><dt>Проходной, бюджет, 2025</dt><dd class="num">262</dd></div></dl> */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--stat-min)), 1fr));
+  gap: var(--sp-4) var(--sp-5);
+}
+.stat { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--sp-1); }
+.stat dt {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+}
+.stat dd {
+  margin: 0;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  font-weight: var(--fw-semibold);
+}
+
 /* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
    Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
    Группа шансов — подписью, не цветом; цвет типа только у точки области. */
@@ -379,30 +466,11 @@ a.tag--area:hover { color: var(--c-ink); }
   font-size: var(--fs-small);
   line-height: var(--lh-small);
 }
-
-/* Два числа рядом: проходной и запас. Подпись над числом, как в 12.11 */
-/* Две равные колонки: длинная подпись переносится внутри своей колонки, числа стоят на одной линии */
-.program-card__nums {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3) var(--sp-5);
-  margin-top: var(--sp-2);
-}
-.program-card__num { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--sp-1); }
-.program-card__num dt {
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-}
 .program-card__area .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
-.program-card__num dd {
-  margin: 0;
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
-  letter-spacing: var(--ls-h2);
-  font-weight: var(--fw-semibold);
-}
+
+/* Два числа рядом: проходной и запас — общий блок .stats в две равные колонки:
+   длинная подпись переносится внутри своей колонки, числа стоят на одной линии */
+.program-card__nums { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--sp-2); }
 
 .program-card__problem { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
@@ -721,6 +789,7 @@ a.tag--area:hover { color: var(--c-ink); }
 @media (prefers-reduced-motion: reduce) {
   .btn:active,
   .like:active,
+  .chip:active,
   .card--link:hover,
   .card:has(.card__title a):hover,
   .nav-panel__link,
