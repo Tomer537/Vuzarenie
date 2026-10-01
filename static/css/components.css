@@ -570,7 +570,7 @@ a.tag--area:hover { color: var(--c-ink); }
 /* ===== Шапка-стекло (12.2) =====
    Закреплена сверху и «парит»: отступ 8 px от краёв экрана, а на широком экране
    край стекла стоит так, что логотип совпадает с краем контента.
-   Переделывается в следующей части этапа 0 вместе с nav.js. */
+   Стекло без рамки; высота 64 px, на телефоне 56 px (--header-h). */
 .site-header {
   position: sticky;
   top: var(--header-offset);
@@ -606,7 +606,7 @@ a.tag--area:hover { color: var(--c-ink); }
 .site-header__mark { width: var(--icon-size); height: var(--icon-size); }
 
 .site-header__nav { display: flex; align-items: center; gap: var(--sp-5); }
-.site-header__link { color: var(--text-2); font-size: var(--fs-tab); }
+.site-header__link { color: var(--text-2); font-size: var(--fs-tab); transition: color var(--dur-fast) var(--ease); }
 .site-header__link:hover,
 .site-header__link[aria-current] { color: var(--text); }
 
