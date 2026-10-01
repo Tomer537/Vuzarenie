@@ -36,17 +36,19 @@ def result(request):
     if not scores:
         return redirect("quiz")  # теста ещё не было
 
-    return render(request, "quiz/result.html", services.result_context(scores))
+    context = services.result_context(scores)
+    context["figure_areas"] = services.result_area_codes(scores)
+    return render(request, "quiz/result.html", context)
 
 
 def dev_figures(request):
     """Проверочная страница фигур (только при DEBUG, см. config/urls.py).
 
     В шаблон templates/dev/figures.html приходит areas: список областей,
-    у каждой code, name и figures — [{"name", "path", "svg"}, …].
+    у каждой code, name, type_code (для класса c--<код>) и figures — [{"name", "path", "svg"}, …].
     """
     areas = [
-        {"code": a.code, "name": a.name, "figures": figures.area_figures(a.code)}
-        for a in InterestArea.objects.order_by("pk")
+        {"code": a.code, "name": a.name, "type_code": a.type_code, "figures": figures.area_figures(a.code)}
+        for a in InterestArea.objects.select_related("main_type").order_by("pk")
     ]
     return render(request, "dev/figures.html", {"areas": areas})

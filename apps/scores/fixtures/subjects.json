@@ -1,0 +1,142 @@
+[
+  {
+    "model": "scores.subject",
+    "pk": 1,
+    "fields": {
+      "code": "russian",
+      "name": "Русский язык",
+      "is_ege": true,
+      "order": 1
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 2,
+    "fields": {
+      "code": "math",
+      "name": "Математика (профильная)",
+      "is_ege": true,
+      "order": 2
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 3,
+    "fields": {
+      "code": "physics",
+      "name": "Физика",
+      "is_ege": true,
+      "order": 3
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 4,
+    "fields": {
+      "code": "informatics",
+      "name": "Информатика",
+      "is_ege": true,
+      "order": 4
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 5,
+    "fields": {
+      "code": "chemistry",
+      "name": "Химия",
+      "is_ege": true,
+      "order": 5
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 6,
+    "fields": {
+      "code": "biology",
+      "name": "Биология",
+      "is_ege": true,
+      "order": 6
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 7,
+    "fields": {
+      "code": "social",
+      "name": "Обществознание",
+      "is_ege": true,
+      "order": 7
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 8,
+    "fields": {
+      "code": "history",
+      "name": "История",
+      "is_ege": true,
+      "order": 8
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 9,
+    "fields": {
+      "code": "literature",
+      "name": "Литература",
+      "is_ege": true,
+      "order": 9
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 10,
+    "fields": {
+      "code": "geography",
+      "name": "География",
+      "is_ege": true,
+      "order": 10
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 11,
+    "fields": {
+      "code": "foreign",
+      "name": "Иностранный язык",
+      "is_ege": true,
+      "order": 11
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 12,
+    "fields": {
+      "code": "creative",
+      "name": "Творческое испытание",
+      "is_ege": false,
+      "order": 12
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 13,
+    "fields": {
+      "code": "professional",
+      "name": "Профессиональное испытание",
+      "is_ege": false,
+      "order": 13
+    }
+  },
+  {
+    "model": "scores.subject",
+    "pk": 14,
+    "fields": {
+      "code": "dvi",
+      "name": "Дополнительное испытание вуза",
+      "is_ege": false,
+      "order": 14
+    }
+  }
+]

@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.quiz import services as quiz_services
+from apps.scores.services import score_chart
 
 from .models import University
 
@@ -41,15 +42,25 @@ def _comments_for(university):
 
 def university_detail(request, slug):
     university = get_object_or_404(_with_counts(University.objects.all()), slug=slug)
-    programs = (
+    programs = list(
         university.programs
         .select_related("direction")
         .prefetch_related("scores")
         .order_by("direction__code", "name")
     )
+    areas = quiz_services.all_areas()
+    for program in programs:
+        # Данные графика и таблицы баллов (визуальный план v3, 10 и 12.11)
+        program.chart = score_chart(program.scores.all())
+        area = quiz_services.area_for_direction(program.direction.code, areas)
+        program.type_code = area.type_code if area else None  # цветная точка в списке программ
+
+    university_areas = quiz_services.top_areas([p.direction.code for p in programs], areas, n=2)
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
+        "university_areas": university_areas,  # [{"code", "name", "type_code", "programs_count"}]
+        "figure_areas": [a["code"] for a in university_areas],
         "liked_ids": _liked_ids(request),
         "comments": _comments_for(university),
         "comment_form": CommentForm(),
@@ -65,13 +76,23 @@ def feed(request):
         universities, top = quiz_services.personalize_feed(universities, scores)
         context.update(personalized=True, top=top)
 
-    context["universities"] = universities
+    universities = quiz_services.attach_areas(list(universities))  # метки областей в карточках
+    context.update(
+        universities=universities,
+        # Первая карточка выделена: лучшая подходящая программа и мини-график
+        featured=quiz_services.featured_program(universities[0], scores) if universities else None,
+        figure_areas=quiz_services.result_area_codes(scores),
+    )
     return render(request, "catalog/feed.html", context)
 
 
 def home(request):
-    universities = _with_counts(University.objects.all()).order_by("-programs_count", "name")[:6]
+    universities = list(
+        _with_counts(University.objects.all()).order_by("-programs_count", "name")[:6]
+    )
+    quiz_services.attach_areas(universities)
     return render(request, "home.html", {
         "universities": universities,
+        "featured": quiz_services.featured_program(universities[0]) if universities else None,
         "liked_ids": _liked_ids(request),
     })

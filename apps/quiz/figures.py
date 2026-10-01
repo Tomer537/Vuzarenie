@@ -1,13 +1,36 @@
-"""Фигуры для фона: static/figures/<код области>/<имя>.svg (визуальный план, раздел 8).
+"""Фигуры для фона: static/figures/<код области>/<имя>.svg (визуальный план v3, раздел 9).
 
 SVG вставляется в разметку целиком (а не через <img>), иначе не работает currentColor.
 """
+import random
 from pathlib import Path
 
 from django.conf import settings
 from django.utils.safestring import mark_safe
 
 FIGURES_DIR = Path(settings.BASE_DIR) / "static" / "figures"
+
+# Плотность по страницам (раздел 9.4): гигантских, обычных на десктопе, на телефоне, характер
+DENSITY = {
+    "home":       (1, 6, 3, "live"),
+    "quiz":       (1, 4, 2, "live"),
+    "result":     (1, 6, 3, "live"),
+    "feed":       (1, 4, 2, "medium"),
+    "university": (1, 2, 1, "quiet"),
+    "profile":    (0, 2, 1, "quiet"),
+    "auth":       (1, 2, 1, "medium"),
+    "service":    (0, 2, 1, "quiet"),
+    "404":        (1, 4, 2, "live"),
+}
+# Чередование глубин обычных фигур: «тихие» страницы без ближней глубины
+DEPTHS = {
+    "live":   ["near", "mid", "far", "mid", "near", "far"],
+    "medium": ["mid", "far", "near", "mid"],
+    "quiet":  ["mid", "far"],
+}
+# Цикл плавания в секундах (раздел 9.3), на тихих страницах ×1.3
+FLOAT = {"giant": (26, 32), "near": (14, 16), "mid": (16, 19), "far": (19, 22)}
+MAX_TYPES = 3  # не больше трёх цветов на экран (раздел 1.3)
 
 
 def read_svg(path):
@@ -28,3 +51,86 @@ def area_figures(code):
         }
         for f in sorted(folder.glob("*.svg"))
     ]
+
+
+def figures_for(page, area_codes=None, rng=None):
+    """Какие фигуры показать на странице.
+
+    page       — ключ из DENSITY: "home", "feed", "university"…
+    area_codes — коды областей (из результата теста, главные области вуза).
+                 Пусто — смесь областей, не больше трёх типов.
+    Возвращает список словарей:
+      name, path, svg — фигура
+      depth           — "giant" / "near" / "mid" / "far"
+      type_code       — тип области для класса c--<код> (None — нейтральный цвет)
+      area            — код области
+      slot            — номер слота в шаблоне: 0 — гигантская, дальше 1, 2, 3…
+      mobile          — показывать ли на телефоне
+      float_dur, float_delay — для CSS-переменных --float-dur и --float-delay (секунды)
+    """
+    from .models import InterestArea  # здесь: модуль импортируется до загрузки моделей
+
+    rng = rng or random.Random()
+    giant_count, count, mobile_count, mood = DENSITY.get(page, DENSITY["service"])
+    type_of = dict(InterestArea.objects.values_list("code", "main_type__code"))
+
+    if page == "404":
+        pool = [(f, "design") for f in area_figures("design") if f["name"] == "compass"]
+        pool += [(f, "history") for f in area_figures("history") if f["name"] == "map"]
+        return _place(pool[:1], [], giant_count, 0, mood, rng, neutral=True)
+
+    # Области, по которым есть файлы фигур
+    codes = [c for c in (area_codes or []) if area_figures(c)]
+    if not codes:
+        codes = [c for c in type_of if area_figures(c)]
+        rng.shuffle(codes)
+
+    # Не больше трёх типов (цветов) на странице
+    chosen, types = [], []
+    for code in codes:
+        t = type_of.get(code)
+        if t not in types and len(types) >= MAX_TYPES:
+            continue
+        if t not in types:
+            types.append(t)
+        chosen.append(code)
+    if not chosen:
+        return []
+
+    # Набираем фигуры по кругу из выбранных областей, без повторов
+    pools = {c: rng.sample(area_figures(c), len(area_figures(c))) for c in chosen}
+    picked = []
+    while len(picked) < giant_count + count and any(pools.values()):
+        for code in chosen:
+            if pools[code] and len(picked) < giant_count + count:
+                fig = pools[code].pop()
+                fig["type_code"] = type_of.get(code)
+                picked.append((fig, code))
+
+    return _place(picked[:giant_count], picked[giant_count:], giant_count, mobile_count, mood, rng)
+
+
+def _place(giants, others, giant_count, mobile_count, mood, rng, neutral=False):
+    result = []
+    slowdown = 1.3 if mood == "quiet" else 1.0
+    for fig, code in giants[:giant_count]:
+        result.append(_figure(fig, code, "giant", 0, True, slowdown, rng, neutral))
+    for i, (fig, code) in enumerate(others):
+        depth = DEPTHS[mood][i % len(DEPTHS[mood])]
+        result.append(_figure(fig, code, depth, i + 1, i < mobile_count, slowdown, rng, neutral))
+    return result
+
+
+def _figure(fig, code, depth, slot, mobile, slowdown, rng, neutral):
+    low, high = FLOAT[depth]
+    duration = round(rng.uniform(low, high) * slowdown, 1)
+    return {
+        **fig,
+        "area": code,
+        "type_code": None if neutral else fig.get("type_code"),
+        "depth": depth,
+        "slot": slot,
+        "mobile": mobile,
+        "float_dur": duration,
+        "float_delay": -round(rng.uniform(0, duration), 1),  # отрицательная: фигуры не синхронны
+    }

@@ -31,6 +31,12 @@ class InterestArea(models.Model):
     interest_types = models.ManyToManyField(
         InterestType, related_name="areas", verbose_name="Типы интересов",
     )
+    # Тип, которому область «принадлежит»: по нему берётся цвет (визуальный план v3, 4.4).
+    # interest_types — для подбора по тесту (их может быть несколько), main_type — один, для цвета.
+    main_type = models.ForeignKey(
+        InterestType, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="main_areas", verbose_name="Тип для цвета",
+    )
     # Группы направлений (две цифры: «09» = все 09.xx.xx) или точные коды
     # направлений («38.03.01»), через запятую.
     group_codes = models.CharField(
@@ -48,6 +54,21 @@ class InterestArea(models.Model):
 
     def group_list(self):
         return [c.strip() for c in self.group_codes.split(",") if c.strip()]
+
+    @property
+    def type_code(self):
+        """Код типа для CSS-класса c--<код>, например 'investigative'."""
+        return self.main_type.code if self.main_type_id else None
+
+    def matches_code(self, direction_code):
+        """Входит ли направление (например, '09.03.04') в эту область. Без запросов к базе."""
+        for group in self.group_list():
+            if len(group) == 2:
+                if direction_code.startswith(f"{group}."):
+                    return True
+            elif direction_code == group:
+                return True
+        return False
 
     def direction_filter(self, prefix="code"):
         """Условие для отбора направлений этой области: code начинается с «09.» и т. п."""

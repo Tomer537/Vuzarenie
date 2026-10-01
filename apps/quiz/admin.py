@@ -18,7 +18,8 @@ class InterestTypeAdmin(admin.ModelAdmin):
 
 @admin.register(InterestArea)
 class InterestAreaAdmin(admin.ModelAdmin):
-    list_display = ("name", "group_codes")
+    list_display = ("name", "code", "main_type", "group_codes")
+    list_editable = ("main_type",)  # цвет области меняется прямо в списке
     filter_horizontal = ("interest_types",)
 
 

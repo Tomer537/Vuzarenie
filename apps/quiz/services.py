@@ -168,3 +168,99 @@ def main_type_code(scores):
         return None
     order = {code: i for i, code in enumerate(TYPE_ORDER)}
     return min(scores, key=lambda code: (-scores[code], order.get(code, 99)))
+
+
+# ---------- Области вузов и программ (цвет по типу, визуальный план v3) ----------
+
+def all_areas():
+    """Все области с их типом. Один запрос; дальше сопоставление идёт в Python."""
+    return list(InterestArea.objects.select_related("main_type").order_by("pk"))
+
+
+def area_for_direction(direction_code, areas):
+    """Первая область, в которую входит направление, или None."""
+    for area in areas:
+        if area.matches_code(direction_code):
+            return area
+    return None
+
+
+def top_areas(direction_codes, areas, n=2):
+    """Области, по которым больше всего программ. direction_codes — коды направлений программ.
+
+    Возвращает [{"code", "name", "type_code", "programs_count"}, …], до n штук.
+    """
+    counted = []
+    for area in areas:
+        count = sum(1 for code in direction_codes if area.matches_code(code))
+        if count:
+            counted.append((count, area))
+    counted.sort(key=lambda item: (-item[0], item[1].name))
+    return [
+        {"code": a.code, "name": a.name, "type_code": a.type_code, "programs_count": c}
+        for c, a in counted[:n]
+    ]
+
+
+def university_areas(university, n=2):
+    """Главные области одного вуза (страница вуза: метки и фигуры)."""
+    codes = list(university.programs.values_list("direction__code", flat=True))
+    return top_areas(codes, all_areas(), n)
+
+
+def attach_areas(universities, n=3):
+    """Каждому вузу из списка добавляет .areas — метки для карточки. Один запрос на всех."""
+    areas = all_areas()
+    codes = defaultdict(list)
+    for uni_id, code in Program.objects.filter(
+        university_id__in=[u.id for u in universities]
+    ).values_list("university_id", "direction__code"):
+        codes[uni_id].append(code)
+    for u in universities:
+        u.areas = top_areas(codes[u.id], areas, n)
+    return universities
+
+
+def result_area_codes(scores):
+    """Коды областей для фигур на страницах после теста (результат, лента, профиль)."""
+    if not scores:
+        return []
+    top = [t.code for t in ranked_types(scores)[:2]]
+    return list(
+        InterestArea.objects.filter(interest_types__code__in=top)
+        .distinct().order_by("pk").values_list("code", flat=True)
+    )
+
+
+def featured_program(university, scores=None):
+    """Выделенная карточка ленты: лучшая подходящая программа вуза и её мини-график.
+
+    Подходящая = из областей результата теста (если тест пройден). Среди них
+    выше та, у которой больше лет с баллами (чтобы был график), потом — свежий балл.
+    """
+    from apps.scores.services import MINI, score_chart  # здесь, чтобы не было циклического импорта
+
+    areas = all_areas()
+    programs = list(university.programs.select_related("direction").prefetch_related("scores"))
+    if not programs:
+        return None
+
+    if scores:
+        top = [t.code for t in ranked_types(scores)[:2]]
+        wanted = list(InterestArea.objects.filter(interest_types__code__in=top).distinct())
+        matching = [p for p in programs if any(a.matches_code(p.direction.code) for a in wanted)]
+        programs = matching or programs
+
+    def rank(p):
+        with_score = [s for s in p.scores.all() if s.score is not None]
+        years = {s.year for s in with_score}
+        return (-len(years), -max(years, default=0), p.name)
+
+    best = min(programs, key=rank)
+    area = area_for_direction(best.direction.code, areas)
+    return {
+        "program": best,
+        "type_code": area.type_code if area else None,
+        "area": area,
+        "chart": score_chart(best.scores.all(), size=MINI),
+    }
