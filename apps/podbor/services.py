@@ -307,13 +307,16 @@ def programs_queryset():
     )
 
 
-def area_choices():
-    """Области для выбора в фильтре: [(code, name), …] — только те, где есть программы."""
+def area_options():
+    """Области для фильтра: [{"code", "name", "type_code", "programs_count"}, …] — только те,
+    где есть программы, больше программ — выше. type_code — цвет чипа (класс c--<код>)."""
     codes = list(Program.objects.values_list("direction__code", flat=True))
-    return [
-        (a["code"], a["name"])
-        for a in quiz_services.top_areas(codes, quiz_services.all_areas(), n=None)
-    ]
+    return quiz_services.top_areas(codes, quiz_services.all_areas(), n=None)
+
+
+def area_choices(options=None):
+    """То же для choices формы: [(code, name), …]."""
+    return [(a["code"], a["name"]) for a in (options if options is not None else area_options())]
 
 
 def default_area_codes(quiz_scores):

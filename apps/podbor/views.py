@@ -42,11 +42,15 @@ def podbor(request):
     exams = services.get_exams(request)
     quiz_scores = quiz_services.get_scores(request)
 
+    area_options = services.area_options()  # один подсчёт и для формы, и для цветных чипов
     if request.GET:
-        form = PodborForm(request.GET)
+        form = PodborForm(request.GET, area_options=area_options)
     else:
         # Первый заход: области из теста уже отмечены
-        form = PodborForm(initial={"areas": services.default_area_codes(quiz_scores), "place": "any"})
+        form = PodborForm(
+            initial={"areas": services.default_area_codes(quiz_scores), "place": "any"},
+            area_options=area_options,
+        )
 
     if form.is_bound and form.is_valid():
         filters = form.filters()
@@ -56,6 +60,9 @@ def podbor(request):
     result = services.podbor(exams, **filters)
     return render(request, "podbor/podbor.html", {
         "form": form,
+        # Чипы областей: [{"code", "name", "type_code", "programs_count"}, …]; отмечен ли — code in selected_areas
+        "area_choices": area_options,
+        "selected_areas": filters["area_codes"],
         "exams": services.exams_list(exams),
         "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],

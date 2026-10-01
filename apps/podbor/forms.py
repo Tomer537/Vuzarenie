@@ -70,11 +70,11 @@ class PodborForm(forms.Form):
         widget=forms.NumberInput(attrs={"step": 10000, "placeholder": "без ограничения"}),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, area_options=None, **kwargs):
         super().__init__(*args, **kwargs)
         from apps.catalog.models import University
 
-        self.fields["areas"].choices = services.area_choices()
+        self.fields["areas"].choices = services.area_choices(area_options)
         cities = University.objects.order_by("city").values_list("city", flat=True).distinct()
         self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in cities]
 
