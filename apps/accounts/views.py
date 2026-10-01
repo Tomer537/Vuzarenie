@@ -7,6 +7,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.catalog.models import University
+from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
 
 from .forms import ProfileForm, RegisterForm
@@ -54,10 +55,22 @@ def profile(request):
         .order_by("-favorites__created_at")
     )
     universities = quiz_services.attach_areas(list(universities))  # цветные метки областей
+    result = request.user.quiz_results.first()  # последний результат или None
+    exams = podbor_services.get_exams(request)
+    saved = podbor_services.saved_items(request.user, exams, result.scores if result else None)
     context = {
         "universities": universities,
         "liked_ids": {u.id for u in universities},
-        "result": request.user.quiz_results.first(),  # последний результат или None
+        "result": result,
+        # Баллы ЕГЭ: [{"code", "name", "score"}, …], сумма без достижений, достижения
+        "exams": podbor_services.exams_list(exams),
+        "exams_total": sum(exams["scores"].values()),
+        "bonus": exams["bonus"],
+        "is_estimate": exams["is_estimate"],
+        # «Мой список»: программы с шансами (как карточки подбора) и подсказки по балансу
+        "saved": saved,
+        "saved_ids": {i["program"].id for i in saved},
+        "saved_summary": podbor_services.list_summary(saved),
     }
     if context["result"]:
         context.update(quiz_services.result_context(context["result"].scores))

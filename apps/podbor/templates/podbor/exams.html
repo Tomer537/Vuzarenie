@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% comment %}
+  ЧЕРНОВИК (Данил): рабочая разметка без дизайна — Глеб, переверстай как нужно.
+  Контекст: form (ExamsForm), next, has_exams.
+  Поля предметов: {% for field in form.subject_fields %} — у каждого field.label, field.errors.
+  Остальные поля: form.bonus, form.is_estimate. Общие ошибки: form.non_field_errors.
+{% endcomment %}
+
+{% block title %}Баллы ЕГЭ — Navigator{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Баллы ЕГЭ</h1>
+      <p class="page-head__sub">Можно примерные — потом поправите. По ним считаем шансы на поступление.</p>
+    </div>
+  </div>
+
+  <form method="post" class="section">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.non_field_errors }}
+    {% for field in form.subject_fields %}
+      <p>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }} {{ field.errors }}
+      </p>
+    {% endfor %}
+    <p>
+      <label for="{{ form.bonus.id_for_label }}">{{ form.bonus.label }}</label>
+      {{ form.bonus }} {{ form.bonus.errors }}
+      <small>{{ form.bonus.help_text }}</small>
+    </p>
+    <p><label>{{ form.is_estimate }} {{ form.is_estimate.label }}</label></p>
+    <button type="submit" class="btn">{% if has_exams %}Сохранить{% else %}Подобрать программы{% endif %}</button>
+  </form>
+{% endblock %}
