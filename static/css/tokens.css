@@ -136,6 +136,15 @@
   --float-giant-rot-to: 1.5deg;
   /* «тихие» страницы: плавание на 30% медленнее */
   --quiet-slow: 1.3;
+  /* Параллакс (11.4): насколько фигура отстаёт от прокрутки, доля scrollY.
+     Фигуры лежат за контентом, поэтому дальние отстают сильнее ближних.
+     [допущение: в 9.3 коэффициенты 0.05 / 0.10 / 0.20 / 0.30 идут от гигантской к ближней,
+     то есть ближние отставали бы сильнее; план просит подобрать знак и величину глазами.
+     Ближняя, средняя и дальняя — как в этапе A; гигантская — самая дальняя] */
+  --parallax-near: 0.10;
+  --parallax-mid: 0.20;
+  --parallax-far: 0.30;
+  --parallax-giant: 0.35;
   /* проверочная страница фигур (9.2): размеры 40, 88 и 400 px */
   --fig-check-sm: 40px;
   --fig-check-lg: 88px;
@@ -247,11 +256,3 @@
 .c--social        { --c: var(--c-social);        --c-tint: var(--c-social-tint);        --c-ink: var(--c-social-ink); }
 .c--enterprising  { --c: var(--c-enterprising);  --c-tint: var(--c-enterprising-tint);  --c-ink: var(--c-enterprising-ink); }
 .c--conventional  { --c: var(--c-conventional);  --c-tint: var(--c-conventional-tint);  --c-ink: var(--c-conventional-ink); }
-
-/* ---------- ВРЕМЕННО: старые имена v2 ----------
-   Нужны layers.css, пока он не переписан под v3 (этап 0). Удалить вместе с переписыванием. */
-:root {
-  --figure: var(--text-2);
-  --dur-tint: var(--dur-base);
-  --quiet-op: .75;
-}

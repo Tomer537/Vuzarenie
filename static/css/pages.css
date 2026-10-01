@@ -139,6 +139,7 @@
 .feed__hint { color: var(--text-2); font-size: var(--fs-small); }
 
 /* ===== Проверочная страница фигур (/dev/figures/, только DEBUG) ===== */
+.fig-check-giant ~ .fig-check-giant { display: none; }
 .fig-check {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--fig-check-cell), 1fr));
