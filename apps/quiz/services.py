@@ -57,6 +57,7 @@ def areas_for(codes):
     areas = (
         InterestArea.objects
         .filter(interest_types__code__in=codes)
+        .select_related("main_type")  # для area.type_code без лишнего запроса на каждую область
         .annotate(matches=Count("interest_types"))  # считаются только совпавшие типы
         .order_by("-matches", "name")
     )
@@ -188,7 +189,7 @@ def area_for_direction(direction_code, areas):
 def top_areas(direction_codes, areas, n=2):
     """Области, по которым больше всего программ. direction_codes — коды направлений программ.
 
-    Возвращает [{"code", "name", "type_code", "programs_count"}, …], до n штук.
+    Возвращает [{"code", "name", "type_code", "programs_count"}, …], до n штук (n=None — все).
     """
     counted = []
     for area in areas:
