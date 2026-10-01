@@ -1,0 +1,412 @@
+"""Подбор программ по баллам ЕГЭ, интересам, городу и цене.
+
+Главный вопрос пользователя — «куда я пройду и что мне подходит», поэтому
+единица подбора — программа, а не вуз. Каждая программа попадает в группу:
+  safe  — надёжно: сумма заметно выше проходного;
+  real  — реально: около проходного;
+  dream — мечта: немного не хватает;
+  low   — не хватает много (в подборе не показываем, только считаем);
+  unknown — шансы не посчитать (нет проходных, не указаны предметы, нужно испытание вуза);
+  unfit — не подходят предметы (нет нужного ЕГЭ или балл ниже минимума вуза).
+
+Функции без request (кроме get_exams/save_exams) — их легко проверять тестами.
+"""
+from apps.catalog.models import Program
+from apps.quiz import services as quiz_services
+from apps.scores.models import Subject
+from apps.scores.services import MINI, score_chart
+
+# Границы групп: разница «сумма пользователя − проходной балл»
+SAFE_MARGIN = 10    # от +10 и выше — надёжно
+REAL_MARGIN = -5    # от −5 до +9 — реально
+DREAM_MARGIN = -20  # от −20 до −6 — мечта; ниже — не показываем
+
+GROUPS = [
+    ("safe", "Надёжно", "Ваши баллы заметно выше проходного прошлого года."),
+    ("real", "Реально", "Баллы около проходного: шанс хороший, но не гарантированный."),
+    ("dream", "Мечта", "Немного не хватает. Стоит попробовать, если подтянете баллы."),
+]
+GROUP_RANK = {"safe": 0, "real": 1, "dream": 2, "low": 3}
+PLACE_LABELS = {"budget": "бюджет", "paid": "платное"}
+
+MAX_BONUS = 10
+MAX_UNIVERSITIES = 5  # подать документы можно не больше чем в 5 вузов
+EXAMS_SESSION_KEY = "exam_scores"  # у гостя: {"scores": {"math": 82, …}, "bonus": 0, "is_estimate": True}
+
+
+# ---------- Баллы ЕГЭ пользователя ----------
+
+def empty_exams():
+    return {"scores": {}, "bonus": 0, "is_estimate": True}
+
+
+def get_exams(request):
+    """Баллы ЕГЭ: у вошедшего — из базы, у гостя — из сессии.
+
+    Возвращает {"scores": {"math": 82, "russian": 90}, "bonus": 5, "is_estimate": True}.
+    """
+    if request.user.is_authenticated:
+        rows = list(request.user.exam_scores.select_related("subject"))
+        return {
+            "scores": {r.subject.code: r.score for r in rows},
+            "bonus": request.user.bonus_points,
+            "is_estimate": any(r.is_estimate for r in rows) if rows else True,
+        }
+    return {**empty_exams(), **request.session.get(EXAMS_SESSION_KEY, {})}
+
+
+def save_exams(request, scores, bonus=0, is_estimate=True):
+    """Сохраняет баллы. scores — {код предмета: балл}; предметов, которых нет в scores, больше нет."""
+    if request.user.is_authenticated:
+        save_user_exams(request.user, scores, bonus, is_estimate)
+    else:
+        request.session[EXAMS_SESSION_KEY] = {"scores": scores, "bonus": bonus, "is_estimate": is_estimate}
+
+
+def save_user_exams(user, scores, bonus=0, is_estimate=True):
+    from .models import ExamScore
+
+    subjects = {s.code: s for s in Subject.objects.filter(code__in=scores, is_ege=True)}
+    for code, score in scores.items():
+        if code in subjects:
+            ExamScore.objects.update_or_create(
+                user=user, subject=subjects[code],
+                defaults={"score": score, "is_estimate": is_estimate},
+            )
+    user.exam_scores.exclude(subject__code__in=list(subjects)).delete()
+    user.bonus_points = bonus
+    user.save(update_fields=["bonus_points"])
+
+
+def exams_list(exams):
+    """Баллы для показа: [{"code", "name", "score"}, …] в порядке предметов + сумма."""
+    names = dict(Subject.objects.filter(is_ege=True).values_list("code", "name"))
+    order = list(Subject.objects.filter(is_ege=True).values_list("code", flat=True))
+    rows = [
+        {"code": code, "name": names[code], "score": exams["scores"][code]}
+        for code in order if code in exams["scores"]
+    ]
+    return rows
+
+
+# ---------- Расчёт по одной программе ----------
+
+def exam_total(program_subjects, exams):
+    """Сумма баллов пользователя для программы.
+
+    program_subjects — ProgramSubject программы (с select_related("subject")).
+    Возвращает {"total", "used", "problem", "status"}:
+      status "ok"      — всё есть, total посчитан;
+      status "unfit"   — нет нужного предмета или балл ниже минимума (problem — почему);
+      status "unknown" — посчитать нельзя: предметы не указаны или нужно испытание вуза;
+      used — [{"name", "score"}, …] — какие предметы вошли в сумму.
+    """
+    user = exams["scores"]
+    result = {"total": None, "used": [], "problem": None, "status": "unknown"}
+    if not user:
+        result["problem"] = "Введите баллы ЕГЭ, чтобы посчитать шансы"
+        return result
+    if not program_subjects:
+        result["problem"] = "Вуз ещё не указал предметы для поступления"
+        return result
+
+    required, groups, extra = [], {}, []
+    for ps in program_subjects:
+        if not ps.subject.is_ege:
+            extra.append(ps.subject.name.lower())
+        elif ps.choice_group is None:
+            required.append(ps)
+        else:
+            groups.setdefault(ps.choice_group, []).append(ps)
+
+    used = []
+    for ps in required:
+        score = user.get(ps.subject.code)
+        if score is None:
+            return {**result, "status": "unfit", "problem": f"Нужен ЕГЭ: {ps.subject.name}"}
+        if ps.min_score and score < ps.min_score:
+            return {**result, "status": "unfit",
+                    "problem": f"{ps.subject.name}: {score} — ниже минимума вуза ({ps.min_score})"}
+        used.append({"name": ps.subject.name, "score": score})
+
+    for options in groups.values():
+        fitting = [
+            (user[ps.subject.code], ps) for ps in options
+            if ps.subject.code in user and user[ps.subject.code] >= (ps.min_score or 0)
+        ]
+        if not fitting:
+            names = ", ".join(ps.subject.name for ps in options)
+            return {**result, "status": "unfit", "problem": f"Нужен один из ЕГЭ: {names}"}
+        score, best = max(fitting, key=lambda item: item[0])
+        used.append({"name": best.subject.name, "score": score})
+
+    total = sum(u["score"] for u in used) + exams.get("bonus", 0)
+    if extra:
+        # Сумму ЕГЭ показываем, но с проходным не сравниваем: в нём есть баллы за испытание вуза
+        return {"total": total, "used": used, "status": "unknown",
+                "problem": f"Нужно ещё испытание вуза ({', '.join(extra)}) — шансы точно не посчитать"}
+    return {"total": total, "used": used, "problem": None, "status": "ok"}
+
+
+def group_for(diff):
+    if diff is None:
+        return "unknown"
+    if diff >= SAFE_MARGIN:
+        return "safe"
+    if diff >= REAL_MARGIN:
+        return "real"
+    if diff >= DREAM_MARGIN:
+        return "dream"
+    return "low"
+
+
+def place_info(scores, place_type):
+    """Проходной по одному типу мест: последний год с баллом, места и изменение за 2–3 года.
+
+    Возвращает {"place_type", "label", "year", "score", "places", "trend", "trend_years"} или None.
+    trend — на сколько изменился проходной (последний год минус самый ранний из трёх последних).
+    """
+    rows = sorted((s for s in scores if s.place_type == place_type), key=lambda s: s.year)
+    if not rows:
+        return None
+    with_score = [s for s in rows if s.score is not None]
+    last = with_score[-1] if with_score else rows[-1]
+    info = {
+        "place_type": place_type,
+        "label": PLACE_LABELS[place_type],
+        "year": last.year,
+        "score": last.score,
+        "places": rows[-1].places,
+        "trend": None,
+        "trend_years": None,
+    }
+    recent = with_score[-3:]
+    if len(recent) >= 2:
+        info["trend"] = recent[-1].score - recent[0].score
+        info["trend_years"] = recent[-1].year - recent[0].year
+    return info
+
+
+def _plural(n, one, few, many):
+    n = abs(n)
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def _money(value):
+    return f"{value:,}".replace(",", " ") + " ₽"
+
+
+def evaluate(program, exams, wanted_areas=(), all_areas=(), place="any", max_fee=None):
+    """Всё о шансах на одну программу. Программа — с prefetch scores и subjects__subject.
+
+    wanted_areas — области, которые пользователь выбрал (или из теста): совпадение поднимает выше.
+    place — "budget", "paid" или "any" (тогда берём тип мест, где шансы лучше; при равных — бюджет).
+    max_fee — потолок цены в год для платного (None — без ограничения).
+    """
+    scores = list(program.scores.all())
+    exam = exam_total(list(program.subjects.all()), exams)
+    area = quiz_services.area_for_direction(program.direction.code, all_areas)
+    interest_area = next((a for a in wanted_areas if a.matches_code(program.direction.code)), None)
+
+    places = {}
+    for kind in ("budget", "paid"):
+        info = place_info(scores, kind)
+        if info is None:
+            continue
+        info["diff"] = exam["total"] - info["score"] if exam["status"] == "ok" and info["score"] else None
+        info["group"] = group_for(info["diff"])
+        places[kind] = info
+
+    # Платное дороже потолка — не рассматриваем
+    over_budget = (
+        max_fee is not None and program.tuition_fee is not None and program.tuition_fee > max_fee
+    )
+    allowed = ["budget", "paid"] if place == "any" else [place]
+    if over_budget and "paid" in allowed:
+        allowed.remove("paid")
+    candidates = [places[k] for k in allowed if k in places]
+
+    if exam["status"] == "unfit":
+        group, chosen = "unfit", (candidates[0] if candidates else None)
+    else:
+        known = [c for c in candidates if c["diff"] is not None]
+        if known:
+            chosen = min(known, key=lambda c: (GROUP_RANK[c["group"]], c["place_type"] != "budget"))
+            group = chosen["group"]
+        else:
+            chosen, group = (candidates[0] if candidates else None), "unknown"
+            if exam["status"] == "ok":
+                exam = {**exam, "problem": "Нет проходных баллов прошлых лет — шансы не посчитать"}
+
+    item = {
+        "program": program,
+        "university": program.university,
+        "direction": program.direction,
+        "area": {"code": area.code, "name": area.name} if area else None,
+        "type_code": area.type_code if area else None,  # цвет (класс c--<код>)
+        "interest_match": interest_area is not None,
+        "total": exam["total"],
+        "used": exam["used"],
+        "problem": exam["problem"],
+        "group": group,
+        "place": chosen,               # по какому типу мест считали группу
+        "budget": places.get("budget"),
+        "paid": places.get("paid"),
+        "diff": chosen["diff"] if chosen else None,
+        "fee": program.tuition_fee,
+        "over_budget": over_budget,
+        # Не показываем: есть данные о местах, но нужного типа нет, или платное дороже потолка.
+        # Если данных о местах нет совсем — оставляем (группа unknown): мы просто не знаем.
+        "excluded": (bool(places) and not candidates) or (place == "paid" and over_budget),
+        "chart": score_chart(scores, size=MINI),
+    }
+    item["reasons"] = _reasons(item, interest_area)
+    return item
+
+
+def _reasons(item, interest_area):
+    """Короткие причины для карточки: почему программа здесь."""
+    reasons = []
+    if interest_area:
+        reasons.append(f"{interest_area.name} — совпадает с интересами")
+    chosen = item["place"]
+    if chosen and item["diff"] is not None:
+        sign = "+" if item["diff"] > 0 else ""
+        reasons.append(
+            f"{item['total']} против проходного {chosen['score']} в {chosen['year']} "
+            f"({chosen['label']}, {sign}{item['diff']})"
+        )
+    if chosen and chosen["trend"]:
+        years = chosen["trend_years"]
+        verb = "вырос" if chosen["trend"] > 0 else "снизился"
+        reasons.append(
+            f"Проходной {verb} на {abs(chosen['trend'])} за {years} {_plural(years, 'год', 'года', 'лет')}"
+        )
+    if item["problem"]:
+        reasons.append(item["problem"])
+    reasons.append(item["university"].city)
+    budget = item["budget"]
+    if budget and budget["places"]:
+        reasons.append(f"Бюджетных мест: {budget['places']}")
+    if item["fee"] and (not chosen or chosen["place_type"] == "paid" or not budget):
+        reasons.append(f"Платное: {_money(item['fee'])} в год")
+    return reasons
+
+
+# ---------- Подбор целиком ----------
+
+def programs_queryset():
+    return (
+        Program.objects
+        .select_related("university", "direction")
+        .prefetch_related("scores", "subjects__subject")
+    )
+
+
+def area_choices():
+    """Области для выбора в фильтре: [(code, name), …] — только те, где есть программы."""
+    codes = list(Program.objects.values_list("direction__code", flat=True))
+    return [
+        (a["code"], a["name"])
+        for a in quiz_services.top_areas(codes, quiz_services.all_areas(), n=None)
+    ]
+
+
+def default_area_codes(quiz_scores):
+    """Области по результату теста — выбраны в фильтре по умолчанию."""
+    return quiz_services.result_area_codes(quiz_scores)
+
+
+def podbor(exams, area_codes=(), city="", place="any", max_fee=None, only_areas=False, unknown_limit=30):
+    """Подбор программ.
+
+    area_codes — интересные области (из теста или выбранные). Совпадение поднимает программу выше.
+    only_areas — показывать только программы из этих областей.
+    Возвращает словарь:
+      groups   — [{"code", "title", "hint", "items": [...]}, …] — надёжно / реально / мечта
+      unknown  — программы без оценки шансов (до unknown_limit штук), подходящие по фильтрам
+      unknown_count — сколько их всего
+      unfit    — [{"item"…}] не подходят по предметам (до 10, для блока «Почему нет X»)
+      unfit_count, low_count — сколько не подошло по предметам и сколько «не хватает много»
+      total    — сколько программ прошло фильтры города, цены и областей
+      has_exams — введены ли баллы
+    """
+    all_areas = quiz_services.all_areas()
+    wanted = [a for a in all_areas if a.code in set(area_codes)]
+
+    programs = programs_queryset()
+    if city:
+        programs = programs.filter(university__city=city)
+
+    items = []
+    for program in programs:
+        if only_areas and wanted and not any(a.matches_code(program.direction.code) for a in wanted):
+            continue
+        item = evaluate(program, exams, wanted, all_areas, place, max_fee)
+        if item["excluded"]:
+            continue
+        items.append(item)
+
+    def by_interest_then_margin(i):
+        return (not i["interest_match"], -(i["diff"] or 0), i["university"].name, i["program"].name)
+
+    def by_interest_then_name(i):
+        return (not i["interest_match"], i["university"].name, i["program"].name)
+
+    groups = []
+    for code, title, hint in GROUPS:
+        group_items = sorted((i for i in items if i["group"] == code), key=by_interest_then_margin)
+        groups.append({"code": code, "title": title, "hint": hint, "items": group_items})
+
+    unknown = sorted((i for i in items if i["group"] == "unknown"), key=by_interest_then_name)
+    unfit = sorted((i for i in items if i["group"] == "unfit"), key=by_interest_then_name)
+    return {
+        "groups": groups,
+        "unknown": unknown[:unknown_limit],
+        "unknown_count": len(unknown),
+        "unfit": unfit[:10],
+        "unfit_count": len(unfit),
+        "low_count": sum(1 for i in items if i["group"] == "low"),
+        "total": len(items),
+        "has_exams": bool(exams["scores"]),
+    }
+
+
+# ---------- «Мой список» ----------
+
+def saved_items(user, exams, quiz_scores=None):
+    """Программы из «Моего списка» с шансами (тип мест — где шансы лучше)."""
+    all_areas = quiz_services.all_areas()
+    wanted_codes = set(default_area_codes(quiz_scores)) if quiz_scores else set()
+    wanted = [a for a in all_areas if a.code in wanted_codes]
+    programs = programs_queryset().filter(saved_by__user=user).order_by("-saved_by__created_at")
+    return [evaluate(p, exams, wanted, all_areas) for p in programs]
+
+
+def list_summary(items):
+    """Сводка по «Моему списку»: сколько в каждой группе и подсказки по балансу.
+
+    Возвращает {"counts": {"safe": 1, …}, "universities": 3, "hints": ["…", …]}.
+    """
+    counts = {code: 0 for code in ("safe", "real", "dream", "low", "unknown", "unfit")}
+    for i in items:
+        counts[i["group"]] += 1
+    universities = len({i["university"].id for i in items})
+
+    hints = []
+    if items:
+        if counts["unfit"]:
+            hints.append("В списке есть программы, куда не подходят ваши предметы ЕГЭ.")
+        if not counts["safe"] and (counts["real"] or counts["dream"] or counts["low"]):
+            hints.append("Нет ни одного надёжного варианта — добавьте хотя бы один, куда вы почти точно проходите.")
+        if counts["safe"] and not (counts["real"] or counts["dream"]) and len(items) >= 2:
+            hints.append("Все варианты надёжные — можно добавить одну-две «мечты».")
+        if universities > MAX_UNIVERSITIES:
+            hints.append(
+                f"В списке {universities} вузов, а подать документы можно не больше чем в {MAX_UNIVERSITIES}."
+            )
+    return {"counts": counts, "universities": universities, "hints": hints}

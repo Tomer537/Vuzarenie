@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.conf import settings
 
@@ -35,6 +36,12 @@ class User(AbstractUser):
     name = models.CharField(
         "Имя на сайте", max_length=30, blank=True,
         help_text="Показывается у комментариев. Email другим пользователям не виден.",
+    )
+    # Индивидуальные достижения (золотой значок ГТО, аттестат с отличием, сочинение…):
+    # вуз добавляет их к сумме ЕГЭ, всего не больше 10 баллов
+    bonus_points = models.PositiveSmallIntegerField(
+        "Баллы за достижения", default=0, validators=[MaxValueValidator(10)],
+        help_text="От 0 до 10. Прибавляются к сумме ЕГЭ при подборе.",
     )
 
     USERNAME_FIELD = "email"  # вход по email

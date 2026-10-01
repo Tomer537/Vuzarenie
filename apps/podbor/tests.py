@@ -1,0 +1,219 @@
+"""Тесты подбора: python manage.py test apps.podbor"""
+import json
+import tempfile
+from datetime import date
+from pathlib import Path
+
+from django.core.management import call_command
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.accounts.models import User
+from apps.catalog.models import Direction, Program, University
+from apps.scores.models import PassingScore, ProgramSubject, Subject
+
+from . import services
+from .models import ExamScore, SavedProgram
+
+
+def exams(**scores):
+    bonus = scores.pop("bonus", 0)
+    return {"scores": scores, "bonus": bonus, "is_estimate": True}
+
+
+class PodborTestCase(TestCase):
+    fixtures = ["quiz", "subjects"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.uni = University.objects.create(name="Тестовый университет", short_name="ТУ", slug="tu", city="Москва")
+        cls.uni2 = University.objects.create(name="Второй", slug="second", city="Казань")
+        cls.it = Direction.objects.create(code="09.03.04", name="Программная инженерия")
+        cls.law = Direction.objects.create(code="40.03.01", name="Юриспруденция")
+        cls.prog = Program.objects.create(university=cls.uni, direction=cls.it, name="Разработка ПО", tuition_fee=400000)
+        cls.law_prog = Program.objects.create(university=cls.uni2, direction=cls.law, name="Право", tuition_fee=200000)
+
+        s = {x.code: x for x in Subject.objects.all()}
+        cls.s = s
+        ProgramSubject.objects.create(program=cls.prog, subject=s["russian"], min_score=40)
+        ProgramSubject.objects.create(program=cls.prog, subject=s["math"], min_score=40)
+        ProgramSubject.objects.create(program=cls.prog, subject=s["informatics"], choice_group=1)
+        ProgramSubject.objects.create(program=cls.prog, subject=s["physics"], choice_group=1)
+        for ps in ("russian", "social", "history"):
+            ProgramSubject.objects.create(program=cls.law_prog, subject=s[ps])
+
+        def score(program, year, kind, value, places=None):
+            PassingScore.objects.create(
+                program=program, year=year, place_type=kind, score=value, places=places,
+                source_url="https://example.com", checked_at=date(2026, 9, 30),
+            )
+        score(cls.prog, 2023, "budget", 250, 30)
+        score(cls.prog, 2024, "budget", 255, 30)
+        score(cls.prog, 2025, "budget", 262, 28)
+        score(cls.prog, 2025, "paid", 200)
+        score(cls.law_prog, 2025, "budget", 270, 10)
+
+    def program(self, program):
+        return services.programs_queryset().get(pk=program.pk)
+
+
+class ExamTotalTests(PodborTestCase):
+    def test_best_of_choice_group_and_bonus(self):
+        r = services.exam_total(list(self.program(self.prog).subjects.all()),
+                                exams(russian=90, math=80, physics=70, informatics=85, bonus=5))
+        self.assertEqual(r["status"], "ok")
+        self.assertEqual(r["total"], 90 + 80 + 85 + 5)
+
+    def test_missing_required_subject(self):
+        r = services.exam_total(list(self.program(self.prog).subjects.all()), exams(russian=90, physics=70))
+        self.assertEqual(r["status"], "unfit")
+        self.assertIn("Математика", r["problem"])
+
+    def test_below_minimum(self):
+        r = services.exam_total(list(self.program(self.prog).subjects.all()),
+                                exams(russian=90, math=30, physics=70))
+        self.assertEqual(r["status"], "unfit")
+        self.assertIn("ниже минимума", r["problem"])
+
+    def test_no_choice_group_subject(self):
+        r = services.exam_total(list(self.program(self.prog).subjects.all()), exams(russian=90, math=80))
+        self.assertEqual(r["status"], "unfit")
+        self.assertIn("один из", r["problem"])
+
+    def test_no_subjects_known(self):
+        r = services.exam_total([], exams(russian=90))
+        self.assertEqual(r["status"], "unknown")
+
+    def test_university_exam_makes_unknown(self):
+        ProgramSubject.objects.create(program=self.law_prog, subject=self.s["creative"])
+        r = services.exam_total(list(self.program(self.law_prog).subjects.all()),
+                                exams(russian=90, social=80, history=70))
+        self.assertEqual(r["status"], "unknown")
+        self.assertEqual(r["total"], 240)
+
+
+class GroupTests(PodborTestCase):
+    def test_margins(self):
+        self.assertEqual(services.group_for(10), "safe")
+        self.assertEqual(services.group_for(9), "real")
+        self.assertEqual(services.group_for(-5), "real")
+        self.assertEqual(services.group_for(-6), "dream")
+        self.assertEqual(services.group_for(-20), "dream")
+        self.assertEqual(services.group_for(-21), "low")
+        self.assertEqual(services.group_for(None), "unknown")
+
+    def test_trend(self):
+        info = services.place_info(list(self.prog.scores.all()), "budget")
+        self.assertEqual((info["year"], info["score"], info["trend"], info["trend_years"]), (2025, 262, 12, 2))
+
+    def test_any_place_picks_better_chance(self):
+        # 255: бюджет 262 → −7 (мечта), платное 200 → +55 (надёжно)
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85))
+        self.assertEqual(item["group"], "safe")
+        self.assertEqual(item["place"]["place_type"], "paid")
+        self.assertEqual(item["budget"]["group"], "dream")
+
+    def test_budget_only(self):
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85), place="budget")
+        self.assertEqual(item["group"], "dream")
+        self.assertIn("Проходной вырос на 12 за 2 года", item["reasons"])
+
+    def test_max_fee_drops_paid(self):
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85), max_fee=300000)
+        self.assertEqual(item["place"]["place_type"], "budget")
+        self.assertTrue(item["over_budget"])
+
+
+class PodborTests(PodborTestCase):
+    def test_groups_and_filters(self):
+        e = exams(russian=95, math=90, informatics=90, social=90, history=90)
+        result = services.podbor(e, area_codes=["it"], place="budget")
+        safe = [i["program"] for i in result["groups"][0]["items"]]
+        real = [i["program"] for i in result["groups"][1]["items"]]
+        self.assertEqual(safe, [self.prog])      # 275 против 262 → +13
+        self.assertEqual(real, [self.law_prog])  # 275 против 270 → +5
+        self.assertTrue(result["groups"][0]["items"][0]["interest_match"])
+        self.assertFalse(result["groups"][1]["items"][0]["interest_match"])
+
+        only_kazan = services.podbor(e, city="Казань")
+        self.assertEqual(only_kazan["total"], 1)
+
+        only_it = services.podbor(e, area_codes=["it"], only_areas=True)
+        self.assertEqual(only_it["total"], 1)
+
+    def test_without_exams_everything_unknown(self):
+        result = services.podbor(services.empty_exams())
+        self.assertFalse(result["has_exams"])
+        self.assertEqual(result["unknown_count"], 2)
+
+    def test_list_summary_hints(self):
+        items = [{"group": "dream", "university": self.uni}, {"group": "real", "university": self.uni}]
+        summary = services.list_summary(items)
+        self.assertEqual(summary["counts"]["dream"], 1)
+        self.assertTrue(any("надёжного" in h for h in summary["hints"]))
+
+
+class ViewTests(PodborTestCase):
+    def post_exams(self):
+        return self.client.post(reverse("exams"), {
+            "subject_russian": 90, "subject_math": 80, "subject_informatics": 85, "bonus": 3, "is_estimate": "on",
+        })
+
+    def test_guest_exams_in_session_then_moved_on_login(self):
+        self.assertRedirects(self.post_exams(), reverse("podbor"))
+        self.assertEqual(self.client.session[services.EXAMS_SESSION_KEY]["scores"]["math"], 80)
+
+        user = User.objects.create_user(email="a@a.ru", password="pass12345!")
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": "pass12345!"})
+        self.assertEqual(ExamScore.objects.filter(user=user).count(), 3)
+        user.refresh_from_db()
+        self.assertEqual(user.bonus_points, 3)
+
+    def test_exams_form_requires_something(self):
+        response = self.client.post(reverse("exams"), {"bonus": 0})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)
+
+    def test_pages_open(self):
+        self.post_exams()
+        for url in [reverse("podbor"), reverse("podbor") + "?areas=it&place=budget&city=Москва&max_fee=500000",
+                    reverse("exams"), reverse("home"), reverse("feed"),
+                    reverse("university_detail", args=["tu"])]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_saved_list_and_profile(self):
+        user = User.objects.create_user(email="b@b.ru", password="pass12345!")
+        self.client.force_login(user)
+        self.post_exams()
+        self.client.post(reverse("toggle_saved", args=[self.prog.pk]))
+        self.assertTrue(SavedProgram.objects.filter(user=user, program=self.prog).exists())
+
+        response = self.client.get(reverse("profile"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["saved"]), 1)
+        self.assertEqual(response.context["exams_total"], 255)
+
+        self.client.post(reverse("toggle_saved", args=[self.prog.pk]))
+        self.assertFalse(SavedProgram.objects.exists())
+
+
+class ExportScoresTests(PodborTestCase):
+    def test_roundtrip_with_natural_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scores.json"
+            call_command("export_scores", output=str(path), stdout=open("/dev/null", "w"))
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertTrue(all("pk" not in row for row in data))
+
+            # «Другой компьютер»: вузов, программ и баллов нет, направления и предметы есть
+            University.objects.all().delete()
+            self.assertEqual(PassingScore.objects.count(), 0)
+            call_command("loaddata", str(path), verbosity=0)
+            self.assertEqual(PassingScore.objects.count(), 5)
+            self.assertEqual(Program.objects.get(name="Разработка ПО").subjects.count(), 4)
+
+            # Повторная загрузка не создаёт дублей
+            call_command("loaddata", str(path), verbosity=0)
+            self.assertEqual(PassingScore.objects.count(), 5)
+            self.assertEqual(Program.objects.count(), 2)
