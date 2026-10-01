@@ -17,6 +17,8 @@ DENSITY = {
     "quiz":       (1, 4, 2, "live"),
     "result":     (1, 6, 3, "live"),
     "feed":       (1, 4, 2, "medium"),
+    "podbor":     (1, 4, 2, "medium"),  # как лента
+    "exams":      (1, 2, 1, "medium"),  # как вход
     "university": (1, 2, 1, "quiet"),
     "profile":    (0, 2, 1, "quiet"),
     "auth":       (1, 2, 1, "medium"),
