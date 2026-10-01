@@ -1,5 +1,6 @@
-/* Композиции страниц. Компоненты — в components.css, значения — токены из tokens.css.
-   План: docs/Визуальный-план-v2.md, раздел 11. */
+/* Особенности страниц. Компоненты — в components.css, значения — токены из tokens.css.
+   План: docs/Визуальный-план-v3.md, разделы 12 и 13. Страницы v2 переезжают на композиции
+   v3 по этапам 2–8; до тех пор здесь их правила, но уже на токенах и без рамок v3. */
 
 /* ===== Заголовок страницы: название слева, действия справа ===== */
 .page-head {
@@ -9,13 +10,13 @@
   align-items: flex-end;
   gap: var(--sp-4);
   padding-bottom: var(--sp-5);
-  border-bottom: var(--border) solid var(--line);
 }
 .page-head__sub { margin-top: var(--sp-2); color: var(--text-2); }
 .page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
-/* ===== Разделы страницы ===== */
-.section { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+/* ===== Разделы страницы (старые страницы v2) =====
+   Основное правило .section — в layout.css. Эти два правила убрать,
+   когда страница переедет на композиции v3 (этапы 2–8). */
 .section > * + * { margin-top: var(--sp-4); }
 .main > .section { margin-top: var(--sp-8); }
 
@@ -28,7 +29,7 @@
   align-items: baseline;
   gap: var(--sp-2);
   padding: var(--sp-4) var(--card-pad);
-  border-bottom: var(--border) solid var(--line);
+  border-bottom: var(--border) solid var(--divider);
 }
 .direction__head h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
 .direction__code { color: var(--text-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
@@ -41,7 +42,7 @@
   gap: var(--sp-2);
   padding: var(--sp-4) var(--card-pad);
 }
-.program + .program { border-top: var(--border) solid var(--line); }
+.program + .program { border-top: var(--border) solid var(--divider); }
 .program__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
 /* ===== Вход и регистрация: одна стеклянная карточка по центру ===== */
@@ -56,7 +57,7 @@
 .auth > * + * { margin-top: var(--sp-5); }
 .auth h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 
-/* ===== Тест (10.10) ===== */
+/* ===== Тест (12.12) ===== */
 .quiz {
   display: flex;
   flex-direction: column;
@@ -66,13 +67,13 @@
 }
 .quiz__error {
   padding: var(--sp-3) var(--sp-4);
-  border: var(--border) solid var(--danger);
   border-radius: var(--r-md);
+  background: var(--surface-2);
   color: var(--danger);
 }
 
 .quiz__progress { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); font-size: var(--fs-small); }
-.quiz__bar { height: var(--border-strong); background: var(--line); }
+.quiz__bar { height: var(--progress-h); border-radius: var(--r-sm); background: var(--surface-3); overflow: hidden; }
 .quiz__bar-fill { height: 100%; background: var(--text); transition: width var(--dur-slow) var(--ease); }
 
 .question { padding: var(--sp-5); }
@@ -94,16 +95,15 @@
   justify-content: center;
   min-height: var(--control-h-lg);
   padding-inline: var(--btn-pad-x-lg);
-  border: var(--border) solid var(--line-strong);
   border-radius: var(--r-md);
+  background: var(--surface-2);
   color: var(--text);
   transition:
     background-color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
 }
-.choice:hover span { border-color: var(--text); }
-.choice input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.choice:hover span { background: var(--surface-3); }
+.choice input:checked + span { background: var(--accent); color: var(--on-accent); }
 .choice input:focus-visible + span { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 
 /* Пошаговый режим (включает quiz.js): вопрос крупнее */
@@ -114,7 +114,9 @@
 
 .quiz__nav { display: flex; gap: var(--sp-4); }
 
-/* ===== Результат теста ===== */
+/* ===== Результат теста (10.2, 12.13) =====
+   Цветом типа (класс c--<код> на строке) красятся только ведущие типы: на одном экране
+   не больше трёх акцентных цветов (1.3), остальные полосы нейтральные [допущение]. */
 .scores { display: flex; flex-direction: column; gap: var(--sp-3); max-width: var(--quiz-width); }
 .scores__row {
   display: grid;
@@ -123,9 +125,9 @@
   gap: var(--sp-2) var(--sp-4);
 }
 .scores__name { font-size: var(--fs-small); }
-.scores__bar { grid-column: 1 / -1; grid-row: 2; height: var(--sp-1); overflow: hidden; border-radius: var(--r-sm); background: var(--line); }
-.scores__fill { height: 100%; background: var(--line-strong); }
-.scores__fill--top { background: var(--text); }
+.scores__bar { grid-column: 1 / -1; grid-row: 2; height: var(--bar-h); overflow: hidden; border-radius: var(--r-sm); background: var(--surface-3); }
+.scores__fill { height: 100%; border-radius: var(--r-sm); background: var(--text-3); }
+.scores__fill--top { background: var(--c, var(--text)); }
 .scores__value { color: var(--text-2); font-size: var(--fs-small); text-align: right; font-variant-numeric: tabular-nums; }
 @media (min-width: 600px) {
   .scores__row { grid-template-columns: var(--scores-name-w) minmax(0, 1fr) var(--scores-value-w); }
@@ -138,6 +140,7 @@
 .feed__hint { color: var(--text-2); font-size: var(--fs-small); }
 
 /* ===== Проверочная страница фигур (/dev/figures/, только DEBUG) ===== */
+.fig-check-giant ~ .fig-check-giant { display: none; }
 .fig-check {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--fig-check-cell), 1fr));
@@ -148,20 +151,19 @@
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-3);
-  border: var(--border) solid var(--line);
   border-radius: var(--r-lg);
+  background: var(--surface-1);
   color: var(--text-2);
 }
 .fig-check__swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-/* data-theme на плашке включает токены темы локально */
+/* data-theme на плашке включает токены темы локально, c--<тип> — цвет области в этой теме */
 .fig-check__swatch {
   display: grid;
   place-items: center;
   padding: var(--sp-2);
-  border: var(--border) solid var(--line);
   border-radius: var(--r-md);
   background: var(--bg);
-  color: var(--text);
+  color: var(--c, var(--text));
 }
 .fig-check__swatch svg { width: var(--fig-check-lg); height: var(--fig-check-lg); }
 .fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }

@@ -1,5 +1,5 @@
 /* Основа: шрифт, сброс, типографика, фокус, контейнер, каркас страницы.
-   Все значения — токены из tokens.css. План: docs/Визуальный-план.md, разделы 5, 6, 12. */
+   Все значения — токены из tokens.css. План: docs/Визуальный-план-v3.md, разделы 5, 6, 8, 12. */
 
 /* 1. Шрифт Golos Text: 400 и 600, кириллица + латиница, лежит в проекте.
    Лицензия OFL — static/fonts/OFL-Golos-Text.txt */
@@ -38,6 +38,20 @@ body {
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
   transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
+}
+
+/* Зерно (8.1): статичный шум только на фоне, под фигурами и контентом.
+   Плитка из scripts/make_grain.py рисуется один раз и не перерисовывается при прокрутке.
+   Не движется, поэтому остаётся и при «уменьшить движение». */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  background: url("../img/grain.png") repeat;
+  background-size: var(--grain-size) var(--grain-size);
+  opacity: var(--grain-opacity);
 }
 
 /* 4. Типографика: иерархия размером и разрядкой, не жирностью */
@@ -98,7 +112,7 @@ a:hover { color: var(--accent-hover); }
   white-space: nowrap;
 }
 
-/* 6. Контейнер: ширина до 1280 px, поля 16 / 24 / 48 px */
+/* 6. Контейнер: ширина до 1200 px, поля 16 / 24 / 48 px. Сетка и композиции — в layout.css */
 .container {
   width: 100%;
   max-width: var(--container);
@@ -117,7 +131,6 @@ a:hover { color: var(--accent-hover); }
 
 /* 9. Подвал */
 .footer {
-  border-top: var(--border) solid var(--line);
   color: var(--text-2);
   font-size: var(--fs-small);
 }
