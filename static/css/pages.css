@@ -234,3 +234,42 @@
   .unknown-row__score,
   .unknown-row__save { margin-left: calc(var(--dot) + var(--sp-3)); }
 }
+
+/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3) [допущение: композиция в 13] =====
+   Стеклянная карточка по центру, как вход, но шире. Предмет — строка «название — узкое поле». */
+.exams {
+  max-width: var(--exams-width);
+  margin-inline: auto;
+  padding: var(--sp-5);
+}
+@media (min-width: 600px) {
+  .exams { padding: var(--sp-6); }
+}
+.exams__head { margin-bottom: var(--sp-5); }
+.exams__head h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+.exams__lead { margin-top: var(--sp-2); color: var(--text-2); }
+
+.exams__subjects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+@media (min-width: 600px) {
+  .exams__subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.exam-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--exam-input);
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+}
+.exam-field__label { font-size: var(--fs-small); line-height: var(--lh-small); }
+.exam-field__input { text-align: center; }
+.exam-field__hint,
+.exam-field__error { grid-column: 1 / -1; }
+.exam-field:has(.field__error) .input { border-color: var(--danger); }

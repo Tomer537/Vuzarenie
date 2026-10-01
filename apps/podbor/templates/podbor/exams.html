@@ -1,37 +1,64 @@
 {% extends "base.html" %}
 {% comment %}
-  ЧЕРНОВИК (Данил): рабочая разметка без дизайна — Глеб, переверстай как нужно.
+  Ввод баллов ЕГЭ (промт подбора 4.3) [допущение: композиция в 13 — как вход, но шире, около 560 px].
   Контекст: form (ExamsForm), next, has_exams.
-  Поля предметов: {% for field in form.subject_fields %} — у каждого field.label, field.errors.
-  Остальные поля: form.bonus, form.is_estimate. Общие ошибки: form.non_field_errors.
+  Предмет — строка «название — узкое числовое поле», строки в две колонки (на телефоне в одну).
+  Пустое поле значит «не сдаю». Поля выведены вручную, имена и id — из формы.
 {% endcomment %}
 
 {% block title %}Баллы ЕГЭ — Navigator{% endblock %}
 
 {% block content %}
-  <div class="page-head">
-    <div>
+  <div class="exams card--glass">
+    <div class="exams__head">
       <h1>Баллы ЕГЭ</h1>
-      <p class="page-head__sub">Можно примерные — потом поправите. По ним считаем шансы на поступление.</p>
+      <p class="exams__lead">Можно примерные, потом поправите. Пустое поле значит, что предмет вы не сдаёте.</p>
     </div>
-  </div>
 
-  <form method="post" class="section">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ next }}">
-    {{ form.non_field_errors }}
-    {% for field in form.subject_fields %}
-      <p>
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }} {{ field.errors }}
-      </p>
-    {% endfor %}
-    <p>
-      <label for="{{ form.bonus.id_for_label }}">{{ form.bonus.label }}</label>
-      {{ form.bonus }} {{ form.bonus.errors }}
-      <small>{{ form.bonus.help_text }}</small>
-    </p>
-    <p><label>{{ form.is_estimate }} {{ form.is_estimate.label }}</label></p>
-    <button type="submit" class="btn">{% if has_exams %}Сохранить{% else %}Подобрать программы{% endif %}</button>
-  </form>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      {% for error in form.non_field_errors %}
+        <p class="form__error" role="alert">{{ error }}</p>
+      {% endfor %}
+
+      <fieldset class="exams__subjects">
+        <legend class="visually-hidden">Баллы по предметам, от 0 до 100</legend>
+        {% for field in form.subject_fields %}
+          <div class="exam-field">
+            <label for="{{ field.auto_id }}" class="exam-field__label">{{ field.label }}</label>
+            <input type="number" name="{{ field.html_name }}" id="{{ field.auto_id }}" class="input num exam-field__input"
+                   min="0" max="100" inputmode="numeric" placeholder="—"
+                   value="{{ field.value|default_if_none:'' }}"
+                   {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.auto_id }}_error"{% endif %}>
+            {% for error in field.errors %}<p class="field__error exam-field__error" id="{{ field.auto_id }}_error">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+      </fieldset>
+
+      <div class="exam-field exam-field--bonus">
+        <label for="{{ form.bonus.auto_id }}" class="exam-field__label">{{ form.bonus.label }}</label>
+        <input type="number" name="{{ form.bonus.html_name }}" id="{{ form.bonus.auto_id }}" class="input num exam-field__input"
+               min="0" max="10" inputmode="numeric"
+               value="{{ form.bonus.value|default_if_none:'' }}"
+               aria-describedby="{{ form.bonus.auto_id }}_hint{% if form.bonus.errors %} {{ form.bonus.auto_id }}_error{% endif %}"
+               {% if form.bonus.errors %}aria-invalid="true"{% endif %}>
+        <p class="field__hint exam-field__hint" id="{{ form.bonus.auto_id }}_hint">{{ form.bonus.help_text }}</p>
+        {% for error in form.bonus.errors %}<p class="field__error exam-field__error" id="{{ form.bonus.auto_id }}_error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" name="{{ form.is_estimate.html_name }}" id="{{ form.is_estimate.auto_id }}"{% if form.is_estimate.value %} checked{% endif %}>
+        <span>{{ form.is_estimate.label }}</span>
+      </label>
+
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary btn--lg">{% if has_exams %}Сохранить{% else %}Подобрать программы{% endif %}</button>
+        {% if not user.is_authenticated %}
+          <p class="note">Баллы сохранятся в этом браузере. <a href="{% url 'register' %}">Зарегистрируйтесь</a>, чтобы они остались в профиле.</p>
+        {% endif %}
+      </div>
+    </form>
+  </div>
 {% endblock %}
