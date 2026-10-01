@@ -1,6 +1,7 @@
-// Меню телефона (план 10.2): бургер открывает полноэкранную панель.
+// Меню телефона (визуальный план v3, 12.3): бургер открывает полноэкранную панель.
 // Закрытие: крестик, Esc, выбор пункта. Пока открыто — страница не прокручивается,
-// фокус ходит только по бургеру и панели и после закрытия возвращается на бургер.
+// фокус ходит только по бургеру и панели и после закрытия возвращается на бургер,
+// а остальная страница недоступна (inert) — в том числе для программ чтения с экрана.
 (() => {
   const burger = document.querySelector('[data-nav-toggle]');
   const panel = document.getElementById('nav-panel');
@@ -12,6 +13,10 @@
 
   const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
 
+  // Всё, кроме шапки (там бургер-крестик) и самой панели
+  const behind = () => document.querySelectorAll('.skip-link, .page > :not(.site-header):not(#nav-panel)');
+  const setInert = (on) => behind().forEach((el) => { el.inert = on; });
+
   // Длительность перехода панели из CSS (0.4s; при «уменьшить движение» почти 0)
   const panelDuration = () => parseFloat(getComputedStyle(panel).transitionDuration) * 1000 || 0;
 
@@ -19,6 +24,7 @@
     clearTimeout(hideTimer);
     panel.hidden = false;
     html.classList.add('nav-open');
+    setInert(true);
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Закрыть меню');
     // Два кадра: браузер успевает отрисовать панель прозрачной, и переход запускается
@@ -29,6 +35,7 @@
   function close({ returnFocus = true } = {}) {
     panel.classList.remove('is-open');
     html.classList.remove('nav-open');
+    setInert(false);
     burger.setAttribute('aria-expanded', 'false');
     burger.setAttribute('aria-label', 'Открыть меню');
     document.removeEventListener('keydown', onKeydown);

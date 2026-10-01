@@ -1,20 +1,29 @@
 {% extends "base.html" %}
 {% comment %}
-  Проверочная страница фигур (план 8.2). Только при DEBUG, view — apps/quiz/views.dev_figures.
-  Приходит areas: [{code, name, figures: [{name, path, svg}, …]}, …].
+  Проверочная страница фигур (визуальный план v3, 9.2). Только при DEBUG, view — apps/quiz/views.dev_figures.
+  Приходит areas: [{code, name, type_code, figures: [{name, path, svg}, …]}, …].
   Каждая фигура показана на тёмном и светлом фоне в размерах 88 и 40 px.
   Фоновый слой ниже — демо слоя фигур: все фигуры по кругу из 10 слотов.
   Позиции и глубины здесь заданы вручную только для проверки; на настоящих страницах
-  их выбирает сервер (раздел 8.4).
+  их выбирает сервер (раздел 9.5, этап 7).
 {% endcomment %}
 
 {% block title %}Фигуры — проверка{% endblock %}
 
 {% block figures %}
   <div class="figures" aria-hidden="true">
+    {% comment %}
+      Гигантская: одна, у правого края первого экрана, частично срезана (9.3).
+      Выводится у каждой области с фигурами, видна только первая (pages.css, .fig-check-giant).
+    {% endcomment %}
+    {% for area in areas %}{% if area.figures %}
+      <div class="fig fig--giant fig-check-giant c--{{ area.type_code }}" data-depth="giant" style="--x: 72%; --y: 1%; --float-delay: -7s;">
+        <div class="fig__inner">{{ area.figures.0.svg }}</div>
+      </div>
+    {% endif %}{% endfor %}
     {% for area in areas %}
       {% for f in area.figures %}
-        <div class="fig fig--{% cycle 'near' 'mid' 'far' 'mid' 'far' 'near' 'far' 'mid' 'near' 'far' as depth silent %}{{ depth }}"
+        <div class="fig c--{{ area.type_code }} fig--{% cycle 'near' 'mid' 'far' 'mid' 'far' 'near' 'far' 'mid' 'near' 'far' as depth silent %}{{ depth }}"
              data-depth="{{ depth }}"
              style="--x: {% cycle '4%' '82%' '12%' '68%' '88%' '6%' '46%' '76%' '24%' '90%' %}; --y: {% cycle '6%' '10%' '30%' '24%' '48%' '58%' '70%' '80%' '88%' '36%' %}; --float-delay: {% cycle '-3s' '-9s' '-1s' '-12s' '-6s' '-15s' '-4s' '-8s' '-11s' '-2s' %};">
           <div class="fig__inner">{{ f.svg }}</div>
@@ -41,10 +50,10 @@
             <figure class="fig-check__item">
               <figcaption class="caption">{{ f.name }}</figcaption>
               <div class="fig-check__swatches">
-                <div class="fig-check__swatch" data-theme="dark">{{ f.svg }}</div>
-                <div class="fig-check__swatch fig-check__swatch--sm" data-theme="dark">{{ f.svg }}</div>
-                <div class="fig-check__swatch" data-theme="light">{{ f.svg }}</div>
-                <div class="fig-check__swatch fig-check__swatch--sm" data-theme="light">{{ f.svg }}</div>
+                <div class="fig-check__swatch c--{{ area.type_code }}" data-theme="dark">{{ f.svg }}</div>
+                <div class="fig-check__swatch fig-check__swatch--sm c--{{ area.type_code }}" data-theme="dark">{{ f.svg }}</div>
+                <div class="fig-check__swatch c--{{ area.type_code }}" data-theme="light">{{ f.svg }}</div>
+                <div class="fig-check__swatch fig-check__swatch--sm c--{{ area.type_code }}" data-theme="light">{{ f.svg }}</div>
               </div>
             </figure>
           {% endfor %}
