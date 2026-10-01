@@ -1,0 +1,98 @@
+[
+{
+  "model": "scores.passingscore",
+  "fields": {
+    "program": [
+      "cu",
+      "02.03.01",
+      "Искусственный интеллект"
+    ],
+    "year": 2026,
+    "place_type": "budget",
+    "score": null,
+    "places": 13,
+    "source_url": "https://vuzopedia.ru/vuz/7557/programs/bakispec",
+    "checked_at": "2026-09-30"
+  }
+},
+{
+  "model": "scores.passingscore",
+  "fields": {
+    "program": [
+      "cu",
+      "02.03.01",
+      "Разработка"
+    ],
+    "year": 2026,
+    "place_type": "budget",
+    "score": null,
+    "places": 12,
+    "source_url": "https://vuzopedia.ru/vuz/7557/programs/bakispec",
+    "checked_at": "2026-09-30"
+  }
+},
+{
+  "model": "scores.passingscore",
+  "fields": {
+    "program": [
+      "cu",
+      "54.03.01",
+      "Дизайн"
+    ],
+    "year": 2026,
+    "place_type": "paid",
+    "score": 200,
+    "places": 100,
+    "source_url": "https://vuzopedia.ru/vuz/7557/programs/bakispec",
+    "checked_at": "2026-09-30"
+  }
+},
+{
+  "model": "scores.passingscore",
+  "fields": {
+    "program": [
+      "cu",
+      "02.03.01",
+      "Искусственный интеллект"
+    ],
+    "year": 2026,
+    "place_type": "paid",
+    "score": 200,
+    "places": 283,
+    "source_url": "https://vuzopedia.ru/vuz/7557/programs/bakispec",
+    "checked_at": "2026-09-30"
+  }
+},
+{
+  "model": "scores.passingscore",
+  "fields": {
+    "program": [
+      "cu",
+      "02.03.01",
+      "Разработка"
+    ],
+    "year": 2026,
+    "place_type": "paid",
+    "score": 200,
+    "places": 282,
+    "source_url": "https://vuzopedia.ru/vuz/7557/programs/bakispec",
+    "checked_at": "2026-09-30"
+  }
+},
+{
+  "model": "scores.passingscore",
+  "fields": {
+    "program": [
+      "cu",
+      "38.03.05",
+      "Бизнес и аналитика"
+    ],
+    "year": 2026,
+    "place_type": "paid",
+    "score": 204,
+    "places": 111,
+    "source_url": "https://vuzopedia.ru/vuz/7557/programs/bakispec",
+    "checked_at": "2026-09-30"
+  }
+}
+]
