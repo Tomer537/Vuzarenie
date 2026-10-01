@@ -50,10 +50,10 @@
             <figure class="fig-check__item">
               <figcaption class="caption">{{ f.name }}</figcaption>
               <div class="fig-check__swatches">
-                <div class="fig-check__swatch" data-theme="dark">{{ f.svg }}</div>
-                <div class="fig-check__swatch fig-check__swatch--sm" data-theme="dark">{{ f.svg }}</div>
-                <div class="fig-check__swatch" data-theme="light">{{ f.svg }}</div>
-                <div class="fig-check__swatch fig-check__swatch--sm" data-theme="light">{{ f.svg }}</div>
+                <div class="fig-check__swatch c--{{ area.type_code }}" data-theme="dark">{{ f.svg }}</div>
+                <div class="fig-check__swatch fig-check__swatch--sm c--{{ area.type_code }}" data-theme="dark">{{ f.svg }}</div>
+                <div class="fig-check__swatch c--{{ area.type_code }}" data-theme="light">{{ f.svg }}</div>
+                <div class="fig-check__swatch fig-check__swatch--sm c--{{ area.type_code }}" data-theme="light">{{ f.svg }}</div>
               </div>
             </figure>
           {% endfor %}

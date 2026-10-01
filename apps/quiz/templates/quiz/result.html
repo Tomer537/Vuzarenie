@@ -28,7 +28,7 @@
     <h2>Все типы</h2>
     <div class="scores">
       {% for t in types %}
-        <div class="scores__row">
+        <div class="scores__row c--{{ t.code }}">
           <span class="scores__name">{{ t.name }}</span>
           <div class="scores__bar"><div class="scores__fill{% if forloop.counter <= 2 %} scores__fill--top{% endif %}" style="width: {{ t.score }}%"></div></div>
           <span class="scores__value">{{ t.score }}%</span>
