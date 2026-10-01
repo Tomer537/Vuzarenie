@@ -1,44 +1,110 @@
-/* Компоненты: стекло, кнопки, поля, метки, карточки, вкладки, лайк, таблица, комментарии.
-   План: docs/Визуальный-план-v2.md, раздел 10. Только токены из tokens.css. */
+/* Компоненты: поверхности, кнопки, поля, метки, карточки, списки, вкладки, лайк,
+   таблица, пустое состояние, комментарии, уведомления, шапка и меню телефона.
+   План: docs/Визуальный-план-v3.md, разделы 6 и 12. Только токены из tokens.css.
 
-/* ===== Стекло (4.2) =====
-   Класс .glass для новых блоков; существующие подложки получают стекло здесь же,
-   чтобы не менять разметку. Таблицы и формы никогда не лежат прямо на фигурах. */
+   Рамок нет. Разрешены только (6.2): рамка поля ввода, обводка фокуса, разделители
+   внутри списков и таблиц, пунктир метки «не проверено», линия под вкладками.
+   Теней нет. Элементы отделяются ступенью заливки: bg → surface-1 → surface-2 → surface-3. */
+
+/* ===== Поверхности (4.1, 4.2, 12.1) ===== */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--card-pad);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+}
+/* Главная карточка композиции (одна на композицию) */
+.card--primary { background: var(--surface-2); }
+
+/* Стекло: только там, где под элементом реально проходят фигуры */
 .glass,
-.card,
-.direction,
-.table-wrap,
-.question,
-.auth,
-.comment:not(.comment--reply) {
+.card--glass {
+  border-radius: var(--r-lg);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  border: var(--border) solid var(--glass-border);
-  border-radius: var(--r-lg);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
-  .card,
-  .direction,
-  .table-wrap,
-  .question,
-  .auth,
-  .comment:not(.comment--reply) { background: var(--glass-fallback); }
+  .card--glass { background: var(--glass-fallback); }
 }
 
-/* ===== Кнопки (10.3) =====
-   .btn без модификатора — вторичная. На экране не больше одной .btn--primary. */
+/* Кликабельная карточка: растянутая ссылка на заголовке (.card__title a) или класс .card--link.
+   Наведение — фон на ступень светлее и подъём на 2 px, рамка не появляется (11.3) */
+.card--link:hover,
+.card:has(.card__title a):hover { background: var(--surface-2); transform: translateY(var(--lift)); }
+.card--primary.card--link:hover,
+.card--primary:has(.card__title a):hover { background: var(--surface-3); }
+.card--glass.card--link:hover,
+.card--glass:has(.card__title a):hover { background: var(--glass-bg-hover); }
+
+.card__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); text-wrap: balance; }
+.card--primary .card__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.card__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card__title a:hover { color: var(--text); }
+
+/* Город над названием */
+.card__meta { order: -1; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.card > p:not([class]) { color: var(--text-2); }
+.card__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Низ карточек в ряду совпадает (7.2): к низу прижимается только подвал карточки,
+   остальное содержимое стоит сверху. [допущение: в 14.3 было space-between на всей
+   карточке — тогда в вытянутой карточке заголовок и список расходятся по высоте] */
+.card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: auto;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.card__actions { display: flex; align-items: center; gap: var(--sp-3); }
+.card__actions a { white-space: nowrap; }
+/* Кнопки и ссылки внутри кликабельной карточки — поверх растянутой ссылки */
+.card__actions > *,
+.card__tags a { position: relative; z-index: 1; }
+
+/* ВРЕМЕННО: старые страницы v2, пока они не переехали на композиции v3 (этапы 2–8).
+   Плотные данные — сплошная поверхность, блоки над фигурами — стекло. */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
+@media (min-width: 600px)  { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.direction,
+.table-wrap,
+.comment:not(.comment--reply) { border-radius: var(--r-lg); background: var(--surface-1); }
+.question,
+.auth {
+  border-radius: var(--r-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .question,
+  .auth { background: var(--glass-fallback); }
+}
+
+/* ===== Кнопки (12.4) =====
+   .btn без модификатора = .btn--secondary. На экране не больше одной .btn--primary.
+   Фон вторичной всегда на ступень светлее подложки: на surface-2 берёт surface-3. */
 .btn {
+  --btn-bg: var(--surface-2);
+  --btn-bg-hover: var(--surface-3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
   min-height: var(--control-h);
-  padding: 0 var(--btn-pad-x);
-  border: var(--border) solid var(--line-strong);
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  border: 0;
   border-radius: var(--r-md);
-  background: transparent;
+  background: var(--btn-bg);
   color: var(--text);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
@@ -47,64 +113,464 @@
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease),
     transform var(--dur-press) var(--ease);
 }
-.btn:hover { border-color: var(--text); color: var(--text); }
+.btn:hover { background: var(--btn-bg-hover); color: var(--text); }
 .btn:active { transform: scale(var(--press-scale)); }
 
+/* на главной карточке и главной кнопке-иконке подложка светлее [допущение: наведение — --line] */
+.card--primary .btn,
+.card--primary .btn--secondary { --btn-bg: var(--surface-3); --btn-bg-hover: var(--line); }
+
 .btn--primary {
-  border-color: var(--accent);
-  background: var(--accent);
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-hover);
   color: var(--on-accent);
   font-weight: var(--fw-semibold);
 }
-.btn--primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); color: var(--on-accent); }
+.btn--primary:hover { color: var(--on-accent); }
+.card--primary .btn--primary { --btn-bg: var(--accent); --btn-bg-hover: var(--accent-hover); }
 
-.btn--text {
+.btn--text,
+.card--primary .btn--text {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
   min-height: auto;
   padding: 0;
-  border: 0;
   border-radius: 0;
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: var(--sp-1);
+  transition: text-decoration-color var(--dur-fast) var(--ease);
 }
 .btn--text:hover { text-decoration-color: var(--text); }
+.btn--text:active { transform: none; }
 
 .btn--lg {
   min-height: var(--control-h-lg);
-  padding-inline: var(--btn-pad-x-lg);
+  padding: var(--btn-pad-y-lg) var(--btn-pad-x-lg);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
 }
 
-/* Удаление: вторичная, но цвета ошибки */
-.btn--danger { border-color: var(--line); color: var(--danger); }
-.btn--danger:hover { border-color: var(--danger); color: var(--danger); }
+/* Удаление: вторичная, текст цвета ошибки */
+.btn--danger { color: var(--danger); }
+.btn--danger:hover { color: var(--danger); }
 
-.btn:disabled { border-color: var(--line); color: var(--text-3); cursor: not-allowed; transform: none; }
+/* Недоступно: лучше избегать (12) */
+.btn:disabled { --btn-bg-hover: var(--btn-bg); color: var(--text-3); cursor: not-allowed; transform: none; }
 
-/* Кнопка-иконка: тема, лайк, бургер. 40×40, на телефоне 44×44 */
-.btn--icon {
+/* Кнопка-иконка: тема, лайк, бургер. 40×40, на телефоне 44×44. Без фона и рамки */
+.btn--icon,
+.card--primary .btn--icon {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--surface-2);
   width: var(--icon-btn);
   height: var(--icon-btn);
   min-height: 0;
   padding: 0;
-  border-color: var(--line);
 }
-.btn--icon:hover { border-color: var(--line-strong); }
+.card--primary .btn--icon { --btn-bg-hover: var(--surface-3); }
 .btn--icon svg { width: var(--icon-size); height: var(--icon-size); }
+.btn--icon[aria-current] { --btn-bg: var(--surface-2); }
 
 /* Переключатель темы: в тёмной видно солнце, в светлой — луну */
 .theme-toggle__moon,
 [data-theme="light"] .theme-toggle__sun { display: none; }
 [data-theme="light"] .theme-toggle__moon { display: block; }
 
-/* ===== Шапка-стекло (10.1) =====
+/* ===== Ссылки в тексте: подчёркнуты ===== */
+.prose a,
+.note a,
+.empty a:not(.btn),
+.field__hint a,
+.checkbox a,
+.table a,
+.comment__meta a,
+.page-head__sub a,
+.feed__hint a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: var(--sp-1);
+}
+.prose a:hover,
+.note a:hover,
+.empty a:not(.btn):hover,
+.field__hint a:hover,
+.checkbox a:hover,
+.table a:hover,
+.comment__meta a:hover,
+.page-head__sub a:hover,
+.feed__hint a:hover { text-decoration-color: var(--text); }
+
+/* Подписи */
+.note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+
+/* ===== Формы (12.6) ===== */
+.form { display: flex; flex-direction: column; gap: var(--sp-5); }
+.form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+
+.field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.field__label { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text); }
+.field__hint { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+
+/* Поле ввода — единственная постоянная рамка на сайте */
+.input,
+.form textarea {
+  width: 100%;
+  min-height: var(--field-h);
+  padding: var(--field-pad-y) var(--field-pad-x);
+  border: var(--border) solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--field-bg);
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.form textarea { resize: vertical; }
+.input::placeholder,
+.form textarea::placeholder { color: var(--text-3); }
+.input:hover,
+.form textarea:hover { border-color: var(--line-strong); }
+
+/* Ошибка: рамка поля, значок «!» в круге и текст. Смысл не только цветом */
+.field:has(.field__error) .input,
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.field__error,
+.form__error {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--danger);
+}
+/* Общая ошибка формы — на подложке, без рамки */
+.form__error {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+/* Значок «!» в круге (12.17): контур круга — часть значка, а не рамка */
+.field__error::before,
+.form__error::before {
+  content: "!";
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--error-icon);
+  height: var(--error-icon);
+  border: var(--border) solid currentColor;
+  border-radius: var(--r-round);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+/* Чекбокс согласия: 20 px, рамка --line-strong; отмеченный — заливка --accent, галочка --on-accent */
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  cursor: pointer;
+}
+.checkbox input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--field-bg);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.checkbox input:checked { border-color: var(--accent); background: var(--accent); }
+/* Галочка: два края повёрнутого прямоугольника */
+.checkbox input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  height: 55%;
+  margin: auto;
+  border: solid var(--on-accent);
+  border-width: 0 var(--border-strong) var(--border-strong) 0;
+  transform: translateY(-10%) rotate(45deg);
+}
+
+/* ===== Метки (12.8) ===== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--tag-pad-y) var(--tag-pad-x);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.card--primary .tag { background: var(--surface-3); }
+a.tag:hover { color: var(--text); }
+.tag--accent { color: var(--text); }
+/* «Не проверено»: смысл передаётся формой — пунктиром */
+.tag--unverified,
+.card--primary .tag--unverified {
+  border: var(--border) dashed var(--line-strong);
+  background: transparent;
+}
+/* Метка области или типа: <span class="tag tag--area c--investigative">Физика</span> */
+.tag--area,
+.card--primary .tag--area { background: var(--c-tint); color: var(--c-ink); }
+a.tag--area:hover { color: var(--c-ink); }
+
+/* Точка типа: в списках рядом с областью (12.9) */
+.dot {
+  flex: none;
+  display: inline-block;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--r-round);
+  background: var(--c, var(--text-3));
+}
+
+/* ===== Список со строками (12.9) ===== */
+.list { list-style: none; }
+.list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: var(--border) solid var(--divider);
+}
+.list__row:first-child { border-top: 0; }
+.list__name { flex: 1; min-width: 0; }
+.list__value { color: var(--text-2); font-variant-numeric: tabular-nums; }
+/* Кликабельная строка: подложка при наведении. Отступы внутрь, чтобы текст не прыгал */
+.list__row--link {
+  position: relative;
+  margin-inline: calc(-1 * var(--sp-3));
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.list__row--link:hover { background: var(--surface-2); }
+.card--primary .list__row--link:hover { background: var(--surface-3); }
+.list__row--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+/* Разделитель не виден под подложкой наведения: убираем у соседней строки */
+.list__row--link:hover + .list__row { border-top-color: transparent; }
+
+/* ===== Вкладки (12.7) ===== */
+.tabs {
+  display: flex;
+  gap: var(--sp-5);
+  overflow-x: auto;
+  border-bottom: var(--border) solid var(--divider);
+  scrollbar-width: none;
+}
+.tabs a,
+.tabs [role="tab"] {
+  flex: none;
+  margin-bottom: calc(-1 * var(--border));   /* подчёркивание ложится на линию ряда */
+  padding: var(--sp-3) 0;
+  border: 0;
+  border-bottom: var(--border-strong) solid transparent;
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-tab);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.tabs a:hover,
+.tabs [role="tab"]:hover { color: var(--text); }
+.tabs a[aria-current],
+.tabs [aria-selected="true"] { border-bottom-color: var(--text); color: var(--text); }
+/* Внутри тематического блока подчёркивание — цветом типа (4.4) */
+.tabs[class*="c--"] [aria-selected="true"] { border-bottom-color: var(--c); }
+/* Ряд прокручивается и обрезает внешнюю обводку — рисуем её внутри */
+.tabs a:focus-visible,
+.tabs [role="tab"]:focus-visible { outline-offset: calc(-1 * var(--border-strong)); }
+
+/* ===== Лайк (12.5): кнопка-иконка, контур → заливка цветом текста ===== */
+.like-form { display: inline-flex; margin: 0; }
+.like {
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
+}
+.like:hover { background: var(--surface-2); color: var(--text); }
+.card--primary .like:hover { background: var(--surface-3); }
+.like:active { transform: scale(var(--press-scale)); }
+.like__icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linejoin: round;
+  transition: fill var(--dur-fast) var(--ease);
+}
+.like[aria-pressed="true"] .like__icon { fill: currentColor; }
+.like__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ===== Таблица (12.11): строки через разделители, цифры справа ===== */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: var(--lh-small); }
+.table th,
+.table td {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: var(--border) solid var(--divider);
+  text-align: left;
+  white-space: nowrap;
+}
+.table th {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  font-weight: var(--fw-regular);
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table__empty { color: var(--text-2); }
+
+/* ===== Пустое состояние (12.15): фигура, заголовок, фраза, одна вторичная кнопка ===== */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--card-pad);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  color: var(--text-2);
+  text-align: center;
+}
+.empty__fig { width: var(--sp-8); height: var(--sp-8); color: var(--text-2); }
+.empty__fig svg { width: 100%; height: 100%; }
+.empty__title { color: var(--text); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+.empty .btn { margin-top: var(--sp-2); }
+/* Короткая строка-заглушка внутри карточки или вкладки — без своей подложки */
+.card .empty,
+.direction .empty { padding: var(--sp-5) 0; background: none; }
+
+/* ===== Комментарии (12.14) ===== */
+.comment { padding: var(--comment-pad-y) var(--comment-pad-x); }
+.comment__head { display: flex; align-items: center; gap: var(--sp-3); }
+.comment__author { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); }
+.comment__meta { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.comment__date { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+.comment__text { margin-top: var(--sp-2); color: var(--text); }
+
+/* Аватар-буква: круг на --surface-3, без рамки и фото */
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: var(--r-round);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+/* Ответ: вложенная подложка на ступень светлее, без линии слева [допущение] */
+.comment--reply {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.comment--reply .avatar { background: var(--surface-3); }
+
+.comment__reply { margin-top: var(--sp-3); }
+.comment__reply summary {
+  width: fit-content;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+.comment__reply summary:hover { color: var(--text); }
+.comment__reply .comment-form { margin-top: var(--sp-3); }
+
+.comment-form { max-width: var(--measure); }
+.comment-form .btn { align-self: flex-start; }
+
+/* ===== Уведомления (12.16): стекло, внизу по центру (телефон) / справа (десктоп) =====
+   Без JS видны, пока их не закроют; motion.js скрывает через 3–4 с */
+.toasts {
+  position: fixed;
+  inset: auto var(--gutter) var(--sp-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+@media (min-width: 600px) {
+  .toasts { left: auto; align-items: flex-end; }
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 100%;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  pointer-events: auto;
+  animation: toast-in var(--dur-base) var(--ease);
+  transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toast { background: var(--glass-fallback); }
+}
+.toast--error { color: var(--danger); }
+.toast.is-hiding { opacity: 0; transform: translateY(var(--sp-2)); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(var(--sp-2)); }
+}
+
+/* ===== Шапка-стекло (12.2) =====
    Закреплена сверху и «парит»: отступ 8 px от краёв экрана, а на широком экране
-   край стекла стоит так, что логотип совпадает с краем контента. */
+   край стекла стоит так, что логотип совпадает с краем контента.
+   Переделывается в следующей части этапа 0 вместе с nav.js. */
 .site-header {
   position: sticky;
   top: var(--header-offset);
@@ -124,7 +590,6 @@
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  border: var(--border) solid var(--glass-border);
   border-radius: var(--r-lg);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -146,7 +611,6 @@
 .site-header__link[aria-current] { color: var(--text); }
 
 .site-header__actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
-.btn--icon[aria-current] { border-color: var(--text); }
 
 /* Бургер: только на телефоне и только с JS */
 .burger { display: none; }
@@ -161,7 +625,7 @@
   .js .burger { display: inline-flex; }
 }
 
-/* ===== Меню телефона (10.2): полноэкранное стекло ===== */
+/* ===== Меню телефона (12.3): полноэкранное стекло ===== */
 .nav-panel {
   position: fixed;
   inset: 0;
@@ -209,319 +673,15 @@
 
 .nav-panel__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
-/* ===== Ссылки в тексте: подчёркнуты (5.2) ===== */
-.prose a,
-.note a,
-.empty a,
-.field__hint a,
-.checkbox a,
-.table a,
-.comment__meta a,
-.page-head__sub a,
-.feed__hint a {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: var(--sp-1);
-}
-.prose a:hover,
-.note a:hover,
-.empty a:hover,
-.field__hint a:hover,
-.checkbox a:hover,
-.table a:hover,
-.comment__meta a:hover,
-.page-head__sub a:hover,
-.feed__hint a:hover { text-decoration-color: var(--text); }
-
-/* Подписи */
-.note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-
-/* ===== Формы (10.5) ===== */
-.form { display: flex; flex-direction: column; gap: var(--sp-5); }
-.form__actions { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
-
-.field { display: flex; flex-direction: column; gap: var(--sp-2); }
-.field__label { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text); }
-.field__hint { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
-
-.input,
-.form textarea {
-  width: 100%;
-  min-height: var(--field-h);
-  padding: var(--sp-2) var(--sp-3);
-  border: var(--border) solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--field-bg);
-  color: var(--text);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  transition: border-color var(--dur-fast) var(--ease);
-}
-.form textarea { resize: vertical; }
-.input::placeholder,
-.form textarea::placeholder { color: var(--text-3); }
-.input:hover,
-.form textarea:hover { border-color: var(--line-strong); }
-
-/* Ошибка: рамка поля, значок «!» в круге и текст. Смысл не только цветом */
-.field:has(.field__error) .input { border-color: var(--danger); }
-.field__error,
-.form__error {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  color: var(--danger);
-}
-.form__error {
-  padding: var(--sp-3) var(--sp-4);
-  border: var(--border) solid var(--danger);
-  border-radius: var(--r-md);
-}
-.field__error::before,
-.form__error::before {
-  content: "!";
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: var(--error-icon);
-  height: var(--error-icon);
-  border: var(--border) solid currentColor;
-  border-radius: var(--r-round);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
-}
-
-/* Галочка согласия. Сам квадрат нативный: цвет — accent-color, размер 20 px [допущение] */
-.checkbox {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  cursor: pointer;
-}
-.checkbox input {
-  flex: none;
-  width: var(--checkbox-size);
-  height: var(--checkbox-size);
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-/* ===== Метки (10.7) ===== */
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--tag-pad-y) var(--tag-pad-x);
-  border: var(--border) solid var(--tag-border);
-  border-radius: var(--r-sm);
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-  white-space: nowrap;
-}
-a.tag:hover { border-color: var(--line-strong); color: var(--text); }
-.tag--accent { border-color: var(--line-strong); color: var(--text); }
-.tag--unverified { border-style: dashed; color: var(--text-2); }
-
-/* Метки типов интересов: в тёмной фон --type-tag-bg и текст цвета типа.
-   Светлая тема — в tokens.css (у неё свои фон и текст) */
-.tag--realistic,
-.tag--investigative,
-.tag--artistic,
-.tag--social,
-.tag--enterprising,
-.tag--conventional { border-color: transparent; background: var(--type-tag-bg); }
-.tag--realistic     { color: var(--type-realistic); }
-.tag--investigative { color: var(--type-investigative); }
-.tag--artistic      { color: var(--type-artistic); }
-.tag--social        { color: var(--type-social); }
-.tag--enterprising  { color: var(--type-enterprising); }
-.tag--conventional  { color: var(--type-conventional); }
-
-/* ===== Карточки (10.8) ===== */
-.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
-@media (min-width: 600px) {
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
-}
-@media (min-width: 1024px) {
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--card-pad);
-  transition:
-    background-color var(--dur-base) var(--ease),
-    border-color var(--dur-base) var(--ease),
-    transform var(--dur-base) var(--ease);
-}
-/* Наведение и подъём — только у карточек-ссылок */
-.card:has(.card__title a):hover {
-  border-color: var(--glass-border-hover);
-  background: var(--glass-bg-hover);
-  transform: translateY(var(--lift));
-}
-
-.card__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
-/* Вся карточка кликабельна через ссылку на названии (растянутая ссылка) */
-.card__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.card__title a:hover { color: var(--text); }
-
-/* Город над названием, полное название вторичным цветом */
-.card__meta { order: -1; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.card > p:not([class]) { color: var(--text-2); }
-
-.card__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-
-.card__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-4);
-  margin-top: auto;
-  padding-top: var(--sp-4);
-  border-top: var(--border) solid var(--line);
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-.card__actions { display: flex; align-items: center; gap: var(--sp-3); }
-.card__actions a { white-space: nowrap; }
-/* Лайк и ссылки внутри карточки — поверх растянутой ссылки */
-.card__actions > *,
-.card__tags a { position: relative; z-index: 1; }
-
-/* ===== Вкладки (10.6) ===== */
-.tabs {
-  display: flex;
-  gap: var(--sp-5);
-  overflow-x: auto;
-  border-bottom: var(--border) solid var(--line);
-  scrollbar-width: none;
-}
-.tabs a {
-  flex: none;
-  padding-block: var(--sp-3);
-  border-bottom: var(--border-strong) solid transparent;
-  color: var(--text-2);
-  font-size: var(--fs-tab);
-  white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-}
-.tabs a:hover { color: var(--text); }
-.tabs a[aria-current],
-.tabs a[aria-selected="true"] { border-bottom-color: var(--text); color: var(--text); }
-/* Контейнер прокручивается и обрезает внешнюю обводку — рисуем её внутри */
-.tabs a:focus-visible { outline-offset: calc(-1 * var(--border-strong)); }
-
-/* ===== Лайк (10.4): кнопка-иконка, контур → заливка ===== */
-.like-form { display: inline-flex; margin: 0; }
-.like {
-  display: inline-grid;
-  place-items: center;
-  width: var(--icon-btn);
-  height: var(--icon-btn);
-  padding: 0;
-  border: var(--border) solid var(--line);
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
-}
-.like:hover { border-color: var(--line-strong); color: var(--text); }
-.like:active { transform: scale(var(--press-scale)); }
-.like__icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-  fill: transparent;
-  stroke: currentColor;
-  stroke-width: var(--icon-stroke);
-  stroke-linejoin: round;
-  transition: fill var(--dur-fast) var(--ease);
-}
-.like[aria-pressed="true"] .like__icon { fill: currentColor; }
-/* Подпись только для программ чтения с экрана */
-.like__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ===== Таблица баллов (10.9) ===== */
-.table-wrap { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: var(--lh-small); }
-.table th,
-.table td {
-  padding: var(--sp-3) var(--sp-4);
-  border-bottom: var(--border) solid var(--line);
-  text-align: left;
-  white-space: nowrap;
-}
-.table th {
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  font-weight: var(--fw-regular);
-}
-.table tbody tr:last-child td { border-bottom: 0; }
-.table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.table__empty { color: var(--text-2); }
-
-/* ===== Пустое состояние (10.13; фигура появится вместе со слоем фигур) ===== */
-.empty {
-  padding: var(--sp-5);
-  border: var(--border) dashed var(--line-strong);
-  border-radius: var(--r-lg);
-  color: var(--text-2);
-}
-
-/* ===== Комментарии (10.12) ===== */
-.comment { padding: var(--comment-pad-y) var(--comment-pad-x); }
-.comment__meta { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.comment__text { margin-top: var(--sp-2); color: var(--text-soft); }
-
-/* Ответ: без своей подложки, линия слева */
-.comment--reply {
-  margin-top: var(--sp-3);
-  margin-left: var(--sp-4);
-  padding: 0 0 0 var(--sp-4);
-  border-left: var(--border) solid var(--line);
-}
-
-.comment__reply { margin-top: var(--sp-3); }
-.comment__reply summary {
-  width: fit-content;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease);
-}
-.comment__reply summary:hover { color: var(--text); }
-.comment__reply .comment-form { margin-top: var(--sp-3); }
-
-.comment-form { max-width: var(--measure); }
-.comment-form .btn { align-self: flex-start; }
-
 /* ===== Уменьшенное движение: без подъёма и сжатия ===== */
 @media (prefers-reduced-motion: reduce) {
   .btn:active,
   .like:active,
+  .card--link:hover,
   .card:has(.card__title a):hover,
-  .nav-panel__link { transform: none; }
+  .nav-panel__link,
+  .toast.is-hiding { transform: none; }
+  .toast { animation: none; }
   .nav-panel,
   .nav-panel__link { transition-duration: 0.01ms; transition-delay: 0s; }
 }

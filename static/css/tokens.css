@@ -249,23 +249,9 @@
 .c--conventional  { --c: var(--c-conventional);  --c-tint: var(--c-conventional-tint);  --c-ink: var(--c-conventional-ink); }
 
 /* ---------- ВРЕМЕННО: старые имена v2 ----------
-   Нужны components.css и layers.css, пока они не переписаны под v3 (этап 0).
-   Удалить вместе с переписыванием этих файлов. Рамки стекла и меток уже прозрачные: в v3 их нет. */
+   Нужны layers.css, пока он не переписан под v3 (этап 0). Удалить вместе с переписыванием. */
 :root {
-  --surface: var(--surface-1);
-  --surface-raised: var(--surface-2);
-  --glass-border: transparent;
-  --glass-border-hover: transparent;
-  --tag-border: transparent;
-  --text-soft: var(--text);
   --figure: var(--text-2);
   --dur-tint: var(--dur-base);
   --quiet-op: .75;
-  --type-tag-bg: var(--surface-2);
-  --type-realistic: var(--c-realistic-ink);
-  --type-investigative: var(--c-investigative-ink);
-  --type-artistic: var(--c-artistic-ink);
-  --type-social: var(--c-social-ink);
-  --type-enterprising: var(--c-enterprising-ink);
-  --type-conventional: var(--c-conventional-ink);
 }

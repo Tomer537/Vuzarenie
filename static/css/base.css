@@ -131,7 +131,6 @@ a:hover { color: var(--accent-hover); }
 
 /* 9. Подвал */
 .footer {
-  border-top: var(--border) solid var(--line);
   color: var(--text-2);
   font-size: var(--fs-small);
 }
