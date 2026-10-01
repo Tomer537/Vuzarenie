@@ -14,8 +14,9 @@
 .page-head__sub { margin-top: var(--sp-2); color: var(--text-2); }
 .page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
-/* ===== Разделы страницы ===== */
-.section { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+/* ===== Разделы страницы (старые страницы v2) =====
+   Основное правило .section — в layout.css. Эти два правила убрать,
+   когда страница переедет на композиции v3 (этапы 2–8). */
 .section > * + * { margin-top: var(--sp-4); }
 .main > .section { margin-top: var(--sp-8); }
 

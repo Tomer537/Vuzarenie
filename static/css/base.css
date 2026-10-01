@@ -112,7 +112,7 @@ a:hover { color: var(--accent-hover); }
   white-space: nowrap;
 }
 
-/* 6. Контейнер: ширина до 1280 px, поля 16 / 24 / 48 px */
+/* 6. Контейнер: ширина до 1200 px, поля 16 / 24 / 48 px. Сетка и композиции — в layout.css */
 .container {
   width: 100%;
   max-width: var(--container);
