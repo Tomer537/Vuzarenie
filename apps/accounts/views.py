@@ -60,6 +60,7 @@ def profile(request):
     }
     if context["result"]:
         context.update(quiz_services.result_context(context["result"].scores))
+        context["figure_areas"] = quiz_services.result_area_codes(context["result"].scores)
         direction, programs = quiz_services.promising_direction(request.user, context["areas"])
         context["promising"] = direction
         context["promising_programs"] = programs

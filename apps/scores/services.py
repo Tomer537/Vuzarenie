@@ -1,0 +1,100 @@
+"""Графики проходных баллов (визуальный план v3, раздел 10).
+
+Сервер сам считает точки линий, шаблон только вставляет их в <svg>.
+Здесь нет request и шаблонов, поэтому функции легко проверять тестами.
+"""
+
+# Размеры графиков (совпадают с viewBox в шаблоне _chart_line.html)
+FULL = {"width": 320, "height": 120, "top": 10, "bottom": 100, "pad": 8}
+MINI = {"width": 160, "height": 48, "top": 4, "bottom": 44, "pad": 4}
+
+
+def score_chart(scores, size=FULL):
+    """Данные графика по проходным баллам одной программы.
+
+    scores — PassingScore программы (например, program.scores.all()).
+    Возвращает словарь:
+      has_chart     — True, если есть хотя бы два года (иначе рисуем только число)
+      budget_points — строка для <polyline points="…"> (бюджет), "" если меньше двух точек
+      paid_points   — то же для платного
+      last_x, last_y — точка-маркер на последнем годе (бюджет, если есть, иначе платное)
+      years         — [{"year": 2024, "x": 160.0}, …] для подписей под графиком
+      latest        — {"year", "score", "place_type", "label"} — крупное число над графиком
+      label         — текст для aria-label: «Проходной балл, бюджет: 2023 — 259, 2024 — 284…»
+      table         — строки таблицы «Год, Места, Бюджет, Платное», свежие сверху
+      width, height — размеры для viewBox
+    """
+    budget, paid, places = {}, {}, {}
+    for s in scores:
+        if s.score is None:
+            continue
+        if s.place_type == "budget":
+            budget[s.year] = s.score
+            places[s.year] = s.places
+        else:
+            paid[s.year] = s.score
+
+    years = sorted(set(budget) | set(paid))
+    result = {
+        "has_chart": False,
+        "budget_points": "", "paid_points": "",
+        "last_x": None, "last_y": None,
+        "years": [], "latest": None, "label": "",
+        "table": [
+            {"year": y, "places": places.get(y), "budget": budget.get(y), "paid": paid.get(y)}
+            for y in reversed(years)
+        ],
+        "width": size["width"], "height": size["height"],
+    }
+    if not years:
+        return result
+
+    # Крупное число: последний год, бюджет важнее платного
+    series, kind = (budget, "budget") if budget else (paid, "paid")
+    last_year = max(series)
+    result["latest"] = {
+        "year": last_year,
+        "score": series[last_year],
+        "place_type": kind,
+        "label": "бюджет" if kind == "budget" else "платное",
+    }
+    result["label"] = _label(budget, paid)
+
+    if len(years) < 2:
+        return result
+
+    # Масштаб: X — годы равномерно, Y — от минимального до максимального балла
+    values = list(budget.values()) + list(paid.values())
+    low, high = min(values), max(values)
+    if low == high:  # линия по центру, если все баллы одинаковые
+        low, high = low - 1, high + 1
+    step = (size["width"] - 2 * size["pad"]) / (len(years) - 1)
+    x_of = {year: round(size["pad"] + i * step, 1) for i, year in enumerate(years)}
+
+    def y_of(value):
+        share = (value - low) / (high - low)
+        return round(size["bottom"] - share * (size["bottom"] - size["top"]), 1)
+
+    def points(data):
+        if len(data) < 2:
+            return ""
+        return " ".join(f"{x_of[y]},{y_of(v)}" for y, v in sorted(data.items()))
+
+    result.update(
+        has_chart=True,
+        budget_points=points(budget),
+        paid_points=points(paid),
+        last_x=x_of[last_year],
+        last_y=y_of(series[last_year]),
+        years=[{"year": y, "x": x_of[y]} for y in years],
+    )
+    return result
+
+
+def _label(budget, paid):
+    parts = []
+    for title, data in (("бюджет", budget), ("платное", paid)):
+        if data:
+            values = ", ".join(f"{y} — {v}" for y, v in sorted(data.items()))
+            parts.append(f"{title}: {values}")
+    return "Проходной балл, " + "; ".join(parts) if parts else ""

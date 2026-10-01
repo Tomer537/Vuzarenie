@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import University, Direction, Program
-from apps.scores.models import PassingScore
+from apps.scores.models import PassingScore, ProgramSubject
 
 
 class ProgramInline(admin.TabularInline):
@@ -8,6 +8,12 @@ class ProgramInline(admin.TabularInline):
     extra = 0
     fields = ("direction", "name", "study_form", "duration_years", "tuition_fee", "url", "checked_at")
     autocomplete_fields = ("direction",)
+
+
+class ProgramSubjectInline(admin.TabularInline):
+    model = ProgramSubject
+    extra = 0
+    fields = ("subject", "min_score", "choice_group")
 
 
 class PassingScoreInline(admin.TabularInline):
@@ -35,4 +41,4 @@ class ProgramAdmin(admin.ModelAdmin):
     list_filter = ("study_form", "university__city")
     search_fields = ("name", "university__name", "university__short_name", "direction__code")
     autocomplete_fields = ("university", "direction")
-    inlines = [PassingScoreInline]
+    inlines = [ProgramSubjectInline, PassingScoreInline]

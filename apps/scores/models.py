@@ -32,3 +32,52 @@ class PassingScore(models.Model):
 
     def __str__(self):
         return f"{self.program} · {self.year} · {self.get_place_type_display()}"
+
+class Subject(models.Model):
+    """Вступительное испытание: предмет ЕГЭ или испытание вуза (творческое, профессиональное)."""
+
+    code = models.SlugField("Код", max_length=20, unique=True)  # math, russian, physics…
+    name = models.CharField("Название", max_length=100)
+    is_ege = models.BooleanField("Это ЕГЭ", default=True)  # False — испытание проводит сам вуз
+    order = models.PositiveSmallIntegerField("Порядок", default=0)
+
+    class Meta:
+        verbose_name = "предмет"
+        verbose_name_plural = "предметы"
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class ProgramSubject(models.Model):
+    """Какой предмет нужен для поступления на программу.
+
+    Предметы с одинаковым choice_group — «один на выбор» (например, физика или
+    информатика). Пустой choice_group — предмет обязателен.
+    """
+
+    program = models.ForeignKey(
+        "catalog.Program", on_delete=models.CASCADE,
+        related_name="subjects", verbose_name="Программа",
+    )
+    subject = models.ForeignKey(
+        Subject, on_delete=models.PROTECT,
+        related_name="programs", verbose_name="Предмет",
+    )
+    min_score = models.PositiveSmallIntegerField("Минимальный балл", null=True, blank=True)
+    choice_group = models.PositiveSmallIntegerField(
+        "Группа выбора", null=True, blank=True,
+        help_text="Одинаковый номер у предметов «на выбор». Пусто — обязательный предмет.",
+    )
+
+    class Meta:
+        verbose_name = "предмет программы"
+        verbose_name_plural = "предметы программы"
+        ordering = ["program", "choice_group", "subject__order"]
+        constraints = [
+            models.UniqueConstraint(fields=["program", "subject"], name="unique_subject_per_program"),
+        ]
+
+    def __str__(self):
+        return f"{self.program} · {self.subject}"
