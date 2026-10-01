@@ -57,38 +57,45 @@
 .auth > * + * { margin-top: var(--sp-5); }
 .auth h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 
-/* ===== Тест (12.12) ===== */
-.quiz {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-5);
-  max-width: var(--quiz-width);
-  margin-inline: auto;
-}
-.quiz__error {
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--danger);
-}
+/* ===== Тест (12.12, 13): блок вопроса — стекло по центру, до 640 px ===== */
+.quiz-page { display: flex; flex-direction: column; gap: var(--sp-5); }
+.quiz-page__head .lead { margin-top: var(--sp-3); }
 
-.quiz__progress { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); font-size: var(--fs-small); }
-.quiz__bar { height: var(--progress-h); border-radius: var(--r-sm); background: var(--surface-3); overflow: hidden; }
-.quiz__bar-fill { height: 100%; background: var(--text); transition: width var(--dur-slow) var(--ease); }
+.quiz { display: flex; flex-direction: column; gap: var(--sp-5); }
 
-.question { padding: var(--sp-5); }
+/* Прогресс: трек 2 px, заполнение цветом текста, под ним «Вопрос 7 из 24» */
+.quiz__progress { display: flex; flex-direction: column; gap: var(--sp-2); }
+.quiz__bar { height: var(--progress-h); overflow: hidden; border-radius: var(--r-sm); background: var(--surface-3); }
+.quiz__bar-fill { width: 0; height: 100%; background: var(--text); transition: width var(--dur-slow) var(--ease); }
+.quiz__count { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+
+.question { margin: 0; padding: var(--sp-5); border: 0; }
+@media (min-width: 600px) {
+  .question { padding: var(--sp-6); }
+}
 /* legend внутри fieldset браузер рисует на рамке; float возвращает его внутрь блока */
-.question__text { float: left; width: 100%; padding: 0 0 var(--sp-5); font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.question__text {
+  float: left;
+  width: 100%;
+  padding: 0 0 var(--sp-5);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--ls-h3);
+  font-weight: var(--fw-semibold);
+  text-wrap: balance;
+}
 .question__text + * { clear: both; }
 .question__num { color: var(--text-2); }
 
-/* Варианты ответа: крупные вторичные кнопки, столбиком на телефоне, в ряд шире */
+/* Ответы: крупные вторичные кнопки (48 px), в ряд на десктопе, столбиком на телефоне.
+   Выбранный — --accent; смысл держит и подложка, и контраст текста */
 .question__choices { display: flex; flex-direction: column; gap: var(--sp-2); }
 @media (min-width: 600px) {
   .question__choices { flex-direction: row; flex-wrap: wrap; }
+  .choice { flex: 1; }
 }
-.choice { cursor: pointer; }
-.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice { position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .choice span {
   display: flex;
   align-items: center;
@@ -98,43 +105,51 @@
   border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--text);
-  transition:
-    background-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
 }
 .choice:hover span { background: var(--surface-3); }
-.choice input:checked + span { background: var(--accent); color: var(--on-accent); }
+.choice:active span { transform: scale(var(--press-scale)); }
+.choice input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: var(--fw-semibold); }
 .choice input:focus-visible + span { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 
-/* Пошаговый режим (включает quiz.js): вопрос крупнее */
+/* Пошаговый режим (включает quiz.js): номер не нужен, есть «Вопрос 7 из 24» */
+.quiz--steps .question__num { display: none; }
 @media (min-width: 600px) {
   .quiz--steps .question { padding: var(--sp-7) var(--sp-6); }
 }
-.quiz--steps .question__num { display: none; }
 
-.quiz__nav { display: flex; gap: var(--sp-4); }
+.quiz__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+.quiz__nav [data-submit],
+.quiz__nav [data-next] { margin-left: auto; }
 
-/* ===== Результат теста (10.2, 12.13) =====
-   Цветом типа (класс c--<код> на строке) красятся только ведущие типы: на одном экране
-   не больше трёх акцентных цветов (1.3), остальные полосы нейтральные [допущение]. */
-.scores { display: flex; flex-direction: column; gap: var(--sp-3); max-width: var(--quiz-width); }
-.scores__row {
+@media (prefers-reduced-motion: reduce) {
+  .choice:active span { transform: none; }
+}
+
+/* ===== Результат теста (12.13, 13) =====
+   [ Полосы по типам XL, главная ][ Области M ], ниже действия. */
+.result-head__lead { max-width: var(--measure); margin-top: var(--sp-4); }
+
+.result-types .bars { margin-top: var(--sp-2); }
+.result-types__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--scores-value-w);
-  align-items: center;
-  gap: var(--sp-2) var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-5);
+  border-top: var(--border) solid var(--divider);
 }
-.scores__name { font-size: var(--fs-small); }
-.scores__bar { grid-column: 1 / -1; grid-row: 2; height: var(--bar-h); overflow: hidden; border-radius: var(--r-sm); background: var(--surface-3); }
-.scores__fill { height: 100%; border-radius: var(--r-sm); background: var(--text-3); }
-.scores__fill--top { background: var(--c, var(--text)); }
-.scores__value { color: var(--text-2); font-size: var(--fs-small); text-align: right; font-variant-numeric: tabular-nums; }
 @media (min-width: 600px) {
-  .scores__row { grid-template-columns: var(--scores-name-w) minmax(0, 1fr) var(--scores-value-w); }
-  .scores__bar { grid-column: auto; grid-row: auto; }
+  .result-types__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.result-types__name { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-h4); line-height: var(--lh-h4); }
+.result-types__type p { margin-top: var(--sp-2); color: var(--text-2); }
 
-.result__actions { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-7); }
+.result-areas__hint { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.result-areas .list__name { color: var(--text); }
+
+.result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-6); }
+.result-actions__note { margin-top: var(--sp-3); }
 
 /* ===== Лента ===== */
 .feed__hint { color: var(--text-2); font-size: var(--fs-small); }

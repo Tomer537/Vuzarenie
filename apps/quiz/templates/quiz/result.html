@@ -1,73 +1,75 @@
 {% extends "base.html" %}
+{% comment %}
+  Результат теста (визуальный план v3, 12.13 и 13).
+  Контекст: types (все типы по убыванию, у каждого .code, .name, .score, .description),
+  top (два ведущих), areas (области: .code, .name, .type_code, .directions), figure_areas.
+  [ Полосы по типам XL (8), главная ][ Области M (4) ], ниже действия.
+  Цветом типа красятся только два ведущих типа — полосы и точки их областей; точки остальных
+  областей нейтральные: не больше трёх акцентных цветов на экране (1.3) [допущение].
+  Главная кнопка ведёт в подбор: при первом заходе он сам отмечает области из теста.
+{% endcomment %}
 
 {% block title %}Результат теста — Navigator{% endblock %}
 
 {% block content %}
-  <div class="page-head">
-    <div>
-      <h1>Ваш результат</h1>
-      <p class="page-head__sub">Это подсказка, с чего начать поиск, а не приговор. Интересы меняются, и это нормально.</p>
-    </div>
-    <a href="{% url 'quiz' %}" class="btn">Пройти заново</a>
-  </div>
-
   <section class="section">
-    <h2>Ваши ведущие типы интересов</h2>
-    <div class="cards">
-      {% for t in top %}
-        <article class="card">
-          <p class="card__meta">{{ forloop.counter }}-й по силе · {{ t.score }}%</p>
-          <h3 class="card__title">{{ t.name }}</h3>
-          <p>{{ t.description }}</p>
-        </article>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>Все типы</h2>
-    <div class="scores">
-      {% for t in types %}
-        <div class="scores__row c--{{ t.code }}">
-          <span class="scores__name">{{ t.name }}</span>
-          <div class="scores__bar"><div class="scores__fill{% if forloop.counter <= 2 %} scores__fill--top{% endif %}" style="width: {{ t.score }}%"></div></div>
-          <span class="scores__value">{{ t.score }}%</span>
-        </div>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>Подходящие области</h2>
-    {% for area in areas %}
-      <div class="direction">
-        <div class="direction__head">
-          <h3>{{ area.name }}</h3>
-          <span class="direction__code">
-            {% for t in area.interest_types.all %}{{ t.name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}
-          </span>
-        </div>
-        {% for d in area.directions %}
-          <div class="program">
-            <span class="program__name">{{ d.name }}</span>
-            <span class="program__tags">
-              <span class="tag">{{ d.code }}</span>
-              <span class="tag">программ: {{ d.programs_count }}</span>
-            </span>
-          </div>
-        {% empty %}
-          <div class="program"><span class="note">В нашей базе пока нет направлений из этой области.</span></div>
-        {% endfor %}
+    <div class="compose">
+      <div class="span-xl start-2">
+        <h1 class="display">{{ top.0.name }}{% if top.1 %} и {{ top.1.name|lower }}{% endif %}</h1>
+        <p class="lead result-head__lead">Ваши ведущие типы интересов. Это подсказка, с чего начать поиск, а не диагноз: интересы меняются, и это нормально.</p>
       </div>
-    {% empty %}
-      <p class="empty">Подходящих областей не нашлось.</p>
-    {% endfor %}
+    </div>
   </section>
 
-  <div class="result__actions">
-    <a href="{% url 'feed' %}" class="btn btn--primary">Смотреть подходящие вузы</a>
+  <section class="section" aria-label="Результат по типам и подходящие области">
+    <div class="compose">
+      <article class="card card--primary span-xl result-types">
+        <h2 class="card__title">Все типы интересов</h2>
+        <ul class="bars">
+          {% for t in types %}
+            <li class="bar{% if forloop.counter <= 2 %} c--{{ t.code }}{% endif %}">
+              <span class="bar__name">{{ t.name }}</span>
+              <span class="bar__value num">{{ t.score }}%</span>
+              <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="result-types__top">
+          {% for t in top %}
+            <div class="result-types__type c--{{ t.code }}">
+              <h3 class="result-types__name"><span class="dot" aria-hidden="true"></span>{{ t.name }}</h3>
+              {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="card span-m result-areas">
+        <h2 class="card__title">Подходящие области</h2>
+        {% if areas %}
+          <p class="result-areas__hint">Число — направлений в нашей базе</p>
+          <ul class="list">
+            {% for area in areas %}
+              <li class="list__row list__row--link{% if area.type_code and area.type_code == top.0.code or area.type_code and area.type_code == top.1.code %} c--{{ area.type_code }}{% endif %}">
+                <span class="dot" aria-hidden="true"></span>
+                <a href="{% url 'podbor' %}?areas={{ area.code }}&amp;only_areas=on" class="list__name">{{ area.name }}</a>
+                <span class="list__value">{{ area.directions|length }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">Подходящих областей пока не нашлось.</p>
+        {% endif %}
+      </article>
+    </div>
+
+    <div class="result-actions">
+      <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
+      <a href="{% url 'quiz' %}" class="btn btn--lg">Пройти заново</a>
+      <a href="{% url 'feed' %}" class="btn btn--text">Смотреть подходящие вузы</a>
+    </div>
     {% if not user.is_authenticated %}
-      <a href="{% url 'register' %}?next={% url 'quiz_result' %}" class="btn">Сохранить результат — зарегистрироваться</a>
+      <p class="note result-actions__note"><a href="{% url 'register' %}?next={% url 'quiz_result' %}">Зарегистрируйтесь</a>, чтобы сохранить результат в профиле.</p>
     {% endif %}
-  </div>
+  </section>
 {% endblock %}

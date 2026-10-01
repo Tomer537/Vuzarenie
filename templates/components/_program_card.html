@@ -7,8 +7,7 @@
 
   Группа шансов нейтральная: подпись словами, без цвета типа (1.2.4). Цвет типа — только у точки области.
   Мини-графика здесь нет: на экране не больше одного графика (1.3, 10.1) [допущение].
-  Из item.reasons не выводим то, что карточка уже показывает: строку «273 против проходного…»,
-  item.problem и город [допущение: пока бэкенд отдаёт причины одним списком].
+  Причины — item.notes: без сравнения с проходным, item.problem и города, их карточка показывает отдельно.
 {% endcomment %}
 <article class="card program-card{% if primary %} card--primary{% endif %}{% if card_class %} {{ card_class }}{% endif %}{% if item.type_code %} c--{{ item.type_code }}{% endif %}">
   <h3 class="card__title">
@@ -43,13 +42,9 @@
     <p class="program-card__problem">{{ item.problem }}</p>
   {% endif %}
 
-  {% if item.reasons %}
+  {% if item.notes %}
     <ul class="list program-card__reasons">
-      {% for reason in item.reasons %}
-        {% if "против проходного" not in reason and reason != item.problem and reason != item.university.city %}
-          <li class="list__row">{{ reason }}</li>
-        {% endif %}
-      {% endfor %}
+      {% for note in item.notes %}<li class="list__row">{{ note }}</li>{% endfor %}
     </ul>
   {% endif %}
 

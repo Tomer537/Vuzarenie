@@ -78,7 +78,6 @@
 .direction,
 .table-wrap,
 .comment:not(.comment--reply) { border-radius: var(--r-lg); background: var(--surface-1); }
-.question,
 .auth {
   border-radius: var(--r-lg);
   background: var(--glass-bg);
@@ -86,7 +85,6 @@
   backdrop-filter: blur(var(--glass-blur));
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .question,
   .auth { background: var(--glass-fallback); }
 }
 
@@ -458,6 +456,37 @@ a.tag--area:hover { color: var(--c-ink); }
   font-weight: var(--fw-semibold);
 }
 
+/* ===== Полосы по типам (10.2, 12.13): название и процент, под ними полоса =====
+   Цвет полосы — тип строки (c--<тип>), без класса — нейтральная. Растут при появлении (10.3):
+   motion.js ставит .is-visible с шагом --stagger-bars; без JS и при «уменьшить движение» — сразу целиком. */
+.bars { display: flex; flex-direction: column; gap: var(--sp-4); list-style: none; }
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.bar__value { color: var(--text-2); }
+.bar__track {
+  grid-column: 1 / -1;
+  height: var(--bar-h);
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+}
+.bar__fill {
+  display: block;
+  width: var(--value);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c, var(--text-3));
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease);
+}
+.has-motion .bar__fill:not(.is-visible) { transform: scaleX(0); }
+
 /* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
    Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
    Группа шансов — подписью, не цветом; цвет типа только у точки области. */
@@ -477,7 +506,6 @@ a.tag--area:hover { color: var(--c-ink); }
 /* Причины: тихий список со строками (12.9), мельче основного текста */
 .program-card__reasons { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .program-card__reasons .list__row { padding-block: var(--sp-2); }
-.program-card__reasons:not(:has(li)) { display: none; }
 
 .program-card .card__footer { flex-wrap: wrap; }
 .program-card__actions { margin-left: auto; }

@@ -64,7 +64,6 @@
     '.direction',
     '.table-wrap',
     '.auth',
-    '.question',
     '.comment:not(.comment--reply)',
   ].join(', ');
   const MAX_QUEUE = 6;
