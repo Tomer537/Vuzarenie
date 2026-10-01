@@ -30,6 +30,13 @@ class UserChangeAdminForm(UserChangeForm):
 class LoginForm(AuthenticationForm):
     """Вход. Поле называется username, но из-за USERNAME_FIELD в нём email."""
 
+    # Копируем словарь родителя и меняем один ключ. Если править
+    # self.error_messages напрямую, текст поменяется и во входе в админку.
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "Неверный email или пароль. Проверьте раскладку и попробуйте ещё раз.",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].label = "Email"
