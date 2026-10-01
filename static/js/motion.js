@@ -1,17 +1,40 @@
-// Движение (план 9.4–9.6): параллакс слоя фигур и всплытие блоков при прокрутке.
-// При «уменьшить движение» ничего не запускается: фигуры стоят, блоки видны сразу.
+// Движение (визуальный план v3, раздел 11): параллакс фигур, всплытие блоков,
+// прорисовка графиков и рост полос при появлении, автоскрытие уведомлений.
+// При «уменьшить движение» и без IntersectionObserver ничего не прячется и не двигается:
+// класс has-motion не ставится, и CSS показывает всё в конечном виде.
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const html = document.documentElement;
+  const css = getComputedStyle(html);
+  const token = (name, fallback) => parseFloat(css.getPropertyValue(name)) || fallback;
 
-  // ----- Параллакс -----
-  // Контент — самый ближний слой, фигуры за ним. Все фигуры сдвигаются вниз на долю
-  // прокрутки, то есть отстают от контента; дальние отстают сильнее ближних.
-  const lag = { far: 0.30, mid: 0.20, near: 0.10 };
+  // ----- Уведомления (12.16): работают и при «уменьшить движение» -----
+  const TOAST_MS = 4000;
+  document.querySelectorAll('.toast').forEach((toast) => {
+    const hide = () => {
+      toast.classList.add('is-hiding');
+      setTimeout(() => toast.remove(), token('--dur-base', 200));
+    };
+    toast.querySelector('[data-toast-close]')?.addEventListener('click', hide);
+    setTimeout(hide, TOAST_MS);
+  });
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  html.classList.add('has-motion');
+
+  // ----- Параллакс (11.4) -----
+  // Контент — ближний слой, фигуры за ним. Фигура сдвигается вниз на долю прокрутки,
+  // то есть отстаёт от контента; доли — токены --parallax-<глубина>.
+  const lag = {
+    giant: token('--parallax-giant', 0.35),
+    far: token('--parallax-far', 0.30),
+    mid: token('--parallax-mid', 0.20),
+    near: token('--parallax-near', 0.10),
+  };
   const figs = Array.from(document.querySelectorAll('.fig'), (el) => ({
     el,
     k: lag[el.dataset.depth] ?? lag.mid,
   }));
-
   if (figs.length > 0) {
     let ticking = false;
     const update = () => {
@@ -28,27 +51,24 @@
     update();
   }
 
-  // ----- Всплытие блоков -----
-  // Блоки, которые всплывают: заголовки разделов, карточки, таблицы, формы, комментарии.
-  // Класс .reveal ставится здесь, а не в шаблонах, и только тем блокам, что ниже
-  // первого экрана: видимое при загрузке показывается сразу, без мигания [допущение].
+  // ----- Всплытие блоков (11.5) -----
+  // Всплывают блоки, а не строки: явно помеченные .reveal и типовые блоки ниже.
+  // Видимое при загрузке (первый экран) показывается сразу, без мигания [допущение].
   const REVEAL = [
+    '.reveal',
+    '.compose > *',
     '.section > h2',
-    '.card',
+    '.empty',
+    // старые страницы v2, пока они не переехали на композиции
+    '.cards > .card',
     '.direction',
     '.table-wrap',
     '.auth',
     '.question',
     '.comment:not(.comment--reply)',
-    '.reveal',
   ].join(', ');
   const MAX_QUEUE = 6;
-  const stagger = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stagger')) || 60;
-
-  const below = [...document.querySelectorAll(REVEAL)].filter(
-    (el) => el.getBoundingClientRect().top > window.innerHeight,
-  );
-  if (below.length === 0 || !('IntersectionObserver' in window)) return;
+  const stagger = token('--stagger', 60);
 
   // После всплытия класс снимаем: у карточек снова работают их собственные переходы
   const finish = (event) => {
@@ -59,7 +79,7 @@
     el.removeEventListener('transitionend', finish);
   };
 
-  const io = new IntersectionObserver((entries) => {
+  const revealIO = new IntersectionObserver((entries) => {
     let i = 0;
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -67,13 +87,39 @@
       el.style.transitionDelay = `${Math.min(i, MAX_QUEUE - 1) * stagger}ms`;
       el.addEventListener('transitionend', finish);
       el.classList.add('is-visible');
-      io.unobserve(el);
+      revealIO.unobserve(el);
       i += 1;
     });
   }, { threshold: 0.15 });
 
-  below.forEach((el) => {
+  document.querySelectorAll(REVEAL).forEach((el) => {
+    // Вложенный блок всплывает вместе с родителем, отдельно — нет
+    if (el.parentElement.closest('.reveal')) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      el.classList.remove('reveal');
+      return;
+    }
     el.classList.add('reveal');
-    io.observe(el);
+    revealIO.observe(el);
   });
+
+  // ----- Графики (10.3): линия прорисовывается, полосы растут — один раз -----
+  // Пунктир платного не прорисовываем: dasharray занят пунктиром, линия просто проявляется.
+  document.querySelectorAll('.js-draw:not(.chart__line--paid)').forEach((line) => {
+    line.style.setProperty('--len', line.getTotalLength());
+  });
+  const barStep = token('--stagger-bars', 90);
+  const dataIO = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const box = entry.target;
+      box.querySelectorAll('.js-draw').forEach((line) => line.classList.add('is-drawn'));
+      box.querySelectorAll('.bar__fill').forEach((bar, i) => {
+        bar.style.transitionDelay = `${i * barStep}ms`;
+        bar.classList.add('is-visible');
+      });
+      dataIO.unobserve(box);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.chart, .bars').forEach((box) => dataIO.observe(box));
 })();
