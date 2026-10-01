@@ -22,12 +22,16 @@ def score_chart(scores, size=FULL):
       latest        — {"year", "score", "place_type", "label"} — крупное число над графиком
       label         — текст для aria-label: «Проходной балл, бюджет: 2023 — 259, 2024 — 284…»
       table         — строки таблицы «Год, Места, Бюджет, Платное», свежие сверху
+      source_url, checked_at — источник и дата проверки самой свежей записи (подпись под графиком)
       width, height — размеры для viewBox
     """
     budget, paid, places = {}, {}, {}
+    fresh = None  # самая свежая запись: из неё берём источник и дату проверки
     for s in scores:
         if s.score is None:
             continue
+        if fresh is None or (s.year, s.checked_at) > (fresh.year, fresh.checked_at):
+            fresh = s
         if s.place_type == "budget":
             budget[s.year] = s.score
             places[s.year] = s.places
@@ -45,6 +49,8 @@ def score_chart(scores, size=FULL):
             for y in reversed(years)
         ],
         "width": size["width"], "height": size["height"],
+        "source_url": fresh.source_url if fresh else "",
+        "checked_at": fresh.checked_at if fresh else None,
     }
     if not years:
         return result

@@ -4,9 +4,10 @@ from django.shortcuts import get_object_or_404, render
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.quiz import services as quiz_services
+from apps.quiz.models import Question
 from apps.scores.services import score_chart
 
-from .models import University
+from .models import Program, University
 
 
 def _liked_ids(request):
@@ -64,6 +65,8 @@ def university_detail(request, slug):
         "liked_ids": _liked_ids(request),
         "comments": _comments_for(university),
         "comment_form": CommentForm(),
+        # Крупное число с мини-графиком в шапке вуза (визуальный план v3, 13)
+        "featured": quiz_services.featured_program(university, quiz_services.get_scores(request)),
     })
 
 
@@ -74,7 +77,8 @@ def feed(request):
     scores = quiz_services.get_scores(request)  # последний результат теста или None
     if scores:
         universities, top = quiz_services.personalize_feed(universities, scores)
-        context.update(personalized=True, top=top)
+        # types — все шесть типов с .score для полос блока «Ваш результат»
+        context.update(personalized=True, top=top, types=quiz_services.ranked_types(scores))
 
     universities = quiz_services.attach_areas(list(universities))  # метки областей в карточках
     context.update(
@@ -91,8 +95,13 @@ def home(request):
         _with_counts(University.objects.all()).order_by("-programs_count", "name")[:6]
     )
     quiz_services.attach_areas(universities)
+    scores = quiz_services.get_scores(request)  # после теста вуз-фаворит покажет подходящую программу
+    # Блок «Области в базе»: все области, по которым есть программы, больше программ — выше
+    direction_codes = list(Program.objects.values_list("direction__code", flat=True))
     return render(request, "home.html", {
         "universities": universities,
-        "featured": quiz_services.featured_program(universities[0]) if universities else None,
+        "featured": quiz_services.featured_program(universities[0], scores) if universities else None,
+        "areas": quiz_services.top_areas(direction_codes, quiz_services.all_areas(), n=None),
+        "questions_count": Question.objects.filter(is_active=True).count(),  # «24 вопроса»
         "liked_ids": _liked_ids(request),
     })
