@@ -1,5 +1,24 @@
 from django.db import models
 
+from apps.catalog.models import Program
+
+
+class PassingScoreManager(models.Manager):
+    def get_by_natural_key(self, university_slug, direction_code, name, year, place_type):
+        program = Program.objects.get_by_natural_key(university_slug, direction_code, name)
+        return self.get(program=program, year=year, place_type=place_type)
+
+
+class SubjectManager(models.Manager):
+    def get_by_natural_key(self, code):
+        return self.get(code=code)
+
+
+class ProgramSubjectManager(models.Manager):
+    def get_by_natural_key(self, university_slug, direction_code, name, subject_code):
+        program = Program.objects.get_by_natural_key(university_slug, direction_code, name)
+        return self.get(program=program, subject__code=subject_code)
+
 
 class PassingScore(models.Model):
     class PlaceType(models.TextChoices):
@@ -19,6 +38,8 @@ class PassingScore(models.Model):
     source_url = models.URLField("Источник")
     checked_at = models.DateField("Дата проверки")
 
+    objects = PassingScoreManager()
+
     class Meta:
         verbose_name = "проходной балл"
         verbose_name_plural = "проходные баллы"
@@ -33,6 +54,11 @@ class PassingScore(models.Model):
     def __str__(self):
         return f"{self.program} · {self.year} · {self.get_place_type_display()}"
 
+    def natural_key(self):
+        return self.program.natural_key() + (self.year, self.place_type)
+
+    natural_key.dependencies = ["catalog.program"]
+
 class Subject(models.Model):
     """Вступительное испытание: предмет ЕГЭ или испытание вуза (творческое, профессиональное)."""
 
@@ -41,6 +67,8 @@ class Subject(models.Model):
     is_ege = models.BooleanField("Это ЕГЭ", default=True)  # False — испытание проводит сам вуз
     order = models.PositiveSmallIntegerField("Порядок", default=0)
 
+    objects = SubjectManager()
+
     class Meta:
         verbose_name = "предмет"
         verbose_name_plural = "предметы"
@@ -48,6 +76,9 @@ class Subject(models.Model):
 
     def __str__(self):
         return self.name
+
+    def natural_key(self):
+        return (self.code,)
 
 
 class ProgramSubject(models.Model):
@@ -71,6 +102,8 @@ class ProgramSubject(models.Model):
         help_text="Одинаковый номер у предметов «на выбор». Пусто — обязательный предмет.",
     )
 
+    objects = ProgramSubjectManager()
+
     class Meta:
         verbose_name = "предмет программы"
         verbose_name_plural = "предметы программы"
@@ -81,3 +114,8 @@ class ProgramSubject(models.Model):
 
     def __str__(self):
         return f"{self.program} · {self.subject}"
+
+    def natural_key(self):
+        return self.program.natural_key() + (self.subject.code,)
+
+    natural_key.dependencies = ["catalog.program", "scores.subject"]
