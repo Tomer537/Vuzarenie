@@ -4,6 +4,7 @@
 /* ===== Обёртка страницы: от неё считаются позиции фигур (в % высоты документа) ===== */
 .page {
   position: relative;
+  z-index: var(--z-page);                       /* вся страница над зерном */
   flex: 1;
   display: flex;
   flex-direction: column;
