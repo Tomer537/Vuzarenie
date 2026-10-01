@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% comment %}
+  404 (визуальный план v3, 13): «Такой страницы нет», фраза, кнопка «На главную».
+  Гигантский компас у края — этап 8 (слоты фигур), до тех пор страница без фигуры.
+  Django показывает этот шаблон сам, когда DEBUG=False.
+{% endcomment %}
+
+{% block title %}Страница не найдена — Navigator{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="compose">
+      <div class="span-xl start-2 not-found">
+        <h1 class="display">Такой страницы нет</h1>
+        <p class="lead">Возможно, ссылка устарела или в адресе опечатка. Начните с главной или с подбора программ.</p>
+        <div class="not-found__actions">
+          <a href="{% url 'home' %}" class="btn btn--primary btn--lg">На главную</a>
+          <a href="{% url 'podbor' %}" class="btn btn--text">Подбор программ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

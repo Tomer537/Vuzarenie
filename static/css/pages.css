@@ -57,6 +57,18 @@
 .auth > * + * { margin-top: var(--sp-5); }
 .auth h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 
+/* ===== Политика (13): текст до 68ch ===== */
+.policy .lead { margin-top: var(--sp-3); }
+.policy__text { margin-top: var(--sp-7); }
+.policy__text h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.policy__text h2 + p { margin-top: var(--sp-3); }
+.policy__text p + h2 { margin-top: var(--sp-6); }
+
+/* ===== 404 (13) ===== */
+.not-found { padding-block: var(--sp-8); }
+.not-found .lead { max-width: var(--measure); margin-top: var(--sp-4); }
+.not-found__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin-top: var(--sp-6); }
+
 /* ===== Тест (12.12, 13): блок вопроса — стекло по центру, до 640 px ===== */
 .quiz-page { display: flex; flex-direction: column; gap: var(--sp-5); }
 .quiz-page__head .lead { margin-top: var(--sp-3); }
