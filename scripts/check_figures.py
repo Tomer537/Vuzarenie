@@ -34,7 +34,8 @@ ROOT_ATTRS = {
     "stroke-linejoin": "round",
 }
 SHAPES = {"path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
-FORBIDDEN_ATTRS = {"id", "class", "style", "width", "height"}
+# width/height запрещены только у корня (это проверяют ROOT_ATTRS); у <rect> это геометрия
+FORBIDDEN_ATTRS = {"id", "class", "style"}
 
 # Таблица 9.2: область → имена файлов
 AREAS = {
