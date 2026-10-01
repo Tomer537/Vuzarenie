@@ -264,37 +264,40 @@ def evaluate(program, exams, wanted_areas=(), all_areas=(), place="any", max_fee
         "excluded": (bool(places) and not candidates) or (place == "paid" and over_budget),
         "chart": score_chart(scores, size=MINI),
     }
-    item["reasons"] = _reasons(item, interest_area)
+    item["reasons"], item["notes"] = _reasons(item, interest_area)
     return item
 
 
 def _reasons(item, interest_area):
-    """Короткие причины для карточки: почему программа здесь."""
-    reasons = []
-    if interest_area:
-        reasons.append(f"{interest_area.name} — совпадает с интересами")
+    """Короткие строки для карточки.
+
+    Возвращает (reasons, notes):
+      reasons — всё подряд: интересы, сравнение с проходным, тренд, problem, город, места, цена;
+      notes   — только то, чего нет в остальных полях карточки: интересы, тренд, места, цена
+                (без сравнения с проходным, item.problem и города — их карточка показывает отдельно).
+    """
     chosen = item["place"]
+    interest = f"{interest_area.name} — совпадает с интересами" if interest_area else None
+    compare = trend = places = fee = None
     if chosen and item["diff"] is not None:
         sign = "+" if item["diff"] > 0 else ""
-        reasons.append(
+        compare = (
             f"{item['total']} против проходного {chosen['score']} в {chosen['year']} "
             f"({chosen['label']}, {sign}{item['diff']})"
         )
     if chosen and chosen["trend"]:
         years = chosen["trend_years"]
         verb = "вырос" if chosen["trend"] > 0 else "снизился"
-        reasons.append(
-            f"Проходной {verb} на {abs(chosen['trend'])} за {years} {_plural(years, 'год', 'года', 'лет')}"
-        )
-    if item["problem"]:
-        reasons.append(item["problem"])
-    reasons.append(item["university"].city)
+        trend = f"Проходной {verb} на {abs(chosen['trend'])} за {years} {_plural(years, 'год', 'года', 'лет')}"
     budget = item["budget"]
     if budget and budget["places"]:
-        reasons.append(f"Бюджетных мест: {budget['places']}")
+        places = f"Бюджетных мест: {budget['places']}"
     if item["fee"] and (not chosen or chosen["place_type"] == "paid" or not budget):
-        reasons.append(f"Платное: {_money(item['fee'])} в год")
-    return reasons
+        fee = f"Платное: {_money(item['fee'])} в год"
+
+    reasons = [interest, compare, trend, item["problem"], item["university"].city, places, fee]
+    notes = [interest, trend, places, fee]
+    return [r for r in reasons if r], [n for n in notes if n]
 
 
 # ---------- Подбор целиком ----------

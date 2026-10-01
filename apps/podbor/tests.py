@@ -117,6 +117,10 @@ class GroupTests(PodborTestCase):
         item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85), place="budget")
         self.assertEqual(item["group"], "dream")
         self.assertIn("Проходной вырос на 12 за 2 года", item["reasons"])
+        # notes — без сравнения с проходным, problem и города
+        self.assertIn("Проходной вырос на 12 за 2 года", item["notes"])
+        self.assertNotIn("Москва", item["notes"])
+        self.assertFalse(any("против проходного" in n for n in item["notes"]))
 
     def test_max_fee_drops_paid(self):
         item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85), max_fee=300000)
@@ -168,6 +172,12 @@ class ViewTests(PodborTestCase):
         self.assertEqual(ExamScore.objects.filter(user=user).count(), 3)
         user.refresh_from_db()
         self.assertEqual(user.bonus_points, 3)
+
+    def test_exams_form_wrong_score_has_only_field_error(self):
+        response = self.client.post(reverse("exams"), {"subject_math": 120, "bonus": 0})
+        form = response.context["form"]
+        self.assertIn("subject_math", form.errors)
+        self.assertFalse(form.non_field_errors())
 
     def test_exams_form_requires_something(self):
         response = self.client.post(reverse("exams"), {"bonus": 0})
