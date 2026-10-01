@@ -1,4 +1,8 @@
 {% extends "base.html" %}
+{% comment %}
+  Вход (визуальный план v3, 13): одна стеклянная карточка до 420 px по центру,
+  поля, главная кнопка, текстовая ссылка на регистрацию. Ошибки по 12.6.
+{% endcomment %}
 
 {% block title %}Вход — Navigator{% endblock %}
 
@@ -6,29 +10,31 @@
   <div class="auth">
     <h1>Вход</h1>
 
-    <form method="post" class="form">
+    <form method="post" class="form" novalidate>
       {% csrf_token %}
 
       {% for error in form.non_field_errors %}
-        <p class="form__error">{{ error }}</p>
+        <p class="form__error" role="alert">{{ error }}</p>
       {% endfor %}
 
       <div class="field">
         <label for="id_username" class="field__label">Email</label>
         <input type="email" name="username" id="id_username" class="input"
-               autocomplete="email" required value="{{ form.username.value|default:'' }}">
-        {% for error in form.username.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+               autocomplete="email" required placeholder="name@mail.ru" value="{{ form.username.value|default:'' }}"
+               {% if form.username.errors %}aria-invalid="true" aria-describedby="id_username_error"{% endif %}>
+        {% for error in form.username.errors %}<p class="field__error" id="id_username_error">{{ error }}</p>{% endfor %}
       </div>
 
       <div class="field">
         <label for="id_password" class="field__label">Пароль</label>
         <input type="password" name="password" id="id_password" class="input"
-               autocomplete="current-password" required>
-        {% for error in form.password.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+               autocomplete="current-password" required
+               {% if form.password.errors %}aria-invalid="true" aria-describedby="id_password_error"{% endif %}>
+        {% for error in form.password.errors %}<p class="field__error" id="id_password_error">{{ error }}</p>{% endfor %}
       </div>
 
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn--primary">Войти</button>
+      <button type="submit" class="btn btn--primary btn--lg">Войти</button>
     </form>
 
     <p class="note">Нет аккаунта? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>
