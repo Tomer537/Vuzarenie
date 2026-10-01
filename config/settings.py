@@ -70,7 +70,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'apps.quiz.context_processors.site',  # theme и interest_code
+                'apps.quiz.context_processors.site',  # theme
             ],
         },
     },

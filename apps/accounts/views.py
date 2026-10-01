@@ -53,6 +53,7 @@ def profile(request):
         )
         .order_by("-favorites__created_at")
     )
+    universities = quiz_services.attach_areas(list(universities))  # цветные метки областей
     context = {
         "universities": universities,
         "liked_ids": {u.id for u in universities},
@@ -64,6 +65,9 @@ def profile(request):
         direction, programs = quiz_services.promising_direction(request.user, context["areas"])
         context["promising"] = direction
         context["promising_programs"] = programs
+        # Тип области направления — для цветной точки
+        area = quiz_services.area_for_direction(direction.code, context["areas"]) if direction else None
+        context["promising_type_code"] = area.type_code if area else None
     return render(request, "accounts/profile.html", context)
 
 
