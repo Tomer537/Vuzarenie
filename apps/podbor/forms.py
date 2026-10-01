@@ -42,7 +42,10 @@ class ExamsForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if not any(data.get(self.field_name(s)) is not None for s in self.subjects):
+        names = [self.field_name(s) for s in self.subjects]
+        # Поле с ошибкой (например, 120) тоже считается заполненным: у него уже есть своё сообщение
+        filled = any(data.get(n) is not None or n in self.errors for n in names)
+        if not filled:
             raise forms.ValidationError("Укажите балл хотя бы по одному предмету.")
         return data
 
