@@ -1,5 +1,25 @@
 from django.db import models
 
+# Естественные ключи: в фикстурах записи ссылаются друг на друга не по id
+# (у каждого в базе id свои), а по slug, коду направления и т. п.
+# Выгрузка: dumpdata … --natural-foreign --natural-primary
+
+
+class UniversityManager(models.Manager):
+    def get_by_natural_key(self, slug):
+        return self.get(slug=slug)
+
+
+class DirectionManager(models.Manager):
+    def get_by_natural_key(self, code):
+        return self.get(code=code)
+
+
+class ProgramManager(models.Manager):
+    def get_by_natural_key(self, university_slug, direction_code, name):
+        # Та же тройка, по которой программу ищет import_csv
+        return self.get(university__slug=university_slug, direction__code=direction_code, name=name)
+
 
 class University(models.Model):
     name = models.CharField("Название", max_length=255)
@@ -9,6 +29,8 @@ class University(models.Model):
     website = models.URLField("Сайт", blank=True)
     description = models.TextField("Описание", blank=True)
 
+    objects = UniversityManager()
+
     class Meta:
         verbose_name = "вуз"
         verbose_name_plural = "вузы"
@@ -17,10 +39,15 @@ class University(models.Model):
     def __str__(self):
         return self.name
 
+    def natural_key(self):
+        return (self.slug,)
+
 
 class Direction(models.Model):
     code = models.CharField("Код", max_length=8, unique=True)
     name = models.CharField("Название", max_length=255)
+
+    objects = DirectionManager()
 
     @property
     def level(self):
@@ -34,6 +61,9 @@ class Direction(models.Model):
 
     def __str__(self):
         return f"{self.code} {self.name}"
+
+    def natural_key(self):
+        return (self.code,)
 
 
 class Program(models.Model):
@@ -64,6 +94,8 @@ class Program(models.Model):
     url = models.URLField("Страница программы (источник)", blank=True)
     checked_at = models.DateField("Дата проверки", null=True, blank=True)
 
+    objects = ProgramManager()
+
     class Meta:
         verbose_name = "программа"
         verbose_name_plural = "программы"
@@ -71,3 +103,8 @@ class Program(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.university.short_name or self.university.name})"
+
+    def natural_key(self):
+        return (self.university.slug, self.direction.code, self.name)
+
+    natural_key.dependencies = ["catalog.university", "catalog.direction"]

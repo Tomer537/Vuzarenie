@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% comment %}
+  ЧЕРНОВИК (Данил): рабочая разметка без дизайна — Глеб, переверстай как нужно.
+  Весь контекст описан в docs/Подбор-контекст.md.
+{% endcomment %}
+
+{% block title %}Подбор программ — Navigator{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Куда поступить</h1>
+      <p class="page-head__sub">Программы по вашим баллам, интересам и городу.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    {% if has_exams %}
+      <p>
+        {% for e in exams %}{{ e.name }} {{ e.score }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        {% if bonus %} · достижения +{{ bonus }}{% endif %}
+        {% if is_estimate %}(предполагаемые){% endif %}
+        · <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}">Изменить</a>
+      </p>
+    {% else %}
+      <p><a class="btn" href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}">Ввести баллы ЕГЭ</a>
+        — без них покажем программы, но не шансы.</p>
+    {% endif %}
+    {% if not has_quiz %}
+      <p><a href="{% url 'quiz' %}">Пройдите тест</a> — подберём области по интересам.</p>
+    {% endif %}
+  </section>
+
+  <form method="get" class="section">
+    <fieldset>
+      <legend>{{ form.areas.label }}</legend>
+      {{ form.areas }}
+      <label>{{ form.only_areas }} {{ form.only_areas.label }}</label>
+    </fieldset>
+    <p><label>{{ form.city.label }} {{ form.city }}</label></p>
+    <p><label>{{ form.place.label }} {{ form.place }}</label></p>
+    <p><label>{{ form.max_fee.label }} {{ form.max_fee }}</label> {{ form.max_fee.errors }}</p>
+    <button type="submit" class="btn">Показать</button>
+  </form>
+
+  {% for group in result.groups %}
+    <section class="section">
+      <h2>{{ group.title }} · {{ group.items|length }}</h2>
+      <p>{{ group.hint }}</p>
+      {% if group.items %}
+        <div class="cards">
+          {% for item in group.items %}{% include "podbor/_program_card.html" %}{% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">Пока ничего.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if result.unknown %}
+    <section class="section">
+      <h2>Шансы пока не посчитать · {{ result.unknown_count }}</h2>
+      <div class="cards">
+        {% for item in result.unknown %}{% include "podbor/_program_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if result.unfit_count or result.low_count %}
+    <section class="section">
+      <p>
+        {% if result.unfit_count %}Не подходят по предметам ЕГЭ: {{ result.unfit_count }}.{% endif %}
+        {% if result.low_count %}Не хватает больше 20 баллов: {{ result.low_count }}.{% endif %}
+      </p>
+    </section>
+  {% endif %}
+{% endblock %}
