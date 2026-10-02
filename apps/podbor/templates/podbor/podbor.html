@@ -154,7 +154,8 @@
 
         <div class="form__actions">
           <button type="submit" class="btn">Показать программы</button>
-          {% if request.GET %}<a href="{% url 'podbor' %}" class="btn btn--text">Сбросить фильтры</a>{% endif %}
+          {# Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию #}
+          {% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text">Сбросить фильтры</button>{% endif %}
         </div>
       </form>
       </details>
@@ -166,7 +167,10 @@
       <div class="empty">
         <p class="empty__title">По этим фильтрам программ нет</p>
         <p>Отметьте больше интересов или выберите другой город.</p>
-        <a href="{% url 'podbor' %}" class="btn">Сбросить фильтры</a>
+        <form method="post" action="{% url 'interests_reset' %}" data-keep-scroll>
+          {% csrf_token %}
+          <button type="submit" class="btn">Сбросить фильтры</button>
+        </form>
       </div>
     {% endif %}
 

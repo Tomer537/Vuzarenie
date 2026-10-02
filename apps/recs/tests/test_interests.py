@@ -2,7 +2,9 @@
 from django.test import TestCase
 
 from apps.accounts.models import User
-from apps.recs.interests import apply_quiz, quiz_areas, save_selected, selected_codes, strong_types
+from apps.recs.interests import (
+    apply_quiz, differs_from_quiz, quiz_areas, reset_to_quiz, save_selected, selected_codes, strong_types,
+)
 from apps.recs.store import UserStore
 
 ON_QUIZ = {"state": "on", "source": "quiz"}
@@ -136,3 +138,21 @@ class SaveSelectedTests(InterestsTestCase):
         self.store.set("media", "off", "manual")
         self.store.set("physics", "on", "manual")
         self.assertEqual(selected_codes(self.store, ["physics", "media", "philology"]), ["physics"])
+
+
+class ResetToQuizTests(InterestsTestCase):
+    def test_back_to_quiz(self):
+        apply_quiz(self.store, ARTIST)
+        save_selected(self.store, ["media", "physics"], ALL_AREAS)  # дизайн и филология off, физика on
+        self.store.set_prefs(city="Томск", place="paid", max_fee=100000)
+        self.assertTrue(differs_from_quiz(self.store))
+
+        reset_to_quiz(self.store, ARTIST)
+        self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
+        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None})
+        self.assertFalse(differs_from_quiz(self.store))
+
+    def test_without_quiz_everything_neutral(self):
+        save_selected(self.store, ["physics"], ALL_AREAS)
+        reset_to_quiz(self.store, None)
+        self.assertEqual(self.store.get_all(), {})

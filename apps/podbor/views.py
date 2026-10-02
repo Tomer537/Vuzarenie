@@ -6,8 +6,9 @@ from django.views.decorators.http import require_POST
 from apps.accounts.views import _safe_next
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
-from apps.recs.interests import selected_codes
+from apps.recs.interests import differs_from_quiz, selected_codes
 from apps.recs.store import get_store
+from apps.recs.views import SHOW_ALL_PARAM
 
 from . import services
 from .forms import ExamsForm, PodborForm
@@ -52,8 +53,11 @@ def podbor(request):
 
     if request.GET:
         # Ссылка с фильтрами: areas из адреса — временная замена, без areas — мои интересы
+        # all=1 — все области на один раз (форму отправили без единого чипа)
         data = request.GET.copy()
-        if "areas" not in data:
+        if SHOW_ALL_PARAM in data:
+            data.setlist("areas", [])
+        elif "areas" not in data:
             data.setlist("areas", saved_areas)
         form = PodborForm(data, area_options=area_options)
     else:
@@ -89,6 +93,8 @@ def podbor(request):
         "result": result,
         "saved_ids": _saved_ids(request),
         "figure_areas": filters["area_codes"][:3],
+        # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
+        "can_reset": bool(request.GET) or differs_from_quiz(store),
     })
 
 
