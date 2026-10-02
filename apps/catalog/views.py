@@ -3,9 +3,10 @@ from django.shortcuts import get_object_or_404, render
 
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
-from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
 from apps.quiz.models import Question
+from apps.recs import scoring as recs_scoring
+from apps.recs.profile import get_profile
 from apps.scores.services import score_chart
 
 from .models import Program, University
@@ -72,39 +73,44 @@ def university_detail(request, slug):
 
 
 def feed(request):
-    universities = _with_counts(University.objects.all())
-    context = {"liked_ids": _liked_ids(request), "personalized": False}
+    profile = get_profile(request)
+    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом по профилю
+    # Вуз витрины первым, остальные по счёту вуза (план, 4.6)
+    universities, featured = recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
 
     scores = quiz_services.get_scores(request)  # последний результат теста или None
+    context = {
+        "liked_ids": profile.liked_university_ids,
+        "personalized": bool(scores),  # тест пройден: карточка «Ваш результат» с полосами
+        "has_signals": profile.has_signals,  # есть интересы, тест, список, лайки или баллы: своя подпись
+        "universities": quiz_services.attach_areas(universities),  # метки областей в карточках
+        # Первая карточка выделена: программа с лучшим счётом среди тех, у кого есть проходные
+        "featured": featured,
+        "figure_areas": quiz_services.result_area_codes(scores),
+    }
     if scores:
-        universities, top = quiz_services.personalize_feed(universities, scores)
-        # types — все шесть типов с .score для полос блока «Ваш результат»
-        context.update(personalized=True, top=top, types=quiz_services.ranked_types(scores))
-
-    universities = quiz_services.attach_areas(list(universities))  # метки областей в карточках
-    context.update(
-        universities=universities,
-        # Первая карточка выделена: лучшая подходящая программа и мини-график
-        featured=quiz_services.featured_program(universities[0], scores) if universities else None,
-        figure_areas=quiz_services.result_area_codes(scores),
-    )
+        # top — два ведущих типа (цвет меток), types — все шесть с .score для полос «Ваш результат»
+        types = quiz_services.ranked_types(scores)
+        context.update(top=types[:2], types=types)
     return render(request, "catalog/feed.html", context)
 
 
 def home(request):
-    universities = list(
-        _with_counts(University.objects.all()).order_by("-programs_count", "name")[:6]
-    )
-    quiz_services.attach_areas(universities)
-    scores = quiz_services.get_scores(request)  # после теста вуз-фаворит покажет подходящую программу
-    # Блок «Области в базе»: все области, по которым есть программы, больше программ — выше
+    profile = get_profile(request)
+    items = recs_scoring.evaluate_programs(profile)
+    # Первая карточка — вуз витрины, «Ещё вузы» — следующие пять по счёту
+    universities, featured = recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
+    universities = quiz_services.attach_areas(universities[:6])
+    scores = quiz_services.get_scores(request)
+    # Блок «Области в базе»: сначала «Мои интересы» по весу, потом остальные (больше программ — выше)
     direction_codes = list(Program.objects.values_list("direction__code", flat=True))
+    areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None)
     return render(request, "home.html", {
         "universities": universities,
-        "featured": quiz_services.featured_program(universities[0], scores) if universities else None,
-        "areas": quiz_services.top_areas(direction_codes, quiz_services.all_areas(), n=None),
+        "featured": featured,
+        "areas": recs_scoring.order_areas(areas, profile),
         "questions_count": Question.objects.filter(is_active=True).count(),  # «24 вопроса»
-        "liked_ids": _liked_ids(request),
+        "liked_ids": profile.liked_university_ids,
         "figure_areas": quiz_services.result_area_codes(scores),  # фигуры по интересам; без теста — []
-        "has_exams": bool(podbor_services.get_exams(request)["scores"]),  # баллы введены → кнопка «Открыть подбор»
+        "has_exams": profile.has_exams,  # баллы введены → кнопка «Открыть подбор»
     })
