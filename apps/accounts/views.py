@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from apps.catalog.models import University
 from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
+from apps.recs.profile import get_profile
 
 from .forms import ProfileForm, RegisterForm
 from .models import Favorite
@@ -57,7 +58,7 @@ def profile(request):
     universities = quiz_services.attach_areas(list(universities))  # цветные метки областей
     result = request.user.quiz_results.first()  # последний результат или None
     exams = podbor_services.get_exams(request)
-    saved = podbor_services.saved_items(request.user, exams, result.scores if result else None)
+    saved = podbor_services.saved_items(request.user, get_profile(request))
     context = {
         "universities": universities,
         "liked_ids": {u.id for u in universities},

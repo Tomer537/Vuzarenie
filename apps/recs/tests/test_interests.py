@@ -3,7 +3,7 @@ from django.test import TestCase
 
 from apps.accounts.models import User
 from apps.recs.interests import (
-    apply_quiz, differs_from_quiz, quiz_areas, reset_to_quiz, save_selected, selected_codes, strong_types,
+    apply_quiz, differs_from_quiz, quiz_areas, reset_to_quiz, save_selected, strong_types,
 )
 from apps.recs.store import UserStore
 
@@ -132,12 +132,6 @@ class SaveSelectedTests(InterestsTestCase):
         self.store.set("design", "on", "quiz")
         save_selected(self.store, [], ["physics", "media"])
         self.assertEqual(self.store.get_all(), {"design": ON_QUIZ})
-
-    def test_selected_codes_only_on_and_offered(self):
-        self.store.set("design", "on", "quiz")
-        self.store.set("media", "off", "manual")
-        self.store.set("physics", "on", "manual")
-        self.assertEqual(selected_codes(self.store, ["physics", "media", "philology"]), ["physics"])
 
 
 class ResetToQuizTests(InterestsTestCase):

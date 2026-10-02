@@ -72,17 +72,6 @@ def apply_quiz(store, type_scores):
 
 # ---------- Форма подбора ----------
 
-def selected_codes(store, offered_codes):
-    """Коды областей «on» — какие чипы отмечены по умолчанию.
-
-    offered_codes — какие чипы вообще есть на странице (области, где есть программы).
-    Область без программ в фильтр не попадает: иначе фильтр оставил бы ноль программ.
-    """
-    offered = list(offered_codes)
-    current = store.get_all()
-    return [code for code in offered if current.get(code, {}).get("state") == ON]
-
-
 def save_selected(store, selected, offered_codes):
     """Человек нажал «Показать программы»: сравниваем отмеченные чипы с сохранёнными (план, 3.3).
 
