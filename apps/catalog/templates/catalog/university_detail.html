@@ -86,6 +86,7 @@
       <a href="#about">О вузе</a>
       <a href="#programs">Программы</a>
       <a href="#scores">Баллы</a>
+      <a href="#news">Новости</a>
       <a href="#reviews">Отзывы{% if university.comments_count %} <span class="num tabs__count">{{ university.comments_count }}</span>{% endif %}</a>
     </nav>
 
@@ -185,6 +186,27 @@
       </div>
       <p class="note uni-scores__empty">Проходные баллы пока не внесены.</p>
       <p class="note uni-score__disclaimer">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
+    </section>
+
+    {# ===== Новости: первая (свежая) крупно, остальные по три в ряд ===== #}
+    <section id="news" class="uni-panel" aria-labelledby="news-title">
+      <h2 id="news-title" class="uni-panel__title">Новости</h2>
+      {% if news %}
+        <div class="compose">
+          {% for item in news %}
+            <article class="card {% if forloop.first %}card--primary span-xl{% else %}span-m{% endif %} uni-news">
+              <h3 class="card__title"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></h3>
+              {% if item.published_at %}
+                <p class="card__meta"><time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time></p>
+              {% endif %}
+              {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+            </article>
+          {% endfor %}
+        </div>
+        <p class="note uni-news__source">Новости собираются с сайта вуза{% if university.website %}. Все новости — на <a href="{{ university.website }}" target="_blank" rel="noopener">сайте вуза</a>{% endif %}.</p>
+      {% else %}
+        <p class="note">Новостей пока нет.</p>
+      {% endif %}
     </section>
 
     {# ===== Отзывы (12.14, 13): форма и список (8), правила сбоку (4) ===== #}
