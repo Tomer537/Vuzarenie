@@ -1,0 +1,40 @@
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views.decorators.http import require_POST
+
+from apps.podbor import services as podbor_services
+from apps.podbor.forms import PodborForm
+
+from .interests import save_selected
+from .store import get_store
+
+
+def _podbor_url(data):
+    """Адрес подбора с теми же фильтрами в GET: ссылкой можно поделиться, она ничего не сохраняет."""
+    params = data.copy()
+    params.pop("csrfmiddlewaretoken", None)
+    for key in list(params):
+        values = [v for v in params.getlist(key) if v != ""]
+        if values:
+            params.setlist(key, values)
+        else:
+            del params[key]
+    query = params.urlencode()
+    return f"{reverse('podbor')}?{query}" if query else reverse("podbor")
+
+
+@require_POST
+def interests_save(request):
+    """Форма фильтров подбора: сохраняет «Мои интересы» и предпочтения, потом открывает подбор.
+
+    Пишем только здесь, по POST: открытая чужая ссылка на подбор ничего не меняет (план, 3.4).
+    Если в форме ошибка (например, цена −5), ничего не сохраняем — подбор покажет ошибку сам.
+    """
+    area_options = podbor_services.area_options()
+    form = PodborForm(request.POST, area_options=area_options)
+    if form.is_valid():
+        filters = form.filters()
+        store = get_store(request)
+        save_selected(store, filters["area_codes"], [a["code"] for a in area_options])
+        store.set_prefs(city=filters["city"], place=filters["place"], max_fee=filters["max_fee"])
+    return redirect(_podbor_url(request.POST))
