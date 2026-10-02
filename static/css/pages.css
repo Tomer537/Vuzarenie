@@ -1,49 +1,9 @@
 /* Особенности страниц. Компоненты — в components.css, значения — токены из tokens.css.
-   План: docs/Визуальный-план-v3.md, разделы 12 и 13. Страницы v2 переезжают на композиции
-   v3 по этапам 2–8; до тех пор здесь их правила, но уже на токенах и без рамок v3. */
+   План: docs/Визуальный-план-v3.md, разделы 12 и 13. Все страницы на композициях v3 (этапы 2–9). */
 
-/* ===== Заголовок страницы: название слева, действия справа ===== */
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--sp-4);
-  padding-bottom: var(--sp-5);
-}
-.page-head__sub { margin-top: var(--sp-2); color: var(--text-2); }
-.page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
-
-/* ===== Разделы страницы (старые страницы v2) =====
-   Основное правило .section — в layout.css. Эти два правила убрать,
-   когда страница переедет на композиции v3 (этапы 2–8). */
-.section > * + * { margin-top: var(--sp-4); }
-.main > .section { margin-top: var(--sp-8); }
-
-/* ===== Страница вуза: направление и его программы ===== */
-.direction { overflow: hidden; }
-.direction__head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--sp-2);
-  padding: var(--sp-4) var(--card-pad);
-  border-bottom: var(--border) solid var(--divider);
-}
-.direction__head h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
-.direction__code { color: var(--text-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-
-.program {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-4) var(--card-pad);
-}
-.program + .program { border-top: var(--border) solid var(--divider); }
-.program__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* ===== Первый раздел страницы: воздух над заголовком первого экрана (7.1) =====
+   Между разделами — --section-gap (layout.css). */
+.main > .section:first-child { margin-top: var(--sp-8); }
 
 /* ===== Вход и регистрация: одна стеклянная карточка по центру ===== */
 .auth {

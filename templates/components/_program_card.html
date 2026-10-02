@@ -56,7 +56,7 @@
     {% endif %}
     <div class="card__actions program-card__actions">
       {% if user.is_authenticated %}
-        <form method="post" action="{% url 'toggle_saved' item.program.id %}">
+        <form method="post" action="{% url 'toggle_saved' item.program.id %}" data-keep-scroll>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           {% if item.program.id in saved_ids %}
