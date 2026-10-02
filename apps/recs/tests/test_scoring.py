@@ -1,0 +1,260 @@
+"""Профиль и счёт программ и вузов. Номера сценариев — из плана, 12.1."""
+from datetime import date
+
+from django.contrib.sessions.backends.db import SessionStore as DjangoSession
+from django.test import TestCase
+
+from apps.catalog.models import Direction, Program, University
+from apps.podbor import services as podbor_services
+from apps.quiz import services as quiz_services
+from apps.quiz.models import InterestType
+from apps.recs import weights
+from apps.recs.profile import UserContext, build_profile
+from apps.recs.scoring import (
+    chance_factor, evaluate_programs, featured, perspective, rank_universities, reasons_for, university_stats,
+)
+from apps.recs.store import SessionStore
+from apps.scores.models import PassingScore, ProgramSubject, Subject
+
+# Русский 80 + математика 80 = 160. Проходной 140 → +20 надёжно, 155 → +5 реально,
+# 170 → −10 мечта, 190 → −30 не хватает много.
+EXAMS = {"scores": {"russian": 80, "math": 80}, "bonus": 0, "is_estimate": True}
+SAFE, REAL, DREAM, LOW = 140, 155, 170, 190
+
+
+class ScoringTestCase(TestCase):
+    fixtures = ["quiz", "subjects"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.subjects = {s.code: s for s in Subject.objects.all()}
+        cls.a = University.objects.create(name="А университет", slug="a", city="Долгопрудный")
+        cls.b = University.objects.create(name="Б университет", slug="b", city="Москва")
+        cls.phys = Direction.objects.create(code="03.03.02", name="Физика")
+        cls.applied = Direction.objects.create(code="03.03.01", name="Прикладные математика и физика")
+        cls.cs = Direction.objects.create(code="09.03.01", name="Информатика")
+        cls.se = Direction.objects.create(code="09.03.04", name="Программная инженерия")
+        cls.design = Direction.objects.create(code="54.03.01", name="Дизайн")
+        cls.econ = Direction.objects.create(code="38.03.01", name="Экономика")
+
+    @classmethod
+    def program(cls, university, direction, name, passing=None):
+        """Программа; passing — проходной 2025 (бюджет), тогда же предметы русский и математика."""
+        program = Program.objects.create(university=university, direction=direction, name=name)
+        if passing is not None:
+            for code in ("russian", "math"):
+                ProgramSubject.objects.create(program=program, subject=cls.subjects[code])
+            PassingScore.objects.create(
+                program=program, year=2025, place_type="budget", score=passing,
+                source_url="https://example.com", checked_at=date(2026, 9, 30),
+            )
+        return program
+
+    def profile(self, interests=None, type_scores=None, exams=None, saved=(), liked=(), city=""):
+        store = SessionStore(DjangoSession())
+        for code, (state, source) in (interests or {}).items():
+            store.set(code, state, source)
+        if city:
+            store.set_prefs(city=city)
+        context = UserContext(
+            type_scores=type_scores,
+            exams=exams or podbor_services.empty_exams(),
+            saved=[{
+                "program_id": p.id, "direction_id": p.direction_id, "direction_code": p.direction.code,
+                "university_id": p.university_id, "university_name": p.university.name,
+            } for p in saved],
+            liked={u.id: list(u.programs.values_list("direction__code", flat=True)) for u in liked},
+            areas=quiz_services.all_areas(),
+            type_names=dict(InterestType.objects.values_list("code", "name")),
+        )
+        return build_profile(store, context)
+
+    def items(self, profile):
+        return evaluate_programs(profile)
+
+    def names(self, items):
+        return [i["program"].name for i in items]
+
+
+class ProfileTests(ScoringTestCase):
+    def test_weights_from_interests_and_quiz(self):
+        quiz = {"artistic": 88, "realistic": 62, "social": 62, "conventional": 62, "enterprising": 62, "investigative": 50}
+        p = self.profile(
+            interests={"design": ("on", "quiz"), "physics": ("on", "manual"), "media": ("off", "manual")},
+            type_scores=quiz,
+        )
+        self.assertAlmostEqual(p.areas["design"].weight, 1 - 0.3 * 0.5)  # тест 0.7 + сигнал типа 0.5 × 1.0
+        self.assertEqual(p.areas["physics"].weight, 1.0)
+        self.assertEqual(p.areas["media"].weight, 0.0)
+        self.assertAlmostEqual(p.areas["philology"].weight, 0.5)  # чипа нет, только сигнал типа
+        self.assertEqual(p.areas["law"].weight, 0.0)
+        self.assertEqual(p.excluded, {"media"})
+        self.assertEqual(p.areas["design"].reasons, ["По тесту: творец"])
+        self.assertEqual(p.areas["physics"].reasons, ["Отмечено вами"])
+        self.assertEqual(p.strong_types, ["artistic"])
+
+    def test_9_three_saved_physics(self):
+        saved = [self.program(self.a, self.phys, f"Физика {n}") for n in range(3)]
+        p = self.profile(saved=saved)
+        self.assertGreaterEqual(p.areas["physics"].weight, 0.65)
+
+    def test_liked_universities_capped(self):
+        unis = [University.objects.create(name=f"Вуз {n}", slug=f"u{n}", city="Казань") for n in range(6)]
+        for u in unis:
+            self.program(u, self.econ, "Экономика")
+        p = self.profile(liked=unis)
+        self.assertAlmostEqual(p.areas["economics"].weight, 1 - (1 - weights.CONTRIB_LIKED_UNIVERSITY) ** 4)
+
+    def test_signals_flags(self):
+        self.assertFalse(self.profile().has_signals)
+        only_exams = self.profile(exams=EXAMS)
+        self.assertTrue(only_exams.has_signals)
+        self.assertFalse(only_exams.has_interest_signals)
+
+
+class ProgramScoreTests(ScoringTestCase):
+    def test_8_no_signals_order_by_chance(self):
+        self.program(self.a, self.design, "Дизайн мечта", DREAM)
+        self.program(self.a, self.econ, "Экономика надёжно", SAFE)
+        self.program(self.b, self.phys, "Физика реально", REAL)
+        self.program(self.b, self.cs, "Информатика без данных")
+        items = self.items(self.profile(exams=EXAMS))
+        self.assertTrue(all(i["match"] == 0 for i in items))
+        self.assertEqual(self.names(items), [
+            "Экономика надёжно", "Физика реально", "Дизайн мечта", "Информатика без данных",
+        ])
+
+    def test_10_same_direction_in_other_university(self):
+        saved = self.program(self.a, self.cs, "Информатика А")
+        self.program(self.b, self.se, "Программная инженерия Б")
+        self.program(self.b, self.cs, "Информатика Б")
+        items = self.items(self.profile(saved=[saved]))
+        names = self.names(items)
+        self.assertLess(names.index("Информатика Б"), names.index("Программная инженерия Б"))
+
+    def test_11_liked_university_first(self):
+        self.program(self.a, self.phys, "Физика А")
+        self.program(self.b, self.phys, "Физика Б")
+        items = self.items(self.profile(liked=[self.b]))
+        self.assertEqual(self.names(items)[:2], ["Физика Б", "Физика А"])
+
+    def test_12_interesting_but_far_below_safe(self):
+        self.program(self.a, self.phys, "Физика, не хватает 30", LOW)
+        self.program(self.a, self.cs, "Информатика надёжно", SAFE)
+        p = self.profile(interests={"physics": ("on", "manual"), "it": ("on", "quiz")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["Информатика надёжно", "Физика, не хватает 30"])
+
+    def test_13_excluded_area_at_bottom_but_present(self):
+        self.program(self.a, self.design, "Дизайн надёжно", SAFE)
+        self.program(self.b, self.econ, "Экономика без данных")
+        self.program(self.b, self.phys, "Физика без данных")
+        p = self.profile(interests={"design": ("off", "manual")}, exams=EXAMS, liked=[self.a])
+        items = self.items(p)
+        self.assertEqual(self.names(items)[-1], "Дизайн надёжно")
+        self.assertEqual(reasons_for(items[-1], p), ["Вы исключили эту область"])
+        # Вуз, где только исключённая область, — последний, но в списке
+        self.assertEqual(rank_universities([self.a, self.b], items, p), [self.b, self.a])
+
+    def test_14_no_exams_factor_one(self):
+        self.program(self.a, self.design, "Дизайн", DREAM)
+        self.program(self.b, self.phys, "Физика", LOW)
+        items = self.items(self.profile(interests={"physics": ("on", "manual")}))
+        self.assertTrue(all(chance_factor(i, self.profile()) == 1.0 for i in items))
+        self.assertEqual(self.names(items), ["Физика", "Дизайн"])
+
+    def test_city_hint(self):
+        self.program(self.a, self.phys, "Физика А")
+        self.program(self.b, self.phys, "Физика Б")
+        items = self.items(self.profile(city="Москва"))
+        self.assertEqual(self.names(items)[0], "Физика Б")
+
+    def test_reasons(self):
+        saved = self.program(self.a, self.cs, "Информатика А")
+        self.program(self.b, self.cs, "Информатика Б")
+        p = self.profile(interests={"it": ("on", "manual")}, saved=[saved], liked=[self.b])
+        item = next(i for i in self.items(p) if i["program"].name == "Информатика Б")
+        # Не больше двух: «Вуз в избранном» не влезает
+        self.assertEqual(reasons_for(item, p), ["Отмечено вами", "Похоже на сохранённое: 09.03.01 в А университет"])
+
+    def test_featured_only_with_passing(self):
+        self.program(self.a, self.phys, "Физика без данных")
+        self.assertIsNone(featured(self.items(self.profile(interests={"physics": ("on", "manual")}))))
+        self.program(self.b, self.econ, "Экономика с проходным", SAFE)
+        best = featured(self.items(self.profile(interests={"physics": ("on", "manual")})))
+        self.assertEqual(best["program"].name, "Экономика с проходным")
+
+
+class UniversityTests(ScoringTestCase):
+    def test_15_small_focused_above_big(self):
+        small = University.objects.create(name="Я маленький", slug="small", city="Томск")
+        for n in range(3):
+            self.program(small, self.phys, f"Физика {n}")
+        self.program(self.b, self.phys, "Физика Б")
+        for n in range(5):
+            self.program(self.b, self.econ, f"Экономика {n}")
+        p = self.profile(interests={"physics": ("on", "manual")})
+        self.assertEqual(rank_universities([self.b, small], self.items(p), p), [small, self.b])
+
+    def test_no_signals_by_programs_with_passing(self):
+        self.program(self.a, self.phys, "Физика")
+        self.program(self.b, self.phys, "Физика", SAFE)
+        p = self.profile()
+        self.assertEqual(rank_universities([self.a, self.b], self.items(p), p), [self.b, self.a])
+
+    def test_19_university_stats(self):
+        saved = self.program(self.a, self.phys, "Физика 1", SAFE)
+        self.program(self.a, self.phys, "Физика 2", DREAM)
+        self.program(self.a, self.phys, "Физика 3", LOW)      # не хуже мечты — нет
+        self.program(self.a, self.econ, "Экономика", SAFE)    # не по интересам
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS, saved=[saved], liked=[self.a])
+        self.assertEqual(university_stats(self.a, self.items(p), p), {"in_list": 1, "suitable": 2})
+
+
+class PerspectiveTests(ScoringTestCase):
+    def setUp(self):
+        self.saved = self.program(self.a, self.phys, "Физика А", SAFE)
+        self.program(self.b, self.applied, "Прикладная физика Б", DREAM)
+        self.program(self.b, self.design, "Дизайн Б", SAFE)
+
+    def test_16_best_already_saved_shows_next(self):
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS, saved=[self.saved])
+        result = perspective(self.items(p), p)
+        self.assertEqual(result["mode"], "look")
+        self.assertEqual(result["direction"], self.applied)
+        self.assertEqual(result["reasons"], ["Отмечено вами", "Мечта, -10"])
+
+    def test_17_everything_saved(self):
+        other = Program.objects.get(name="Прикладная физика Б")
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS, saved=[self.saved, other])
+        result = perspective(self.items(p), p)
+        self.assertEqual(result["mode"], "confirm")
+        self.assertEqual(result["direction"], self.phys)
+
+    def test_18_no_signals(self):
+        p = self.profile(exams=EXAMS)  # баллы — не сигнал интереса
+        self.assertEqual(perspective(self.items(p), p)["mode"], "empty")
+
+    def test_excluded_and_zero_weight_areas_skipped(self):
+        p = self.profile(interests={"physics": ("on", "manual"), "design": ("off", "manual")})
+        result = perspective(self.items(p), p)
+        self.assertIn(result["direction"], [self.phys, self.applied])
+
+    def test_liked_university_within_10_percent(self):
+        # Б (Москва, совпадает город): (0.1 + 1 + 0.1) × 1.0 = 1.2 — лучшая.
+        # В (лайк): (0.1 + 1 + 0.15) × 0.9 = 1.125 — отстаёт на 6%, показываем её.
+        liked = University.objects.create(name="В любимый", slug="liked", city="Казань")
+        self.program(self.b, self.cs, "Информатика Б", SAFE)
+        self.program(liked, self.cs, "Информатика В", REAL)
+        p = self.profile(interests={"it": ("on", "manual")}, exams=EXAMS, liked=[liked], city="Москва")
+        result = perspective(self.items(p), p)
+        self.assertEqual(result["direction"], self.cs)
+        self.assertEqual(result["item"]["program"].name, "Информатика В")
+        self.assertEqual(result["reasons"], ["Отмечено вами", "Реально, +5", "Вуз в избранном"])
+
+    def test_liked_university_too_far_behind(self):
+        # В (лайк, мечта): 1.25 × 0.65 = 0.81 — отстаёт от 1.2 больше чем на 10%
+        liked = University.objects.create(name="В любимый", slug="liked", city="Казань")
+        self.program(self.b, self.cs, "Информатика Б", SAFE)
+        self.program(liked, self.cs, "Информатика В", DREAM)
+        p = self.profile(interests={"it": ("on", "manual")}, exams=EXAMS, liked=[liked], city="Москва")
+        self.assertEqual(perspective(self.items(p), p)["item"]["program"].name, "Информатика Б")
