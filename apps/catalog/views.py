@@ -46,7 +46,7 @@ def university_detail(request, slug):
     programs = list(
         university.programs
         .select_related("direction")
-        .prefetch_related("scores")
+        .prefetch_related("scores", "subjects__subject")
         .order_by("direction__code", "name")
     )
     areas = quiz_services.all_areas()
