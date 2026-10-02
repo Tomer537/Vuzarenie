@@ -1,24 +1,140 @@
 {% extends "base.html" %}
+{% comment %}
+  Главная (визуальный план v3, 13; промт подбора 4.4) [допущение: первый экран вокруг подбора].
+    Заголовок --fs-display (колонки 3–10), фраза --fs-lead
+    [ Подбор: «Введите баллы ЕГЭ» XL (8), главная ][ Тест M (4) ]
+    [ Области в базе: список L (6) ][ Как это работает: 3 шага L (6) ]
+    [ Вуз-фаворит XL (8) ][ Другие вузы: список M (4) ]
+  Контекст: universities (до 6, у каждого .areas), featured, areas
+  ([{code, name, type_code, programs_count}]), questions_count, liked_ids.
+  Области без цветных точек: в списке все шесть типов, а на экране не больше трёх цветов (1.3).
+{% endcomment %}
 
-{% block title %}Navigator — выбор вуза{% endblock %}
+{% block title %}Navigator — куда поступить{% endblock %}
 
 {% block figures %}{% include "components/_figures.html" with page="home" %}{% endblock %}
 
 {% block content %}
-  <h1>Выберите вуз по данным, а не по слухам</h1>
-  <p>Проверка каркаса: шапка, подвал и стили подключены.</p>
-  <p>
-    <a href="{% url 'quiz' %}" class="btn btn--primary">Пройти тест</a>
-    <a href="{% url 'feed' %}" class="btn">Смотреть вузы</a>
-  </p>
+  <section class="section home-head">
+    <div class="compose">
+      <div class="span-xl start-3">
+        <h1 class="display">Куда поступить с вашими баллами</h1>
+        <p class="lead">Подберём программы по баллам ЕГЭ, интересам и городу и покажем шансы: надёжно, реально или мечта.</p>
+      </div>
+    </div>
+  </section>
 
-  <h2>Вузы</h2>
-  <div class="cards">
-    {% for university in universities %}
-      {% include "includes/university_card.html" %}
-    {% empty %}
-      <p>Вузов пока нет.</p>
-    {% endfor %}
-  </div>
-  <p><a href="{% url 'feed' %}">Все вузы →</a></p>
+  <section class="section" aria-label="С чего начать">
+    <div class="compose">
+      <article class="card card--primary span-xl home-start">
+        <h2 class="card__title">Введите баллы ЕГЭ</h2>
+        <p>Можно примерные. Увидите, на какие программы проходите, а куда стоит попробовать.</p>
+        <div class="card__footer">
+          <span>Без регистрации, баллы сохранятся в браузере</span>
+          <a href="{% url 'exams' %}?next={% url 'podbor' %}" class="btn btn--primary btn--lg">Ввести баллы</a>
+        </div>
+      </article>
+
+      <article class="card span-m home-quiz">
+        <h2 class="card__title">Не знаете, что интересно?</h2>
+        <p>Тест из <span class="num">{{ questions_count }}</span> вопросов подскажет области, а подбор поднимет их выше.</p>
+        <div class="card__footer"><span></span><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Области и как это работает">
+    <div class="compose">
+      <article class="card span-l home-areas">
+        <h2 class="card__title">Области в базе</h2>
+        {% if areas %}
+          <ul class="list">
+            {% for a in areas|slice:":8" %}
+              <li class="list__row list__row--link">
+                <a href="{% url 'podbor' %}?areas={{ a.code }}&amp;only_areas=on" class="list__name">{{ a.name }}</a>
+                <span class="list__value">{{ a.programs_count }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="card__footer">
+            <span>Число — программ</span>
+            {% if areas|length > 8 %}<a href="{% url 'podbor' %}" class="btn btn--text">Все области в подборе</a>{% endif %}
+          </div>
+        {% else %}
+          <p>Программы пока не внесены.</p>
+        {% endif %}
+      </article>
+
+      <article class="card span-l home-steps">
+        <h2 class="card__title">Как это работает</h2>
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__num num" aria-hidden="true">1</span>
+            <div><p class="steps__title">Баллы</p><p>Введите баллы ЕГЭ, можно предполагаемые.</p></div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__num num" aria-hidden="true">2</span>
+            <div><p class="steps__title">Интересы</p><p>Отметьте области сами или пройдите тест.</p></div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__num num" aria-hidden="true">3</span>
+            <div><p class="steps__title">Список</p><p>Программы по группам шансов с причинами: проходной прошлого года, места, цена.</p></div>
+          </li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  {% if universities %}
+    {% with first=universities.0 %}
+      <section class="section" aria-label="Вузы">
+        <div class="compose">
+          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+            <h2 class="card__title">
+              <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
+            </h2>
+            <div class="uni-card__top">
+              <p class="card__meta">{{ first.city }}</p>
+              <div class="card__actions">{% include "components/like_button.html" with university=first modifier="like--compact" %}</div>
+            </div>
+            {% if featured %}
+              <p class="uni-card__program"><span class="uni-card__label">Программа</span>{{ featured.program.name }}</p>
+              {% if featured.chart.latest %}
+                <div class="uni-card__score">
+                  {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
+                  <dl class="stats">
+                    <div class="stat">
+                      <dt>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</dt>
+                      <dd class="num">{{ featured.chart.latest.score }}</dd>
+                    </div>
+                  </dl>
+                </div>
+              {% else %}
+                <p class="uni-card__no-score">Проходных баллов по этой программе пока нет</p>
+              {% endif %}
+            {% endif %}
+            <div class="card__footer">
+              {% if first.areas %}
+                <div class="card__tags">{% for a in first.areas %}<span class="tag">{{ a.name }}</span>{% endfor %}</div>
+              {% endif %}
+              <span class="uni-card__counts">Программ: <span class="num">{{ first.programs_count }}</span>, отзывов: <span class="num">{{ first.comments_count }}</span></span>
+            </div>
+          </article>
+
+          <article class="card span-m home-unis">
+            <h2 class="card__title">Ещё вузы</h2>
+            <ul class="list">
+              {% for u in universities|slice:"1:" %}
+                <li class="list__row list__row--link">
+                  <a href="{% url 'university_detail' u.slug %}" class="list__name">{{ u.short_name|default:u.name }}</a>
+                  <span class="list__value">{{ u.city }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="card__footer"><a href="{% url 'feed' %}" class="btn btn--text">Все вузы</a></div>
+          </article>
+        </div>
+      </section>
+    {% endwith %}
+  {% endif %}
 {% endblock %}
