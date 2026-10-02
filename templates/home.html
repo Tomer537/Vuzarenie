@@ -4,13 +4,14 @@
     Заголовок --fs-display (колонки 3–10), фраза --fs-lead
     [ Подбор: «Введите баллы ЕГЭ» XL (8), главная ][ Тест M (4) ]
       Что уже сделано, то не предлагаем: баллы введены → «Подбор по вашим баллам» с «Открыть подбор»;
-      тест пройден (figure_areas не пусто) → карточки теста нет, оставшаяся встаёт под заголовок (start-3);
+      тест пройден (has_quiz) → карточки теста нет, оставшаяся встаёт под заголовок (start-3);
       и то и другое → одна карточка «Подбор готов».
     [ Области в базе: список L (6) ][ Как это работает: 3 шага L (6) ]
     [ Вуз-фаворит XL (8) ][ Другие вузы: список M (4) ]
   Контекст: universities (до 6, у каждого .areas), featured, areas
   ([{code, name, type_code, programs_count, lead}]), questions_count, liked_ids, has_exams, figure_areas,
-  lead_types (ведущие типы профиля: цвет точек «Областей в базе» и меток вуза).
+  lead_types (ведущие типы профиля: цвет точек «Областей в базе» и меток вуза),
+  featured_type_code (цвет карточки витрины или пусто), has_quiz (тест пройден).
   Области без цветных точек: в списке все шесть типов, а на экране не больше трёх цветов (1.3).
 {% endcomment %}
 
@@ -30,7 +31,7 @@
 
   <section class="section" aria-label="С чего начать">
     <div class="compose">
-      {% if has_exams and figure_areas %}
+      {% if has_exams and has_quiz %}
         <article class="card card--primary span-xl start-3 home-start">
           <h2 class="card__title">Подбор готов</h2>
           <p>Баллы введены, тест пройден: программы уже разложены по шансам, ваши области стоят выше.</p>
@@ -53,7 +54,7 @@
             </div>
           </article>
         {% else %}
-          <article class="card card--primary span-xl{% if figure_areas %} start-3{% endif %} home-start">
+          <article class="card card--primary span-xl{% if has_quiz %} start-3{% endif %} home-start">
             <h2 class="card__title">Введите баллы ЕГЭ</h2>
             <p>Можно примерные. Увидите, на какие программы проходите, а куда стоит попробовать.</p>
             <div class="card__footer">
@@ -63,7 +64,7 @@
           </article>
         {% endif %}
 
-        {% if not figure_areas %}
+        {% if not has_quiz %}
           <article class="card span-m home-quiz">
             <h2 class="card__title">Не знаете, что интересно?</h2>
             <p>Тест из <span class="num">{{ questions_count }}</span> вопросов подскажет области, а подбор поднимет их выше.</p>
@@ -122,7 +123,7 @@
     {% with first=universities.0 %}
       <section class="section" aria-label="Вузы">
         <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured_type_code %} c--{{ featured_type_code }}{% endif %}">
             <h2 class="card__title">
               <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
             </h2>

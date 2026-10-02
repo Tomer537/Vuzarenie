@@ -111,7 +111,7 @@
             <p class="my-result__date">Пройден <time datetime="{{ result.created_at|date:'Y-m-d' }}">{{ result.created_at|date:"d.m.Y" }}</time></p>
             <ul class="bars">
               {% for t in types %}
-                <li class="bar{% if forloop.counter <= 2 %} c--{{ t.code }}{% endif %}">
+                <li class="bar{% if t.code in lead_types %} c--{{ t.code }}{% endif %}">
                   <span class="bar__name">{{ t.name }}</span>
                   <span class="bar__value num">{{ t.score }}%</span>
                   <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
