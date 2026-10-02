@@ -13,16 +13,16 @@ FIGURES_DIR = Path(settings.BASE_DIR) / "static" / "figures"
 
 # Плотность по страницам (раздел 9.4): гигантских, обычных на десктопе, на телефоне, характер
 DENSITY = {
-    "home":       (1, 6, 3, "live"),
-    "quiz":       (1, 4, 2, "live"),
-    "result":     (1, 6, 3, "live"),
-    "feed":       (1, 4, 2, "medium"),
-    "podbor":     (1, 4, 2, "medium"),  # как лента
-    "exams":      (1, 2, 1, "medium"),  # как вход
-    "university": (1, 2, 1, "quiet"),
-    "profile":    (0, 2, 1, "quiet"),
-    "auth":       (1, 2, 1, "medium"),
-    "service":    (0, 2, 1, "quiet"),
+    "home":       (1, 8, 4, "live"),
+    "quiz":       (1, 6, 3, "live"),
+    "result":     (1, 8, 4, "live"),
+    "feed":       (1, 6, 3, "medium"),
+    "podbor":     (1, 6, 3, "medium"),  # как лента
+    "exams":      (1, 3, 1, "medium"),  # как вход
+    "university": (1, 3, 1, "quiet"),
+    "profile":    (0, 3, 1, "quiet"),
+    "auth":       (1, 3, 1, "medium"),
+    "service":    (0, 3, 1, "quiet"),
     "404":        (1, 4, 2, "live"),
 }
 # Чередование глубин обычных фигур: «тихие» страницы без ближней глубины
