@@ -384,3 +384,30 @@
 /* Отзывы: форма и список (8), правила сбоку (4) */
 .uni-reviews { display: flex; flex-direction: column; gap: var(--sp-4); }
 .uni-rules { align-self: start; }
+
+/* ===== Профиль (13, промт подбора 4.5) [допущение: композиция в 13] ===== */
+.profile-head .lead { margin-top: var(--sp-3); }
+.profile-head__edit { margin-top: var(--sp-2); }
+
+.my-list__counts { max-width: var(--measure); }
+.my-list__hints { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); list-style: none; }
+.my-list__hints li { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--surface-3); }
+.my-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.my-exams__stats { --stat-min: 100px; }
+.my-exams__stats .stat dd { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+
+/* Вузы — сетка карточек внутри колонки XL; справа стопка карточек M */
+.my-unis { display: flex; flex-direction: column; gap: var(--sp-4); }
+.my-unis__count { color: var(--text-2); font-weight: var(--fw-regular); }
+.my-unis__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
+@media (min-width: 600px) {
+  .my-unis__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.my-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
+.my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.my-promising__name { color: var(--text); }
+.my-promising__name .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
+.my-promising__code { color: var(--text-2); font-size: var(--fs-small); }
+.my-promising .list__name { color: var(--text); }
+
+.profile-actions { display: flex; gap: var(--sp-4); }
