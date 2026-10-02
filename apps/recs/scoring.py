@@ -1,0 +1,224 @@
+"""Счёт программ и вузов по профилю интересов (план, 4.3–4.6, 5, 6, 7).
+
+Шансы не считаем сами: группу (надёжно / реально / …) даёт podbor.services.evaluate,
+здесь она только превращается в множитель. Все числа — из weights.py.
+
+item — словарь из evaluate (как карточка подбора). rank_items и evaluate_programs
+дописывают в него item["match"] и item["score"].
+"""
+from apps.podbor import services as podbor_services
+
+from . import weights
+
+
+# ---------- Одна программа ----------
+
+def match(program, profile):
+    """Насколько программа совпадает с человеком (план, 4.3). Исключённая область — 0."""
+    area = profile.area_for(program.direction.code)
+    if area is not None and area.excluded:
+        return 0.0
+    value = area.weight if area else 0.0
+    saved_here = profile.saved_by_direction.get(program.direction_id, [])
+    if any(university_id != program.university_id for university_id, _ in saved_here):
+        value += weights.BONUS_SAME_DIRECTION
+    if program.university_id in profile.liked_university_ids:
+        value += weights.BONUS_LIKED_UNIVERSITY
+    city = profile.prefs.get("city")
+    if city and program.university.city == city:
+        value += weights.BONUS_CITY
+    return value
+
+
+def chance_factor(item, profile):
+    """Множитель шанса по группе подбора (план, 4.4). Баллы не введены — 1 у всех."""
+    factor = weights.CHANCE_FACTOR[item["group"]] if profile.has_exams else weights.CHANCE_FACTOR_NO_EXAMS
+    if item["over_budget"]:
+        factor *= weights.OVER_BUDGET_FACTOR
+    return factor
+
+
+def score(item, profile):
+    """Итоговый счёт: (база + match) × множитель шанса (план, 4.5).
+
+    Программа исключённой области получает 0 — так она всегда внизу, но не пропадает [допущение].
+    """
+    area = profile.area_for(item["program"].direction.code)
+    if area is not None and area.excluded:
+        return 0.0
+    return (weights.SCORE_BASE + match(item["program"], profile)) * chance_factor(item, profile)
+
+
+def has_passing(item):
+    """Есть ли у программы проходные баллы хотя бы за один год."""
+    return item["chart"]["latest"] is not None
+
+
+def _annotate(item, profile):
+    item["match"] = match(item["program"], profile)
+    item["score"] = score(item, profile)
+    return item
+
+
+def rank_items(items, profile):
+    """Программы по счёту. При равенстве: с проходными выше, потом больший запас, потом название."""
+    for item in items:
+        _annotate(item, profile)
+    return sorted(items, key=lambda i: (
+        -i["score"],
+        not has_passing(i),
+        -i["diff"] if i["diff"] is not None else float("inf"),
+        i["university"].name,
+        i["program"].name,
+    ))
+
+
+def evaluate_programs(profile, programs=None):
+    """Все программы (или programs) с шансами и счётом, лучшие первыми.
+
+    Без запроса на каждую программу: programs_queryset() подтягивает вузы, направления,
+    проходные и предметы заранее. Места и потолок цены — из сохранённых предпочтений.
+    """
+    if programs is None:
+        programs = podbor_services.programs_queryset()
+    place, max_fee = profile.prefs["place"], profile.prefs["max_fee"]
+    items = [
+        podbor_services.evaluate(p, profile.exams, (), profile.all_areas, place, max_fee)
+        for p in programs
+    ]
+    return rank_items(items, profile)
+
+
+# ---------- Вузы ----------
+
+def university_score(university_items):
+    """Сумма счёта трёх лучших программ вуза (план, 4.6). Items уже со счётом."""
+    best = sorted((i["score"] for i in university_items), reverse=True)
+    return sum(best[:weights.UNIVERSITY_TOP_PROGRAMS])
+
+
+def rank_universities(universities, items, profile):
+    """Вузы по счёту. Каждому дописывается .recs_score.
+
+    items — программы со счётом (evaluate_programs). Без сигналов совсем:
+    по числу программ с проходными, потом по названию.
+    """
+    by_university = {}
+    for item in items:
+        by_university.setdefault(item["university"].id, []).append(item)
+    for u in universities:
+        mine = by_university.get(u.id, [])
+        u.recs_score = university_score(mine)
+        u.recs_with_passing = sum(1 for i in mine if has_passing(i))
+    if not profile.has_signals:
+        return sorted(universities, key=lambda u: (-u.recs_with_passing, u.name))
+    return sorted(universities, key=lambda u: (-u.recs_score, -u.recs_with_passing, u.name))
+
+
+def featured(items):
+    """Витрина: программа с лучшим счётом среди тех, у кого есть проходные. Нет таких — None.
+
+    items уже отсортированы (evaluate_programs / rank_items), поэтому берём первую подходящую.
+    """
+    return next((i for i in items if has_passing(i)), None)
+
+
+def is_suitable(item, profile):
+    """«Подходящая программа» (план, 5): match не меньше порога и группа не хуже «Мечты»."""
+    group_ok = not profile.has_exams or item["group"] in weights.SUITABLE_GROUPS
+    return item["match"] >= weights.MATCH_THRESHOLD and group_ok
+
+
+def university_stats(university, items, profile):
+    """Строка избранного вуза: {"in_list": программ в «Моём списке», "suitable": подходящих}."""
+    mine = [i for i in items if i["university"].id == university.id]
+    return {
+        "in_list": sum(1 for i in mine if i["program"].id in profile.saved_program_ids),
+        "suitable": sum(1 for i in mine if is_suitable(i, profile)),
+    }
+
+
+# ---------- Причины ----------
+
+def reasons_for(item, profile):
+    """Причины из профиля для карточки программы (план, 7), не больше двух.
+
+    Исключённая область — только «Вы исключили эту область».
+    """
+    program = item["program"]
+    area = profile.area_for(program.direction.code)
+    if area is not None and area.excluded:
+        return list(area.reasons)
+
+    reasons = list(area.reasons) if area else []  # «Отмечено вами» / «По тесту: творец»
+    others = [name for uid, name in profile.saved_by_direction.get(program.direction_id, [])
+              if uid != program.university_id]
+    if others:
+        reasons.append(f"Похоже на сохранённое: {item['direction'].code} в {others[0]}")
+    if program.university_id in profile.liked_university_ids:
+        reasons.append("Вуз в избранном")
+    return reasons[:weights.MAX_INTEREST_REASONS]
+
+
+def _chance_reason(item, profile):
+    """«Надёжно, +13» — для перспективного направления."""
+    if not profile.has_exams or item["diff"] is None:
+        return None
+    titles = {code: title for code, title, _ in podbor_services.GROUPS}
+    if item["group"] not in titles:
+        return None
+    sign = "+" if item["diff"] > 0 else ""
+    return f"{titles[item['group']]}, {sign}{item['diff']}"
+
+
+# ---------- Перспективное направление ----------
+
+def perspective(items, profile):
+    """Перспективное направление (план, 6.3). items — программы со счётом.
+
+    Возвращает {"mode", "direction", "item", "reasons"}:
+      look    — «Стоит посмотреть»: лучшее направление, которого ещё нет в «Моём списке»;
+      confirm — «Уже в вашем списке»: всё лучшее уже сохранено;
+      empty   — сигналов нет: «Пройдите тест или отметьте интересы в подборе»;
+      none    — сигналы есть, но подходящих программ в базе нет [допущение].
+    """
+    if not profile.has_interest_signals:
+        return {"mode": "empty", "direction": None, "item": None, "reasons": []}
+
+    best = {}  # направление → лучшая программа
+    for item in items:
+        if profile.has_exams and item["group"] in weights.PERSPECTIVE_SKIP_GROUPS:
+            continue
+        area = profile.area_for(item["program"].direction.code)
+        if area is None or area.excluded or area.weight == 0:
+            continue
+        direction_id = item["program"].direction_id
+        if direction_id not in best or item["score"] > best[direction_id]["score"]:
+            best[direction_id] = item
+    if not best:
+        return {"mode": "none", "direction": None, "item": None, "reasons": []}
+
+    ranked = sorted(best.values(), key=lambda i: (-i["score"], i["direction"].code))
+    fresh = [i for i in ranked if i["program"].direction_id not in profile.saved_direction_ids]
+    mode, top = ("look", fresh[0]) if fresh else ("confirm", ranked[0])
+
+    # Программа лайкнутого вуза вместо лучшей, если отстаёт меньше чем на 10%
+    chosen = top
+    if top["university"].id not in profile.liked_university_ids:
+        liked = [
+            i for i in items
+            if i["program"].direction_id == top["program"].direction_id
+            and i["university"].id in profile.liked_university_ids
+            and not (profile.has_exams and i["group"] in weights.PERSPECTIVE_SKIP_GROUPS)
+            and i["score"] >= top["score"] * (1 - weights.PERSPECTIVE_LIKED_GAP)
+        ]
+        if liked:
+            chosen = max(liked, key=lambda i: i["score"])
+
+    area = profile.area_for(chosen["program"].direction.code)
+    reasons = list(area.reasons)
+    reasons.append(_chance_reason(chosen, profile))
+    if chosen["university"].id in profile.liked_university_ids:
+        reasons.append("Вуз в избранном")
+    reasons = [r for r in reasons if r][:weights.PERSPECTIVE_MAX_REASONS]
+    return {"mode": mode, "direction": chosen["direction"], "item": chosen, "reasons": reasons}
