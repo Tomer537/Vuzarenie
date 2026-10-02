@@ -1,0 +1,196 @@
+"""Профиль интересов: все сигналы о человеке в одном месте (план, разделы 2, 4.1–4.2, 10.3).
+
+  load_context(user, type_scores, exams) — достаёт из базы то, что нужно профилю (несколько запросов);
+  build_profile(store, context)          — считает профиль, без request;
+  get_profile(request)                   — обёртка для view: собирает один раз за запрос.
+"""
+from dataclasses import dataclass, field
+
+from apps.catalog.models import Program
+from apps.podbor import services as podbor_services
+from apps.quiz import services as quiz_services
+from apps.quiz.models import InterestType
+
+from . import weights
+from .interests import MANUAL, OFF, ON, QUIZ, strong_types
+from .store import get_store
+
+
+@dataclass
+class UserContext:
+    """Сырые данные о человеке. Для гостя saved и liked пустые."""
+
+    type_scores: dict | None = None  # проценты теста {"artistic": 88, …} или None
+    exams: dict = field(default_factory=podbor_services.empty_exams)
+    # «Мой список»: [{"program_id", "direction_id", "direction_code", "university_id", "university_name"}, …]
+    saved: list = field(default_factory=list)
+    liked: dict = field(default_factory=dict)  # {id лайкнутого вуза: [коды направлений его программ]}
+    areas: list = field(default_factory=list)  # все InterestArea с main_type
+    type_names: dict = field(default_factory=dict)  # {"artistic": "Творец", …}
+
+
+@dataclass
+class AreaState:
+    """Одна область в профиле."""
+
+    code: str
+    name: str
+    type_code: str | None
+    weight: float = 0.0
+    state: str | None = None    # on / off / None — нет записи
+    source: str | None = None   # quiz / manual / None
+    excluded: bool = False      # off / manual: человек сам сказал «не моё»
+    reasons: list = field(default_factory=list)  # для человека: «Отмечено вами», «По тесту: творец»
+    contributions: list = field(default_factory=list)  # для recs_explain: [("сохранено: 2", 0.3), …]
+
+
+@dataclass
+class InterestProfile:
+    areas: dict            # {код области: AreaState}, в порядке областей в базе
+    interests_on: list     # коды «on» — отмеченные чипы
+    excluded: set          # коды исключённых областей
+    strong_types: list
+    type_signal: dict
+    saved_program_ids: set
+    saved_direction_ids: set
+    saved_by_direction: dict  # {id направления: [(id вуза, название вуза), …]} — для «того же направления»
+    liked_university_ids: set
+    prefs: dict            # {"city", "place", "max_fee"}
+    exams: dict
+    has_exams: bool
+    has_interest_signals: bool  # интересы, тест, список или лайки — для перспективного (план, 6.3)
+    has_signals: bool           # то же или баллы ЕГЭ — для порядка вузов (план, 4.6)
+    all_areas: list = field(default_factory=list, repr=False)
+    _area_by_code: dict = field(default_factory=dict, repr=False)
+
+    def area_for(self, direction_code):
+        """AreaState области направления или None. Запоминает ответ: направлений меньше, чем программ."""
+        if direction_code not in self._area_by_code:
+            area = quiz_services.area_for_direction(direction_code, self.all_areas)
+            self._area_by_code[direction_code] = self.areas.get(area.code) if area else None
+        return self._area_by_code[direction_code]
+
+
+def _combine(contributions):
+    """Вес = 1 − Π(1 − вклад): сигналы усиливают друг друга, но вес не больше 1 (план, 4)."""
+    rest = 1.0
+    for _, value in contributions:
+        rest *= 1 - value
+    return 1 - rest
+
+
+def build_profile(store, context):
+    """Профиль из хранилища интересов и данных о человеке. Без request и без записи в базу."""
+    interests = store.get_all()
+    strong, signal = strong_types(context.type_scores)
+
+    saved_by_area = {}
+    for row in context.saved:
+        area = quiz_services.area_for_direction(row["direction_code"], context.areas)
+        if area:
+            saved_by_area[area.code] = saved_by_area.get(area.code, 0) + 1
+
+    liked_by_area = {}
+    for codes in context.liked.values():
+        for area in context.areas:
+            if any(area.matches_code(code) for code in codes):
+                liked_by_area[area.code] = liked_by_area.get(area.code, 0) + 1
+
+    areas = {}
+    for area in context.areas:
+        state = AreaState(code=area.code, name=area.name, type_code=area.type_code)
+        record = interests.get(area.code)
+        if record:
+            state.state, state.source = record["state"], record["source"]
+
+        if state.state == OFF:
+            state.excluded = True
+            state.reasons.append("Вы исключили эту область")
+            state.contributions.append(("исключена вами", 0.0))
+            areas[area.code] = state
+            continue
+
+        type_name = context.type_names.get(area.type_code, "").lower()
+        if state.state == ON and state.source == MANUAL:
+            state.reasons.append("Отмечено вами")
+            state.contributions.append(("отмечено вами", weights.CONTRIB_MANUAL_ON))
+        elif state.state == ON and state.source == QUIZ:
+            state.reasons.append(f"По тесту: {type_name}")
+            state.contributions.append(("по тесту", weights.CONTRIB_QUIZ_ON))
+
+        type_signal = signal.get(area.type_code, 0.0)
+        if type_signal > 0:
+            state.contributions.append((
+                f"сигнал типа «{type_name}» {type_signal:.2f}", weights.CONTRIB_TYPE_SIGNAL * type_signal,
+            ))
+        for _ in range(saved_by_area.get(area.code, 0)):
+            state.contributions.append(("программа в списке", weights.CONTRIB_SAVED_PROGRAM))
+        for _ in range(min(liked_by_area.get(area.code, 0), weights.MAX_LIKED_UNIVERSITIES)):
+            state.contributions.append(("лайкнутый вуз", weights.CONTRIB_LIKED_UNIVERSITY))
+
+        state.weight = _combine(state.contributions)
+        areas[area.code] = state
+
+    saved_by_direction = {}
+    for row in context.saved:
+        saved_by_direction.setdefault(row["direction_id"], []).append((row["university_id"], row["university_name"]))
+
+    has_exams = bool(context.exams["scores"])
+    has_interest_signals = bool(interests or context.type_scores or context.saved or context.liked)
+    return InterestProfile(
+        areas=areas,
+        interests_on=[code for code, a in areas.items() if a.state == ON],
+        excluded={code for code, a in areas.items() if a.excluded},
+        strong_types=strong,
+        type_signal=signal,
+        saved_program_ids={row["program_id"] for row in context.saved},
+        saved_direction_ids=set(saved_by_direction),
+        saved_by_direction=saved_by_direction,
+        liked_university_ids=set(context.liked),
+        prefs=store.get_prefs(),
+        exams=context.exams,
+        has_exams=has_exams,
+        has_interest_signals=has_interest_signals,
+        has_signals=has_interest_signals or has_exams,
+        all_areas=context.areas,
+    )
+
+
+def load_context(user, type_scores, exams):
+    """Данные для профиля из базы. user=None — гость: без списка и лайков."""
+    context = UserContext(
+        type_scores=type_scores,
+        exams=exams,
+        areas=quiz_services.all_areas(),
+        type_names=dict(InterestType.objects.values_list("code", "name")),
+    )
+    if user is None:
+        return context
+
+    saved = user.saved_programs.select_related("program__direction", "program__university")
+    context.saved = [
+        {
+            "program_id": s.program_id,
+            "direction_id": s.program.direction_id,
+            "direction_code": s.program.direction.code,
+            "university_id": s.program.university_id,
+            "university_name": s.program.university.short_name or s.program.university.name,
+        }
+        for s in saved
+    ]
+    liked_ids = list(user.favorites.values_list("university_id", flat=True))
+    context.liked = {uid: [] for uid in liked_ids}
+    for uid, code in Program.objects.filter(university_id__in=liked_ids).values_list("university_id", "direction__code"):
+        context.liked[uid].append(code)
+    return context
+
+
+def get_profile(request):
+    """Профиль текущего человека. Собирается один раз за запрос и запоминается в request."""
+    profile = getattr(request, "_recs_profile", None)
+    if profile is None:
+        user = request.user if request.user.is_authenticated else None
+        context = load_context(user, quiz_services.get_scores(request), podbor_services.get_exams(request))
+        profile = build_profile(get_store(request), context)
+        request._recs_profile = profile
+    return profile
