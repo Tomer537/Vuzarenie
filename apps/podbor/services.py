@@ -46,13 +46,18 @@ def get_exams(request):
     Возвращает {"scores": {"math": 82, "russian": 90}, "bonus": 5, "is_estimate": True}.
     """
     if request.user.is_authenticated:
-        rows = list(request.user.exam_scores.select_related("subject"))
-        return {
-            "scores": {r.subject.code: r.score for r in rows},
-            "bonus": request.user.bonus_points,
-            "is_estimate": any(r.is_estimate for r in rows) if rows else True,
-        }
+        return user_exams(request.user)
     return {**empty_exams(), **request.session.get(EXAMS_SESSION_KEY, {})}
+
+
+def user_exams(user):
+    """Баллы ЕГЭ вошедшего пользователя из базы (без request — для команд и тестов)."""
+    rows = list(user.exam_scores.select_related("subject"))
+    return {
+        "scores": {r.subject.code: r.score for r in rows},
+        "bonus": user.bonus_points,
+        "is_estimate": any(r.is_estimate for r in rows) if rows else True,
+    }
 
 
 def save_exams(request, scores, bonus=0, is_estimate=True):
@@ -187,7 +192,8 @@ def place_info(scores, place_type):
     return info
 
 
-def _plural(n, one, few, many):
+def plural(n, one, few, many):
+    """Слово для числа: plural(1, "год", "года", "лет") → «год», 2 → «года», 5 → «лет»."""
     n = abs(n)
     if n % 10 == 1 and n % 100 != 11:
         return one
@@ -200,17 +206,17 @@ def _money(value):
     return f"{value:,}".replace(",", " ") + " ₽"
 
 
-def evaluate(program, exams, wanted_areas=(), all_areas=(), place="any", max_fee=None):
+def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
     """Всё о шансах на одну программу. Программа — с prefetch scores и subjects__subject.
 
-    wanted_areas — области, которые пользователь выбрал (или из теста): совпадение поднимает выше.
+    Только шансы и факты о программе. Совпадение с человеком (interest_match, причины
+    «Отмечено вами» и т. п., порядок) дописывает apps.recs.scoring по профилю интересов.
     place — "budget", "paid" или "any" (тогда берём тип мест, где шансы лучше; при равных — бюджет).
     max_fee — потолок цены в год для платного (None — без ограничения).
     """
     scores = list(program.scores.all())
     exam = exam_total(list(program.subjects.all()), exams)
     area = quiz_services.area_for_direction(program.direction.code, all_areas)
-    interest_area = next((a for a in wanted_areas if a.matches_code(program.direction.code)), None)
 
     places = {}
     for kind in ("budget", "paid"):
@@ -248,7 +254,7 @@ def evaluate(program, exams, wanted_areas=(), all_areas=(), place="any", max_fee
         "direction": program.direction,
         "area": {"code": area.code, "name": area.name} if area else None,
         "type_code": area.type_code if area else None,  # цвет (класс c--<код>)
-        "interest_match": interest_area is not None,
+        "interest_match": False,  # recs.scoring: match не меньше порога из weights.py
         "total": exam["total"],
         "used": exam["used"],
         "problem": exam["problem"],
@@ -264,20 +270,19 @@ def evaluate(program, exams, wanted_areas=(), all_areas=(), place="any", max_fee
         "excluded": (bool(places) and not candidates) or (place == "paid" and over_budget),
         "chart": score_chart(scores, size=MINI),
     }
-    item["reasons"], item["notes"] = _reasons(item, interest_area)
+    item["reasons"], item["notes"] = _reasons(item)
     return item
 
 
-def _reasons(item, interest_area):
-    """Короткие строки для карточки.
+def _reasons(item):
+    """Короткие строки для карточки (без причин из профиля — их ставит recs.scoring первыми).
 
     Возвращает (reasons, notes):
-      reasons — всё подряд: интересы, сравнение с проходным, тренд, problem, город, места, цена;
-      notes   — только то, чего нет в остальных полях карточки: интересы, тренд, места, цена
+      reasons — всё подряд: сравнение с проходным, тренд, problem, город, места, цена;
+      notes   — только то, чего нет в остальных полях карточки: тренд, места, цена
                 (без сравнения с проходным, item.problem и города — их карточка показывает отдельно).
     """
     chosen = item["place"]
-    interest = f"{interest_area.name} — совпадает с интересами" if interest_area else None
     compare = trend = places = fee = None
     if chosen and item["diff"] is not None:
         sign = "+" if item["diff"] > 0 else ""
@@ -288,15 +293,15 @@ def _reasons(item, interest_area):
     if chosen and chosen["trend"]:
         years = chosen["trend_years"]
         verb = "вырос" if chosen["trend"] > 0 else "снизился"
-        trend = f"Проходной {verb} на {abs(chosen['trend'])} за {years} {_plural(years, 'год', 'года', 'лет')}"
+        trend = f"Проходной {verb} на {abs(chosen['trend'])} за {years} {plural(years, 'год', 'года', 'лет')}"
     budget = item["budget"]
     if budget and budget["places"]:
         places = f"Бюджетных мест: {budget['places']}"
     if item["fee"] and (not chosen or chosen["place_type"] == "paid" or not budget):
         fee = f"Платное: {_money(item['fee'])} в год"
 
-    reasons = [interest, compare, trend, item["problem"], item["university"].city, places, fee]
-    notes = [interest, trend, places, fee]
+    reasons = [compare, trend, item["problem"], item["university"].city, places, fee]
+    notes = [trend, places, fee]
     return [r for r in reasons if r], [n for n in notes if n]
 
 
@@ -322,16 +327,11 @@ def area_choices(options=None):
     return [(a["code"], a["name"]) for a in (options if options is not None else area_options())]
 
 
-def default_area_codes(quiz_scores):
-    """Области по результату теста — выбраны в фильтре по умолчанию."""
-    return quiz_services.result_area_codes(quiz_scores)
-
-
-def podbor(exams, area_codes=(), city="", place="any", max_fee=None, only_areas=False, unknown_limit=30):
+def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_areas=False, unknown_limit=30):
     """Подбор программ.
 
-    area_codes — интересные области (из теста или выбранные). Совпадение поднимает программу выше.
-    only_areas — показывать только программы из этих областей.
+    profile — профиль интересов (apps.recs.profile): баллы и порядок внутри групп по нему.
+    area_codes — отмеченные чипы; с only_areas — показывать только программы этих областей.
     Возвращает словарь:
       groups   — [{"code", "title", "hint", "items": [...]}, …] — надёжно / реально / мечта
       unknown  — программы без оценки шансов (до unknown_limit штук), подходящие по фильтрам
@@ -341,7 +341,10 @@ def podbor(exams, area_codes=(), city="", place="any", max_fee=None, only_areas=
       total    — сколько программ прошло фильтры города, цены и областей
       has_exams — введены ли баллы
     """
-    all_areas = quiz_services.all_areas()
+    from apps.recs.scoring import rank_items  # здесь: recs сам импортирует этот модуль
+
+    exams = profile.exams
+    all_areas = profile.all_areas
     wanted = [a for a in all_areas if a.code in set(area_codes)]
 
     programs = programs_queryset()
@@ -352,24 +355,20 @@ def podbor(exams, area_codes=(), city="", place="any", max_fee=None, only_areas=
     for program in programs:
         if only_areas and wanted and not any(a.matches_code(program.direction.code) for a in wanted):
             continue
-        item = evaluate(program, exams, wanted, all_areas, place, max_fee)
+        item = evaluate(program, exams, all_areas, place, max_fee)
         if item["excluded"]:
             continue
         items.append(item)
 
-    def by_interest_then_margin(i):
-        return (not i["interest_match"], -(i["diff"] or 0), i["university"].name, i["program"].name)
-
-    def by_interest_then_name(i):
-        return (not i["interest_match"], i["university"].name, i["program"].name)
-
+    # Порядок внутри групп — по счёту из профиля (план, 4.5): интересы, список, лайки, шанс
+    items = rank_items(items, profile)
     groups = []
     for code, title, hint in GROUPS:
-        group_items = sorted((i for i in items if i["group"] == code), key=by_interest_then_margin)
+        group_items = [i for i in items if i["group"] == code]
         groups.append({"code": code, "title": title, "hint": hint, "items": group_items})
 
-    unknown = sorted((i for i in items if i["group"] == "unknown"), key=by_interest_then_name)
-    unfit = sorted((i for i in items if i["group"] == "unfit"), key=by_interest_then_name)
+    unknown = [i for i in items if i["group"] == "unknown"]
+    unfit = [i for i in items if i["group"] == "unfit"]
     return {
         "groups": groups,
         "unknown": unknown[:unknown_limit],
@@ -384,13 +383,15 @@ def podbor(exams, area_codes=(), city="", place="any", max_fee=None, only_areas=
 
 # ---------- «Мой список» ----------
 
-def saved_items(user, exams, quiz_scores=None):
-    """Программы из «Моего списка» с шансами (тип мест — где шансы лучше)."""
-    all_areas = quiz_services.all_areas()
-    wanted_codes = set(default_area_codes(quiz_scores)) if quiz_scores else set()
-    wanted = [a for a in all_areas if a.code in wanted_codes]
+def saved_items(user, profile):
+    """Программы из «Моего списка» с шансами (тип мест — где шансы лучше), свежие сверху.
+
+    Совпадение с человеком и причины — из профиля (apps.recs.scoring).
+    """
+    from apps.recs.scoring import annotate  # здесь: recs сам импортирует этот модуль
+
     programs = programs_queryset().filter(saved_by__user=user).order_by("-saved_by__created_at")
-    return [evaluate(p, exams, wanted, all_areas) for p in programs]
+    return [annotate(evaluate(p, profile.exams, profile.all_areas), profile) for p in programs]
 
 
 def list_summary(items):
