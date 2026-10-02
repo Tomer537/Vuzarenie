@@ -53,6 +53,19 @@
 .fig--giant svg * { vector-effect: non-scaling-stroke; stroke-width: var(--fig-giant-stroke); }
 .fig--giant .fig__inner { animation-name: fig-float-giant; }
 
+/* Слоты (9.5): позиции в процентах страницы. Сервер раздаёт номера слотов, шаблон ставит класс.
+   Гигантская (0) — центром на правом краю первого экрана, частично срезана.
+   Остальные — у краёв по очереди слева и справа, ниже заголовка первого экрана,
+   чтобы не собирались в кучу и не ложились под h1 [допущение: координаты]. */
+.fig--slot-0 { --x: calc(100% - var(--fig-size) / 2); --y: var(--sp-9); }
+/* Верхние слоты — не выше конца первого экрана заголовка: на короткой странице процент слишком мал */
+.fig--slot-1 { --x: 3%;  --y: max(22%, var(--fig-first-screen)); }
+.fig--slot-2 { --x: calc(97% - var(--fig-size)); --y: max(36%, calc(var(--fig-first-screen) + var(--sp-9))); }
+.fig--slot-3 { --x: 5%;  --y: 52%; }
+.fig--slot-4 { --x: calc(95% - var(--fig-size)); --y: 66%; }
+.fig--slot-5 { --x: 2%;  --y: 82%; }
+.fig--slot-6 { --x: calc(98% - var(--fig-size)); --y: 90%; }
+
 /* На телефоне показываются только фигуры с mobile=True (9.4) */
 @media (max-width: 599.98px) {
   .fig--no-phone { display: none; }

@@ -1,22 +1,26 @@
 {% comment %}
-  Слой плавающих фигур (план, разделы 2, 7.2, 8.3–8.4). Декоративный: aria-hidden.
-  Нужны от view (функция выбора фигур, раздел 8.4):
-    figures — список словарей:
-      svg    — содержимое SVG (вставляется целиком, иначе не работает currentColor)
-      depth  — "near" | "mid" | "far"
-      x, y   — позиция слота в процентах, например "8%", "32%" (от ширины и высоты страницы)
-      dur    — необязательно: цикл плавания, например "17s" (иначе середина диапазона глубины)
-      delay  — необязательно: отрицательная задержка старта, например "-6s"
-    figures_quiet — True для «тихих» страниц (вуз, профиль, служебные)
-  Нет figures — слой не выводится.
+  Слой плавающих фигур (визуальный план v3, разделы 2, 9.3–9.5). Декоративный: aria-hidden.
+  Подключается из base.html; страница передаёт свой ключ:
+    {% block figures %}{% include "components/_figures.html" with page="feed" %}{% endblock %}
+  page — ключ плотности из apps/quiz/figures.py (DENSITY): home, quiz, result, feed, podbor, exams,
+  university, profile, auth, service, 404. Без page — "service" (тихо, 0 гигантских).
+  Области — figure_areas из контекста view (пусто — смесь, не больше трёх типов).
+
+  Сервер возвращает для каждой фигуры номер слота (0 — гигантская, 1–6 — остальные) и признак mobile.
+  Позиции слотов — в layers.css (.fig--slot-N): у краёв, не под заголовком первого экрана.
+  «Тихие» страницы (вуз, профиль, служебные) — класс figures--quiet: без ближней глубины, медленнее.
 {% endcomment %}
-{% if figures %}
-  <div class="figures{% if figures_quiet %} figures--quiet{% endif %}" aria-hidden="true">
-    {% for f in figures %}
-      <div class="fig fig--{{ f.depth }}" data-depth="{{ f.depth }}"
-           style="--x: {{ f.x }}; --y: {{ f.y }};{% if f.dur %} --float-dur: {{ f.dur }};{% endif %}{% if f.delay %} --float-delay: {{ f.delay }};{% endif %}">
-        <div class="fig__inner">{{ f.svg }}</div>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
+{% load figures %}
+{% with page=page|default:"service" %}
+  {% get_figures page figure_areas as figures %}
+  {% if figures %}
+    <div class="figures{% if page == 'university' or page == 'profile' or page == 'service' %} figures--quiet{% endif %}" aria-hidden="true">
+      {% for f in figures %}
+        <div class="fig fig--{{ f.depth }} fig--slot-{{ f.slot }}{% if f.type_code %} c--{{ f.type_code }}{% endif %}{% if not f.mobile %} fig--no-phone{% endif %}"
+             data-depth="{{ f.depth }}" style="--float-dur: {{ f.float_dur|stringformat:"s" }}s; --float-delay: {{ f.float_delay|stringformat:"s" }}s;">
+          <div class="fig__inner">{{ f.svg }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
