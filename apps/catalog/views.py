@@ -90,11 +90,10 @@ def feed(request):
         # Первая карточка выделена: программа с лучшим счётом среди тех, у кого есть проходные
         "featured": featured,
         "figure_areas": quiz_services.result_area_codes(scores),
+        "lead_types": profile.lead_types,  # цвет меток областей в карточках вузов
     }
     if scores:
-        # top — два ведущих типа (цвет меток), types — все шесть с .score для полос «Ваш результат»
-        types = quiz_services.ranked_types(scores)
-        context.update(top=types[:2], types=types)
+        context["types"] = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваш результат»
     return render(request, "catalog/feed.html", context)
 
 
@@ -116,4 +115,5 @@ def home(request):
         "liked_ids": profile.liked_university_ids,
         "figure_areas": quiz_services.result_area_codes(scores),  # фигуры по интересам; без теста — []
         "has_exams": profile.has_exams,  # баллы введены → кнопка «Открыть подбор»
+        "lead_types": profile.lead_types,  # цвет точек «Областей в базе» и меток вуза
     })

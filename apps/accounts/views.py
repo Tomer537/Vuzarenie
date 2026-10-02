@@ -90,11 +90,12 @@ def profile(request):
         "promising_type_code": perspective["item"]["type_code"] if perspective["item"] else None,
         "promising_mode": perspective["mode"],
         "promising_reasons": perspective["reasons"],
+        "lead_types": profile.lead_types,  # цвет меток областей в карточках избранных вузов
     }
     if result:
-        # types — полосы «Результат теста», top — два ведущих типа (цвет меток в карточках вузов)
+        # types — полосы «Результат теста»
         types = quiz_services.ranked_types(result.scores)
-        context.update(types=types, top=types[:2], figure_areas=quiz_services.result_area_codes(result.scores))
+        context.update(types=types, figure_areas=quiz_services.result_area_codes(result.scores))
     return render(request, "accounts/profile.html", context)
 
 
