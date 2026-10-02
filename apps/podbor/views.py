@@ -55,7 +55,7 @@ def podbor(request):
     if form.is_bound and form.is_valid():
         filters = form.filters()
     else:
-        filters = {"area_codes": form.initial.get("areas", []), "place": "any"}
+        filters = {"area_codes": form.initial.get("areas", []), "place": "any", "only_areas": True}
 
     result = services.podbor(exams, **filters)
     return render(request, "podbor/podbor.html", {
