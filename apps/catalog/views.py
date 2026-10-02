@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, render
 
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
+from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
 from apps.quiz.models import Question
 from apps.scores.services import score_chart
@@ -104,4 +105,6 @@ def home(request):
         "areas": quiz_services.top_areas(direction_codes, quiz_services.all_areas(), n=None),
         "questions_count": Question.objects.filter(is_active=True).count(),  # «24 вопроса»
         "liked_ids": _liked_ids(request),
+        "figure_areas": quiz_services.result_area_codes(scores),  # фигуры по интересам; без теста — []
+        "has_exams": bool(podbor_services.get_exams(request)["scores"]),  # баллы введены → кнопка «Открыть подбор»
     })
