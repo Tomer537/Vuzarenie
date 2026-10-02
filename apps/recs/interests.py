@@ -9,7 +9,9 @@ from apps.quiz.models import InterestArea
 
 from . import weights
 from .models import UserInterest
-from .store import DEFAULT_PREFS, INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, SessionStore, UserStore
+from .store import (
+    DEFAULT_PREFS, INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, QUIZ_SESSION_KEY, SessionStore, UserStore,
+)
 
 ON, OFF = UserInterest.State.ON, UserInterest.State.OFF
 QUIZ, MANUAL = UserInterest.Source.QUIZ, UserInterest.Source.MANUAL
@@ -58,6 +60,7 @@ def apply_quiz(store, type_scores):
     Ручные записи не трогаем. Области сильных типов — on / quiz.
     Старые on / quiz, которые тест больше не поддерживает, удаляем.
     """
+    store.remember_quiz(type_scores)  # гость: применить этот тест к профилю при входе
     wanted = {area.code for area in quiz_areas(type_scores)}
     current = store.get_all()
     for code in wanted | set(current):
@@ -86,9 +89,17 @@ def save_selected(store, selected, offered_codes):
       on / manual   снят       запись удаляется
       off / manual  отмечен    on / manual
       off / manual  снят       без изменений
+
+    Ни одного чипа — «показать все области»: все on-записи (и от теста, и ручные) удаляются,
+    области становятся нейтральными, а не исключёнными; off / manual остаются.
     """
     selected = set(selected)
     current = store.get_all()
+    if not selected:
+        for code in offered_codes:
+            if current.get(code, {}).get("state") == ON:
+                store.delete(code)
+        return
     for code in offered_codes:
         record = current.get(code)
         checked = code in selected
@@ -105,10 +116,14 @@ def save_selected(store, selected, offered_codes):
             store.set(code, ON, MANUAL)
 
 
-def differs_from_quiz(store):
-    """Есть ли что сбрасывать: ручные записи или город, места, цена не по умолчанию."""
-    manual = any(r["source"] == MANUAL for r in store.get_all().values())
-    return manual or store.get_prefs() != DEFAULT_PREFS
+def differs_from_quiz(store, type_scores):
+    """Есть ли что сбрасывать: ручные записи, предпочтения не по умолчанию
+    или области теста уже не те, что дал бы тест (например, все чипы сняты)."""
+    current = store.get_all()
+    if any(r["source"] == MANUAL for r in current.values()) or store.get_prefs() != DEFAULT_PREFS:
+        return True
+    from_quiz = {code for code, r in current.items() if r == {"state": ON, "source": QUIZ}}
+    return from_quiz != {area.code for area in quiz_areas(type_scores)}
 
 
 def reset_to_quiz(store, type_scores):
@@ -129,9 +144,9 @@ def reset_to_quiz(store, type_scores):
 def merge_session_into_user(request, user):
     """Гость вошёл или зарегистрировался: переносим интересы и предпочтения в базу (план, 3.5).
 
-    Вызывается после переноса теста (сигналы quiz и podbor срабатывают раньше, см. settings).
       ручные записи из сессии — поверх базы (гость действовал позже);
-      записи теста — заново из последнего результата теста пользователя;
+      записи теста — только если гость прошёл тест в этой сессии: применяем его к базе.
+        Иначе тест не трогаем — при каждом входе он вернул бы области, которые человек снял;
       предпочтения из сессии — поверх базы, если гость их сохранял.
     После переноса ключи сессии удаляются.
     """
@@ -142,12 +157,12 @@ def merge_session_into_user(request, user):
         if record["source"] == MANUAL and InterestArea.objects.filter(code=code).exists():
             target.set(code, record["state"], MANUAL)
 
-    latest = user.quiz_results.first()
-    if latest:
-        apply_quiz(target, latest.scores)
+    guest_quiz = request.session.get(QUIZ_SESSION_KEY)
+    if guest_quiz:
+        apply_quiz(target, guest_quiz)
 
     if PREFS_SESSION_KEY in request.session:
         target.set_prefs(**guest.get_prefs())
 
-    request.session.pop(INTERESTS_SESSION_KEY, None)
-    request.session.pop(PREFS_SESSION_KEY, None)
+    for key in (INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, QUIZ_SESSION_KEY):
+        request.session.pop(key, None)

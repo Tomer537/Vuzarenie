@@ -105,14 +105,36 @@ class SaveViewTests(ViewsTestCase):
         self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
 
 
-    def test_no_chips_means_all_areas(self):
-        self.save(["physics"])
+    def test_no_chips_clears_interests_everywhere(self):
+        # Сценарий Глеба: тест творец + физика вручную, потом снял все чипы
+        self.take_quiz("artistic")
+        self.save(["design", "media", "philology", "physics"])
         response = self.save([], city="Казань")
         self.assertRedirects(
-            response, reverse("podbor") + "?only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C&place=any&all=1",
+            response, reverse("podbor") + "?only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C&place=any",
         )
-        self.assertEqual(self.interests(self.user), {"physics": ("on", "manual")})  # не изменились
-        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")      # а город сохранился
+        self.assertEqual(self.interests(self.user), {})  # нейтрально, ничего не исключено
+        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
+
+        # Подбор без параметров — все области, чипы не отмечены
+        podbor = self.client.get(reverse("podbor"))
+        self.assertEqual(podbor.context["selected_areas"], [])
+        self.assertTrue(podbor.context["can_reset"])  # есть что вернуть к тесту
+        # Лента и главная — без «Моих интересов» и без подсветки
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(feed.context["lead_types"], [])
+        self.assertEqual([a for a in self.client.get(reverse("home")).context["areas"] if a["lead"]], [])
+
+        # «Сбросить фильтры» возвращает к тесту
+        self.client.post(reverse("interests_reset"))
+        self.assertEqual(set(self.interests(self.user)), {"design", "media", "philology"})
+
+    def test_cleared_interests_survive_relogin(self):
+        self.take_quiz("artistic")
+        self.save([])
+        self.client.logout()
+        self.client.post(reverse("login"), {"username": "u@example.com", "password": PASSWORD})
+        self.assertEqual(self.interests(self.user), {})  # тест при входе не вернул области
 
     def test_all_shows_every_area_without_saving(self):
         self.save(["physics"])

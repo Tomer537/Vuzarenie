@@ -7,6 +7,7 @@
   delete(area_code)              — область снова нейтральная
   get_prefs()                    → {"city": "", "place": "any", "max_fee": None}
   set_prefs(city, place, max_fee)
+  remember_quiz(type_scores)     — гость: запомнить тест для переноса при входе; у вошедшего ничего
 """
 from apps.quiz.models import InterestArea
 
@@ -14,6 +15,7 @@ from .models import UserInterest, UserPrefs
 
 INTERESTS_SESSION_KEY = "recs_interests"  # у гостя: {"physics": {"state": "on", "source": "manual"}, …}
 PREFS_SESSION_KEY = "recs_prefs"          # у гостя: {"city": "", "place": "any", "max_fee": None}
+QUIZ_SESSION_KEY = "recs_quiz"            # у гостя: проценты теста, пройденного в этой сессии
 
 DEFAULT_PREFS = {"city": "", "place": UserPrefs.Place.ANY.value, "max_fee": None}
 
@@ -63,6 +65,10 @@ class SessionStore:
         _check_place(place)
         self.session[PREFS_SESSION_KEY] = {"city": city, "place": place, "max_fee": max_fee}
 
+    def remember_quiz(self, type_scores):
+        """Гость прошёл тест: при входе он применится к профилю (interests.merge_session_into_user)."""
+        self.session[QUIZ_SESSION_KEY] = type_scores
+
 
 class UserStore:
     """Вошедший пользователь: UserInterest и UserPrefs в базе."""
@@ -95,3 +101,6 @@ class UserStore:
         UserPrefs.objects.update_or_create(
             user=self.user, defaults={"city": city, "place": place, "max_fee": max_fee},
         )
+
+    def remember_quiz(self, type_scores):
+        """У вошедшего тест уже в базе (QuizResult) — запоминать нечего."""
