@@ -174,6 +174,36 @@ def university_stats(university, items, profile):
     }
 
 
+# ---------- Профиль: «Мой список» ----------
+
+def order_saved(items, profile):
+    """«Мой список»: сначала группа шанса (надёжно → … → не подходят), потом match.
+
+    Баллы не введены — только по match. При равенстве порядок прежний (свежие сверху).
+    """
+    for item in items:
+        annotate(item, profile)
+
+    def chance(item):
+        return weights.CHANCE_FACTOR[item["group"]] if profile.has_exams else 0
+
+    return sorted(items, key=lambda i: (-chance(i), -i["match"]))
+
+
+def saved_hints(profile):
+    """Подсказка к «Моему списку»: нет ни одной программы по главному интересу.
+
+    Главный интерес — область с наибольшим весом, если он не меньше MAIN_INTEREST_MIN_WEIGHT.
+    """
+    candidates = [a for a in profile.areas.values() if not a.excluded]
+    if not candidates:
+        return []
+    main = max(candidates, key=lambda a: a.weight)
+    if main.weight >= weights.MAIN_INTEREST_MIN_WEIGHT and main.saved_count == 0:
+        return [f"Нет программ по вашему главному интересу: {main.name}"]
+    return []
+
+
 # ---------- Причины ----------
 
 def reasons_for(item, profile):
@@ -259,10 +289,11 @@ def perspective(items, profile):
         if liked:
             chosen = max(liked, key=lambda i: i["score"])
 
-    area = profile.area_for(chosen["program"].direction.code)
-    reasons = list(area.reasons)
+    # Причины как у карточки (план, 7), потом шанс, «Вуз в избранном» — последней
+    liked_reason = "Вуз в избранном"
+    reasons = [r for r in reasons_for(chosen, profile) if r != liked_reason]
     reasons.append(_chance_reason(chosen, profile))
     if chosen["university"].id in profile.liked_university_ids:
-        reasons.append("Вуз в избранном")
+        reasons.append(liked_reason)
     reasons = [r for r in reasons if r][:weights.PERSPECTIVE_MAX_REASONS]
     return {"mode": mode, "direction": chosen["direction"], "item": chosen, "reasons": reasons}
