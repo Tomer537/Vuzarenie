@@ -40,6 +40,7 @@ class AreaState:
     state: str | None = None    # on / off / None — нет записи
     source: str | None = None   # quiz / manual / None
     excluded: bool = False      # off / manual: человек сам сказал «не моё»
+    saved_count: int = 0        # сколько программ этой области в «Моём списке»
     reasons: list = field(default_factory=list)  # для человека: «Отмечено вами», «По тесту: творец»
     contributions: list = field(default_factory=list)  # для recs_explain: [("сохранено: 2", 0.3), …]
 
@@ -98,7 +99,10 @@ def build_profile(store, context):
 
     areas = {}
     for area in context.areas:
-        state = AreaState(code=area.code, name=area.name, type_code=area.type_code)
+        state = AreaState(
+            code=area.code, name=area.name, type_code=area.type_code,
+            saved_count=saved_by_area.get(area.code, 0),
+        )
         record = interests.get(area.code)
         if record:
             state.state, state.source = record["state"], record["source"]
@@ -119,6 +123,8 @@ def build_profile(store, context):
             state.contributions.append(("по тесту", weights.CONTRIB_QUIZ_ON))
 
         type_signal = signal.get(area.type_code, 0.0)
+        if state.state is None and type_signal >= weights.TYPE_SIGNAL_REASON_MIN:
+            state.reasons.append(f"Подходит по тесту: {type_name}")
         if type_signal > 0:
             state.contributions.append((
                 f"сигнал типа «{type_name}» {type_signal:.2f}", weights.CONTRIB_TYPE_SIGNAL * type_signal,

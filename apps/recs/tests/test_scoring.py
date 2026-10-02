@@ -258,3 +258,74 @@ class PerspectiveTests(ScoringTestCase):
         self.program(liked, self.cs, "Информатика В", DREAM)
         p = self.profile(interests={"it": ("on", "manual")}, exams=EXAMS, liked=[liked], city="Москва")
         self.assertEqual(perspective(self.items(p), p)["item"]["program"].name, "Информатика Б")
+
+
+class ReasonsPrincipleTests(ScoringTestCase):
+    """План, 7: у программы с interest_match = True есть хотя бы одна причина из профиля."""
+
+    # Повторный тест Глеба: четыре типа в пределах 15 — отметок нет, но сигнал Творца и Организатора 1.0
+    FLAT = {"artistic": 100, "conventional": 100, "social": 88, "investigative": 88, "realistic": 75, "enterprising": 62}
+
+    def setUp(self):
+        self.applied_it = Direction.objects.create(code="09.03.03", name="Прикладная информатика")
+        self.math = Direction.objects.create(code="01.03.02", name="Прикладная математика и информатика")
+        self.cs_a = self.program(self.a, self.cs, "Информатика А", SAFE)
+        self.se_a = self.program(self.a, self.se, "Программная инженерия А", REAL)
+        self.program(self.b, self.applied_it, "Прикладная информатика Б", SAFE)
+        self.program(self.b, self.cs, "Информатика Б")
+        self.program(self.b, self.math, "Математика Б", DREAM)
+        self.program(self.b, self.design, "Дизайн Б")
+        self.program(self.a, self.phys, "Физика А", LOW)
+        self.program(self.b, self.econ, "Экономика Б", SAFE)
+
+    def item(self, profile, name):
+        return next(i for i in self.items(profile) if i["program"].name == name)
+
+    def test_it_only_from_saved_and_likes(self):
+        # Как у preview@: IT не отмечено и не из теста, вес — от двух сохранённых программ и лайка
+        p = self.profile(saved=[self.cs_a, self.se_a], liked=[self.a])
+        item = self.item(p, "Прикладная информатика Б")
+        self.assertTrue(item["interest_match"])
+        self.assertEqual(reasons_for(item, p), ["В вашем списке 2 программы этой области"])
+
+    def test_same_direction_wins_over_area_line(self):
+        p = self.profile(saved=[self.cs_a])
+        self.assertEqual(
+            reasons_for(self.item(p, "Информатика Б"), p), ["Похоже на сохранённое: 09.03.01 в А университет"],
+        )
+        self.assertEqual(
+            reasons_for(self.item(p, "Прикладная информатика Б"), p), ["В вашем списке 1 программа этой области"],
+        )
+
+    def test_type_signal_without_chip(self):
+        p = self.profile(type_scores=self.FLAT, exams=EXAMS)
+        self.assertEqual(p.strong_types, [])
+        item = self.item(p, "Математика Б")  # математика — область Организатора
+        self.assertTrue(item["interest_match"])
+        self.assertEqual(reasons_for(item, p), ["Подходит по тесту: организатор"])
+
+    def test_marked_by_quiz_keeps_old_wording(self):
+        p = self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT)
+        self.assertEqual(reasons_for(self.item(p, "Дизайн Б"), p), ["По тесту: творец"])
+
+    def test_every_interest_match_has_reason(self):
+        profiles = {
+            "пусто": self.profile(),
+            "только баллы": self.profile(exams=EXAMS),
+            "вручную": self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS),
+            "тест": self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT),
+            "плоский тест": self.profile(type_scores=self.FLAT, exams=EXAMS),
+            "плоский тест + лайки + город": self.profile(
+                type_scores=self.FLAT, liked=[self.a, self.b], city="Москва"),
+            "список": self.profile(saved=[self.cs_a, self.se_a]),
+            "лайки": self.profile(liked=[self.a, self.b], exams=EXAMS),
+            "исключение": self.profile(interests={"it": ("off", "manual")}, saved=[self.cs_a, self.se_a]),
+            "всё сразу": self.profile(
+                interests={"physics": ("on", "manual"), "design": ("off", "manual")},
+                type_scores=self.FLAT, exams=EXAMS, saved=[self.cs_a], liked=[self.b], city="Москва"),
+        }
+        for name, p in profiles.items():
+            for item in self.items(p):
+                if item["interest_match"]:
+                    with self.subTest(profile=name, program=item["program"].name):
+                        self.assertTrue(reasons_for(item, p))
