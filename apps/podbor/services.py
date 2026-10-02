@@ -46,13 +46,18 @@ def get_exams(request):
     Возвращает {"scores": {"math": 82, "russian": 90}, "bonus": 5, "is_estimate": True}.
     """
     if request.user.is_authenticated:
-        rows = list(request.user.exam_scores.select_related("subject"))
-        return {
-            "scores": {r.subject.code: r.score for r in rows},
-            "bonus": request.user.bonus_points,
-            "is_estimate": any(r.is_estimate for r in rows) if rows else True,
-        }
+        return user_exams(request.user)
     return {**empty_exams(), **request.session.get(EXAMS_SESSION_KEY, {})}
+
+
+def user_exams(user):
+    """Баллы ЕГЭ вошедшего пользователя из базы (без request — для команд и тестов)."""
+    rows = list(user.exam_scores.select_related("subject"))
+    return {
+        "scores": {r.subject.code: r.score for r in rows},
+        "bonus": user.bonus_points,
+        "is_estimate": any(r.is_estimate for r in rows) if rows else True,
+    }
 
 
 def save_exams(request, scores, bonus=0, is_estimate=True):
