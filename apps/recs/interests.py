@@ -9,7 +9,7 @@ from apps.quiz.models import InterestArea
 
 from . import weights
 from .models import UserInterest
-from .store import INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, SessionStore, UserStore
+from .store import DEFAULT_PREFS, INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, SessionStore, UserStore
 
 ON, OFF = UserInterest.State.ON, UserInterest.State.OFF
 QUIZ, MANUAL = UserInterest.Source.QUIZ, UserInterest.Source.MANUAL
@@ -113,6 +113,25 @@ def save_selected(store, selected, offered_codes):
                     store.delete(code)
         elif checked:  # off
             store.set(code, ON, MANUAL)
+
+
+def differs_from_quiz(store):
+    """Есть ли что сбрасывать: ручные записи или город, места, цена не по умолчанию."""
+    manual = any(r["source"] == MANUAL for r in store.get_all().values())
+    return manual or store.get_prefs() != DEFAULT_PREFS
+
+
+def reset_to_quiz(store, type_scores):
+    """«Сбросить фильтры» — вернуть к тесту, а не исключить всё.
+
+    Удаляет все ручные записи (и on, и off), заново отмечает области по тесту
+    (type_scores — последний результат или None) и очищает город, места и цену.
+    """
+    for code, record in store.get_all().items():
+        if record["source"] == MANUAL:
+            store.delete(code)
+    apply_quiz(store, type_scores)
+    store.set_prefs()
 
 
 # ---------- Вход и регистрация ----------
