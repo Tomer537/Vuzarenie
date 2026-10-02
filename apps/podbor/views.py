@@ -6,7 +6,8 @@ from django.views.decorators.http import require_POST
 from apps.accounts.views import _safe_next
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
-from apps.recs.interests import differs_from_quiz, selected_codes
+from apps.recs.interests import differs_from_quiz
+from apps.recs.profile import get_profile
 from apps.recs.store import get_store
 from apps.recs.views import SHOW_ALL_PARAM
 
@@ -42,14 +43,15 @@ def exams(request):
 
 def podbor(request):
     """Подбор программ: группы «надёжно / реально / мечта» с причинами."""
-    exams = services.get_exams(request)
+    profile = get_profile(request)  # «Мои интересы», предпочтения, баллы, список, лайки
+    exams = profile.exams
     quiz_scores = quiz_services.get_scores(request)
 
     area_options = services.area_options()  # один подсчёт и для формы, и для цветных чипов
-    # «Мои интересы» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4)
-    store = get_store(request)
-    saved_areas = selected_codes(store, [a["code"] for a in area_options])
-    prefs = store.get_prefs()
+    # «Мои интересы» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4).
+    # Отмечаем только чипы, которые есть на странице: область без программ оставила бы ноль программ.
+    saved_areas = [a["code"] for a in area_options if a["code"] in profile.interests_on]
+    prefs = profile.prefs
 
     if request.GET:
         # Ссылка с фильтрами: areas из адреса — временная замена, без areas — мои интересы
@@ -78,7 +80,7 @@ def podbor(request):
             "only_areas": True,  # отмеченные области всегда сужают список (план, раздел 2)
         }
 
-    result = services.podbor(exams, **filters)
+    result = services.podbor(profile, **filters)
     return render(request, "podbor/podbor.html", {
         "form": form,
         # Чипы областей: [{"code", "name", "type_code", "programs_count"}, …]; отмечен ли — code in selected_areas
@@ -94,7 +96,7 @@ def podbor(request):
         "saved_ids": _saved_ids(request),
         "figure_areas": filters["area_codes"][:3],
         # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
-        "can_reset": bool(request.GET) or differs_from_quiz(store),
+        "can_reset": bool(request.GET) or differs_from_quiz(get_store(request)),
     })
 
 
