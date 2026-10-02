@@ -40,12 +40,14 @@ class StrongTypesTests(TestCase):
         self.assertAlmostEqual(signal["artistic"], (88 - 75) / 25)
 
     def test_more_than_three_strong_means_none(self):
-        strong, _ = strong_types(FLAT)
+        strong, signal = strong_types(FLAT)
         self.assertEqual(strong, [])
+        self.assertEqual(set(signal.values()), {0.0})  # тест ничего не различает — сигнал 0 у всех
 
-    def test_flat_spread_does_not_give_full_signal(self):
-        _, signal = strong_types({"a": 55, "b": 52, "c": 50, "d": 50, "e": 50, "f": 50})
-        self.assertAlmostEqual(signal["a"], 0.5)  # (55 − 50) / max(5, 10)
+    def test_small_spread_does_not_give_full_signal(self):
+        # Три сильных (60, 58, 58), медиана 51: разброс 9 меньше 10 — делим на 10
+        _, signal = strong_types({"a": 60, "b": 58, "c": 58, "d": 44, "e": 44, "f": 44})
+        self.assertAlmostEqual(signal["a"], 0.9)  # (60 − 51) / max(9, 10)
 
     def test_no_quiz(self):
         self.assertEqual(strong_types(None), ([], {}))

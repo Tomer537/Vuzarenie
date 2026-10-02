@@ -25,6 +25,7 @@ def strong_types(type_scores):
       strong — коды сильных типов от лучшего к худшему; пусто, если тест не пройден
                или сильных больше MAX_STRONG_TYPES (тест ничего не различает);
       signal — {код: от 0 до 1}, насколько тип выделяется над медианой.
+               Тест ничего не различает — сигнал 0 у всех: иначе плоский тест даёт шум (план, 4.1).
     """
     if not type_scores:
         return [], {}
@@ -35,7 +36,7 @@ def strong_types(type_scores):
 
     strong = [code for code, s in type_scores.items() if s >= best - weights.STRONG_TYPE_GAP]
     if len(strong) > weights.MAX_STRONG_TYPES:
-        return [], signal
+        return [], {code: 0.0 for code in type_scores}
     strong.sort(key=lambda code: -type_scores[code])
     return strong, signal
 

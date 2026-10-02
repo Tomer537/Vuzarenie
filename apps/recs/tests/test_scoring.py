@@ -230,6 +230,23 @@ class PerspectiveTests(ScoringTestCase):
         self.assertEqual(result["mode"], "confirm")
         self.assertEqual(result["direction"], self.phys)
 
+    def test_unsure_persona_empty(self):
+        # Персонаж «Не знаю»: плоский тест, без интересов, списка и лайков — совета нет
+        unsure = {"realistic": 68, "investigative": 66, "artistic": 65, "social": 64, "enterprising": 63, "conventional": 62}
+        p = self.profile(type_scores=unsure, exams=EXAMS)
+        self.assertEqual(perspective(self.items(p), p)["mode"], "empty")
+
+    def test_no_visible_reason_empty(self):
+        # Организатор 70 при медиане 60 и разбросе 40: сигнал 0.25 — вес математике есть, причины нет
+        math = Direction.objects.create(code="01.03.02", name="Прикладная математика и информатика")
+        self.program(self.b, math, "Математика Б", SAFE)
+        weak = {"realistic": 100, "conventional": 70, "artistic": 60, "social": 60, "enterprising": 50, "investigative": 50}
+        p = self.profile(interests={"law": ("on", "manual")}, type_scores=weak, exams=EXAMS)
+        self.assertGreater(p.areas["math"].weight, 0)
+        result = perspective(self.items(p), p)
+        self.assertNotEqual(result["direction"], math)
+        self.assertTrue(result["mode"] == "empty" or result["reasons"])
+
     def test_18_no_signals(self):
         p = self.profile(exams=EXAMS)  # баллы — не сигнал интереса
         self.assertEqual(perspective(self.items(p), p)["mode"], "empty")
@@ -275,8 +292,10 @@ class PerspectiveReasonsTests(ScoringTestCase):
 class ReasonsPrincipleTests(ScoringTestCase):
     """План, 7: у программы с interest_match = True есть хотя бы одна причина из профиля."""
 
-    # Повторный тест Глеба: четыре типа в пределах 15 — отметок нет, но сигнал Творца и Организатора 1.0
+    # Повторный тест Глеба: четыре типа в пределах 15 — тест ничего не различает, сигнал 0 у всех
     FLAT = {"artistic": 100, "conventional": 100, "social": 88, "investigative": 88, "realistic": 75, "enterprising": 62}
+    # Практик сильный; Организатор 84 не проходит порог 85, но сигнал (84 − 60) / 40 = 0.6
+    SIGNAL = {"realistic": 100, "conventional": 84, "artistic": 60, "social": 60, "enterprising": 50, "investigative": 50}
 
     def setUp(self):
         self.applied_it = Direction.objects.create(code="09.03.03", name="Прикладная информатика")
@@ -310,11 +329,21 @@ class ReasonsPrincipleTests(ScoringTestCase):
         )
 
     def test_type_signal_without_chip(self):
+        p = self.profile(type_scores=self.SIGNAL, exams=EXAMS)
+        self.assertEqual(p.strong_types, ["realistic"])
+        self.assertAlmostEqual(p.type_signal["conventional"], 0.6)
+        item = self.item(p, "Математика Б")  # математика — область Организатора, чипа нет
+        # Вес 0.5 × 0.6 = 0.3 — interest_match нет, но программу подняли, причина видна
+        self.assertFalse(item["interest_match"])
+        self.assertEqual(reasons_for(item, p), ["Подходит по тесту: организатор"])
+
+    def test_uninformative_quiz_gives_nothing(self):
+        # 4+ сильных типа: ни веса от теста, ни причины «Подходит по тесту»
         p = self.profile(type_scores=self.FLAT, exams=EXAMS)
         self.assertEqual(p.strong_types, [])
-        item = self.item(p, "Математика Б")  # математика — область Организатора
-        self.assertTrue(item["interest_match"])
-        self.assertEqual(reasons_for(item, p), ["Подходит по тесту: организатор"])
+        self.assertTrue(all(a.weight == 0 for a in p.areas.values()))
+        for item in self.items(p):
+            self.assertFalse(any(r.startswith("Подходит по тесту") for r in reasons_for(item, p)))
 
     def test_marked_by_quiz_keeps_old_wording(self):
         p = self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT)
@@ -327,6 +356,8 @@ class ReasonsPrincipleTests(ScoringTestCase):
             "вручную": self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS),
             "тест": self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT),
             "плоский тест": self.profile(type_scores=self.FLAT, exams=EXAMS),
+            "сигнал без отметки": self.profile(type_scores=self.SIGNAL, exams=EXAMS),
+            "сигнал + лайки + город": self.profile(type_scores=self.SIGNAL, liked=[self.a, self.b], city="Москва"),
             "плоский тест + лайки + город": self.profile(
                 type_scores=self.FLAT, liked=[self.a, self.b], city="Москва"),
             "список": self.profile(saved=[self.cs_a, self.se_a]),
