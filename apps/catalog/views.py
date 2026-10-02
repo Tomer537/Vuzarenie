@@ -80,12 +80,13 @@ def feed(request):
     # Вуз витрины первым, остальные по счёту вуза (план, 4.6)
     universities, featured = recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
 
-    scores = quiz_services.get_scores(request)  # последний результат теста или None
+    scores = profile.type_scores  # последний результат теста или None
     context = {
         "liked_ids": profile.liked_university_ids,
         "personalized": bool(scores),  # тест пройден: карточка «Ваш результат» с полосами
         "has_signals": profile.has_signals,  # есть интересы, тест, список, лайки или баллы: своя подпись
-        "universities": quiz_services.attach_areas(universities),  # метки областей в карточках
+        # метки областей в карточках
+        "universities": quiz_services.attach_areas(universities, areas=profile.all_areas),
         # Первая карточка выделена: программа с лучшим счётом среди тех, у кого есть проходные
         "featured": featured,
         "figure_areas": quiz_services.result_area_codes(scores),
@@ -102,8 +103,8 @@ def home(request):
     items = recs_scoring.evaluate_programs(profile)
     # Первая карточка — вуз витрины, «Ещё вузы» — следующие пять по счёту
     universities, featured = recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
-    universities = quiz_services.attach_areas(universities[:6])
-    scores = quiz_services.get_scores(request)
+    universities = quiz_services.attach_areas(universities[:6], areas=profile.all_areas)
+    scores = profile.type_scores
     # Блок «Области в базе»: сначала «Мои интересы» по весу, потом остальные (больше программ — выше)
     direction_codes = list(Program.objects.values_list("direction__code", flat=True))
     areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None)

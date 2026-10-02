@@ -13,7 +13,7 @@ from apps.quiz.models import InterestType
 
 from . import weights
 from .interests import MANUAL, OFF, ON, QUIZ, strong_types
-from .store import get_store
+from .store import UserStore, get_store
 
 
 @dataclass
@@ -50,6 +50,7 @@ class InterestProfile:
     areas: dict            # {код области: AreaState}, в порядке областей в базе
     interests_on: list     # коды «on» — отмеченные чипы
     excluded: set          # коды исключённых областей
+    type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
     strong_types: list
     type_signal: dict
     saved_program_ids: set
@@ -127,7 +128,7 @@ def build_profile(store, context):
             state.reasons.append(f"Подходит по тесту: {type_name}")
         if type_signal > 0:
             state.contributions.append((
-                f"сигнал типа «{type_name}» {type_signal:.2f}", weights.CONTRIB_TYPE_SIGNAL * type_signal,
+                f"тип «{type_name}» (сигнал {type_signal:.2f})", weights.CONTRIB_TYPE_SIGNAL * type_signal,
             ))
         for _ in range(saved_by_area.get(area.code, 0)):
             state.contributions.append(("программа в списке", weights.CONTRIB_SAVED_PROGRAM))
@@ -147,6 +148,7 @@ def build_profile(store, context):
         areas=areas,
         interests_on=[code for code, a in areas.items() if a.state == ON],
         excluded={code for code, a in areas.items() if a.excluded},
+        type_scores=context.type_scores,
         strong_types=strong,
         type_signal=signal,
         saved_program_ids={row["program_id"] for row in context.saved},
@@ -189,6 +191,13 @@ def load_context(user, type_scores, exams):
     for uid, code in Program.objects.filter(university_id__in=liked_ids).values_list("university_id", "direction__code"):
         context.liked[uid].append(code)
     return context
+
+
+def profile_for_user(user):
+    """Профиль пользователя без request (recs_explain, recs_personas)."""
+    latest = user.quiz_results.first()
+    context = load_context(user, latest.scores if latest else None, podbor_services.user_exams(user))
+    return build_profile(UserStore(user), context)
 
 
 def get_profile(request):

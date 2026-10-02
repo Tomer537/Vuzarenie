@@ -74,24 +74,24 @@ class FeedTests(PagesTestCase):
     def test_20_no_query_per_program(self):
         """Число запросов ленты не зависит от числа программ и вузов.
 
-        Предел 20 у вошедшего: сессия и пользователь (2); профиль — тест, баллы, области, типы,
+        Предел 18 у вошедшего: сессия и пользователь (2); профиль — тест, баллы, области, типы,
         «Мой список», лайки, программы лайкнутых вузов, интересы, предпочтения (9); все программы
-        с проходными, предметами и их названиями (4); вузы со счётчиками (1); результат теста для
-        полос (1); метки областей у вузов (2); фигуры (1).
+        с проходными, предметами и их названиями (4); вузы со счётчиками (1); направления программ
+        для меток областей (1); фигуры (1). Тест и области страница берёт из профиля, второй раз не читает.
         """
         program = self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика")
         user = self.login({"physics": ("on", "manual")})
         SavedProgram.objects.create(user=user, program=program)
         Favorite.objects.create(user=user, university=self.b)
-        with self.assertNumQueries(20):
+        with self.assertNumQueries(18):
             self.client.get(reverse("feed"))
 
         for n in range(10):
             uni = University.objects.create(name=f"Вуз {n}", slug=f"u{n}", city="Томск")
             for k in range(5):
                 self.program(uni, self.design, f"Дизайн {k}", SAFE + k)
-        with self.assertNumQueries(20):
+        with self.assertNumQueries(18):
             self.client.get(reverse("feed"))
 
 
