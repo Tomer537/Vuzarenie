@@ -41,7 +41,7 @@ def chance_factor(item, profile):
 def score(item, profile):
     """Итоговый счёт: (база + match) × множитель шанса (план, 4.5).
 
-    Программа исключённой области получает 0 — так она всегда внизу, но не пропадает [допущение].
+    Программа исключённой области получает 0 — так она всегда внизу, но не пропадает (план, 4.3).
     """
     area = profile.area_for(item["program"].direction.code)
     if area is not None and area.excluded:
@@ -254,7 +254,7 @@ def perspective(items, profile):
       look    — «Стоит посмотреть»: лучшее направление, которого ещё нет в «Моём списке»;
       confirm — «Уже в вашем списке»: всё лучшее уже сохранено;
       empty   — сигналов нет: «Пройдите тест или отметьте интересы в подборе»;
-      none    — сигналы есть, но подходящих программ в базе нет [допущение].
+      none    — сигналы есть, но подходящих программ в базе нет (план, 6.3, п. 5а).
     """
     if not profile.has_interest_signals:
         return {"mode": "empty", "direction": None, "item": None, "reasons": []}
