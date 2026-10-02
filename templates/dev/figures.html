@@ -34,16 +34,16 @@
 {% endblock %}
 
 {% block content %}
-  <div class="page-head">
+  <div class="section">
     <div>
       <h1>Фигуры</h1>
-      <p class="page-head__sub">Проверка по разделу 8 плана: узнаётся ли фигура за полсекунду на 40 px, не слипаются ли линии, одинаково ли выглядит на тёмном и светлом фоне.</p>
+      <p class="lead">Проверка по разделу 8 плана: узнаётся ли фигура за полсекунду на 40 px, не слипаются ли линии, одинаково ли выглядит на тёмном и светлом фоне.</p>
     </div>
   </div>
 
   {% for area in areas %}
     <section class="section">
-      <h2>{{ area.name }} <span class="note">{{ area.code }} · {{ area.figures|length }} из 8</span></h2>
+      <h2>{{ area.name }} <span class="note">{{ area.code }}, {{ area.figures|length }} из 8</span></h2>
       {% if area.figures %}
         <div class="fig-check">
           {% for f in area.figures %}

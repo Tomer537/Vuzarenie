@@ -4,11 +4,9 @@
 
 {% block content %}
   <div class="auth">
-    <div class="page-head">
-      <div>
-        <h1>Изменить отзыв</h1>
-        <p class="page-head__sub">{{ comment.university.short_name|default:comment.university.name }}, {{ comment.created_at|date:"d.m.Y" }}</p>
-      </div>
+    <div>
+      <h1>Изменить отзыв</h1>
+      <p class="note">{{ comment.university.short_name|default:comment.university.name }}, {{ comment.created_at|date:"d.m.Y" }}</p>
     </div>
 
     <form method="post" class="form comment-form">
