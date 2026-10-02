@@ -1,17 +1,30 @@
-{# Карточка вуза для главной и профиля. Разметка как в ленте (feed.html) #}
-<article class="card">
+{% comment %}
+  Карточка вуза M (визуальный план v3, 12.10): лента, главная, профиль.
+    Город                                   [♡]
+    Название вуза (--fs-h4)
+    [метка области] [метка области]
+    Программ: 10, отзывов: 4
+  Нужны: university (.city, .slug, .name, .short_name, .programs_count, .comments_count,
+  .areas — до трёх областей), liked_ids.
+  Необязательно: card_class — классы размера, например "span-m"; top — ведущие типы из теста.
+  Метка в цвете типа, только если её тип среди двух ведущих (top): иначе в сетке карточек
+  на экране больше трёх цветов (1.3) [допущение]. Без теста метки нейтральные.
+  Вся карточка кликабельна (ссылка на заголовке), лайк — отдельная кнопка поверх.
+{% endcomment %}
+<article class="card uni-card{% if card_class %} {{ card_class }}{% endif %}">
   <h3 class="card__title">
-    <a href="{% url 'university_detail' university.slug %}">
-      {{ university.short_name|default:university.name }}
-    </a>
+    <a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name }}</a>
   </h3>
-  {% if university.short_name %}<p>{{ university.name }}</p>{% endif %}
-  <p class="card__meta">{{ university.city }}</p>
-  <div class="card__footer">
-    <span>Программ: {{ university.programs_count }} · Отзывов: {{ university.comments_count }}</span>
-    <div class="card__actions">
-      {% include "components/like_button.html" with modifier="like--compact" %}
-      <a href="{% url 'university_detail' university.slug %}">Подробнее</a>
-    </div>
+  <div class="uni-card__top">
+    <p class="card__meta">{{ university.city }}</p>
+    <div class="card__actions">{% include "components/like_button.html" with modifier="like--compact" %}</div>
   </div>
+  {% if university.areas %}
+    <div class="card__tags">
+      {% for a in university.areas %}
+        <span class="tag{% if top and a.type_code == top.0.code or top and a.type_code == top.1.code %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <p class="uni-card__counts">Программ: <span class="num">{{ university.programs_count }}</span>, отзывов: <span class="num">{{ university.comments_count }}</span></p>
 </article>
