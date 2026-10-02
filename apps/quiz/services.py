@@ -16,9 +16,6 @@ MAX_POINTS = max(points for points, _ in CHOICES)
 
 SESSION_KEY = "quiz_scores"
 
-# Порядок типов при равных баллах (как в админке и фикстуре)
-TYPE_ORDER = ["realistic", "investigative", "artistic", "social", "enterprising", "conventional"]
-
 
 def read_answers(data, questions):
     """Достаёт ответы из формы. Возвращает ({id вопроса: баллы}, сколько пропущено)."""
@@ -90,14 +87,6 @@ def result_context(scores):
     }
 
 
-def main_type_code(scores):
-    """Код главного типа ('investigative' и т. п.) или None. Без запросов к базе."""
-    if not scores:
-        return None
-    order = {code: i for i, code in enumerate(TYPE_ORDER)}
-    return min(scores, key=lambda code: (-scores[code], order.get(code, 99)))
-
-
 # ---------- Области вузов и программ (цвет по типу, визуальный план v3) ----------
 
 def all_areas():
@@ -136,9 +125,12 @@ def university_areas(university, n=2):
     return top_areas(codes, all_areas(), n)
 
 
-def attach_areas(universities, n=3):
-    """Каждому вузу из списка добавляет .areas — метки для карточки. Один запрос на всех."""
-    areas = all_areas()
+def attach_areas(universities, n=3, areas=None):
+    """Каждому вузу из списка добавляет .areas — метки для карточки. Один запрос на всех.
+
+    areas — уже загруженные all_areas() (например, profile.all_areas), чтобы не читать их ещё раз.
+    """
+    areas = areas if areas is not None else all_areas()
     codes = defaultdict(list)
     for uni_id, code in Program.objects.filter(
         university_id__in=[u.id for u in universities]
