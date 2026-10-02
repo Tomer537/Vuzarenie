@@ -221,7 +221,7 @@ class PerspectiveTests(ScoringTestCase):
         result = perspective(self.items(p), p)
         self.assertEqual(result["mode"], "look")
         self.assertEqual(result["direction"], self.applied)
-        self.assertEqual(result["reasons"], ["Отмечено вами", "Мечта, -10"])
+        self.assertEqual(result["reasons"], ["Отмечено вами", "В вашем списке 1 программа этой области", "Мечта, -10"])
 
     def test_17_everything_saved(self):
         other = Program.objects.get(name="Прикладная физика Б")
@@ -258,6 +258,18 @@ class PerspectiveTests(ScoringTestCase):
         self.program(liked, self.cs, "Информатика В", DREAM)
         p = self.profile(interests={"it": ("on", "manual")}, exams=EXAMS, liked=[liked], city="Москва")
         self.assertEqual(perspective(self.items(p), p)["item"]["program"].name, "Информатика Б")
+
+
+class PerspectiveReasonsTests(ScoringTestCase):
+    def test_raised_by_saved_programs_has_reason(self):
+        # Как у preview@: IT поднято только сохранёнными программами — причина видна и в перспективном
+        saved = [self.program(self.a, self.cs, "Информатика А", SAFE), self.program(self.a, self.se, "ПИ А", SAFE)]
+        applied_it = Direction.objects.create(code="09.03.03", name="Прикладная информатика")
+        self.program(self.b, applied_it, "Прикладная информатика Б", SAFE)
+        p = self.profile(saved=saved, exams=EXAMS)
+        result = perspective(self.items(p), p)
+        self.assertEqual(result["direction"], applied_it)
+        self.assertEqual(result["reasons"], ["В вашем списке 2 программы этой области", "Надёжно, +20"])
 
 
 class ReasonsPrincipleTests(ScoringTestCase):
