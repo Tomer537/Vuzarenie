@@ -52,15 +52,14 @@ def ranked_types(scores):
     return sorted(types, key=lambda t: (-t.score, t.order))
 
 
-def areas_for(codes):
-    """Области, связанные с типами codes. Выше те, что совпали с большим числом типов."""
-    areas = (
-        InterestArea.objects
-        .filter(interest_types__code__in=codes)
-        .select_related("main_type")  # для area.type_code без лишнего запроса на каждую область
-        .annotate(matches=Count("interest_types"))  # считаются только совпавшие типы
-        .order_by("-matches", "name")
-    )
+def areas_for(scores):
+    """Подходящие области по результату теста — те же, что тест отмечает в «Моих интересах».
+
+    Список берётся из apps.recs.interests.quiz_areas, чтобы результат и интересы не расходились.
+    """
+    from apps.recs.interests import quiz_areas  # здесь, чтобы не было циклического импорта
+
+    areas = quiz_areas(scores)
     for area in areas:
         # Направления из нашей базы, которые входят в эту область
         area.directions = (
@@ -82,13 +81,12 @@ def get_scores(request):
 
 
 def result_context(scores):
-    """Всё для показа результата: все типы, топ-2 и подходящие области."""
+    """Всё для показа результата: все типы, топ-2 и подходящие области (по сильным типам)."""
     types = ranked_types(scores)
-    top = types[:2]
     return {
         "types": types,
-        "top": top,
-        "areas": areas_for([t.code for t in top]),
+        "top": types[:2],
+        "areas": areas_for(scores),
     }
 
 
