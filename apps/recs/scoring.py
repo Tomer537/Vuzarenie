@@ -130,9 +130,33 @@ def rank_universities(universities, items, profile):
 def featured(items):
     """Витрина: программа с лучшим счётом среди тех, у кого есть проходные. Нет таких — None.
 
+    Программы исключённых областей (счёт 0) витриной не бывают: человек сам сказал «не моё».
     items уже отсортированы (evaluate_programs / rank_items), поэтому берём первую подходящую.
     """
-    return next((i for i in items if has_passing(i)), None)
+    return next((i for i in items if has_passing(i) and i["score"] > 0), None)
+
+
+def showcase(universities, items, profile):
+    """Порядок вузов для ленты и главной и витрина (план, 8; карта кода, Р5).
+
+    Вуз витрины первым (в шаблоне выделенная карточка — это первый вуз и программа витрины),
+    остальные — по счёту. Возвращает (вузы, витрина или None).
+    """
+    ranked = rank_universities(universities, items, profile)
+    best = featured(items)
+    if best is not None:
+        ranked.sort(key=lambda u: u.id != best["university"].id)  # sort устойчивый: остальные по счёту
+    return ranked, best
+
+
+def order_areas(areas, profile):
+    """«Области в базе» на главной: сначала «Мои интересы» по весу, потом остальные как были.
+
+    areas — [{"code", …}, …] в исходном порядке (больше программ — выше).
+    """
+    mine = [a for a in areas if a["code"] in profile.interests_on]
+    mine.sort(key=lambda a: -profile.areas[a["code"]].weight)
+    return mine + [a for a in areas if a["code"] not in profile.interests_on]
 
 
 def is_suitable(item, profile):
