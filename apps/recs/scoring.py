@@ -7,6 +7,7 @@ item — словарь из evaluate (как карточка подбора). 
 и evaluate_programs) дописывает в него match, score, interest_match и причины из профиля.
 """
 from apps.podbor import services as podbor_services
+from apps.quiz import services as quiz_services
 
 from . import weights
 
@@ -165,6 +166,32 @@ def order_areas(areas, profile):
     return mine + [a for a in areas if a["code"] not in profile.interests_on]
 
 
+# ---------- Цвет на экране: один набор — ведущие типы профиля ----------
+
+def figure_areas(profile):
+    """Коды областей для фоновых фигур: «Мои интересы» ведущих типов (тип тяжелее — первым).
+
+    Ведущих типов нет — как раньше: по результату теста, а без теста — пусто (смесь).
+    """
+    if not profile.lead_types:
+        return quiz_services.result_area_codes(profile.type_scores)
+    codes = [c for c in profile.interests_on if profile.areas[c].type_code in profile.lead_types]
+    return sorted(codes, key=lambda c: (profile.lead_types.index(profile.areas[c].type_code),
+                                        -profile.areas[c].weight))
+
+
+def featured_type_code(item, profile):
+    """Цвет выделенной карточки витрины: тип её программы, только если он среди ведущих.
+
+    Ведущих типов нет — как раньше, цвет типа программы. Иначе карточка нейтральная (None).
+    """
+    if item is None or not item["type_code"]:
+        return None
+    if profile.lead_types and item["type_code"] not in profile.lead_types:
+        return None
+    return item["type_code"]
+
+
 def is_suitable(item, profile):
     """«Подходящая программа» (план, 5): match не меньше порога и группа не хуже «Мечты»."""
     group_ok = not profile.has_exams or item["group"] in weights.SUITABLE_GROUPS
@@ -259,24 +286,37 @@ def perspective(items, profile):
     Возвращает {"mode", "direction", "item", "reasons"}:
       look    — «Стоит посмотреть»: лучшее направление, которого ещё нет в «Моём списке»;
       confirm — «Уже в вашем списке»: всё лучшее уже сохранено;
-      empty   — сигналов нет: «Пройдите тест или отметьте интересы в подборе»;
+      empty   — сигналов нет или ни у одной программы нет видимой причины из профиля
+                (принцип раздела 7): «Пройдите тест или отметьте интересы в подборе»;
       none    — сигналы есть, но подходящих программ в базе нет (план, 6.3, п. 5а).
     """
     if not profile.has_interest_signals:
         return {"mode": "empty", "direction": None, "item": None, "reasons": []}
 
-    best = {}  # направление → лучшая программа
+    if not any(area.weight > 0 for area in profile.areas.values()):
+        return {"mode": "empty", "direction": None, "item": None, "reasons": []}
+
+    candidates = []  # правила 1–2 плана, 6.3
     for item in items:
         if profile.has_exams and item["group"] in weights.PERSPECTIVE_SKIP_GROUPS:
             continue
         area = profile.area_for(item["program"].direction.code)
         if area is None or area.excluded or area.weight == 0:
             continue
+        candidates.append(item)
+    if not candidates:
+        return {"mode": "none", "direction": None, "item": None, "reasons": []}
+
+    # Только программы с видимой причиной из профиля: совет без причины не показываем (план, 7)
+    best = {}  # направление → лучшая программа
+    for item in candidates:
+        if not reasons_for(item, profile):
+            continue
         direction_id = item["program"].direction_id
         if direction_id not in best or item["score"] > best[direction_id]["score"]:
             best[direction_id] = item
     if not best:
-        return {"mode": "none", "direction": None, "item": None, "reasons": []}
+        return {"mode": "empty", "direction": None, "item": None, "reasons": []}
 
     ranked = sorted(best.values(), key=lambda i: (-i["score"], i["direction"].code))
     fresh = [i for i in ranked if i["program"].direction_id not in profile.saved_direction_ids]
