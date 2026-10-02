@@ -487,6 +487,65 @@ a.tag--area:hover { color: var(--c-ink); }
 }
 .has-motion .bar__fill:not(.is-visible) { transform: scaleX(0); }
 
+/* ===== Линейный график (10.2, 10.3): templates/components/_chart_line.html =====
+   Цвет — --c типа области (c--<тип> на обёртке), без него — цвет текста.
+   Холст тянется по ширине, линия держит 2 px (non-scaling-stroke); точка и годы — HTML поверх. */
+.chart { position: relative; color: var(--c, var(--text)); }
+.chart__plot { position: relative; }
+.chart__svg { display: block; width: 100%; height: var(--chart-h); overflow: visible; }
+.chart--mini .chart__svg { height: var(--chart-mini-h); }
+.chart__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--chart-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.chart__line--paid { stroke-dasharray: var(--chart-dash); }
+.chart__dot {
+  position: absolute;
+  width: calc(var(--chart-dot) * 2);
+  height: calc(var(--chart-dot) * 2);
+  border-radius: var(--r-round);
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+/* Базовая линия и подписи годов (--fs-caption, --text-3), без сетки */
+.chart__years {
+  position: relative;
+  height: calc(var(--fs-caption) * var(--lh-caption) + var(--sp-2));
+  margin-top: var(--sp-1);
+  border-top: var(--border) solid var(--divider);
+}
+.chart__year {
+  position: absolute;
+  top: var(--sp-1);
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.chart__year:first-child { transform: none; }
+.chart__year:last-child { transform: translateX(-100%); }
+.chart__legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-2); color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.chart__key { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.chart__swatch { width: var(--sp-5); border-top: var(--chart-line) solid var(--c, var(--text)); }
+.chart__swatch--paid { border-top-style: dashed; }
+
+/* Прорисовка (10.3): только когда motion.js запущен; без JS и при «уменьшить движение» — сразу целиком */
+.has-motion .chart__line:not(.chart__line--paid):not(.is-done) {
+  stroke-dasharray: calc(var(--len, 0) * 1px);
+  stroke-dashoffset: calc(var(--len, 0) * 1px);
+  transition: stroke-dashoffset var(--dur-draw) var(--ease);
+}
+.has-motion .chart__line.is-drawn:not(.is-done) { stroke-dashoffset: 0; }
+.has-motion .chart__line--paid { opacity: 0; transition: opacity var(--dur-draw) var(--ease); }
+.has-motion .chart.is-drawn .chart__line--paid { opacity: 1; }
+.has-motion .chart__dot { opacity: 0; transition: opacity var(--dur-base) var(--ease) var(--dur-draw); }
+.has-motion .chart.is-drawn .chart__dot { opacity: 1; }
+
 /* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
    Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
    Группа шансов — подписью, не цветом; цвет типа только у точки области. */
@@ -597,7 +656,9 @@ a.tag--area:hover { color: var(--c-ink); }
   letter-spacing: var(--ls-caption);
   font-weight: var(--fw-regular);
 }
-.table tbody tr:last-child td { border-bottom: 0; }
+/* Заголовок строки (год) — как обычная ячейка, приглушённый */
+.table tbody th { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: 0; }
+.table tbody tr:last-child > * { border-bottom: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table__empty { color: var(--text-2); }
 
