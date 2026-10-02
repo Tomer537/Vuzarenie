@@ -95,7 +95,8 @@
         <svg class="filters__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
 
-      <form method="get" class="form filters__form" data-keep-scroll>
+      <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll>
+        {% csrf_token %}
         <fieldset class="filters__areas">
           <legend class="field__label">{{ form.areas.label }}</legend>
           <p class="field__hint">Отметьте, что интересно, — покажем программы только по этим областям. Ничего не отмечено — все области.</p>

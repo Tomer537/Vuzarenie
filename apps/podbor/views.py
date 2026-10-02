@@ -6,6 +6,8 @@ from django.views.decorators.http import require_POST
 from apps.accounts.views import _safe_next
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
+from apps.recs.interests import selected_codes
+from apps.recs.store import get_store
 
 from . import services
 from .forms import ExamsForm, PodborForm
@@ -43,19 +45,34 @@ def podbor(request):
     quiz_scores = quiz_services.get_scores(request)
 
     area_options = services.area_options()  # один подсчёт и для формы, и для цветных чипов
+    # «Мои интересы» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4)
+    store = get_store(request)
+    saved_areas = selected_codes(store, [a["code"] for a in area_options])
+    prefs = store.get_prefs()
+
     if request.GET:
-        form = PodborForm(request.GET, area_options=area_options)
+        # Ссылка с фильтрами: areas из адреса — временная замена, без areas — мои интересы
+        data = request.GET.copy()
+        if "areas" not in data:
+            data.setlist("areas", saved_areas)
+        form = PodborForm(data, area_options=area_options)
     else:
-        # Первый заход: области из теста уже отмечены
-        form = PodborForm(
-            initial={"areas": services.default_area_codes(quiz_scores), "place": "any"},
-            area_options=area_options,
-        )
+        # Обычный заход: отмечены «Мои интересы», фильтры как в прошлый раз
+        form = PodborForm(initial={"areas": saved_areas, **prefs}, area_options=area_options)
+        if prefs["city"] not in dict(form.fields["city"].choices):
+            form.initial["city"] = ""  # вуза в этом городе больше нет
 
     if form.is_bound and form.is_valid():
         filters = form.filters()
     else:
-        filters = {"area_codes": form.initial.get("areas", []), "place": "any", "only_areas": True}
+        initial = form.initial
+        filters = {
+            "area_codes": initial.get("areas", []),
+            "city": initial.get("city", ""),
+            "place": initial.get("place", "any"),
+            "max_fee": initial.get("max_fee"),
+            "only_areas": True,  # отмеченные области всегда сужают список (план, раздел 2)
+        }
 
     result = services.podbor(exams, **filters)
     return render(request, "podbor/podbor.html", {

@@ -1,0 +1,155 @@
+"""Интересы через страницы: форма подбора, ссылки, тест, вход. Номера — из плана, 12.1."""
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.accounts.models import User
+from apps.catalog.models import Direction, Program, University
+from apps.quiz.models import Question
+from apps.recs.interests import quiz_areas
+from apps.recs.models import UserInterest, UserPrefs
+from apps.recs.store import INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, UserStore
+
+PASSWORD = "pass12345!"
+
+
+class ViewsTestCase(TestCase):
+    fixtures = ["quiz"]
+
+    @classmethod
+    def setUpTestData(cls):
+        # По программе в нескольких областях: чипы есть только у областей с программами
+        uni = University.objects.create(name="Тестовый", slug="tu", city="Москва")
+        University.objects.create(name="Второй", slug="second", city="Казань")
+        for code, name in [("54.03.01", "Дизайн"), ("42.03.02", "Журналистика"), ("45.03.02", "Лингвистика"),
+                           ("03.03.02", "Физика"), ("31.05.01", "Лечебное дело")]:
+            direction = Direction.objects.create(code=code, name=name)
+            Program.objects.create(university=uni, direction=direction, name=name)
+
+    def interests(self, user):
+        return {i.area.code: (i.state, i.source) for i in UserInterest.objects.filter(user=user).select_related("area")}
+
+    def save(self, areas, **fields):
+        data = {"areas": areas, "only_areas": "on", "city": "", "place": "any", "max_fee": "", **fields}
+        return self.client.post(reverse("interests_save"), data)
+
+    def take_quiz(self, strong_type):
+        """Пройти тест: «нравится» на вопросы одного типа, «не нравится» на остальные."""
+        answers = {
+            f"q_{q.id}": 2 if q.interest_type.code == strong_type else 0
+            for q in Question.objects.filter(is_active=True).select_related("interest_type")
+        }
+        return self.client.post(reverse("quiz"), answers)
+
+
+class SaveViewTests(ViewsTestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(email="u@example.com", password=PASSWORD)
+        self.client.force_login(self.user)
+
+    def test_get_not_allowed(self):
+        self.assertEqual(self.client.get(reverse("interests_save")).status_code, 405)
+
+    def test_saves_and_redirects_with_same_filters(self):
+        response = self.save(["physics", "medicine"], city="Казань", place="budget", max_fee="300000")
+        self.assertRedirects(
+            response,
+            reverse("podbor") + "?areas=physics&areas=medicine&only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C"
+            "&place=budget&max_fee=300000",
+        )
+        self.assertEqual(self.interests(self.user), {"physics": ("on", "manual"), "medicine": ("on", "manual")})
+        prefs = UserPrefs.objects.get(user=self.user)
+        self.assertEqual((prefs.city, prefs.place, prefs.max_fee), ("Казань", "budget", 300000))
+
+    def test_invalid_form_saves_nothing(self):
+        response = self.save(["physics"], max_fee="-5")
+        self.assertRedirects(response, reverse("podbor") + "?areas=physics&only_areas=on&place=any&max_fee=-5")
+        self.assertEqual(self.interests(self.user), {})
+        self.assertFalse(UserPrefs.objects.exists())
+
+    def test_podbor_opens_with_saved_interests_and_prefs(self):
+        self.save(["physics"], city="Казань", place="budget")
+        response = self.client.get(reverse("podbor"))
+        self.assertEqual(response.context["selected_areas"], ["physics"])
+        form = response.context["form"]
+        self.assertEqual((form["city"].value(), form["place"].value()), ("Казань", "budget"))
+
+    def test_link_without_areas_uses_saved_interests(self):
+        self.save(["physics"])
+        response = self.client.get(reverse("podbor") + "?city=Москва")
+        self.assertEqual(response.context["selected_areas"], ["physics"])
+
+    def test_3_to_5_through_pages(self):
+        self.take_quiz("artistic")
+        self.assertEqual(self.interests(self.user), {
+            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+        })
+        self.save(["media", "philology", "physics"])  # 3: сняла дизайн, 4: добавила физику
+        self.take_quiz("artistic")                    # повторный тест
+        self.assertEqual(self.interests(self.user), {
+            "design": ("off", "manual"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+            "physics": ("on", "manual"),
+        })
+        self.save(["media", "philology"])             # 5: сняла физику, отмеченную вручную
+        self.assertNotIn("physics", self.interests(self.user))
+
+    def test_6_link_does_not_change_interests(self):
+        self.save(["physics"], city="Казань")
+        response = self.client.get(reverse("podbor") + "?areas=medicine&only_areas=on")
+        self.assertEqual(response.context["selected_areas"], ["medicine"])  # показали временно
+        self.assertEqual(self.interests(self.user), {"physics": ("on", "manual")})
+        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
+
+
+class QuizResultTests(ViewsTestCase):
+    def test_result_areas_match_interests(self):
+        user = User.objects.create_user(email="u@example.com", password=PASSWORD)
+        self.client.force_login(user)
+        self.take_quiz("investigative")
+        response = self.client.get(reverse("quiz_result"))
+        shown = [a.code for a in response.context["areas"]]
+        self.assertEqual(shown, [a.code for a in quiz_areas(user.quiz_results.first().scores)])
+        self.assertEqual(set(shown), set(self.interests(user)))
+
+
+class GuestTests(ViewsTestCase):
+    def test_guest_interests_in_session(self):
+        self.take_quiz("artistic")
+        self.save(["media", "physics"], city="Казань")
+        self.assertEqual(self.client.session[INTERESTS_SESSION_KEY], {
+            "design": {"state": "off", "source": "manual"},
+            "media": {"state": "on", "source": "quiz"},
+            "philology": {"state": "off", "source": "manual"},
+            "physics": {"state": "on", "source": "manual"},
+        })
+        self.assertFalse(UserInterest.objects.exists())
+        self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], ["media", "physics"])
+
+    def test_6_guest_link_does_not_change_session(self):
+        self.save(["physics"])
+        self.client.get(reverse("podbor") + "?areas=medicine")
+        self.assertEqual(list(self.client.session[INTERESTS_SESSION_KEY]), ["physics"])
+
+    def test_7_guest_logs_in(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "manual")  # было в профиле раньше
+        self.take_quiz("artistic")
+        self.save(["media", "physics"], city="Казань")  # сняла дизайн и филологию, добавила физику
+
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+
+        # Ручные записи гостя — поверх базы, записи теста — из перенесённого результата
+        self.assertEqual(self.interests(user), {
+            "design": ("off", "manual"), "media": ("on", "quiz"), "philology": ("off", "manual"),
+            "physics": ("on", "manual"),
+        })
+        self.assertEqual(UserPrefs.objects.get(user=user).city, "Казань")
+        self.assertNotIn(INTERESTS_SESSION_KEY, self.client.session)
+        self.assertNotIn(PREFS_SESSION_KEY, self.client.session)
+
+    def test_register_moves_quiz_interests(self):
+        self.take_quiz("investigative")
+        self.client.post(reverse("register"), {
+            "email": "new@a.ru", "name": "Аня", "password1": PASSWORD, "password2": PASSWORD, "consent": "on",
+        })
+        user = User.objects.get(email="new@a.ru")
+        self.assertEqual(set(self.interests(user)), {"physics", "chemistry", "biology", "medicine"})
