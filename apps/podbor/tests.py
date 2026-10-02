@@ -4,12 +4,16 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+from django.contrib.sessions.backends.db import SessionStore as DjangoSession
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.catalog.models import Direction, Program, University
+from apps.quiz import services as quiz_services
+from apps.recs.profile import UserContext, build_profile
+from apps.recs.store import SessionStore
 from apps.scores.models import PassingScore, ProgramSubject, Subject
 
 from . import services
@@ -19,6 +23,14 @@ from .models import ExamScore, SavedProgram
 def exams(**scores):
     bonus = scores.pop("bonus", 0)
     return {"scores": scores, "bonus": bonus, "is_estimate": True}
+
+
+def profile(exam_scores, interests=()):
+    """Профиль интересов гостя: баллы и области, отмеченные вручную."""
+    store = SessionStore(DjangoSession())
+    for code in interests:
+        store.set(code, "on", "manual")
+    return build_profile(store, UserContext(exams=exam_scores, areas=quiz_services.all_areas()))
 
 
 class PodborTestCase(TestCase):
@@ -130,7 +142,8 @@ class GroupTests(PodborTestCase):
 
 class PodborTests(PodborTestCase):
     def test_groups_and_filters(self):
-        e = exams(russian=95, math=90, informatics=90, social=90, history=90)
+        # interest_match теперь из профиля: IT отмечено в «Моих интересах», право — нет
+        e = profile(exams(russian=95, math=90, informatics=90, social=90, history=90), interests=["it"])
         result = services.podbor(e, area_codes=["it"], place="budget")
         safe = [i["program"] for i in result["groups"][0]["items"]]
         real = [i["program"] for i in result["groups"][1]["items"]]
@@ -138,6 +151,7 @@ class PodborTests(PodborTestCase):
         self.assertEqual(real, [self.law_prog])  # 275 против 270 → +5
         self.assertTrue(result["groups"][0]["items"][0]["interest_match"])
         self.assertFalse(result["groups"][1]["items"][0]["interest_match"])
+        self.assertEqual(result["groups"][0]["items"][0]["notes"][0], "Отмечено вами")
 
         only_kazan = services.podbor(e, city="Казань")
         self.assertEqual(only_kazan["total"], 1)
@@ -146,7 +160,7 @@ class PodborTests(PodborTestCase):
         self.assertEqual(only_it["total"], 1)
 
     def test_without_exams_everything_unknown(self):
-        result = services.podbor(services.empty_exams())
+        result = services.podbor(profile(services.empty_exams()))
         self.assertFalse(result["has_exams"])
         self.assertEqual(result["unknown_count"], 2)
 
