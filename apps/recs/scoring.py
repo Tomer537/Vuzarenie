@@ -155,6 +155,10 @@ def university_stats(university, items, profile):
 def reasons_for(item, profile):
     """Причины из профиля для карточки программы (план, 7), не больше двух.
 
+    По порядку: «Отмечено вами» / «По тесту: творец» / «Подходит по тесту: организатор»,
+    «В вашем списке N программ этой области»,
+    «Похоже на сохранённое: 09.03.01 в МФТИ», «Вуз в избранном». Если есть «Похоже на
+    сохранённое» (тот же код направления — точнее), строку про область не показываем.
     Исключённая область — только «Вы исключили эту область».
     """
     program = item["program"]
@@ -162,11 +166,15 @@ def reasons_for(item, profile):
     if area is not None and area.excluded:
         return list(area.reasons)
 
-    reasons = list(area.reasons) if area else []  # «Отмечено вами» / «По тесту: творец»
+    reasons = list(area.reasons) if area else []  # «Отмечено вами» / «По тесту…» / «Подходит по тесту…»
     others = [name for uid, name in profile.saved_by_direction.get(program.direction_id, [])
               if uid != program.university_id]
     if others:
         reasons.append(f"Похоже на сохранённое: {item['direction'].code} в {others[0]}")
+    elif area and area.saved_count:
+        n = area.saved_count
+        word = podbor_services.plural(n, "программа", "программы", "программ")
+        reasons.append(f"В вашем списке {n} {word} этой области")
     if program.university_id in profile.liked_university_ids:
         reasons.append("Вуз в избранном")
     return reasons[:weights.MAX_INTEREST_REASONS]

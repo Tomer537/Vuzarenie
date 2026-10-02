@@ -187,7 +187,8 @@ def place_info(scores, place_type):
     return info
 
 
-def _plural(n, one, few, many):
+def plural(n, one, few, many):
+    """Слово для числа: plural(1, "год", "года", "лет") → «год», 2 → «года», 5 → «лет»."""
     n = abs(n)
     if n % 10 == 1 and n % 100 != 11:
         return one
@@ -287,7 +288,7 @@ def _reasons(item):
     if chosen and chosen["trend"]:
         years = chosen["trend_years"]
         verb = "вырос" if chosen["trend"] > 0 else "снизился"
-        trend = f"Проходной {verb} на {abs(chosen['trend'])} за {years} {_plural(years, 'год', 'года', 'лет')}"
+        trend = f"Проходной {verb} на {abs(chosen['trend'])} за {years} {plural(years, 'год', 'года', 'лет')}"
     budget = item["budget"]
     if budget and budget["places"]:
         places = f"Бюджетных мест: {budget['places']}"
