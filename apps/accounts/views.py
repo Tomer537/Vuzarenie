@@ -9,6 +9,8 @@ from django.views.decorators.http import require_POST
 from apps.catalog.models import University
 from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
+from apps.recs import scoring as recs_scoring
+from apps.recs.profile import get_profile
 
 from .forms import ProfileForm, RegisterForm
 from .models import Favorite
@@ -52,12 +54,22 @@ def profile(request):
             programs_count=Count("programs", distinct=True),
             comments_count=Count("comments", filter=Q(comments__status="published"), distinct=True),
         )
-        .order_by("-favorites__created_at")
     )
-    universities = quiz_services.attach_areas(list(universities))  # цветные метки областей
+    profile = get_profile(request)
+    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом: вузы и перспективное
+    # Избранные вузы по счёту; у каждого строка «В списке: N · подходящих: M» (план, 5)
+    universities = recs_scoring.rank_universities(list(universities), items, profile)
+    for university in universities:
+        university.recs_stats = recs_scoring.university_stats(university, items, profile)
+    universities = quiz_services.attach_areas(universities, areas=profile.all_areas)  # цветные метки областей
     result = request.user.quiz_results.first()  # последний результат или None
-    exams = podbor_services.get_exams(request)
-    saved = podbor_services.saved_items(request.user, exams, result.scores if result else None)
+    exams = profile.exams
+    # «Мой список»: группа шанса, потом совпадение с интересами
+    saved = recs_scoring.order_saved(podbor_services.saved_items(request.user, profile), profile)
+    summary = podbor_services.list_summary(saved)
+    if saved:
+        summary["hints"] += recs_scoring.saved_hints(profile)
+    perspective = recs_scoring.perspective(items, profile)  # план, 6.3
     context = {
         "universities": universities,
         "liked_ids": {u.id for u in universities},
@@ -70,17 +82,19 @@ def profile(request):
         # «Мой список»: программы с шансами (как карточки подбора) и подсказки по балансу
         "saved": saved,
         "saved_ids": {i["program"].id for i in saved},
-        "saved_summary": podbor_services.list_summary(saved),
+        "saved_summary": summary,
+        # «Перспективное направление» (план, 6.3). promising_mode: look — «Стоит посмотреть»,
+        # confirm — «Уже в вашем списке», none — программ нет, empty — сигналов нет.
+        "promising": perspective["direction"],
+        "promising_programs": [perspective["item"]["program"]] if perspective["item"] else [],
+        "promising_type_code": perspective["item"]["type_code"] if perspective["item"] else None,
+        "promising_mode": perspective["mode"],
+        "promising_reasons": perspective["reasons"],
+        "lead_types": profile.lead_types,  # цвет меток областей и полос «Результат теста»
+        "figure_areas": recs_scoring.figure_areas(profile),
     }
-    if context["result"]:
-        context.update(quiz_services.result_context(context["result"].scores))
-        context["figure_areas"] = quiz_services.result_area_codes(context["result"].scores)
-        direction, programs = quiz_services.promising_direction(request.user, context["areas"])
-        context["promising"] = direction
-        context["promising_programs"] = programs
-        # Тип области направления — для цветной точки
-        area = quiz_services.area_for_direction(direction.code, context["areas"]) if direction else None
-        context["promising_type_code"] = area.type_code if area else None
+    if result:
+        context["types"] = quiz_services.ranked_types(result.scores)  # полосы «Результат теста»
     return render(request, "accounts/profile.html", context)
 
 

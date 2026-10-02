@@ -119,6 +119,3 @@ class QuizResult(models.Model):
 
     def __str__(self):
         return f"{self.user} · {self.created_at:%d.%m.%Y}"
-
-    def top_codes(self, n=2):
-        return [code for code, _ in sorted(self.scores.items(), key=lambda x: -x[1])[:n]]

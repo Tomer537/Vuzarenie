@@ -95,7 +95,8 @@
         <svg class="filters__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
 
-      <form method="get" class="form filters__form" data-keep-scroll>
+      <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll>
+        {% csrf_token %}
         <fieldset class="filters__areas">
           <legend class="field__label">{{ form.areas.label }}</legend>
           <p class="field__hint">Отметьте, что интересно, — покажем программы только по этим областям. Ничего не отмечено — все области.</p>
@@ -153,7 +154,8 @@
 
         <div class="form__actions">
           <button type="submit" class="btn">Показать программы</button>
-          {% if request.GET %}<a href="{% url 'podbor' %}" class="btn btn--text">Сбросить фильтры</a>{% endif %}
+          {# Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию #}
+          {% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text">Сбросить фильтры</button>{% endif %}
         </div>
       </form>
       </details>
@@ -165,7 +167,10 @@
       <div class="empty">
         <p class="empty__title">По этим фильтрам программ нет</p>
         <p>Отметьте больше интересов или выберите другой город.</p>
-        <a href="{% url 'podbor' %}" class="btn">Сбросить фильтры</a>
+        <form method="post" action="{% url 'interests_reset' %}" data-keep-scroll>
+          {% csrf_token %}
+          <button type="submit" class="btn">Сбросить фильтры</button>
+        </form>
       </div>
     {% endif %}
 
