@@ -54,5 +54,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/quiz.js' %}" defer></script>
+  <script src="{% static 'js/quiz.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
