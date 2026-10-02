@@ -139,6 +139,16 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # сюда collectstatic собирает файлы для сервера
+
+if not DEBUG:
+    # На сервере Django добавляет к именам CSS/JS хеш содержимого (style.3f2a1c.css),
+    # поэтому после обновления браузер не берёт старые стили из кеша.
+    # Нужен python manage.py collectstatic перед запуском. Локально (DEBUG=True) не работает.
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+    }
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

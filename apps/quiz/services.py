@@ -227,10 +227,11 @@ def result_area_codes(scores):
     if not scores:
         return []
     top = [t.code for t in ranked_types(scores)[:2]]
-    return list(
-        InterestArea.objects.filter(interest_types__code__in=top)
-        .distinct().order_by("pk").values_list("code", flat=True)
-    )
+    # Только области, чей главный тип — один из двух ведущих (фигуры того же цвета, что и тип)
+    rows = InterestArea.objects.filter(main_type__code__in=top).values_list("code", "main_type__code")
+    # Сначала области первого типа, потом второго; внутри типа — порядок в базе
+    rows = sorted(rows.order_by("pk"), key=lambda row: top.index(row[1]))
+    return [code for code, _ in rows]
 
 
 def featured_program(university, scores=None):
