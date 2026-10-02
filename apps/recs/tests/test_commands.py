@@ -49,3 +49,33 @@ class ExplainTests(ScoringTestCase):
     def test_unknown_email(self):
         with self.assertRaises(CommandError):
             self.explain("nobody@example.com")
+
+
+class PersonasTests(ScoringTestCase):
+    def setUp(self):
+        for direction, name in [(self.cs, "Информатика"), (self.phys, "Физика"), (self.econ, "Экономика"),
+                                (self.design, "Дизайн")]:
+            self.program(self.a, direction, name, SAFE)
+
+    def run_command(self, *args):
+        out = StringIO()
+        call_command("recs_personas", *args, stdout=out)
+        return out.getvalue()
+
+    def test_only_with_debug(self):
+        with self.settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command()
+
+    def test_create_twice_and_clear(self):
+        with self.settings(DEBUG=True):
+            self.run_command()
+            text = self.run_command()  # повторный запуск пересоздаёт, а не падает
+            self.assertEqual(User.objects.filter(email__startswith="persona-").count(), 4)
+            for name in ["Технарь", "Гуманитарий", "Не знаю", "Противоречивый"]:
+                self.assertIn(f"########## {name}", text)
+            mixed = User.objects.get(email="persona-mixed@navigator.local")
+            self.assertEqual(mixed.saved_programs.count(), 1)  # экономики в тестовой базе одна
+            self.assertTrue(mixed.favorites.exists())
+
+            self.run_command("--clear")
+            self.assertFalse(User.objects.filter(email__startswith="persona-").exists())
