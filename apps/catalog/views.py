@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, render
 
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
+from apps.news import services as news_services
 from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
 from apps.quiz.models import Question
@@ -68,6 +69,9 @@ def university_detail(request, slug):
         "comment_form": CommentForm(),
         # Крупное число с мини-графиком в шапке вуза (визуальный план v3, 13)
         "featured": quiz_services.featured_program(university, quiz_services.get_scores(request)),
+        # Вкладка «Новости»: опубликованные новости вуза, новые сверху
+        # [NewsItem(title, url, published_at, summary)]
+        "news": news_services.for_university(university, limit=9),
     })
 
 

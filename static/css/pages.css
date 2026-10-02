@@ -341,6 +341,15 @@
 .uni-scores:has(.uni-score) + .uni-scores__empty { display: none; }
 .uni-score__disclaimer { margin-top: var(--sp-6); }
 
+/* Новости: анонс не длиннее 4 строк, подпись об источнике под карточками */
+.uni-news > p:not([class]) {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.uni-news__source { margin-top: var(--sp-5); }
+
 /* Отзывы: форма и список (8), правила сбоку (4) */
 .uni-reviews { display: flex; flex-direction: column; gap: var(--sp-4); }
 .uni-rules { align-self: start; }

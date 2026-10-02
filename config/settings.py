@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.quiz",
     "apps.comments",
     "apps.podbor",
+    "apps.news",
 ]
 
 MIDDLEWARE = [
