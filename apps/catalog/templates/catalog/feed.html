@@ -4,8 +4,10 @@
     h1 + строка «Подобрано по вашему тесту» / «Пройдите тест» (текстовая кнопка)
     [ Вуз-фаворит, выделенная карточка XL (8) ][ Ваш результат: полосы M (4) ]
     [ вуз M ][ вуз M ][ вуз M ] …
-  Контекст: universities (у каждого .areas; после теста .matched_directions), featured (лучшая
-  программа первого вуза: .program, .type_code, .chart), personalized, top, types, liked_ids.
+  Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
+  featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
+  has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
+  полосы «Ваш результат»), top, types, liked_ids.
   Без теста вместо полос — карточка-приглашение пройти тест [допущение].
   Первый вуз — в выделенной карточке, в сетке он не повторяется.
 {% endcomment %}
@@ -17,8 +19,8 @@
 {% block content %}
   <section class="section feed-head">
     <h1>Вузы</h1>
-    {% if personalized %}
-      <p class="lead">Подобрано по результату теста: {% for t in top %}{{ t.name|lower }}{% if not forloop.last %} и {% endif %}{% endfor %}. Выше вузы, где больше подходящих программ.</p>
+    {% if has_signals %}
+      <p class="lead">Подобрано по вашим интересам и баллам.</p>
     {% else %}
       <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по интересам.</p>
     {% endif %}
@@ -39,7 +41,7 @@
 
             {% if featured %}
               <p class="uni-card__program">
-                <span class="uni-card__label">{% if personalized %}Лучшая подходящая программа{% else %}Программа{% endif %}</span>
+                <span class="uni-card__label">{% if has_signals %}Лучшая подходящая программа{% else %}Программа{% endif %}</span>
                 {{ featured.program.name }}
               </p>
               {% if featured.chart.latest %}
