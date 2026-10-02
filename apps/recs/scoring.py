@@ -153,7 +153,13 @@ def order_areas(areas, profile):
     """«Области в базе» на главной: сначала «Мои интересы» по весу, потом остальные как были.
 
     areas — [{"code", …}, …] в исходном порядке (больше программ — выше).
+    Каждой дописывается "lead": True у «Моих интересов» ведущих типов — их точка цветная
+    (видимая причина, почему строка выше: план, 7), у остальных точка серая.
     """
+    areas = [
+        {**a, "lead": a["code"] in profile.interests_on and a["type_code"] in profile.lead_types}
+        for a in areas
+    ]
     mine = [a for a in areas if a["code"] in profile.interests_on]
     mine.sort(key=lambda a: -profile.areas[a["code"]].weight)
     return mine + [a for a in areas if a["code"] not in profile.interests_on]

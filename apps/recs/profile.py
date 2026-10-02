@@ -51,6 +51,7 @@ class InterestProfile:
     interests_on: list     # коды «on» — отмеченные чипы
     excluded: set          # коды исключённых областей
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
+    lead_types: list  # ведущие типы — цвет точек и меток областей на страницах (lead_types_of)
     strong_types: list
     type_signal: dict
     saved_program_ids: set
@@ -79,6 +80,21 @@ def _combine(contributions):
     for _, value in contributions:
         rest *= 1 - value
     return 1 - rest
+
+
+def lead_types_of(areas, interests_on):
+    """Ведущие типы: до MAX_LEAD_TYPES типов «Моих интересов», тяжелее — первым.
+
+    Вес типа — наибольший вес его областей среди «Моих интересов» (исключённые не в счёт:
+    они не on). Цвет точек и меток берётся только из этого набора, поэтому цветов не больше трёх.
+    """
+    type_weight = {}
+    for code in interests_on:
+        area = areas[code]
+        if area.type_code:
+            type_weight[area.type_code] = max(type_weight.get(area.type_code, 0.0), area.weight)
+    ranked = sorted(type_weight, key=lambda t: (-type_weight[t], t))
+    return ranked[:weights.MAX_LEAD_TYPES]
 
 
 def build_profile(store, context):
@@ -142,13 +158,15 @@ def build_profile(store, context):
     for row in context.saved:
         saved_by_direction.setdefault(row["direction_id"], []).append((row["university_id"], row["university_name"]))
 
+    interests_on = [code for code, a in areas.items() if a.state == ON]
     has_exams = bool(context.exams["scores"])
     has_interest_signals = bool(interests or context.type_scores or context.saved or context.liked)
     return InterestProfile(
         areas=areas,
-        interests_on=[code for code, a in areas.items() if a.state == ON],
+        interests_on=interests_on,
         excluded={code for code, a in areas.items() if a.excluded},
         type_scores=context.type_scores,
+        lead_types=lead_types_of(areas, interests_on),
         strong_types=strong,
         type_signal=signal,
         saved_program_ids={row["program_id"] for row in context.saved},
