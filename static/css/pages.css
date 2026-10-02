@@ -164,7 +164,11 @@
 .result-actions__note { margin-top: var(--sp-3); }
 
 /* ===== Лента ===== */
-.feed__hint { color: var(--text-2); font-size: var(--fs-small); }
+
+/* ===== Лента вузов (13) ===== */
+.feed-head .lead { max-width: var(--measure); margin-top: var(--sp-3); }
+.feed-result .bars { margin-top: var(--sp-1); }
+.feed-quiz > p:not([class]) { color: var(--text-2); }
 
 /* ===== Проверочная страница фигур (/dev/figures/, только DEBUG) ===== */
 .fig-check-giant ~ .fig-check-giant { display: none; }

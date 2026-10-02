@@ -186,8 +186,7 @@
 .checkbox a,
 .table a,
 .comment__meta a,
-.page-head__sub a,
-.feed__hint a {
+.page-head__sub a {
   color: var(--text);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
@@ -200,8 +199,7 @@
 .checkbox a:hover,
 .table a:hover,
 .comment__meta a:hover,
-.page-head__sub a:hover,
-.feed__hint a:hover { text-decoration-color: var(--text); }
+.page-head__sub a:hover { text-decoration-color: var(--text); }
 
 /* Подписи */
 .note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
@@ -545,6 +543,44 @@ a.tag--area:hover { color: var(--c-ink); }
 .has-motion .chart.is-drawn .chart__line--paid { opacity: 1; }
 .has-motion .chart__dot { opacity: 0; transition: opacity var(--dur-base) var(--ease) var(--dur-draw); }
 .has-motion .chart.is-drawn .chart__dot { opacity: 1; }
+
+/* ===== Карточка вуза (12.10): includes/university_card.html и выделенная в ленте =====
+   Город и лайк сверху (в разметке заголовок первым — так его читает программа экрана). */
+.uni-card__top {
+  order: -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-block: calc(-1 * var(--sp-2));   /* лайк 40–44 px не раздувает строку города */
+}
+.uni-card .card__tags { margin-top: var(--sp-1); }
+.uni-card__counts { margin-top: auto; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.uni-card .card__footer .uni-card__counts { margin-top: 0; }
+
+/* Выделенная (XL): лучшая программа, мини-график и крупный балл рядом */
+.uni-card__program { color: var(--text); }
+.uni-card__label {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+}
+.uni-card__score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-5);
+  margin-top: var(--sp-2);
+}
+.uni-card__score .stats { grid-template-columns: auto; text-align: right; }
+.uni-card__score .stat dd { font-size: var(--fs-score); line-height: 1; }
+/* Один год баллов — графика нет, число встаёт слева */
+.uni-card__score:not(:has(.chart)) { grid-template-columns: auto; }
+.uni-card__score:not(:has(.chart)) .stats { text-align: left; }
+.uni-card__no-score { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.uni-card--featured .card__footer { flex-wrap: wrap; }
 
 /* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
    Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
