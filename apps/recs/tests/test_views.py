@@ -1,4 +1,7 @@
 """Интересы через страницы: форма подбора, ссылки, тест, вход. Номера — из плана, 12.1."""
+from io import StringIO
+
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -100,6 +103,37 @@ class SaveViewTests(ViewsTestCase):
         self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
 
 
+    def test_no_chips_means_all_areas(self):
+        self.save(["physics"])
+        response = self.save([], city="Казань")
+        self.assertRedirects(
+            response, reverse("podbor") + "?only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C&place=any&all=1",
+        )
+        self.assertEqual(self.interests(self.user), {"physics": ("on", "manual")})  # не изменились
+        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")      # а город сохранился
+
+    def test_all_shows_every_area_without_saving(self):
+        self.save(["physics"])
+        response = self.client.get(reverse("podbor") + "?all=1&areas=medicine")
+        self.assertEqual(response.context["selected_areas"], [])
+        self.assertEqual(response.context["result"]["total"], Program.objects.count())
+        self.assertEqual(self.interests(self.user), {"physics": ("on", "manual")})
+
+    def test_reset(self):
+        self.take_quiz("artistic")
+        self.save(["media", "physics"], city="Казань", place="budget")
+        self.assertTrue(self.client.get(reverse("podbor")).context["can_reset"])
+
+        self.assertEqual(self.client.get(reverse("interests_reset")).status_code, 405)
+        self.assertRedirects(self.client.post(reverse("interests_reset")), reverse("podbor"))
+        self.assertEqual(self.interests(self.user), {
+            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+        })
+        prefs = UserPrefs.objects.get(user=self.user)
+        self.assertEqual((prefs.city, prefs.place, prefs.max_fee), ("", "any", None))
+        self.assertFalse(self.client.get(reverse("podbor")).context["can_reset"])
+
+
 class QuizResultTests(ViewsTestCase):
     def test_result_areas_match_interests(self):
         user = User.objects.create_user(email="u@example.com", password=PASSWORD)
@@ -129,6 +163,13 @@ class GuestTests(ViewsTestCase):
         self.client.get(reverse("podbor") + "?areas=medicine")
         self.assertEqual(list(self.client.session[INTERESTS_SESSION_KEY]), ["physics"])
 
+    def test_guest_reset(self):
+        self.take_quiz("artistic")
+        self.save(["physics"], city="Казань")
+        self.client.post(reverse("interests_reset"))
+        self.assertEqual(set(self.client.session[INTERESTS_SESSION_KEY]), {"design", "media", "philology"})
+        self.assertEqual(self.client.session[PREFS_SESSION_KEY]["city"], "")
+
     def test_7_guest_logs_in(self):
         user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
         UserStore(user).set("design", "on", "manual")  # было в профиле раньше
@@ -153,3 +194,30 @@ class GuestTests(ViewsTestCase):
         })
         user = User.objects.get(email="new@a.ru")
         self.assertEqual(set(self.interests(user)), {"physics", "chemistry", "biology", "medicine"})
+
+
+class BackfillTests(ViewsTestCase):
+    def test_backfill_once(self):
+        from apps.quiz.models import QuizResult
+
+        old = User.objects.create_user(email="old@a.ru", password=PASSWORD)
+        QuizResult.objects.create(user=old, scores={
+            "artistic": 88, "realistic": 62, "social": 62, "conventional": 62, "enterprising": 62, "investigative": 50,
+        })
+        has_own = User.objects.create_user(email="own@a.ru", password=PASSWORD)
+        QuizResult.objects.create(user=has_own, scores={"investigative": 90, "artistic": 10})
+        UserStore(has_own).set("law", "on", "manual")  # уже есть свои интересы — не трогаем
+        User.objects.create_user(email="noquiz@a.ru", password=PASSWORD)
+
+        out = StringIO()
+        call_command("recs_backfill", stdout=out)
+        self.assertIn("old@a.ru: design, media, philology", out.getvalue())
+        self.assertIn("пользователям: 1", out.getvalue())
+        self.assertEqual(set(self.interests(old)), {"design", "media", "philology"})
+        self.assertEqual(self.interests(has_own), {"law": ("on", "manual")})
+
+        before = list(UserInterest.objects.values_list("id", "updated_at"))
+        out = StringIO()
+        call_command("recs_backfill", stdout=out)  # повторный запуск
+        self.assertIn("пользователям: 0", out.getvalue())
+        self.assertEqual(list(UserInterest.objects.values_list("id", "updated_at")), before)
