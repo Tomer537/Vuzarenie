@@ -9,7 +9,8 @@
     [ Области в базе: список L (6) ][ Как это работает: 3 шага L (6) ]
     [ Вуз-фаворит XL (8) ][ Другие вузы: список M (4) ]
   Контекст: universities (до 6, у каждого .areas), featured, areas
-  ([{code, name, type_code, programs_count}]), questions_count, liked_ids, has_exams, figure_areas.
+  ([{code, name, type_code, programs_count, lead}]), questions_count, liked_ids, has_exams, figure_areas,
+  lead_types (ведущие типы профиля: цвет точек «Областей в базе» и меток вуза).
   Области без цветных точек: в списке все шесть типов, а на экране не больше трёх цветов (1.3).
 {% endcomment %}
 
@@ -80,7 +81,9 @@
         {% if areas %}
           <ul class="list">
             {% for a in areas|slice:":8" %}
-              <li class="list__row list__row--link">
+              {# Как в quiz/result.html: точка у всех строк, цвет — у «Моих интересов» ведущих типов (a.lead) #}
+              <li class="list__row list__row--link{% if a.lead %} c--{{ a.type_code }}{% endif %}">
+                <span class="dot" aria-hidden="true"></span>
                 <a href="{% url 'podbor' %}?areas={{ a.code }}&amp;only_areas=on" class="list__name">{{ a.name }}</a>
                 <span class="list__value">{{ a.programs_count }}</span>
               </li>
@@ -145,7 +148,7 @@
             {% endif %}
             <div class="card__footer">
               {% if first.areas %}
-                <div class="card__tags">{% for a in first.areas %}<span class="tag">{{ a.name }}</span>{% endfor %}</div>
+                <div class="card__tags">{% for a in first.areas %}<span class="tag{% if a.type_code in lead_types %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>{% endfor %}</div>
               {% endif %}
               <span class="uni-card__counts">Программ: <span class="num">{{ first.programs_count }}</span>, отзывов: <span class="num">{{ first.comments_count }}</span></span>
             </div>

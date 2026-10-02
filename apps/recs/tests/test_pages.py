@@ -1,8 +1,10 @@
 """Лента «Вузы» и главная на профиле (этап 5). Номера сценариев — из плана, 12.1."""
+import re
+
 from django.urls import reverse
 
 from apps.accounts.models import Favorite, User
-from apps.catalog.models import University
+from apps.catalog.models import Direction, University
 from apps.podbor.models import SavedProgram
 from apps.recs.store import UserStore
 
@@ -120,3 +122,48 @@ class HomeTests(PagesTestCase):
         self.login({"design": ("on", "quiz"), "physics": ("on", "manual")})
         areas = [a["code"] for a in self.client.get(reverse("home")).context["areas"]]
         self.assertEqual(areas, ["physics", "design", "economics"])  # физика 1.0, дизайн 0.7, остальные
+
+
+class LeadTypesTests(PagesTestCase):
+    """Ведущие типы профиля: один набор цветов для точек «Областей в базе» и меток вузов."""
+
+    # Пять «Моих интересов» пяти разных типов, веса по убыванию
+    FIVE = {
+        "physics": ("on", "manual"),      # investigative 1.0
+        "it": ("on", "manual"),           # realistic 1.0
+        "economics": ("on", "quiz"),      # conventional 0.7
+        "law": ("on", "quiz"),            # enterprising 0.7
+        "design": ("off", "manual"),      # artistic — исключена, не считается
+    }
+
+    def test_lead_types_by_weight_max_three(self):
+        p = self.profile(interests={**self.FIVE, "history": ("on", "quiz")})
+        self.assertEqual(p.lead_types, ["investigative", "realistic", "conventional"])
+        self.assertEqual(self.profile().lead_types, [])
+
+    def test_home_dots_and_card_tags_from_lead_types(self):
+        for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
+                                (self.design, "Дизайн")]:
+            self.program(self.a, direction, name, SAFE)
+        law = Direction.objects.create(code="40.03.01", name="Юриспруденция")
+        self.program(self.b, law, "Право")
+        self.program(self.b, self.design, "Дизайн Б")
+        self.login(self.FIVE)
+
+        home = self.client.get(reverse("home"))
+        areas = {a["code"]: a["lead"] for a in home.context["areas"]}
+        self.assertEqual(areas, {"physics": True, "it": True, "economics": True, "law": False, "design": False})
+        html = home.content.decode()
+        colors = set(re.findall(r'(?:list__row[^"]*|tag tag--area) c--(\w+)', html))
+        self.assertEqual(colors, {"investigative", "realistic", "conventional"})
+
+        feed = self.client.get(reverse("feed")).content.decode()
+        tags = set(re.findall(r'tag tag--area c--(\w+)', feed))
+        self.assertLessEqual(tags, {"investigative", "realistic", "conventional"})
+        self.assertNotRegex(feed, r'tag tag--area c--(enterprising|artistic)')
+
+    def test_guest_without_interests_neutral(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertNotRegex(html, r'(?:list__row[^"]*|tag tag--area) c--')
+        self.assertIn('<span class="dot" aria-hidden="true"></span>', html)  # точки есть, серые

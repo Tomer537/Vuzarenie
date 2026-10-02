@@ -9,7 +9,7 @@
     [Выйти]
   Карточки программ и вузов стоят в сетке рядом со сводкой, а не внутри большой карточки:
   подложка всегда на ступень светлее, карточка на карточке нарушила бы это (4.1).
-  Контекст: universities, liked_ids, result, types, top, areas, exams, exams_total, bonus,
+  Контекст: universities, liked_ids, lead_types, result, types, exams, exams_total, bonus,
   is_estimate, saved, saved_ids, saved_summary (counts, universities, hints),
   promising, promising_programs (одна программа), promising_type_code, promising_mode
   (look / confirm / none / empty), promising_reasons, figure_areas.
@@ -92,7 +92,7 @@
         {% if universities %}
           <div class="my-unis__grid">
             {% for university in universities %}
-              {% include "includes/university_card.html" with top=top %}
+              {% include "includes/university_card.html" %}
             {% endfor %}
           </div>
         {% else %}

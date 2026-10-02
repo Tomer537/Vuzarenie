@@ -7,7 +7,7 @@
   Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
   featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
   has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
-  полосы «Ваш результат»), top, types, liked_ids.
+  полосы «Ваш результат»), types, liked_ids, lead_types (ведущие типы профиля: цвет меток областей).
   Без теста вместо полос — карточка-приглашение пройти тест [допущение].
   Первый вуз — в выделенной карточке, в сетке он не повторяется.
 {% endcomment %}
@@ -63,7 +63,7 @@
               {% if first.areas %}
                 <div class="card__tags">
                   {% for a in first.areas %}
-                    <span class="tag{% if personalized and a.type_code == top.0.code or personalized and a.type_code == top.1.code %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
+                    <span class="tag{% if a.type_code in lead_types %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
                   {% endfor %}
                 </div>
               {% endif %}
@@ -100,7 +100,7 @@
       <section class="section" aria-label="Все вузы">
         <div class="compose">
           {% for university in universities|slice:"1:" %}
-            {% include "includes/university_card.html" with card_class="span-m" top=top %}
+            {% include "includes/university_card.html" with card_class="span-m" %}
           {% endfor %}
         </div>
       </section>
