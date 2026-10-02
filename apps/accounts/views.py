@@ -61,7 +61,7 @@ def profile(request):
     universities = recs_scoring.rank_universities(list(universities), items, profile)
     for university in universities:
         university.recs_stats = recs_scoring.university_stats(university, items, profile)
-    universities = quiz_services.attach_areas(universities)  # цветные метки областей
+    universities = quiz_services.attach_areas(universities, areas=profile.all_areas)  # цветные метки областей
     result = request.user.quiz_results.first()  # последний результат или None
     exams = profile.exams
     # «Мой список»: группа шанса, потом совпадение с интересами
