@@ -28,6 +28,7 @@ urlpatterns = [
     path("", include("apps.quiz.urls")),
     path("", include("apps.comments.urls")),
     path("", include("apps.podbor.urls")),
+    path("", include("apps.recs.urls")),
 ]
 
 # Служебные страницы для разработки: только при DEBUG=True

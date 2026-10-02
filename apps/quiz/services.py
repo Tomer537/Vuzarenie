@@ -4,7 +4,7 @@
 """
 from collections import defaultdict
 
-from django.db.models import Count, Q
+from django.db.models import Count
 
 from apps.catalog.models import Direction, Program
 
@@ -15,9 +15,6 @@ CHOICES = [(2, "Нравится"), (1, "Всё равно"), (0, "Не нрав
 MAX_POINTS = max(points for points, _ in CHOICES)
 
 SESSION_KEY = "quiz_scores"
-
-# Порядок типов при равных баллах (как в админке и фикстуре)
-TYPE_ORDER = ["realistic", "investigative", "artistic", "social", "enterprising", "conventional"]
 
 
 def read_answers(data, questions):
@@ -52,15 +49,14 @@ def ranked_types(scores):
     return sorted(types, key=lambda t: (-t.score, t.order))
 
 
-def areas_for(codes):
-    """Области, связанные с типами codes. Выше те, что совпали с большим числом типов."""
-    areas = (
-        InterestArea.objects
-        .filter(interest_types__code__in=codes)
-        .select_related("main_type")  # для area.type_code без лишнего запроса на каждую область
-        .annotate(matches=Count("interest_types"))  # считаются только совпавшие типы
-        .order_by("-matches", "name")
-    )
+def areas_for(scores):
+    """Подходящие области по результату теста — те же, что тест отмечает в «Моих интересах».
+
+    Список берётся из apps.recs.interests.quiz_areas, чтобы результат и интересы не расходились.
+    """
+    from apps.recs.interests import quiz_areas  # здесь, чтобы не было циклического импорта
+
+    areas = quiz_areas(scores)
     for area in areas:
         # Направления из нашей базы, которые входят в эту область
         area.directions = (
@@ -82,93 +78,13 @@ def get_scores(request):
 
 
 def result_context(scores):
-    """Всё для показа результата: все типы, топ-2 и подходящие области."""
+    """Всё для показа результата: все типы, топ-2 и подходящие области (по сильным типам)."""
     types = ranked_types(scores)
-    top = types[:2]
     return {
         "types": types,
-        "top": top,
-        "areas": areas_for([t.code for t in top]),
+        "top": types[:2],
+        "areas": areas_for(scores),
     }
-
-
-def promising_direction(user, areas):
-    """«Самое перспективное направление» для профиля.
-
-    1) Первое направление из подходящих областей, по которому есть программы
-       в лайкнутых вузах, — вместе с этими программами.
-    2) Если таких нет — первое подходящее направление, по которому вообще есть программы.
-    Возвращает (направление или None, список программ в лайкнутых вузах).
-    """
-    liked_programs = Program.objects.filter(university__favorites__user=user).select_related("university")
-    for area in areas:
-        for direction in area.directions:
-            programs = list(liked_programs.filter(direction=direction))
-            if programs:
-                return direction, programs
-    for area in areas:
-        for direction in area.directions:
-            if direction.programs_count:
-                return direction, []
-    return None, []
-
-
-def _areas_filter(areas, prefix):
-    """Одно условие «направление входит хотя бы в одну из областей»."""
-    q = Q()
-    for area in areas:
-        q |= area.direction_filter(prefix)
-    return q
-
-
-def personalize_feed(universities, scores, per_card=3):
-    """Лента по результату теста.
-
-    Вузы с программами в подходящих направлениях идут выше (чем больше таких
-    программ, тем выше), остальные остаются ниже. Каждому вузу добавляется
-    matched_directions — до per_card подходящих направлений для карточки.
-    Возвращает (список вузов, ведущие типы).
-    """
-    top = ranked_types(scores)[:2]
-    areas = list(InterestArea.objects.filter(interest_types__code__in=[t.code for t in top]).distinct())
-    match_q = _areas_filter(areas, "programs__direction__code")
-    if not match_q:  # у областей не указаны группы направлений
-        universities = list(universities)
-        for u in universities:
-            u.matched_directions = []
-        return universities, top
-
-    universities = list(
-        universities
-        .annotate(matched_count=Count("programs", filter=match_q, distinct=True))
-        .order_by("-matched_count", "name")
-    )
-
-    # Одним запросом берём подходящие программы всех вузов и раскладываем по вузам
-    matched = defaultdict(list)
-    programs = (
-        Program.objects
-        .filter(university_id__in=[u.id for u in universities])
-        .filter(_areas_filter(areas, "direction__code"))
-        .select_related("direction")
-        .order_by("direction__code")
-    )
-    for program in programs:
-        directions = matched[program.university_id]
-        if program.direction not in directions and len(directions) < per_card:
-            directions.append(program.direction)
-
-    for u in universities:
-        u.matched_directions = matched.get(u.id, [])
-    return universities, top
-
-
-def main_type_code(scores):
-    """Код главного типа ('investigative' и т. п.) или None. Без запросов к базе."""
-    if not scores:
-        return None
-    order = {code: i for i, code in enumerate(TYPE_ORDER)}
-    return min(scores, key=lambda code: (-scores[code], order.get(code, 99)))
 
 
 # ---------- Области вузов и программ (цвет по типу, визуальный план v3) ----------
@@ -209,9 +125,12 @@ def university_areas(university, n=2):
     return top_areas(codes, all_areas(), n)
 
 
-def attach_areas(universities, n=3):
-    """Каждому вузу из списка добавляет .areas — метки для карточки. Один запрос на всех."""
-    areas = all_areas()
+def attach_areas(universities, n=3, areas=None):
+    """Каждому вузу из списка добавляет .areas — метки для карточки. Один запрос на всех.
+
+    areas — уже загруженные all_areas() (например, profile.all_areas), чтобы не читать их ещё раз.
+    """
+    areas = areas if areas is not None else all_areas()
     codes = defaultdict(list)
     for uni_id, code in Program.objects.filter(
         university_id__in=[u.id for u in universities]
@@ -232,37 +151,3 @@ def result_area_codes(scores):
     # Сначала области первого типа, потом второго; внутри типа — порядок в базе
     rows = sorted(rows.order_by("pk"), key=lambda row: top.index(row[1]))
     return [code for code, _ in rows]
-
-
-def featured_program(university, scores=None):
-    """Выделенная карточка ленты: лучшая подходящая программа вуза и её мини-график.
-
-    Подходящая = из областей результата теста (если тест пройден). Среди них
-    выше та, у которой больше лет с баллами (чтобы был график), потом — свежий балл.
-    """
-    from apps.scores.services import MINI, score_chart  # здесь, чтобы не было циклического импорта
-
-    areas = all_areas()
-    programs = list(university.programs.select_related("direction").prefetch_related("scores"))
-    if not programs:
-        return None
-
-    if scores:
-        top = [t.code for t in ranked_types(scores)[:2]]
-        wanted = list(InterestArea.objects.filter(interest_types__code__in=top).distinct())
-        matching = [p for p in programs if any(a.matches_code(p.direction.code) for a in wanted)]
-        programs = matching or programs
-
-    def rank(p):
-        with_score = [s for s in p.scores.all() if s.score is not None]
-        years = {s.year for s in with_score}
-        return (-len(years), -max(years, default=0), p.name)
-
-    best = min(programs, key=rank)
-    area = area_for_direction(best.direction.code, areas)
-    return {
-        "program": best,
-        "type_code": area.type_code if area else None,
-        "area": area,
-        "chart": score_chart(best.scores.all(), size=MINI),
-    }

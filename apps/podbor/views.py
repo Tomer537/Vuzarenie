@@ -6,6 +6,10 @@ from django.views.decorators.http import require_POST
 from apps.accounts.views import _safe_next
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
+from apps.recs.interests import differs_from_quiz
+from apps.recs.profile import get_profile
+from apps.recs.store import get_store
+from apps.recs.views import SHOW_ALL_PARAM
 
 from . import services
 from .forms import ExamsForm, PodborForm
@@ -39,25 +43,44 @@ def exams(request):
 
 def podbor(request):
     """Подбор программ: группы «надёжно / реально / мечта» с причинами."""
-    exams = services.get_exams(request)
+    profile = get_profile(request)  # «Мои интересы», предпочтения, баллы, список, лайки
+    exams = profile.exams
     quiz_scores = quiz_services.get_scores(request)
 
     area_options = services.area_options()  # один подсчёт и для формы, и для цветных чипов
+    # «Мои интересы» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4).
+    # Отмечаем только чипы, которые есть на странице: область без программ оставила бы ноль программ.
+    saved_areas = [a["code"] for a in area_options if a["code"] in profile.interests_on]
+    prefs = profile.prefs
+
     if request.GET:
-        form = PodborForm(request.GET, area_options=area_options)
+        # Ссылка с фильтрами: areas из адреса — временная замена, без areas — мои интересы
+        # all=1 — все области на один раз (форму отправили без единого чипа)
+        data = request.GET.copy()
+        if SHOW_ALL_PARAM in data:
+            data.setlist("areas", [])
+        elif "areas" not in data:
+            data.setlist("areas", saved_areas)
+        form = PodborForm(data, area_options=area_options)
     else:
-        # Первый заход: области из теста уже отмечены
-        form = PodborForm(
-            initial={"areas": services.default_area_codes(quiz_scores), "place": "any"},
-            area_options=area_options,
-        )
+        # Обычный заход: отмечены «Мои интересы», фильтры как в прошлый раз
+        form = PodborForm(initial={"areas": saved_areas, **prefs}, area_options=area_options)
+        if prefs["city"] not in dict(form.fields["city"].choices):
+            form.initial["city"] = ""  # вуза в этом городе больше нет
 
     if form.is_bound and form.is_valid():
         filters = form.filters()
     else:
-        filters = {"area_codes": form.initial.get("areas", []), "place": "any"}
+        initial = form.initial
+        filters = {
+            "area_codes": initial.get("areas", []),
+            "city": initial.get("city", ""),
+            "place": initial.get("place", "any"),
+            "max_fee": initial.get("max_fee"),
+            "only_areas": True,  # отмеченные области всегда сужают список (план, раздел 2)
+        }
 
-    result = services.podbor(exams, **filters)
+    result = services.podbor(profile, **filters)
     return render(request, "podbor/podbor.html", {
         "form": form,
         # Чипы областей: [{"code", "name", "type_code", "programs_count"}, …]; отмечен ли — code in selected_areas
@@ -72,6 +95,8 @@ def podbor(request):
         "result": result,
         "saved_ids": _saved_ids(request),
         "figure_areas": filters["area_codes"][:3],
+        # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
+        "can_reset": bool(request.GET) or differs_from_quiz(get_store(request)),
     })
 
 

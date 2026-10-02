@@ -9,9 +9,11 @@
     [Выйти]
   Карточки программ и вузов стоят в сетке рядом со сводкой, а не внутри большой карточки:
   подложка всегда на ступень светлее, карточка на карточке нарушила бы это (4.1).
-  Контекст: universities, liked_ids, result, types, top, areas, exams, exams_total, bonus,
+  Контекст: universities, liked_ids, lead_types, result, types, exams, exams_total, bonus,
   is_estimate, saved, saved_ids, saved_summary (counts, universities, hints),
-  promising, promising_programs, promising_type_code, figure_areas.
+  promising, promising_programs (одна программа), promising_type_code, promising_mode
+  (look / confirm / none / empty), promising_reasons, figure_areas.
+  У избранных вузов .recs_stats — строка «В списке: N · подходящих: M» в карточке.
 {% endcomment %}
 
 {% block title %}Профиль — Navigator{% endblock %}
@@ -90,7 +92,7 @@
         {% if universities %}
           <div class="my-unis__grid">
             {% for university in universities %}
-              {% include "includes/university_card.html" with top=top %}
+              {% include "includes/university_card.html" %}
             {% endfor %}
           </div>
         {% else %}
@@ -109,7 +111,7 @@
             <p class="my-result__date">Пройден <time datetime="{{ result.created_at|date:'Y-m-d' }}">{{ result.created_at|date:"d.m.Y" }}</time></p>
             <ul class="bars">
               {% for t in types %}
-                <li class="bar{% if forloop.counter <= 2 %} c--{{ t.code }}{% endif %}">
+                <li class="bar{% if t.code in lead_types %} c--{{ t.code }}{% endif %}">
                   <span class="bar__name">{{ t.name }}</span>
                   <span class="bar__value num">{{ t.score }}%</span>
                   <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
@@ -129,23 +131,25 @@
         <article class="card my-promising{% if promising_type_code %} c--{{ promising_type_code }}{% endif %}">
           <h2 class="card__title">Перспективное направление</h2>
           {% if promising %}
+            <p class="note">{% if promising_mode == "confirm" %}Уже в вашем списке{% else %}Стоит посмотреть{% endif %}</p>
             <p class="my-promising__name"><span class="dot" aria-hidden="true"></span>{{ promising.name }} <span class="num my-promising__code">{{ promising.code }}</span></p>
-            {% if promising_programs %}
-              <ul class="list">
-                {% for program in promising_programs %}
-                  <li class="list__row list__row--link">
-                    <a href="{% url 'university_detail' program.university.slug %}#programs" class="list__name">{{ program.name }}</a>
-                    <span class="list__value">{{ program.university.short_name|default:program.university.name }}</span>
-                  </li>
-                {% endfor %}
-              </ul>
-            {% else %}
-              <p>Среди отмеченных вузов пока нет программ по этому направлению.</p>
-            {% endif %}
-          {% elif result %}
+            <ul class="list">
+              {% for program in promising_programs %}
+                <li class="list__row list__row--link">
+                  <a href="{% url 'university_detail' program.university.slug %}#programs" class="list__name">{{ program.name }}</a>
+                  <span class="list__value">{{ program.university.short_name|default:program.university.name }}</span>
+                </li>
+              {% endfor %}
+              {% for reason in promising_reasons %}<li class="list__row">{{ reason }}</li>{% endfor %}
+            </ul>
+          {% elif promising_mode == "none" %}
             <p>В нашей базе пока нет программ по подходящим направлениям.</p>
           {% else %}
-            <p>Появится после теста.</p>
+            <p>Пройдите тест или отметьте интересы в подборе.</p>
+            <div class="card__footer">
+              <a href="{% url 'podbor' %}" class="btn btn--text">Отметить интересы</a>
+              <a href="{% url 'quiz' %}" class="btn">Пройти тест</a>
+            </div>
           {% endif %}
         </article>
       </div>

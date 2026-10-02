@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.quiz",
     "apps.comments",
     "apps.podbor",
+    "apps.recs",  # после quiz и podbor: при входе их сигналы переносят тест и баллы раньше
     "apps.news",
 ]
 
