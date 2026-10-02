@@ -300,3 +300,83 @@
 .exam-field__hint,
 .exam-field__error { grid-column: 1 / -1; }
 .exam-field:has(.field__error) .input { border-color: var(--danger); }
+
+/* ===== Страница вуза (13; 12.7, 12.11, 12.14, 12.18) =====
+   Шапка: город, название, действия; ряд [ О вузе L ][ число + мини-график S ][ области S ];
+   вкладки О вузе | Программы | Баллы | Отзывы (tabs.js). */
+.uni-head__city { color: var(--text-2); }
+.uni-head__title h1 { margin-top: var(--sp-2); }
+.uni-head__title .lead { margin-top: var(--sp-3); }
+.uni-head__actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
+@media (min-width: 1024px) {
+  .uni-head__actions { justify-content: flex-end; }
+}
+.uni-head__cards { margin-top: var(--sp-7); }
+
+.uni-about > p:not([class]) { color: var(--text); }
+/* Одно крупное число: подпись во всю ширину карточки, не в узкую колонку .stats */
+.uni-key .stats,
+.uni-score__main .stats { grid-template-columns: minmax(0, 1fr); }
+.uni-key .stat dd { font-size: var(--fs-score); line-height: 1; }
+.uni-key__program { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.uni-key .chart { margin-top: auto; }
+.uni-key__empty { color: var(--text-2); }
+.uni-areas__hint { margin-top: auto; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+
+/* Вкладки и панели. Без JS панели идут подряд со своими заголовками;
+   с JS заголовок панели повторяет вкладку — оставляем его только для программ чтения с экрана */
+.tabs__count { color: var(--text-2); }
+.uni-panel { margin-top: var(--sp-6); }
+.uni-panel + .uni-panel { margin-top: var(--sp-8); }
+[role="tabpanel"].uni-panel { margin-top: var(--sp-6); }
+[role="tabpanel"]:focus-visible { outline-offset: var(--sp-2); border-radius: var(--r-lg); }
+[role="tabpanel"] > .uni-panel__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.uni-panel__title { margin-bottom: var(--sp-5); }
+.uni-panel__count { color: var(--text-2); font-weight: var(--fw-regular); }
+
+/* Программы: строки с точкой области, под названием направление и предметы ЕГЭ */
+.uni-programs { padding-block: var(--sp-2); }
+.program-row { align-items: flex-start; }
+.program-row .dot { margin-top: calc((var(--lh-body) * 1em - var(--dot)) / 2); }
+.program-row__meta { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.program-row__score { font-size: var(--fs-small); white-space: nowrap; }
+@media (max-width: 599.98px) {
+  .program-row { flex-wrap: wrap; }
+  .program-row__score { margin-left: calc(var(--dot) + var(--sp-3)); }
+}
+
+/* Предметы ЕГЭ (12.18): «Русский язык, математика, физика или информатика».
+   Запятые и заглавная буква — в CSS, чтобы шаблон не собирал строку из кусков */
+.subjects {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--sp-1);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  list-style: none;
+}
+.subjects li:not(:last-child)::after { content: ","; margin-right: var(--sp-1); }
+.subjects li:first-child::first-letter { text-transform: uppercase; }
+
+/* Баллы: по программе — [ число + график XL ][ таблица M ], под ними источник и дата */
+.uni-score + .uni-score { margin-top: var(--sp-7); }
+.uni-score > * + * { margin-top: var(--sp-3); }
+.uni-score__program { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+.uni-score__main { gap: var(--sp-5); }
+.uni-score__main .stat dd { font-size: var(--fs-score); line-height: 1; }
+.uni-score__table { align-self: start; padding: var(--sp-2) var(--sp-4); }
+.uni-score__table .table-wrap { background: none; }
+.uni-scores:has(.uni-score) + .uni-scores__empty { display: none; }
+.uni-score__disclaimer { margin-top: var(--sp-6); }
+
+/* Отзывы: форма и список (8), правила сбоку (4) */
+.uni-reviews { display: flex; flex-direction: column; gap: var(--sp-4); }
+.uni-rules { align-self: start; }

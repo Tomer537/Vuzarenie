@@ -1,156 +1,249 @@
 {% extends "base.html" %}
+{% comment %}
+  Страница вуза (визуальный план v3, 13; 12.7, 12.11, 12.14, 12.18).
+    Город, название (h1, колонки 1–8), справа лайк и «Сайт вуза».
+    [ О вузе L (6) ][ Ключевое число + мини-график S (3) ][ Области S (3) ]
+    Вкладки (12): О вузе | Программы | Баллы | Отзывы — без JS все разделы подряд (tabs.js).
+  Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
+  liked_ids, comments, comment_form, figure_areas.
+  Предметы ЕГЭ (12.18): program.subjects — без prefetch во view это запрос на программу,
+  см. сообщение Данилу в docs/План-фронтенда.md.
+{% endcomment %}
 {% load static %}
 
 {% block title %}{{ university.short_name|default:university.name }} — Navigator{% endblock %}
 
 {% block content %}
-  <div class="page-head">
-    <div>
-      <h1>{{ university.short_name|default:university.name }}</h1>
-      <p class="page-head__sub">
-        {% if university.short_name %}{{ university.name }}, {% endif %}{{ university.city }}
-      </p>
-    </div>
-    <div class="page-head__actions">
-      {% include "components/like_button.html" %}
-      {% if university.website %}
-        <a href="{{ university.website }}" class="btn" target="_blank" rel="noopener">Сайт вуза</a>
-      {% endif %}
-    </div>
-  </div>
-
-
-  <nav class="tabs" aria-label="Разделы страницы">
-    <a href="#about">О вузе</a>
-    <a href="#programs">Программы</a>
-    <a href="#scores">Баллы</a>
-    <a href="#reviews">Отзывы</a>
-  </nav>
-
-  <section id="about" class="section">
-    <h2>О вузе</h2>
-    {% if university.description %}
-      <p class="prose">{{ university.description|linebreaksbr }}</p>
-    {% else %}
-      <p class="empty">Описание пока не добавлено.</p>
-    {% endif %}
-  </section>
-
-  <section id="programs" class="section">
-    <h2>Программы</h2>
-    {% regroup programs by direction as directions %}
-    {% for group in directions %}
-      <div class="direction">
-        <div class="direction__head">
-          <h3>{{ group.grouper.name }}</h3>
-          <span class="direction__code">
-            {{ group.grouper.code }}{% if group.grouper.level %}, {{ group.grouper.level|lower }}{% endif %}
-          </span>
-        </div>
-        {% for program in group.list %}
-          <div class="program">
-            <span class="program__name">{{ program.name }}</span>
-            <span class="program__tags">
-              <span class="tag">{{ program.get_study_form_display|lower }}</span>
-              {% if program.duration_years %}<span class="tag">{{ program.duration_years }} г.</span>{% endif %}
-              {% if program.tuition_fee %}<span class="tag">{{ program.tuition_fee|floatformat:"0g" }} ₽/год</span>{% endif %}
-            </span>
-          </div>
-        {% endfor %}
+  <section class="section uni-head">
+    <div class="compose">
+      <div class="span-xl uni-head__title">
+        <p class="uni-head__city">{{ university.city }}</p>
+        <h1>{{ university.short_name|default:university.name }}</h1>
+        {% if university.short_name %}<p class="lead">{{ university.name }}</p>{% endif %}
       </div>
-    {% empty %}
-      <p class="empty">Программы пока не внесены.</p>
-    {% endfor %}
-  </section>
-
-  <section id="scores" class="section">
-    <h2>Проходные баллы</h2>
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Программа</th>
-            <th>Год</th>
-            <th>Места</th>
-            <th class="num">Проходной</th>
-            <th class="num">Кол-во мест</th>
-            <th>Источник</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for program in programs %}
-            {% for s in program.scores.all %}
-              <tr>
-                <td>{{ program.name }}</td>
-                <td class="num">{{ s.year }}</td>
-                <td>
-                  <span class="tag{% if s.place_type == 'budget' %} tag--accent{% endif %}">{{ s.get_place_type_display|lower }}</span>
-                </td>
-                <td class="num">{{ s.score|default:"нет данных" }}</td>
-                <td class="num">{{ s.places|default:"нет данных" }}</td>
-                <td><a href="{{ s.source_url }}" target="_blank" rel="noopener">сайт вуза</a>, {{ s.checked_at|date:"d.m.Y" }}</td>
-              </tr>
-            {% endfor %}
-          {% empty %}
-            <tr><td colspan="6" class="table__empty">Баллы пока не внесены.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Прошлогодний балл не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
-  </section>
-
-  <section id="reviews" class="section">
-    <h2>Отзывы{% if university.comments_count %} · {{ university.comments_count }}{% endif %}</h2>
-
-    {% for message in messages %}
-      <p class="note">{{ message }}</p>
-    {% endfor %}
-
-    {% if user.is_authenticated %}
-      <form method="post" action="{% url 'add_comment' university.slug %}" class="form comment-form">
-        {% csrf_token %}
-        <p class="note">Пишите по делу и уважительно. Без оскорблений, рекламы и личных данных. Команда скрывает комментарии, которые нарушают правила.</p>
-        <label for="{{ comment_form.text.id_for_label }}" class="field__label">{{ comment_form.text.label }}</label>
-        {{ comment_form.text }}
-        <button type="submit" class="btn btn--primary">Отправить</button>
-      </form>
-    {% else %}
-      <p class="empty">
-        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить комментарий.
-      </p>
-    {% endif %}
-
-    {% for comment in comments %}
-      <article class="comment" id="comment-{{ comment.pk }}">
-        {% if comment.status == "deleted" %}
-          <p class="comment__meta">Комментарий удалён автором</p>
-        {% else %}
-          {% include "comments/_comment_body.html" %}
+      <div class="span-m uni-head__actions">
+        {% include "components/like_button.html" %}
+        {% if university.website %}
+          <a href="{{ university.website }}" class="btn" target="_blank" rel="noopener">Сайт вуза</a>
         {% endif %}
+      </div>
+    </div>
 
-        {% for reply in comment.visible_replies %}
-          <div class="comment comment--reply" id="comment-{{ reply.pk }}">
-            {% include "comments/_comment_body.html" with comment=reply %}
-          </div>
-        {% endfor %}
-
-        {% if user.is_authenticated %}
-          {# <details> раскрывает форму без JavaScript #}
-          <details class="comment__reply">
-            <summary>Ответить</summary>
-            <form method="post" action="{% url 'add_comment' university.slug %}" class="form comment-form">
-              {% csrf_token %}
-              <input type="hidden" name="parent" value="{{ comment.pk }}">
-              <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"></textarea>
-              <button type="submit" class="btn">Ответить</button>
-            </form>
-          </details>
+    <div class="compose uni-head__cards">
+      <article class="card span-l uni-about">
+        <h2 class="card__title">О вузе</h2>
+        {% if university.description %}
+          <p>{{ university.description|truncatewords:45 }}</p>
+          {% if university.description|wordcount > 45 %}
+            <div class="card__footer"><a href="#about" class="btn btn--text">Читать полностью</a></div>
+          {% endif %}
+        {% else %}
+          <p>Описание пока не добавлено.</p>
         {% endif %}
       </article>
-    {% empty %}
-      <p class="empty">Отзывов пока нет. Будьте первым.</p>
-    {% endfor %}
+
+      {% if featured and featured.chart.latest %}
+        <article class="card span-s uni-key{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+          <dl class="stats">
+            <div class="stat">
+              <dt>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</dt>
+              <dd class="num uni-key__score">{{ featured.chart.latest.score }}</dd>
+            </div>
+          </dl>
+          <p class="uni-key__program">{{ featured.program.name }}</p>
+          {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
+        </article>
+      {% else %}
+        <article class="card span-s uni-key">
+          <p class="uni-key__empty">Проходных баллов пока нет</p>
+        </article>
+      {% endif %}
+
+      <article class="card span-s uni-areas">
+        <h2 class="card__title">Области</h2>
+        {% if university_areas %}
+          <ul class="list">
+            {% for a in university_areas %}
+              <li class="list__row{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="list__name">{{ a.name }}</span>
+                <span class="list__value">{{ a.programs_count }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <p class="uni-areas__hint">Число — программ</p>
+        {% else %}
+          <p>Пока не определены.</p>
+        {% endif %}
+      </article>
+    </div>
+  </section>
+
+  <section class="section uni-tabs">
+    <nav class="tabs" aria-label="Разделы страницы" data-tabs>
+      <a href="#about">О вузе</a>
+      <a href="#programs">Программы</a>
+      <a href="#scores">Баллы</a>
+      <a href="#reviews">Отзывы{% if university.comments_count %} <span class="num tabs__count">{{ university.comments_count }}</span>{% endif %}</a>
+    </nav>
+
+    {# ===== О вузе ===== #}
+    <section id="about" class="uni-panel" aria-labelledby="about-title">
+      <h2 id="about-title" class="uni-panel__title">О вузе</h2>
+      {% if university.description %}
+        <p class="prose">{{ university.description|linebreaksbr }}</p>
+      {% else %}
+        <p class="note">Описание пока не добавлено.</p>
+      {% endif %}
+    </section>
+
+    {# ===== Программы: строки с цветными точками (12.9), под названием предметы ЕГЭ (12.18) ===== #}
+    <section id="programs" class="uni-panel" aria-labelledby="programs-title">
+      <h2 id="programs-title" class="uni-panel__title">Программы <span class="num uni-panel__count">{{ programs|length }}</span></h2>
+      {% if programs %}
+        <div class="card uni-programs">
+          <ul class="list">
+            {% for program in programs %}
+              <li class="list__row program-row{% if program.type_code %} c--{{ program.type_code }}{% endif %}">
+                <span class="dot" aria-hidden="true"></span>
+                <div class="list__name">
+                  <p class="program-row__name">{{ program.name }}</p>
+                  <p class="program-row__meta">
+                    <span class="num">{{ program.direction.code }}</span> {{ program.direction.name }}, {{ program.get_study_form_display|lower }}{% if program.duration_years %}, <span class="num">{{ program.duration_years }}</span> г.{% endif %}{% if program.tuition_fee %}, платное <span class="num">{{ program.tuition_fee|floatformat:"0g" }}</span> ₽ в год{% endif %}
+                  </p>
+                  {% regroup program.subjects.all by choice_group as subject_groups %}
+                  {% if subject_groups %}
+                    <ul class="subjects" aria-label="Вступительные испытания">
+                      {% for g in subject_groups %}{% if g.grouper is None %}{% for ps in g.list %}<li>{{ ps.subject.name|lower }}</li>{% endfor %}{% endif %}{% endfor %}
+                      {% for g in subject_groups %}{% if g.grouper is not None %}<li>{% for ps in g.list %}{{ ps.subject.name|lower }}{% if not forloop.last %} или {% endif %}{% endfor %}</li>{% endif %}{% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+                {% if program.chart.latest %}
+                  <span class="list__value program-row__score">проходной <span class="num">{{ program.chart.latest.score }}</span></span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <p class="note">Программы пока не внесены.</p>
+      {% endif %}
+    </section>
+
+    {# ===== Баллы (12.11): по программе — [ график XL (8) ][ таблица M (4) ], ниже источник и дата ===== #}
+    <section id="scores" class="uni-panel" aria-labelledby="scores-title">
+      <h2 id="scores-title" class="uni-panel__title">Проходные баллы</h2>
+      {# Строка «пока не внесены» видна через CSS, только если в списке нет ни одной программы с баллами #}
+      <div class="uni-scores">
+      {% for program in programs %}
+        {% if program.chart.latest %}
+          <article class="uni-score">
+            <h3 class="uni-score__program">{{ program.name }}</h3>
+            <div class="compose">
+              <div class="card card--primary span-xl uni-score__main{% if program.type_code %} c--{{ program.type_code }}{% endif %}">
+                <dl class="stats">
+                  <div class="stat">
+                    <dt>Проходной балл, {{ program.chart.latest.label }}, {{ program.chart.latest.year }}</dt>
+                    <dd class="num uni-score__number">{{ program.chart.latest.score }}</dd>
+                  </div>
+                </dl>
+                {% if program.chart.has_chart %}
+                  {% include "components/_chart_line.html" with chart=program.chart %}
+                {% else %}
+                  <p class="note">Данные только за один год, графика нет.</p>
+                {% endif %}
+              </div>
+              <div class="card span-m uni-score__table">
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead>
+                      <tr><th scope="col">Год</th><th scope="col" class="num">Места</th><th scope="col" class="num">Бюджет</th><th scope="col" class="num">Платное</th></tr>
+                    </thead>
+                    <tbody>
+                      {% for row in program.chart.table %}
+                        <tr>
+                          <th scope="row" class="num">{{ row.year }}</th>
+                          <td class="num">{{ row.places|default:"—" }}</td>
+                          <td class="num">{{ row.budget|default:"—" }}</td>
+                          <td class="num">{{ row.paid|default:"—" }}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <p class="note uni-score__source">
+              {% if program.chart.source_url %}Источник: <a href="{{ program.chart.source_url }}" target="_blank" rel="noopener">сайт вуза</a>{% endif %}{% if program.chart.source_url and program.chart.checked_at %}, {% endif %}{% if program.chart.checked_at %}проверено <time datetime="{{ program.chart.checked_at|date:'Y-m-d' }}">{{ program.chart.checked_at|date:"d.m.Y" }}</time>{% endif %}
+            </p>
+          </article>
+        {% endif %}
+      {% endfor %}
+      </div>
+      <p class="note uni-scores__empty">Проходные баллы пока не внесены.</p>
+      <p class="note uni-score__disclaimer">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
+    </section>
+
+    {# ===== Отзывы (12.14, 13): форма и список (8), правила сбоку (4) ===== #}
+    <section id="reviews" class="uni-panel" aria-labelledby="reviews-title">
+      <h2 id="reviews-title" class="uni-panel__title">Отзывы{% if university.comments_count %} <span class="num uni-panel__count">{{ university.comments_count }}</span>{% endif %}</h2>
+      <div class="compose">
+        <div class="span-xl uni-reviews">
+          {% for message in messages %}
+            <p class="note" role="status">{{ message }}</p>
+          {% endfor %}
+
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' university.slug %}" class="form comment-form">
+              {% csrf_token %}
+              <label for="{{ comment_form.text.id_for_label }}" class="field__label">{{ comment_form.text.label }}</label>
+              {{ comment_form.text }}
+              <button type="submit" class="btn btn--primary">Отправить</button>
+            </form>
+          {% else %}
+            <p class="note"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить комментарий.</p>
+          {% endif %}
+
+          {% for comment in comments %}
+            <article class="comment" id="comment-{{ comment.pk }}">
+              {% if comment.status == "deleted" %}
+                <p class="comment__meta">Комментарий удалён автором</p>
+              {% else %}
+                {% include "comments/_comment_body.html" %}
+              {% endif %}
+
+              {% for reply in comment.visible_replies %}
+                <div class="comment comment--reply" id="comment-{{ reply.pk }}">
+                  {% include "comments/_comment_body.html" with comment=reply %}
+                </div>
+              {% endfor %}
+
+              {% if user.is_authenticated %}
+                {# <details> раскрывает форму без JavaScript #}
+                <details class="comment__reply">
+                  <summary>Ответить</summary>
+                  <form method="post" action="{% url 'add_comment' university.slug %}" class="form comment-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent" value="{{ comment.pk }}">
+                    <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"></textarea>
+                    <button type="submit" class="btn">Ответить</button>
+                  </form>
+                </details>
+              {% endif %}
+            </article>
+          {% empty %}
+            <p class="note">Отзывов пока нет.</p>
+          {% endfor %}
+        </div>
+
+        <aside class="card span-m uni-rules">
+          <h3 class="card__title">Правила общения</h3>
+          <p>Пишите по делу и уважительно. Без оскорблений, рекламы и личных данных.</p>
+          <p>Команда проверяет отзывы и скрывает те, что нарушают правила.</p>
+        </aside>
+      </div>
+    </section>
   </section>
 {% endblock %}
 

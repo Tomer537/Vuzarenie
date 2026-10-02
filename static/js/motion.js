@@ -103,15 +103,32 @@
   });
 
   // ----- Графики (10.3): линия прорисовывается, полосы растут — один раз -----
+  // Холст тянется неравномерно (preserveAspectRatio="none", линия non-scaling-stroke),
+  // поэтому штрих считается в пикселях экрана: длину ломаной меряем по экранным точкам.
   // Пунктир платного не прорисовываем: dasharray занят пунктиром, линия просто проявляется.
+  const screenLength = (line) => {
+    const ctm = line.getScreenCTM();
+    if (!ctm || !line.points) return line.getTotalLength();
+    let len = 0;
+    let prev;
+    for (const p of line.points) {
+      const q = new DOMPoint(p.x, p.y).matrixTransform(ctm);
+      if (prev) len += Math.hypot(q.x - prev.x, q.y - prev.y);
+      prev = q;
+    }
+    return len;
+  };
   document.querySelectorAll('.js-draw:not(.chart__line--paid)').forEach((line) => {
-    line.style.setProperty('--len', line.getTotalLength());
+    line.style.setProperty('--len', Math.ceil(screenLength(line)));
+    // После прорисовки снимаем штрих: при смене ширины окна в линии не появятся разрывы
+    line.addEventListener('transitionend', () => line.classList.add('is-done'), { once: true });
   });
   const barStep = token('--stagger-bars', 90);
   const dataIO = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       const box = entry.target;
+      box.classList.add('is-drawn');
       box.querySelectorAll('.js-draw').forEach((line) => line.classList.add('is-drawn'));
       box.querySelectorAll('.bar__fill').forEach((bar, i) => {
         bar.style.transitionDelay = `${i * barStep}ms`;
