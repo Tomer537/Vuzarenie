@@ -1,8 +1,18 @@
-{# Шапка и текст одного комментария. Нужны: comment, user #}
-<p class="comment__meta">
-  {{ comment.author_name }} · {{ comment.created_at|date:"d.m.Y" }}{% if comment.edited_at %} · изменён{% endif %}
+{% comment %}
+  Шапка и текст одного комментария (визуальный план v3, 12.14). Нужны: comment, user.
+  Аватар — первая буква имени на --surface-3, имя 600 --fs-small, дата --fs-caption в <time>.
+  Метаданные через запятую, без средних точек (1.5).
+{% endcomment %}
+<div class="comment__head">
+  <span class="avatar" aria-hidden="true">{{ comment.author_name|first|upper }}</span>
+  <div class="comment__who">
+    <p class="comment__author">{{ comment.author_name }}</p>
+    <p class="comment__date">
+      <time datetime="{{ comment.created_at|date:'Y-m-d' }}">{{ comment.created_at|date:"d.m.Y" }}</time>{% if comment.edited_at %}, изменён{% endif %}
+    </p>
+  </div>
   {% if comment.user_id == user.id %}
-    · <a href="{% url 'edit_comment' comment.pk %}">Изменить</a>
+    <a href="{% url 'edit_comment' comment.pk %}" class="btn btn--text comment__edit">Изменить</a>
   {% endif %}
-</p>
+</div>
 <p class="comment__text">{{ comment.text|linebreaksbr }}</p>
