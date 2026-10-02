@@ -59,10 +59,6 @@
     '.compose > *',
     '.section > h2',
     '.empty',
-    // старые страницы v2, пока они не переехали на композиции
-    '.cards > .card',
-    '.direction',
-    '.table-wrap',
     '.auth',
     '.comment:not(.comment--reply)',
   ].join(', ');
