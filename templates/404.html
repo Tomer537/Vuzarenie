@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% comment %}
   404 (визуальный план v3, 13): «Такой страницы нет», фраза, кнопка «На главную».
-  Гигантский компас у края — этап 8 (слоты фигур), до тех пор страница без фигуры.
+  Гигантский компас у края, нейтральный цвет (9.5): get_figures "404".
   Django показывает этот шаблон сам, когда DEBUG=False.
 {% endcomment %}
 
 {% block title %}Страница не найдена — Navigator{% endblock %}
+
+{% block figures %}{% include "components/_figures.html" with page="404" %}{% endblock %}
 
 {% block content %}
   <section class="section">

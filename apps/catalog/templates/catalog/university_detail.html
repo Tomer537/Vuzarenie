@@ -13,6 +13,8 @@
 
 {% block title %}{{ university.short_name|default:university.name }} — Navigator{% endblock %}
 
+{% block figures %}{% include "components/_figures.html" with page="university" %}{% endblock %}
+
 {% block content %}
   <section class="section uni-head">
     <div class="compose">
