@@ -411,3 +411,28 @@
 .my-promising .list__name { color: var(--text); }
 
 .profile-actions { display: flex; gap: var(--sp-4); }
+
+/* ===== Главная (13, промт подбора 4.4) [допущение: первый экран вокруг подбора] ===== */
+.home-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
+.home-start > p:not([class]),
+.home-quiz > p:not([class]) { max-width: var(--measure); }
+.home-start .card__footer { flex-wrap: wrap; }
+.home-areas .list__name { color: var(--text); }
+.home-unis .list__name { color: var(--text); }
+
+/* Как это работает: шаги — последовательность, нумерация уместна (13) */
+.steps { display: flex; flex-direction: column; gap: var(--sp-5); list-style: none; }
+.steps__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.steps__num {
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: var(--r-round);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+}
+.steps__title { font-weight: var(--fw-semibold); }
+.steps__item p:not(.steps__title) { color: var(--text-2); }
