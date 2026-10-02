@@ -3,8 +3,8 @@
 Шансы не считаем сами: группу (надёжно / реально / …) даёт podbor.services.evaluate,
 здесь она только превращается в множитель. Все числа — из weights.py.
 
-item — словарь из evaluate (как карточка подбора). rank_items и evaluate_programs
-дописывают в него item["match"] и item["score"].
+item — словарь из evaluate (как карточка подбора). annotate (его вызывают rank_items
+и evaluate_programs) дописывает в него match, score, interest_match и причины из профиля.
 """
 from apps.podbor import services as podbor_services
 
@@ -54,16 +54,28 @@ def has_passing(item):
     return item["chart"]["latest"] is not None
 
 
-def _annotate(item, profile):
+def annotate(item, profile):
+    """Дописывает в item всё, что зависит от человека. Повторный вызов ничего не удваивает.
+
+      match, score     — план, 4.3 и 4.5;
+      interest_match   — match не меньше порога (то же имя и тип bool, что раньше);
+      reasons, notes   — сначала причины из профиля (план, 7), потом строки evaluate о шансах.
+    """
     item["match"] = match(item["program"], profile)
     item["score"] = score(item, profile)
+    item["interest_match"] = item["match"] >= weights.MATCH_THRESHOLD
+    base_reasons = item.setdefault("chance_reasons", item["reasons"])
+    base_notes = item.setdefault("chance_notes", item["notes"])
+    personal = reasons_for(item, profile)
+    item["reasons"] = personal + base_reasons
+    item["notes"] = personal + base_notes
     return item
 
 
 def rank_items(items, profile):
     """Программы по счёту. При равенстве: с проходными выше, потом больший запас, потом название."""
     for item in items:
-        _annotate(item, profile)
+        annotate(item, profile)
     return sorted(items, key=lambda i: (
         -i["score"],
         not has_passing(i),
@@ -83,7 +95,7 @@ def evaluate_programs(profile, programs=None):
         programs = podbor_services.programs_queryset()
     place, max_fee = profile.prefs["place"], profile.prefs["max_fee"]
     items = [
-        podbor_services.evaluate(p, profile.exams, (), profile.all_areas, place, max_fee)
+        podbor_services.evaluate(p, profile.exams, profile.all_areas, place, max_fee)
         for p in programs
     ]
     return rank_items(items, profile)
