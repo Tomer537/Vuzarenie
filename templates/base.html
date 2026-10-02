@@ -1,4 +1,10 @@
 {% load static %}
+{% comment %}
+  asset_v — версия CSS и JS. Увеличивайте на 1 при каждом изменении файлов в static/css и static/js:
+  браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
+  Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
+{% endcomment %}
+{% with asset_v="10" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
@@ -7,16 +13,16 @@
   <title>{% block title %}Navigator{% endblock %}</title>
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preload" href="{% static 'fonts/golos-text-600.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layers.css' %}">
-  <link rel="stylesheet" href="{% static 'css/components.css' %}">
-  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
-  <script src="{% static 'js/theme.js' %}" defer></script>
-  <script src="{% static 'js/nav.js' %}" defer></script>
-  <script src="{% static 'js/keep-scroll.js' %}" defer></script>
-  <script src="{% static 'js/motion.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'css/layers.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v={{ asset_v }}">
+  <script src="{% static 'js/theme.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/nav.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/keep-scroll.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/motion.js' %}?v={{ asset_v }}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -41,3 +47,4 @@
 </body>
 
 </html>
+{% endwith %}
