@@ -4,8 +4,11 @@
     h1 + строка «Подобрано по вашему тесту» / «Пройдите тест» (текстовая кнопка)
     [ Вуз-фаворит, выделенная карточка XL (8) ][ Ваш результат: полосы M (4) ]
     [ вуз M ][ вуз M ][ вуз M ] …
-  Контекст: universities (у каждого .areas; после теста .matched_directions), featured (лучшая
-  программа первого вуза: .program, .type_code, .chart), personalized, top, types, liked_ids.
+  Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
+  featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
+  has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
+  полосы «Ваш результат»), types, liked_ids, lead_types (ведущие типы профиля: цвет меток областей
+  и полос), featured_type_code (цвет карточки витрины или пусто), figure_areas.
   Без теста вместо полос — карточка-приглашение пройти тест [допущение].
   Первый вуз — в выделенной карточке, в сетке он не повторяется.
 {% endcomment %}
@@ -17,8 +20,8 @@
 {% block content %}
   <section class="section feed-head">
     <h1>Вузы</h1>
-    {% if personalized %}
-      <p class="lead">Подобрано по результату теста: {% for t in top %}{{ t.name|lower }}{% if not forloop.last %} и {% endif %}{% endfor %}. Выше вузы, где больше подходящих программ.</p>
+    {% if has_signals %}
+      <p class="lead">Подобрано по вашим интересам и баллам.</p>
     {% else %}
       <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по интересам.</p>
     {% endif %}
@@ -28,7 +31,7 @@
     {% with first=universities.0 %}
       <section class="section" aria-label="Вуз-фаворит{% if personalized %} и ваш результат{% endif %}">
         <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured_type_code %} c--{{ featured_type_code }}{% endif %}">
             <h2 class="card__title">
               <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
             </h2>
@@ -39,7 +42,7 @@
 
             {% if featured %}
               <p class="uni-card__program">
-                <span class="uni-card__label">{% if personalized %}Лучшая подходящая программа{% else %}Программа{% endif %}</span>
+                <span class="uni-card__label">{% if has_signals %}Лучшая подходящая программа{% else %}Программа{% endif %}</span>
                 {{ featured.program.name }}
               </p>
               {% if featured.chart.latest %}
@@ -61,7 +64,7 @@
               {% if first.areas %}
                 <div class="card__tags">
                   {% for a in first.areas %}
-                    <span class="tag{% if personalized and a.type_code == top.0.code or personalized and a.type_code == top.1.code %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
+                    <span class="tag{% if a.type_code in lead_types %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
                   {% endfor %}
                 </div>
               {% endif %}
@@ -74,7 +77,7 @@
               <h2 class="card__title">Ваш результат</h2>
               <ul class="bars">
                 {% for t in types %}
-                  <li class="bar{% if forloop.counter <= 2 %} c--{{ t.code }}{% endif %}">
+                  <li class="bar{% if t.code in lead_types %} c--{{ t.code }}{% endif %}">
                     <span class="bar__name">{{ t.name }}</span>
                     <span class="bar__value num">{{ t.score }}%</span>
                     <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
@@ -98,7 +101,7 @@
       <section class="section" aria-label="Все вузы">
         <div class="compose">
           {% for university in universities|slice:"1:" %}
-            {% include "includes/university_card.html" with card_class="span-m" top=top %}
+            {% include "includes/university_card.html" with card_class="span-m" %}
           {% endfor %}
         </div>
       </section>

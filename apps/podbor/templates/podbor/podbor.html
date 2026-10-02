@@ -89,16 +89,17 @@
       <summary class="filters__summary">
         <h2 class="filters__title" id="filters-title">Фильтры</h2>
         <span class="filters__state">
-          {% if selected_areas %}Интересов: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}
+          {% if selected_areas %}Областей: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}
         </span>
         {# Tabler Icons (MIT): chevron-down #}
         <svg class="filters__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
 
-      <form method="get" class="form filters__form" data-keep-scroll>
+      <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll>
+        {% csrf_token %}
         <fieldset class="filters__areas">
           <legend class="field__label">{{ form.areas.label }}</legend>
-          <p class="field__hint">Отмеченные области стоят в списке выше</p>
+          <p class="field__hint">Отметьте, что интересно, — покажем программы только по этим областям. Ничего не отмечено — все области.</p>
           <div class="chips">
             {% for a in area_choices %}
               <label class="chip{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
@@ -109,10 +110,11 @@
               </label>
             {% endfor %}
           </div>
-          <label class="checkbox">
-            <input type="checkbox" name="{{ form.only_areas.html_name }}" id="{{ form.only_areas.auto_id }}"{% if form.only_areas.value %} checked{% endif %}>
-            <span>{{ form.only_areas.label }}</span>
-          </label>
+          {% comment %}
+            Галочки «Только выбранные области» нет: отмеченные области всегда сужают список.
+            Ничего не отмечено — сервис показывает все области (services.podbor: only_areas and wanted).
+          {% endcomment %}
+          <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
         </fieldset>
 
         <div class="filters__row">
@@ -152,7 +154,8 @@
 
         <div class="form__actions">
           <button type="submit" class="btn">Показать программы</button>
-          {% if request.GET %}<a href="{% url 'podbor' %}" class="btn btn--text">Сбросить фильтры</a>{% endif %}
+          {# Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию #}
+          {% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text">Сбросить фильтры</button>{% endif %}
         </div>
       </form>
       </details>
@@ -164,7 +167,10 @@
       <div class="empty">
         <p class="empty__title">По этим фильтрам программ нет</p>
         <p>Отметьте больше интересов или выберите другой город.</p>
-        <a href="{% url 'podbor' %}" class="btn">Сбросить фильтры</a>
+        <form method="post" action="{% url 'interests_reset' %}" data-keep-scroll>
+          {% csrf_token %}
+          <button type="submit" class="btn">Сбросить фильтры</button>
+        </form>
       </div>
     {% endif %}
 
@@ -222,7 +228,7 @@
           </ul>
         </div>
         {% if result.unknown_count > result.unknown|length %}
-          <p class="note">Показаны первые <span class="num">{{ result.unknown|length }}</span> из <span class="num">{{ result.unknown_count }}</span>. Отметьте «{{ form.only_areas.label|lower }}» или выберите город, чтобы сузить список.</p>
+          <p class="note">Показаны первые <span class="num">{{ result.unknown|length }}</span> из <span class="num">{{ result.unknown_count }}</span>. Отметьте интересные области или выберите город, чтобы сузить список.</p>
         {% endif %}
       </section>
     {% endif %}
