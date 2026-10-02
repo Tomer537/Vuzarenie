@@ -604,7 +604,6 @@ a.tag--area:hover { color: var(--c-ink); }
 
 .program-card .card__footer { flex-wrap: wrap; }
 .program-card__actions { margin-left: auto; }
-.program-card__actions form { display: contents; }
 
 /* ===== Вкладки (12.7) ===== */
 .tabs {
