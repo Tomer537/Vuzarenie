@@ -124,6 +124,14 @@ class SaveSelectedTests(InterestsTestCase):
             "physics": ON_MANUAL,
         })
 
+    def test_no_chips_clears_without_excluding(self):
+        self.store.set("design", "on", "quiz")
+        self.store.set("physics", "on", "manual")
+        self.store.set("law", "off", "manual")
+        save_selected(self.store, [], ALL_AREAS)
+        # Тестовые и ручные «on» стали нейтральными (не off!), исключение осталось
+        self.assertEqual(self.store.get_all(), {"law": OFF_MANUAL})
+
     def test_5_unchecked_manual_area_is_removed(self):
         save_selected(self.store, ["physics"], ALL_AREAS)
         save_selected(self.store, [], ALL_AREAS)
@@ -141,12 +149,17 @@ class ResetToQuizTests(InterestsTestCase):
         apply_quiz(self.store, ARTIST)
         save_selected(self.store, ["media", "physics"], ALL_AREAS)  # дизайн и филология off, физика on
         self.store.set_prefs(city="Томск", place="paid", max_fee=100000)
-        self.assertTrue(differs_from_quiz(self.store))
+        self.assertTrue(differs_from_quiz(self.store, ARTIST))
 
         reset_to_quiz(self.store, ARTIST)
         self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
         self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None})
-        self.assertFalse(differs_from_quiz(self.store))
+        self.assertFalse(differs_from_quiz(self.store, ARTIST))
+
+    def test_cleared_quiz_areas_differ_from_quiz(self):
+        apply_quiz(self.store, ARTIST)
+        save_selected(self.store, [], ALL_AREAS)  # сняла все чипы
+        self.assertTrue(differs_from_quiz(self.store, ARTIST))  # есть что сбросить
 
     def test_without_quiz_everything_neutral(self):
         save_selected(self.store, ["physics"], ALL_AREAS)

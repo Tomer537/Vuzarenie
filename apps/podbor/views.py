@@ -96,7 +96,7 @@ def podbor(request):
         "saved_ids": _saved_ids(request),
         "figure_areas": filters["area_codes"][:3],
         # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
-        "can_reset": bool(request.GET) or differs_from_quiz(get_store(request)),
+        "can_reset": bool(request.GET) or differs_from_quiz(get_store(request), quiz_scores),
     })
 
 
