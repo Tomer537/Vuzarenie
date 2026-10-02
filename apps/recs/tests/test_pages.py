@@ -167,3 +167,48 @@ class LeadTypesTests(PagesTestCase):
         html = self.client.get(reverse("home")).content.decode()
         self.assertNotRegex(html, r'(?:list__row[^"]*|tag tag--area) c--')
         self.assertIn('<span class="dot" aria-hidden="true"></span>', html)  # точки есть, серые
+
+
+class ScreenColorsTests(PagesTestCase):
+    """Фигуры, витрина и полосы — из того же набора ведущих типов (план, 16)."""
+
+    QUIZ = {"artistic": 90, "social": 55, "realistic": 55, "investigative": 55, "enterprising": 55, "conventional": 50}
+
+    def colors(self, html):
+        return set(re.findall(r'\bc--(\w+)', html))
+
+    def test_manual_interests_without_quiz_keep_quiz_card(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.login({"physics": ("on", "manual")})
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["figure_areas"], ["physics"])  # фигуры по интересам
+        self.assertFalse(response.context["has_quiz"])
+        self.assertContains(response, 'class="card span-m home-quiz"')   # карточка теста на месте
+
+    def test_featured_neutral_when_not_lead_type(self):
+        self.program(self.b, self.econ, "Экономика", SAFE)  # витрина — экономика (организатор)
+        self.login({"physics": ("on", "manual")})
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
+        self.assertIsNone(feed.context["featured_type_code"])
+        self.assertNotIn("conventional", self.colors(feed.content.decode()))
+
+    def test_bars_only_lead_types_and_three_colors_max(self):
+        from apps.quiz.models import QuizResult
+
+        for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
+                                (self.design, "Дизайн")]:
+            self.program(self.a, direction, name, SAFE)
+        user = self.login(LeadTypesTests.FIVE)
+        QuizResult.objects.create(user=user, scores=self.QUIZ)  # тест — творец, а ведущие — из интересов
+        for url in [reverse("home"), reverse("feed")]:
+            html = self.client.get(url).content.decode()
+            with self.subTest(url=url):
+                self.assertLessEqual(self.colors(html), {"investigative", "realistic", "conventional"})
+                self.assertNotRegex(html, r'class="bar c--artistic')  # творец не ведущий — полоса серая
+
+    def test_guest_without_lead_types_as_before(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(feed.context["featured_type_code"], "investigative")  # как раньше
+        self.assertEqual(feed.context["figure_areas"], [])                    # смесь
