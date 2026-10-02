@@ -7,6 +7,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.catalog.models import University
+from apps.news import services as news_services
 from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
 from apps.recs import scoring as recs_scoring
@@ -83,6 +84,8 @@ def profile(request):
         "saved": saved,
         "saved_ids": {i["program"].id for i in saved},
         "saved_summary": summary,
+        # Новости лайкнутых вузов: [NewsItem(title, url, published_at, summary, university), …]
+        "news": news_services.feed_for_user(request.user),
         # «Перспективное направление» (план, 6.3). promising_mode: look — «Стоит посмотреть»,
         # confirm — «Уже в вашем списке», none — программ нет, empty — сигналов нет.
         "promising": perspective["direction"],
