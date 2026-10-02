@@ -90,27 +90,6 @@ def result_context(scores):
     }
 
 
-def promising_direction(user, areas):
-    """«Самое перспективное направление» для профиля.
-
-    1) Первое направление из подходящих областей, по которому есть программы
-       в лайкнутых вузах, — вместе с этими программами.
-    2) Если таких нет — первое подходящее направление, по которому вообще есть программы.
-    Возвращает (направление или None, список программ в лайкнутых вузах).
-    """
-    liked_programs = Program.objects.filter(university__favorites__user=user).select_related("university")
-    for area in areas:
-        for direction in area.directions:
-            programs = list(liked_programs.filter(direction=direction))
-            if programs:
-                return direction, programs
-    for area in areas:
-        for direction in area.directions:
-            if direction.programs_count:
-                return direction, []
-    return None, []
-
-
 def main_type_code(scores):
     """Код главного типа ('investigative' и т. п.) или None. Без запросов к базе."""
     if not scores:
@@ -180,37 +159,3 @@ def result_area_codes(scores):
     # Сначала области первого типа, потом второго; внутри типа — порядок в базе
     rows = sorted(rows.order_by("pk"), key=lambda row: top.index(row[1]))
     return [code for code, _ in rows]
-
-
-def featured_program(university, scores=None):
-    """Выделенная карточка ленты: лучшая подходящая программа вуза и её мини-график.
-
-    Подходящая = из областей результата теста (если тест пройден). Среди них
-    выше та, у которой больше лет с баллами (чтобы был график), потом — свежий балл.
-    """
-    from apps.scores.services import MINI, score_chart  # здесь, чтобы не было циклического импорта
-
-    areas = all_areas()
-    programs = list(university.programs.select_related("direction").prefetch_related("scores"))
-    if not programs:
-        return None
-
-    if scores:
-        top = [t.code for t in ranked_types(scores)[:2]]
-        wanted = list(InterestArea.objects.filter(interest_types__code__in=top).distinct())
-        matching = [p for p in programs if any(a.matches_code(p.direction.code) for a in wanted)]
-        programs = matching or programs
-
-    def rank(p):
-        with_score = [s for s in p.scores.all() if s.score is not None]
-        years = {s.year for s in with_score}
-        return (-len(years), -max(years, default=0), p.name)
-
-    best = min(programs, key=rank)
-    area = area_for_direction(best.direction.code, areas)
-    return {
-        "program": best,
-        "type_code": area.type_code if area else None,
-        "area": area,
-        "chart": score_chart(best.scores.all(), size=MINI),
-    }
