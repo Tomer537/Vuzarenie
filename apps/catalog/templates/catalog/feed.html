@@ -7,7 +7,8 @@
   Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
   featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
   has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
-  полосы «Ваш результат»), types, liked_ids, lead_types (ведущие типы профиля: цвет меток областей).
+  полосы «Ваш результат»), types, liked_ids, lead_types (ведущие типы профиля: цвет меток областей
+  и полос), featured_type_code (цвет карточки витрины или пусто), figure_areas.
   Без теста вместо полос — карточка-приглашение пройти тест [допущение].
   Первый вуз — в выделенной карточке, в сетке он не повторяется.
 {% endcomment %}
@@ -30,7 +31,7 @@
     {% with first=universities.0 %}
       <section class="section" aria-label="Вуз-фаворит{% if personalized %} и ваш результат{% endif %}">
         <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured_type_code %} c--{{ featured_type_code }}{% endif %}">
             <h2 class="card__title">
               <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
             </h2>
@@ -76,7 +77,7 @@
               <h2 class="card__title">Ваш результат</h2>
               <ul class="bars">
                 {% for t in types %}
-                  <li class="bar{% if forloop.counter <= 2 %} c--{{ t.code }}{% endif %}">
+                  <li class="bar{% if t.code in lead_types %} c--{{ t.code }}{% endif %}">
                     <span class="bar__name">{{ t.name }}</span>
                     <span class="bar__value num">{{ t.score }}%</span>
                     <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
