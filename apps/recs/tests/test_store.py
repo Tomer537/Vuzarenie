@@ -50,13 +50,24 @@ class StoreChecks:
             self.store.set("physics", "on", "friend")
 
     def test_prefs_default(self):
-        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None})
+        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None, "all_areas": False})
 
     def test_set_prefs(self):
         self.store.set_prefs(city="Томск", place="budget", max_fee=200000)
-        self.assertEqual(self.store.get_prefs(), {"city": "Томск", "place": "budget", "max_fee": 200000})
+        self.assertEqual(
+            self.store.get_prefs(), {"city": "Томск", "place": "budget", "max_fee": 200000, "all_areas": False},
+        )
         self.store.set_prefs()  # сброс к «любой город, бюджет и платное»
-        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None})
+        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None, "all_areas": False})
+
+    def test_all_areas_separate_from_prefs(self):
+        self.store.set_prefs(city="Томск")
+        self.store.set_all_areas(True)
+        self.assertEqual(self.store.get_prefs(), {"city": "Томск", "place": "any", "max_fee": None, "all_areas": True})
+        self.store.set_prefs(city="Казань")  # город меняется, режим остаётся
+        self.assertTrue(self.store.get_prefs()["all_areas"])
+        self.store.set_all_areas(False)
+        self.assertEqual(self.store.get_prefs()["city"], "Казань")
 
     def test_wrong_place(self):
         with self.assertRaises(ValueError):
