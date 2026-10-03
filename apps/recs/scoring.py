@@ -242,7 +242,7 @@ def saved_hints(profile):
 def reasons_for(item, profile):
     """Причины из профиля для карточки программы (план, 7), не больше двух.
 
-    По порядку: «Отмечено вами» / «По тесту: творец» / «Подходит по тесту: организатор»,
+    По порядку: «Отмечено вами» / «По тесту: творец»,
     «В вашем списке N программ этой области»,
     «Похоже на сохранённое: 09.03.01 в МФТИ», «Вуз в избранном». Если есть «Похоже на
     сохранённое» (тот же код направления — точнее), строку про область не показываем.
@@ -253,7 +253,7 @@ def reasons_for(item, profile):
     if area is not None and area.excluded:
         return list(area.reasons)
 
-    reasons = list(area.reasons) if area else []  # «Отмечено вами» / «По тесту…» / «Подходит по тесту…»
+    reasons = list(area.reasons) if area else []  # «Отмечено вами» / «По тесту: творец»
     others = [name for uid, name in profile.saved_by_direction.get(program.direction_id, [])
               if uid != program.university_id]
     if others:
