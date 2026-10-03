@@ -64,6 +64,8 @@ class Command(BaseCommand):
         out(f"Предпочтения: {prefs['city'] or 'любой город'}, {PLACES[prefs['place']]}"
             + (f", не дороже {prefs['max_fee']} ₽" if prefs["max_fee"] else ""))
         out(f"В списке: {len(profile.saved_program_ids)}, лайков: {len(profile.liked_university_ids)}")
+        out("Режим «все области»: " + ("да — интересы сняты, области равны; тест, список и лайки "
+                                         "весов областям не дают" if profile.all_areas_mode else "нет"))
         out(f"Сигналы интереса: {'да' if profile.has_interest_signals else 'нет'}, "
             f"сигналы вообще (с баллами): {'да' if profile.has_signals else 'нет'}")
 

@@ -258,7 +258,7 @@ def reasons_for(item, profile):
               if uid != program.university_id]
     if others:
         reasons.append(f"Похоже на сохранённое: {item['direction'].code} в {others[0]}")
-    elif area and area.saved_count:
+    elif area and area.saved_count and not profile.all_areas_mode:  # про область — не в режиме «все области»
         n = area.saved_count
         word = podbor_services.plural(n, "программа", "программы", "программ")
         reasons.append(f"В вашем списке {n} {word} этой области")
@@ -293,7 +293,9 @@ def perspective(items, profile):
     if not profile.has_interest_signals:
         return {"mode": "empty", "direction": None, "item": None, "reasons": []}
 
-    if not any(area.weight > 0 for area in profile.areas.values()):
+    # Режим «все области»: области равны, правило 2 не действует — решают причины уровня программы
+    by_areas = not profile.all_areas_mode
+    if by_areas and not any(area.weight > 0 for area in profile.areas.values()):
         return {"mode": "empty", "direction": None, "item": None, "reasons": []}
 
     candidates = []  # правила 1–2 плана, 6.3
@@ -301,7 +303,7 @@ def perspective(items, profile):
         if profile.has_exams and item["group"] in weights.PERSPECTIVE_SKIP_GROUPS:
             continue
         area = profile.area_for(item["program"].direction.code)
-        if area is None or area.excluded or area.weight == 0:
+        if by_areas and (area is None or area.excluded or area.weight == 0):
             continue
         candidates.append(item)
     if not candidates:
