@@ -198,6 +198,7 @@
   --surface-1: #1A1A1D;
   --surface-2: #222226;
   --surface-3: #2A2A2F;
+  --surface-4: #34343A;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
   --divider: rgba(255, 255, 255, 0.06);
   --line: #34343A;
   --line-strong: #5A5A62;
@@ -231,10 +232,12 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg: #F6F6F3;
-  --surface-1: #ECECE8;
-  --surface-2: #E3E3DE;
-  --surface-3: #D9D9D3;
-  --divider: rgba(0, 0, 0, 0.07);
+  /* ступени шире, чем у тёмной: на светлом фоне шаг ~1.09:1 не виден (03.10) */
+  --surface-1: #E6E6E0;                         /* было #ECECE8 */
+  --surface-2: #DADAD3;                         /* было #E3E3DE */
+  --surface-3: #CDCDC5;                         /* было #D9D9D3 */
+  --surface-4: #C1C1B8;                         /* [допущение] на ступень темнее surface-3 */
+  --divider: rgba(0, 0, 0, 0.10);               /* было 0.07 */
   --line: #CFCFCA;
   --line-strong: #A1A1AA;
   --text: #111113;
@@ -246,9 +249,9 @@
   --focus: #111113;
   --danger: #C04A4A;
   --field-bg: #FFFFFF;
-  --glass-bg: rgba(226, 226, 222, 0.54);
-  --glass-bg-hover: rgba(218, 218, 213, 0.66);
-  --glass-fallback: rgba(232, 232, 228, 0.94);
+  --glass-bg: rgba(222, 222, 216, 0.62);        /* было rgba(226, 226, 222, 0.54) */
+  --glass-bg-hover: rgba(208, 208, 202, 0.72);  /* было rgba(218, 218, 213, 0.66) */
+  --glass-fallback: rgba(228, 228, 222, 0.95);  /* было rgba(232, 232, 228, 0.94) */
   --grain-opacity: 0.015;
   /* фигуры здесь красятся тёмным --c-ink (layers.css), прозрачности выше тёмной темы (03.10) */
   --fig-op-giant: 0.14;                         /* было 0.09; 0.14 — заметность как у тёмной темы */
