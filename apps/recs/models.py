@@ -61,6 +61,9 @@ class UserPrefs(models.Model):
     city = models.CharField("Город", max_length=100, blank=True)
     place = models.CharField("Места", max_length=6, choices=Place.choices, default=Place.ANY)
     max_fee = models.PositiveIntegerField("Платное: не дороже, ₽ в год", null=True, blank=True)
+    # Ни одного чипа не отмечено: «все области мне одинаково интересны» — интересы и тест
+    # не поднимают области, пока человек не отметит чип, не пройдёт тест или не сбросит фильтры
+    all_areas = models.BooleanField("Все области", default=False)
     updated_at = models.DateTimeField("Изменено", auto_now=True)
 
     class Meta:
