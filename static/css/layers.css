@@ -24,7 +24,8 @@
 
 /* Внешняя обёртка .fig двигается параллаксом (motion.js пишет transform),
    внутренняя .fig__inner плавает CSS-анимацией — два transform не мешают друг другу.
-   Цвет — тип области: <div class="fig fig--mid c--investigative">; без типа — нейтральный. */
+   Цвет — тип области: <div class="fig fig--mid c--investigative">; без типа — нейтральный.
+   На тёмном фоне фигура светлая (--c), на светлом — тёмный вариант того же оттенка (--c-ink). */
 .fig {
   position: absolute;
   left: var(--x);
@@ -32,8 +33,10 @@
   width: var(--fig-size);
   height: var(--fig-size);
   color: var(--c, var(--text-2));
+  transition: color var(--dur-base) var(--ease);
   will-change: transform;
 }
+[data-theme="light"] .fig { color: var(--c-ink, var(--text-2)); }
 .fig__inner {
   width: 100%;
   height: 100%;
