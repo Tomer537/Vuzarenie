@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% comment %}
+  Регистрация, шаг 2: ввод кода из письма. Черновик без отдельного дизайна —
+  те же классы, что у register.html (карточка .auth, .field, .btn). Глеб, переверстай как нужно.
+  Данные: form (поле code), email — почта со звёздочками (da***@mail.ru),
+  resend_wait — сколько секунд до повторной отправки (0 — можно сейчас), messages.
+{% endcomment %}
+
+{% block title %}Подтверждение почты — Navigator{% endblock %}
+
+{% block figures %}{% include "components/_figures.html" with page="auth" %}{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <h1>Проверьте почту</h1>
+    <p class="note">Отправили 6-значный код на <strong>{{ email }}</strong>. Если письма нет, загляните в «Спам».</p>
+
+    {% for message in messages %}
+      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_code" class="field__label">Код из письма</label>
+        <input type="text" name="code" id="id_code" class="input"
+               inputmode="numeric" autocomplete="one-time-code" maxlength="20" autofocus required
+               placeholder="000000" value="{{ form.code.value|default:'' }}"
+               {% if form.code.errors %}aria-invalid="true" aria-describedby="id_code_error"{% endif %}>
+        {% for error in form.code.errors %}<p class="field__error" id="id_code_error">{{ error }}</p>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg">Подтвердить</button>
+    </form>
+
+    <form method="post" action="{% url 'register_resend' %}">
+      {% csrf_token %}
+      {% if resend_wait %}
+        <button type="submit" class="btn btn--text" disabled>Отправить код ещё раз через {{ resend_wait }} сек.</button>
+      {% else %}
+        <button type="submit" class="btn btn--text">Отправить код ещё раз</button>
+      {% endif %}
+    </form>
+
+    <p class="note">Ошиблись в почте? <a href="{% url 'register' %}">Заполнить форму заново</a></p>
+  </div>
+{% endblock %}

@@ -155,8 +155,30 @@ if not DEBUG:
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Письма с кодом подтверждения. Если в .env есть EMAIL_HOST — отправляем по-настоящему
+# через SMTP (почта Яндекса, Mail.ru, Unisender и т.п.). Если нет — письмо просто
+# печатается в терминале, где запущен runserver: для разработки этого хватает.
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Navigator <noreply@localhost>")
+
+if os.environ.get("EMAIL_HOST"):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ["EMAIL_HOST"],
+                'port': int(os.environ.get("EMAIL_PORT", "465")),
+                'username': os.environ.get("EMAIL_HOST_USER", ""),
+                'password': os.environ.get("EMAIL_HOST_PASSWORD", ""),
+                # 465 — SSL сразу, 587 — TLS после подключения. Включается что-то одно.
+                'use_tls': os.environ.get("EMAIL_USE_TLS") == "1",
+                'use_ssl': os.environ.get("EMAIL_USE_TLS") != "1",
+                'timeout': 10,  # секунд; чтобы страница не висела, если сервер почты лёг
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }

@@ -6,6 +6,8 @@ from .forms import LoginForm
 
 urlpatterns = [
     path("register/", views.register, name="register"),
+    path("register/confirm/", views.register_confirm, name="register_confirm"),
+    path("register/confirm/resend/", views.register_resend, name="register_resend"),
     path(
         "login/",
         auth_views.LoginView.as_view(
@@ -15,6 +17,9 @@ urlpatterns = [
         ),
         name="login",
     ),
+    path("password/reset/", views.password_reset, name="password_reset"),
+    path("password/reset/confirm/", views.password_reset_confirm, name="password_reset_confirm"),
+    path("password/reset/confirm/resend/", views.password_reset_resend, name="password_reset_resend"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),  # только POST
     path("profile/", views.profile, name="profile"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
