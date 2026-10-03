@@ -214,10 +214,10 @@
   --glass-bg-hover: rgba(34, 34, 38, 0.66);
   --glass-fallback: rgba(26, 26, 29, 0.92);
   --grain-opacity: 0.02;
-  --fig-op-giant: 0.10;                         /* было 0.07: на экране почти не видно (Глеб, 02.10) */
-  --fig-op-near: 0.30;
-  --fig-op-mid: 0.22;
-  --fig-op-far: 0.16;
+  --fig-op-giant: 0.11;                         /* 0.07 → 0.10 (02.10) → 0.11 (03.10): чуть ярче */
+  --fig-op-near: 0.34;                          /* было 0.30 */
+  --fig-op-mid: 0.25;                           /* было 0.22 */
+  --fig-op-far: 0.18;                           /* было 0.16 */
 
   --c-investigative: #8EC5F0; --c-investigative-tint: rgba(142, 197, 240, 0.14); --c-investigative-ink: #8EC5F0;
   --c-realistic:     #F2B49B; --c-realistic-tint:     rgba(242, 180, 155, 0.14); --c-realistic-ink:     #F2B49B;
@@ -250,10 +250,11 @@
   --glass-bg-hover: rgba(218, 218, 213, 0.66);
   --glass-fallback: rgba(232, 232, 228, 0.94);
   --grain-opacity: 0.015;
-  --fig-op-giant: 0.09;                         /* было 0.06 */
-  --fig-op-near: 0.30;
-  --fig-op-mid: 0.22;
-  --fig-op-far: 0.16;
+  /* фигуры здесь красятся тёмным --c-ink (layers.css), прозрачности выше тёмной темы (03.10) */
+  --fig-op-giant: 0.14;                         /* было 0.09; 0.14 — заметность как у тёмной темы */
+  --fig-op-near: 0.42;                          /* было 0.30 */
+  --fig-op-mid: 0.32;                           /* было 0.22 */
+  --fig-op-far: 0.24;                           /* было 0.16 */
 
   --c-investigative: #4A86C2; --c-investigative-tint: #E3EEF9; --c-investigative-ink: #285A8C;
   --c-realistic:     #C9775A; --c-realistic-tint:     #F8E6DD; --c-realistic-ink:     #8A4A30;
