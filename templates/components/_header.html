@@ -29,7 +29,7 @@
 
       {% if user.is_authenticated %}
         <a href="{% url 'profile' %}" class="btn btn--icon site-header__wide" aria-label="Профиль"
-           {% if section == 'profile' or section == 'profile_edit' %}aria-current="page"{% endif %}>
+           {% if section == 'profile' or section|slice:':8' == 'profile_' %}aria-current="page"{% endif %}>
           {# Tabler Icons (MIT): user #}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="7" r="4"/>
@@ -60,7 +60,7 @@
     <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
     <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     {% if user.is_authenticated %}
-      <a href="{% url 'profile' %}" class="nav-panel__link"{% if section == 'profile' or section == 'profile_edit' %} aria-current="page"{% endif %}>Профиль</a>
+      <a href="{% url 'profile' %}" class="nav-panel__link"{% if section == 'profile' or section|slice:':8' == 'profile_' %} aria-current="page"{% endif %}>Профиль</a>
     {% endif %}
   </nav>
 

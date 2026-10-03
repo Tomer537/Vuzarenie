@@ -1,24 +1,73 @@
 {% extends "base.html" %}
+{% comment %}
+  Настройки профиля. Черновик на классах входа (.auth, .field, .btn) — Глеб, переверстай.
+  Данные: form — имя (name), город (city, choices — города вузов, "" = любой),
+  места (place: any/budget/paid), max_fee; messages («Сохранено.» и т.п.); user.email.
+  Ниже — ссылки на остальные настройки: почта, пароль, баллы ЕГЭ, удаление.
+{% endcomment %}
 
-{% block title %}Имя на сайте — Navigator{% endblock %}
+{% block title %}Настройки — Navigator{% endblock %}
 
 {% block content %}
   <div class="auth">
-    <h1>Имя на сайте</h1>
+    <h1>Настройки</h1>
 
-    <form method="post" class="form">
+    {% for message in messages %}
+      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <form method="post" class="form" novalidate>
       {% csrf_token %}
+      <h2>Основное</h2>
+
       <div class="field">
-        <label for="id_name" class="field__label">Имя</label>
-        <input type="text" name="name" id="id_name" class="input" maxlength="30"
-               required value="{{ form.name.value|default:'' }}">
-        <p class="field__hint">Видно у ваших отзывов. Можно никнейм.</p>
+        <label for="id_name" class="field__label">Имя на сайте</label>
+        <input type="text" name="name" id="id_name" class="input" maxlength="30" required
+               value="{{ form.name.value|default:'' }}" aria-describedby="name-hint"
+               {% if form.name.errors %}aria-invalid="true"{% endif %}>
+        <p id="name-hint" class="field__hint">Видно у ваших отзывов. Можно никнейм.</p>
         {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
       </div>
+
+      <div class="field">
+        <label for="id_city" class="field__label">{{ form.city.label }}</label>
+        <select name="city" id="id_city" class="input">
+          {% for value, label in form.fields.city.choices %}
+            <option value="{{ value }}"{% if form.city.value == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <p class="field__hint">Подбор и лента вузов покажут сначала этот город.</p>
+      </div>
+
+      <div class="field">
+        <label for="id_place" class="field__label">{{ form.place.label }}</label>
+        <select name="place" id="id_place" class="input">
+          {% for value, label in form.fields.place.choices %}
+            <option value="{{ value }}"{% if form.place.value == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="id_max_fee" class="field__label">{{ form.max_fee.label }}</label>
+        <input type="number" name="max_fee" id="id_max_fee" class="input" min="0" step="10000"
+               inputmode="numeric" placeholder="без ограничения" value="{{ form.max_fee.value|default_if_none:'' }}"
+               {% if form.max_fee.errors %}aria-invalid="true"{% endif %}>
+        {% for error in form.max_fee.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
       <div class="form__actions">
         <button type="submit" class="btn btn--primary">Сохранить</button>
-        <a href="{% url 'profile' %}" class="btn">Отмена</a>
+        <a href="{% url 'profile' %}" class="btn">В профиль</a>
       </div>
     </form>
+
+    <h2>Аккаунт</h2>
+    <ul class="list">
+      <li class="list__row"><span class="list__name">Email: {{ user.email }}</span> <a href="{% url 'profile_email' %}" class="btn btn--text">Изменить</a></li>
+      <li class="list__row"><span class="list__name">Пароль</span> <a href="{% url 'profile_password' %}" class="btn btn--text">Сменить</a></li>
+      <li class="list__row"><span class="list__name">Баллы ЕГЭ и достижения</span> <a href="{% url 'exams' %}?next={% url 'profile_edit' %}" class="btn btn--text">Изменить</a></li>
+      <li class="list__row"><span class="list__name">Удалить аккаунт</span> <a href="{% url 'profile_delete' %}" class="btn btn--text btn--danger">Удалить</a></li>
+    </ul>
   </div>
 {% endblock %}
