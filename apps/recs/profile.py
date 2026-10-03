@@ -53,7 +53,6 @@ class InterestProfile:
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
     lead_types: list  # ведущие типы — цвет точек и меток областей на страницах (lead_types_of)
     strong_types: list
-    type_signal: dict
     saved_program_ids: set
     saved_direction_ids: set
     saved_by_direction: dict  # {id направления: [(id вуза, название вуза), …]} — для «того же направления»
@@ -62,6 +61,9 @@ class InterestProfile:
     exams: dict
     has_exams: bool
     has_interest_signals: bool  # интересы, тест, список или лайки — для перспективного (план, 6.3)
+    # Режим «все области» (prefs["all_areas"]): веса всех областей 0, причин про области и тест нет,
+    # ведущих типов нет; остаются только бонусы программы — направление, лайк вуза, город
+    all_areas_mode: bool
     has_signals: bool           # то же или баллы ЕГЭ — для порядка вузов (план, 4.6)
     all_areas: list = field(default_factory=list, repr=False)
     _area_by_code: dict = field(default_factory=dict, repr=False)
@@ -99,8 +101,11 @@ def lead_types_of(areas, interests_on):
 
 def build_profile(store, context):
     """Профиль из хранилища интересов и данных о человеке. Без request и без записи в базу."""
-    interests = store.get_all()
-    strong, signal = strong_types(context.type_scores)
+    prefs = store.get_prefs()
+    all_areas_mode = prefs["all_areas"]
+    # В режиме «все области» интересов нет (сняты), а тест, список и лайки областям вес не дают
+    interests = {} if all_areas_mode else store.get_all()
+    strong = strong_types(context.type_scores)  # для recs_explain; на вес областей тест влияет только чипами
 
     saved_by_area = {}
     for row in context.saved:
@@ -139,17 +144,11 @@ def build_profile(store, context):
             state.reasons.append(f"По тесту: {type_name}")
             state.contributions.append(("по тесту", weights.CONTRIB_QUIZ_ON))
 
-        type_signal = signal.get(area.type_code, 0.0)
-        if state.state is None and type_signal >= weights.TYPE_SIGNAL_REASON_MIN:
-            state.reasons.append(f"Подходит по тесту: {type_name}")
-        if type_signal > 0:
-            state.contributions.append((
-                f"тип «{type_name}» (сигнал {type_signal:.2f})", weights.CONTRIB_TYPE_SIGNAL * type_signal,
-            ))
-        for _ in range(saved_by_area.get(area.code, 0)):
-            state.contributions.append(("программа в списке", weights.CONTRIB_SAVED_PROGRAM))
-        for _ in range(min(liked_by_area.get(area.code, 0), weights.MAX_LIKED_UNIVERSITIES)):
-            state.contributions.append(("лайкнутый вуз", weights.CONTRIB_LIKED_UNIVERSITY))
+        if not all_areas_mode:
+            for _ in range(saved_by_area.get(area.code, 0)):
+                state.contributions.append(("программа в списке", weights.CONTRIB_SAVED_PROGRAM))
+            for _ in range(min(liked_by_area.get(area.code, 0), weights.MAX_LIKED_UNIVERSITIES)):
+                state.contributions.append(("лайкнутый вуз", weights.CONTRIB_LIKED_UNIVERSITY))
 
         state.weight = _combine(state.contributions)
         areas[area.code] = state
@@ -168,16 +167,16 @@ def build_profile(store, context):
         type_scores=context.type_scores,
         lead_types=lead_types_of(areas, interests_on),
         strong_types=strong,
-        type_signal=signal,
         saved_program_ids={row["program_id"] for row in context.saved},
         saved_direction_ids=set(saved_by_direction),
         saved_by_direction=saved_by_direction,
         liked_university_ids=set(context.liked),
-        prefs=store.get_prefs(),
+        prefs=prefs,
         exams=context.exams,
         has_exams=has_exams,
         has_interest_signals=has_interest_signals,
         has_signals=has_interest_signals or has_exams,
+        all_areas_mode=all_areas_mode,
         all_areas=context.areas,
     )
 

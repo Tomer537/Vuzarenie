@@ -193,6 +193,8 @@
 .filters[open] .filters__chevron { transform: rotate(180deg); }
 .filters__summary:hover .filters__chevron { color: var(--text); }
 .filters__form { margin-top: var(--sp-5); }
+/* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
+.filters__form.is-live [data-live-submit] { display: none; }
 .filters__areas { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .filters__areas legend { float: left; width: 100%; padding: 0; }  /* legend в потоке flex, иначе gap не работает */
 .filters__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }

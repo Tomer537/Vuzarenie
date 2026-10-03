@@ -89,13 +89,17 @@ class SaveViewTests(ViewsTestCase):
             "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
         })
         self.save(["media", "philology", "physics"])  # 3: сняла дизайн, 4: добавила физику
-        self.take_quiz("artistic")                    # повторный тест
-        self.assertEqual(self.interests(self.user), {
-            "design": ("off", "manual"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
-            "physics": ("on", "manual"),
-        })
+        self.assertEqual(self.interests(self.user)["design"], ("off", "manual"))
         self.save(["media", "philology"])             # 5: сняла физику, отмеченную вручную
         self.assertNotIn("physics", self.interests(self.user))
+        self.save(["media", "philology", "physics"])
+        self.take_quiz("artistic")                    # повторный тест заменяет всё, что было
+        self.assertEqual(self.interests(self.user), {
+            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+        })
+        # В подборе чипы ровно как дал тест
+        self.assertEqual(sorted(self.client.get(reverse("podbor")).context["selected_areas"]),
+                         ["design", "media", "philology"])
 
     def test_6_link_does_not_change_interests(self):
         self.save(["physics"], city="Казань")
@@ -105,14 +109,44 @@ class SaveViewTests(ViewsTestCase):
         self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
 
 
-    def test_no_chips_means_all_areas(self):
-        self.save(["physics"])
+    def test_no_chips_clears_interests_everywhere(self):
+        # Сценарий Глеба: тест творец, снял дизайн (стал off / manual), добавил физику, потом снял всё
+        self.take_quiz("artistic")
+        self.save(["media", "philology", "physics"])
+        self.assertEqual(self.interests(self.user)["design"], ("off", "manual"))
         response = self.save([], city="Казань")
         self.assertRedirects(
-            response, reverse("podbor") + "?only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C&place=any&all=1",
+            response, reverse("podbor") + "?only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C&place=any",
         )
-        self.assertEqual(self.interests(self.user), {"physics": ("on", "manual")})  # не изменились
-        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")      # а город сохранился
+        self.assertEqual(self.interests(self.user), {})  # удалены все записи, исключение дизайна тоже
+        self.assertTrue(UserPrefs.objects.get(user=self.user).all_areas)
+        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
+
+        # Подбор без параметров — все области, чипы не отмечены
+        podbor = self.client.get(reverse("podbor"))
+        self.assertEqual(podbor.context["selected_areas"], [])
+        self.assertTrue(podbor.context["can_reset"])  # есть что вернуть к тесту
+        # Лента и главная — без «Моих интересов» и без подсветки
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(feed.context["lead_types"], [])
+        self.assertEqual([a for a in self.client.get(reverse("home")).context["areas"] if a["lead"]], [])
+
+        # «Сбросить фильтры» возвращает к тесту
+        self.client.post(reverse("interests_reset"))
+        self.assertEqual(set(self.interests(self.user)), {"design", "media", "philology"})
+
+    def test_quiz_turns_off_all_areas(self):
+        self.save([])
+        self.take_quiz("artistic")
+        self.assertFalse(UserPrefs.objects.get(user=self.user).all_areas)
+        self.assertEqual(set(self.interests(self.user)), {"design", "media", "philology"})
+
+    def test_cleared_interests_survive_relogin(self):
+        self.take_quiz("artistic")
+        self.save([])
+        self.client.logout()
+        self.client.post(reverse("login"), {"username": "u@example.com", "password": PASSWORD})
+        self.assertEqual(self.interests(self.user), {})  # тест при входе не вернул области
 
     def test_all_shows_every_area_without_saving(self):
         self.save(["physics"])
@@ -172,6 +206,61 @@ class GuestTests(ViewsTestCase):
         self.assertEqual(set(self.client.session[INTERESTS_SESSION_KEY]), {"design", "media", "philology"})
         self.assertEqual(self.client.session[PREFS_SESSION_KEY]["city"], "")
 
+    def test_guest_all_areas_moves_on_login(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "manual")
+        UserStore(user).set("law", "off", "manual")
+        UserStore(user).set_prefs(city="Томск")
+        self.take_quiz("artistic")
+        self.save([])  # гость снял всё, город не выбирал → в форме «Любой город»
+
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {})  # записи пользователя удалены, тест гостя не применён
+        prefs = UserPrefs.objects.get(user=user)
+        self.assertTrue(prefs.all_areas)
+        self.assertEqual(prefs.city, "")  # гость сохранял форму — город тоже его
+
+    def test_guest_quiz_after_clearing_wins(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        self.save([])
+        self.take_quiz("artistic")  # после «снять всё» прошёл тест — режим выключен
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(set(self.interests(user)), {"design", "media", "philology"})
+        self.assertFalse(UserPrefs.objects.get(user=user).all_areas)
+
+    def test_login_guest_took_quiz(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("physics", "on", "manual")
+        UserStore(user).set("law", "off", "manual")
+        UserStore(user).set_prefs(city="Томск")
+        self.take_quiz("artistic")  # форму подбора гость не трогал
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        # Интересы — ровно как у гостя (тест), город пользователя не тронут
+        self.assertEqual(self.interests(user), {
+            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+        })
+        self.assertEqual(UserPrefs.objects.get(user=user).city, "Томск")
+
+    def test_login_guest_changed_chips(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "quiz")
+        UserStore(user).set("law", "off", "manual")
+        self.save(["physics", "medicine"])  # гость без теста отметил две области
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {"physics": ("on", "manual"), "medicine": ("on", "manual")})
+        self.assertFalse(UserPrefs.objects.get(user=user).all_areas)
+
+    def test_login_guest_touched_nothing(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "quiz")
+        UserStore(user).set("law", "off", "manual")
+        UserStore(user).set_all_areas(False)
+        UserStore(user).set_prefs(city="Томск")
+        self.client.get(reverse("podbor"))  # гость только смотрел
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {"design": ("on", "quiz"), "law": ("off", "manual")})
+        self.assertEqual(UserPrefs.objects.get(user=user).city, "Томск")
+
     def test_7_guest_logs_in(self):
         user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
         UserStore(user).set("design", "on", "manual")  # было в профиле раньше
@@ -180,7 +269,7 @@ class GuestTests(ViewsTestCase):
 
         self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
 
-        # Ручные записи гостя — поверх базы, записи теста — из перенесённого результата
+        # Интересы — ровно как у гостя в сессии: старый ручной дизайн пользователя заменён
         self.assertEqual(self.interests(user), {
             "design": ("off", "manual"), "media": ("on", "quiz"), "philology": ("off", "manual"),
             "physics": ("on", "manual"),
