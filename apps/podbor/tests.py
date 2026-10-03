@@ -76,6 +76,19 @@ class ExamTotalTests(PodborTestCase):
         self.assertEqual(r["status"], "ok")
         self.assertEqual(r["total"], 90 + 80 + 85 + 5)
 
+    def test_exam_parts_add_up_to_total(self):
+        # Обязательные русский и математика + лучший из «физика или информатика» + достижения
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, physics=70, informatics=85, bonus=5))
+        names = [p["name"] for p in item["exam_parts"]]
+        self.assertEqual(names, ["русский язык", "математика (профильная)", "информатика"])  # физика не вошла
+        self.assertEqual(sum(p["score"] for p in item["exam_parts"]) + item["bonus"], item["total"])
+        self.assertEqual(item["bonus"], 5)
+
+    def test_no_exam_parts_without_sum(self):
+        item = services.evaluate(self.program(self.prog), exams(russian=90))  # нет математики
+        self.assertEqual((item["exam_parts"], item["bonus"]), ([], 0))
+        self.assertIsNone(item["total"])
+
     def test_missing_required_subject(self):
         r = services.exam_total(list(self.program(self.prog).subjects.all()), exams(russian=90, physics=70))
         self.assertEqual(r["status"], "unfit")
@@ -186,6 +199,14 @@ class ViewTests(PodborTestCase):
         self.assertEqual(ExamScore.objects.filter(user=user).count(), 3)
         user.refresh_from_db()
         self.assertEqual(user.bonus_points, 3)
+
+    def test_card_shows_sum_line(self):
+        self.post_exams()  # русский 90, математика 80, информатика 85, достижения 3
+        html = self.client.get(reverse("podbor") + "?all=1").content.decode()
+        for row in ['<dt>русский язык</dt><dd class="num">90</dd>', '<dt>математика (профильная)</dt><dd class="num">80</dd>',
+                    '<dt>информатика</dt><dd class="num">85</dd>', '<dt>достижения</dt><dd class="num">+3</dd>',
+                    '<dt>сумма</dt><dd class="num">258</dd>']:
+            self.assertIn(row, html)
 
     def test_exams_form_wrong_score_has_only_field_error(self):
         response = self.client.post(reverse("exams"), {"subject_math": 120, "bonus": 0})

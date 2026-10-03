@@ -1,6 +1,6 @@
 from django.shortcuts import redirect, render
 
-from apps.recs.interests import apply_quiz
+from apps.recs.interests import take_quiz
 from apps.recs.store import get_store
 
 from . import figures
@@ -25,7 +25,7 @@ def quiz(request):
             request.session[services.SESSION_KEY] = scores  # для гостя и на всякий случай
             if request.user.is_authenticated:
                 QuizResult.objects.create(user=request.user, scores=scores)
-            apply_quiz(get_store(request), scores)  # области сильных типов — в «Мои интересы»
+            take_quiz(get_store(request), scores)  # области сильных типов — в «Мои интересы»
             return redirect("quiz_result")
 
     return render(request, "quiz/quiz.html", {

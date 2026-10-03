@@ -53,8 +53,6 @@ class Command(BaseCommand):
             scores = ", ".join(f"{code} {value}" for code, value in sorted(latest.scores.items(), key=lambda x: -x[1]))
             out(f"Тест {latest.created_at:%d.%m.%Y %H:%M}: {scores}")
             out(f"Сильные типы: {', '.join(profile.strong_types) or 'нет (тест не различает)'}")
-            signal = ", ".join(f"{c} {v:.2f}" for c, v in sorted(profile.type_signal.items(), key=lambda x: -x[1]) if v)
-            out(f"Сигнал типа: {signal or 'нет'}")
         else:
             out("Тест: не пройден")
         exams = profile.exams["scores"]
@@ -64,6 +62,8 @@ class Command(BaseCommand):
         out(f"Предпочтения: {prefs['city'] or 'любой город'}, {PLACES[prefs['place']]}"
             + (f", не дороже {prefs['max_fee']} ₽" if prefs["max_fee"] else ""))
         out(f"В списке: {len(profile.saved_program_ids)}, лайков: {len(profile.liked_university_ids)}")
+        out("Режим «все области»: " + ("да — интересы сняты, области равны; тест, список и лайки "
+                                         "весов областям не дают" if profile.all_areas_mode else "нет"))
         out(f"Сигналы интереса: {'да' if profile.has_interest_signals else 'нет'}, "
             f"сигналы вообще (с баллами): {'да' if profile.has_signals else 'нет'}")
 

@@ -13,7 +13,7 @@ class UserInterestAdmin(admin.ModelAdmin):
 
 @admin.register(UserPrefs)
 class UserPrefsAdmin(admin.ModelAdmin):
-    list_display = ("user", "city", "place", "max_fee", "updated_at")
-    list_filter = ("place",)
+    list_display = ("user", "city", "place", "max_fee", "all_areas", "updated_at")
+    list_filter = ("place", "all_areas")
     search_fields = ("user__email", "city")
     autocomplete_fields = ("user",)

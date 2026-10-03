@@ -590,6 +590,31 @@ a.tag--area:hover { color: var(--c-ink); }
 
 .program-card__problem { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
+/* Из чего сложилась сумма: «чек» на подложке на ступень светлее карточки (4.1) —
+   предмет слева, балл справа столбиком, итог под чертой */
+.program-card__sum {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.card--primary .program-card__sum { background: var(--surface-3); }
+.program-card__sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.program-card__sum-row dt { min-width: 0; }
+.program-card__sum-row dd { flex: none; margin: 0; }
+.program-card__sum-total {
+  margin-top: var(--sp-1);
+  padding-top: var(--sp-2);
+  border-top: var(--border) solid var(--divider);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
 /* Причины: тихий список со строками (12.9), мельче основного текста */
 .program-card__reasons { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .program-card__reasons .list__row { padding-block: var(--sp-2); }

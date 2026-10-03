@@ -257,6 +257,11 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         "interest_match": False,  # recs.scoring: match не меньше порога из weights.py
         "total": exam["total"],
         "used": exam["used"],
+        # Из чего сложилась сумма (только показ, расчёт тот же): предметы, вошедшие в total
+        # (обязательные + лучший из «или»-группы), названия строчными, и достижения.
+        # Пусто, если сумма не посчитана (нет баллов, предметов или не хватает ЕГЭ).
+        "exam_parts": [{"name": u["name"].lower(), "score": u["score"]} for u in exam["used"]],
+        "bonus": exams.get("bonus", 0) if exam["total"] is not None else 0,
         "problem": exam["problem"],
         "group": group,
         "place": chosen,               # по какому типу мест считали группу

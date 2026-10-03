@@ -9,10 +9,10 @@ from apps.quiz import services as quiz_services
 from .interests import reset_to_quiz, save_selected
 from .store import get_store
 
-SHOW_ALL_PARAM = "all"  # /podbor/?all=1 — все области на один раз, интересы не меняются
+SHOW_ALL_PARAM = "all"  # /podbor/?all=1 — ссылка «все области» на один раз, интересы не меняются
 
 
-def _podbor_url(data, show_all=False):
+def _podbor_url(data):
     """Адрес подбора с теми же фильтрами в GET: ссылкой можно поделиться, она ничего не сохраняет."""
     params = data.copy()
     params.pop("csrfmiddlewaretoken", None)
@@ -22,8 +22,6 @@ def _podbor_url(data, show_all=False):
             params.setlist(key, values)
         else:
             del params[key]
-    if show_all:
-        params[SHOW_ALL_PARAM] = "1"
     query = params.urlencode()
     return f"{reverse('podbor')}?{query}" if query else reverse("podbor")
 
@@ -33,22 +31,18 @@ def interests_save(request):
     """Форма фильтров подбора: сохраняет «Мои интересы» и предпочтения, потом открывает подбор.
 
     Пишем только здесь, по POST: открытая чужая ссылка на подбор ничего не меняет (план, 3.4).
-    Ни одного отмеченного чипа — это «показать все области», а не «исключить всё»: интересы
-    не трогаем, сохраняем только предпочтения и открываем подбор с all=1.
+    Ни одного отмеченного чипа — «показать все области»: интересы снимаются без исключения
+    (save_selected), и подбор, лента, главная дальше работают без них.
     Если в форме ошибка (например, цена −5), ничего не сохраняем — подбор покажет ошибку сам.
     """
     area_options = podbor_services.area_options()
     form = PodborForm(request.POST, area_options=area_options)
-    show_all = False
     if form.is_valid():
         filters = form.filters()
         store = get_store(request)
-        if filters["area_codes"]:
-            save_selected(store, filters["area_codes"], [a["code"] for a in area_options])
-        else:
-            show_all = True
+        save_selected(store, filters["area_codes"], [a["code"] for a in area_options])
         store.set_prefs(city=filters["city"], place=filters["place"], max_fee=filters["max_fee"])
-    return redirect(_podbor_url(request.POST, show_all))
+    return redirect(_podbor_url(request.POST))
 
 
 @require_POST
