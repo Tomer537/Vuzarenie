@@ -1,0 +1,209 @@
+[
+{
+  "model": "news.newssource",
+  "pk": 1,
+  "fields": {
+    "university": [
+      "mipt"
+    ],
+    "kind": "rss",
+    "url": "https://mipt.ru/rss/",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": false,
+    "auto_publish": false,
+    "as_browser": false,
+    "last_checked_at": "2026-10-02T20:12:54.706Z",
+    "last_error": "",
+    "created_at": "2026-10-02T14:04:44.921Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 2,
+  "fields": {
+    "university": [
+      "unn"
+    ],
+    "kind": "rss",
+    "url": "https://www.unn.ru/rss.xml",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": false,
+    "last_checked_at": "2026-10-03T07:28:17.498Z",
+    "last_error": "",
+    "created_at": "2026-10-02T14:04:53.341Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 3,
+  "fields": {
+    "university": [
+      "mephi"
+    ],
+    "kind": "rss",
+    "url": "https://mephi.ru/rss.xml",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": false,
+    "last_checked_at": "2026-10-03T07:28:18.114Z",
+    "last_error": "",
+    "created_at": "2026-10-02T14:05:39.406Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 4,
+  "fields": {
+    "university": [
+      "ssau"
+    ],
+    "kind": "rss",
+    "url": "https://ssau.ru/rss",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": false,
+    "last_checked_at": "2026-10-03T07:28:20.251Z",
+    "last_error": "",
+    "created_at": "2026-10-02T14:07:06.217Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 5,
+  "fields": {
+    "university": [
+      "spbu"
+    ],
+    "kind": "rss",
+    "url": "https://spbu.ru/rss.xml",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": false,
+    "last_checked_at": "2026-10-03T07:28:21.502Z",
+    "last_error": "",
+    "created_at": "2026-10-02T14:07:10.486Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 6,
+  "fields": {
+    "university": [
+      "spbstu"
+    ],
+    "kind": "rss",
+    "url": "https://www.spbstu.ru/news/rss/",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": false,
+    "auto_publish": false,
+    "as_browser": false,
+    "last_checked_at": "2026-10-02T20:12:57.924Z",
+    "last_error": "",
+    "created_at": "2026-10-02T14:07:16.925Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 7,
+  "fields": {
+    "university": [
+      "cu"
+    ],
+    "kind": "tilda",
+    "url": "https://feeds.tildaapi.com/api/getfeed/?feeduid=819618268991&recid=742980573&size=18&slice=1&sort%5Bdate%5D=desc&filters%5Bdate%5D%5B%3C%5D=now&getparts=true",
+    "link_base": "",
+    "item_selector": "",
+    "title_selector": "",
+    "link_selector": "",
+    "date_selector": "",
+    "summary_selector": "",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": false,
+    "last_checked_at": "2026-10-03T07:28:21.891Z",
+    "last_error": "",
+    "created_at": "2026-10-02T19:19:31.838Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 8,
+  "fields": {
+    "university": [
+      "bmstu"
+    ],
+    "kind": "json",
+    "url": "https://api.www.bmstu.ru/news?limit=20&offset=0",
+    "link_base": "https://bmstu.ru",
+    "item_selector": "items",
+    "title_selector": "title",
+    "link_selector": "page_url",
+    "date_selector": "published_at",
+    "summary_selector": "preview_text",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": true,
+    "last_checked_at": "2026-10-03T07:28:16.653Z",
+    "last_error": "",
+    "created_at": "2026-10-02T19:44:53.870Z"
+  }
+},
+{
+  "model": "news.newssource",
+  "pk": 11,
+  "fields": {
+    "university": [
+      "mgu"
+    ],
+    "kind": "json",
+    "url": "https://msu.ru/api/news?sort%5Bdate%5D=desc&settings%5Bresize%5D%5Bpreview_picture%5D%5Bwidth%5D=453&settings%5Bresize%5D%5Bpreview_picture%5D%5Bheight%5D=302&pagination%5Bpage%5D=1&pagination%5BpageLimit%5D=20",
+    "link_base": "https://msu.ru",
+    "item_selector": "data",
+    "title_selector": "name",
+    "link_selector": "detail_page_url",
+    "date_selector": "date_start",
+    "summary_selector": "preview_text",
+    "is_active": true,
+    "auto_publish": true,
+    "as_browser": false,
+    "last_checked_at": "2026-10-03T07:28:17.157Z",
+    "last_error": "",
+    "created_at": "2026-10-02T20:41:36.430Z"
+  }
+}
+]
