@@ -25,8 +25,8 @@ COPY --chown=appuser:appuser . .
 # Переменные здесь — заглушки только для сборки, к базе collectstatic не обращается.
 RUN DEBUG=0 SECRET_KEY=build-only DB_NAME=x DB_USER=x DB_PASSWORD=x \
         python manage.py collectstatic --noinput \
-    && mkdir -p /app/var \
-    && chown -R appuser:appuser /app/var /app/staticfiles
+    && mkdir -p /app/var /app/media \
+    && chown -R appuser:appuser /app/var /app/media /app/staticfiles
 
 USER appuser
 

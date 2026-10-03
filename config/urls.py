@@ -43,3 +43,7 @@ if settings.DEBUG:
     urlpatterns += [
         path("dev/figures/", dev_figures, name="dev_figures"),
     ]
+    # Фото вузов из media/ (на сервере их отдаёт Caddy)
+    from django.conf.urls.static import static
+
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
