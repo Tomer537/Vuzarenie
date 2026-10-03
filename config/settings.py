@@ -38,10 +38,6 @@ if not SECRET_KEY:
 # DOMAIN — адрес сайта на сервере, например navigator.ru. Пусто — локальный запуск.
 DOMAIN = os.environ.get("DOMAIN", "").strip()
 
-# Ключ JavaScript API Яндекс Карт: с ним карта вуза двигается и тёмная по-настоящему.
-# Пусто — неподвижный бесплатный виджет (ч/б CSS-фильтром).
-YANDEX_MAPS_API_KEY = os.environ.get("YANDEX_MAPS_API_KEY", "").strip()
-
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 ALLOWED_HOSTS += [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
 
