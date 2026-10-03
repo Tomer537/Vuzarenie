@@ -12,3 +12,5 @@ soupsieve==2.10
 sqlparse==0.6.0
 typing_extensions==4.16.0
 urllib3==2.8.0
+gunicorn>=23.0
+whitenoise>=6.9
