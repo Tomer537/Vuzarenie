@@ -156,6 +156,7 @@
   background: var(--bg);
   color: var(--c, var(--text));
 }
+.fig-check__swatch[data-theme="light"] { color: var(--c-ink, var(--text)); }  /* как .fig на сайте */
 .fig-check__swatch svg { width: var(--fig-check-lg); height: var(--fig-check-lg); }
 .fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }
 
