@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth import password_validation
 from django.contrib.auth.forms import (
     AdminUserCreationForm,
     AuthenticationForm,
@@ -80,6 +81,49 @@ class RegisterForm(UserCreationForm):
 
     def clean_name(self):
         return clean_display_name(self.cleaned_data["name"])
+
+
+class CodeForm(forms.Form):
+    """Ввод 6-значного кода из письма."""
+
+    code = forms.CharField(label="Код из письма", max_length=20)
+
+    def clean_code(self):
+        code = "".join(self.cleaned_data["code"].split())  # «123 456» тоже примем
+        if not code.isdigit() or len(code) != 6:
+            raise forms.ValidationError("Введите 6 цифр из письма.")
+        return code
+
+
+class PasswordResetRequestForm(forms.Form):
+    """«Забыли пароль», шаг 1: почта."""
+
+    email = forms.EmailField(label="Email")
+
+
+class PasswordResetCodeForm(CodeForm):
+    """«Забыли пароль», шаг 2: код из письма и новый пароль дважды."""
+
+    password1 = forms.CharField(label="Новый пароль", strip=False)
+    password2 = forms.CharField(label="Повторите пароль", strip=False)
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user  # нужен валидатору «пароль похож на email/имя»; может быть None
+
+    def clean(self):
+        cleaned = super().clean()
+        p1, p2 = cleaned.get("password1"), cleaned.get("password2")
+        if p1 and p2:
+            if p1 != p2:
+                self.add_error("password2", "Пароли не совпадают.")
+            else:
+                # Те же правила, что при регистрации (AUTH_PASSWORD_VALIDATORS в settings)
+                try:
+                    password_validation.validate_password(p1, self.user)
+                except forms.ValidationError as error:
+                    self.add_error("password1", error)
+        return cleaned
 
 
 class ProfileForm(forms.ModelForm):

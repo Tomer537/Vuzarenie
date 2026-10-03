@@ -1,6 +1,8 @@
 """Интересы через страницы: форма подбора, ссылки, тест, вход. Номера — из плана, 12.1."""
+import re
 from io import StringIO
 
+from django.core import mail
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -192,6 +194,9 @@ class GuestTests(ViewsTestCase):
         self.client.post(reverse("register"), {
             "email": "new@a.ru", "name": "Аня", "password1": PASSWORD, "password2": PASSWORD, "consent": "on",
         })
+        # Аккаунт создаётся только после кода из письма (в тестах письма лежат в mail.outbox)
+        code = re.search(r"\d{6}", mail.outbox[-1].subject).group()
+        self.client.post(reverse("register_confirm"), {"code": code})
         user = User.objects.get(email="new@a.ru")
         self.assertEqual(set(self.interests(user)), {"physics", "chemistry", "biology", "medicine"})
 

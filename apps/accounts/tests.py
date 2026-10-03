@@ -1,3 +1,156 @@
-from django.test import TestCase
+import re
+import time
 
-# Create your tests here.
+from django.core import mail
+from django.test import TestCase
+from django.urls import reverse
+
+from . import verification
+from .models import User
+
+FORM = {
+    "email": "Test@Mail.RU",
+    "name": "Тестер",
+    "password1": "Slozhnyi-parol-42",
+    "password2": "Slozhnyi-parol-42",
+    "consent": "on",
+}
+
+
+def code_from_mail(message):
+    """В тестах письма не уходят, а копятся в mail.outbox — берём код из темы."""
+    return re.search(r"\d{6}", message.subject).group()
+
+
+class RegisterCodeTests(TestCase):
+    def start(self, **extra):
+        return self.client.post(reverse("register"), {**FORM, **extra})
+
+    def test_form_sends_code_and_does_not_create_user(self):
+        response = self.start()
+        self.assertRedirects(response, reverse("register_confirm"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["Test@mail.ru"])  # домен в нижнем регистре
+        self.assertFalse(User.objects.exists())
+
+    def test_right_code_creates_user_and_logs_in(self):
+        self.start(next="/podbor/")
+        code = code_from_mail(mail.outbox[0])
+        response = self.client.post(reverse("register_confirm"), {"code": code})
+        self.assertRedirects(response, "/podbor/", fetch_redirect_response=False)
+        user = User.objects.get()
+        self.assertEqual(user.name, "Тестер")
+        self.assertTrue(user.check_password(FORM["password1"]))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.id)
+        self.assertNotIn(verification.registration.session_key, self.client.session)
+
+    def test_wrong_code(self):
+        self.start()
+        response = self.client.post(reverse("register_confirm"), {"code": "abc"})
+        self.assertContains(response, "Введите 6 цифр")
+        right = code_from_mail(mail.outbox[0])
+        wrong = "000000" if right != "000000" else "111111"
+        response = self.client.post(reverse("register_confirm"), {"code": wrong})
+        self.assertContains(response, "Осталось попыток: 4")
+        self.assertFalse(User.objects.exists())
+
+    def test_too_many_attempts_block_right_code(self):
+        self.start()
+        right = code_from_mail(mail.outbox[0])
+        wrong = "000000" if right != "000000" else "111111"
+        for _ in range(verification.MAX_ATTEMPTS):
+            self.client.post(reverse("register_confirm"), {"code": wrong})
+        response = self.client.post(reverse("register_confirm"), {"code": right})
+        self.assertContains(response, "Слишком много попыток")
+        self.assertFalse(User.objects.exists())
+
+    def test_expired_code(self):
+        self.start()
+        session = self.client.session
+        session[verification.registration.session_key]["expires_at"] = time.time() - 1
+        session.save()
+        response = self.client.post(reverse("register_confirm"), {"code": code_from_mail(mail.outbox[0])})
+        self.assertContains(response, "Код устарел")
+
+    def test_resend_waits_a_minute_then_sends_new_code(self):
+        self.start()
+        self.client.post(reverse("register_resend"))
+        self.assertEqual(len(mail.outbox), 1)  # слишком рано — не отправили
+
+        session = self.client.session
+        session[verification.registration.session_key]["sent_at"] -= verification.RESEND_INTERVAL
+        session.save()
+        self.client.post(reverse("register_resend"))
+        self.assertEqual(len(mail.outbox), 2)
+
+        new_code = code_from_mail(mail.outbox[1])
+        response = self.client.post(reverse("register_confirm"), {"code": new_code})
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(User.objects.exists())
+
+    def test_confirm_without_form_goes_back(self):
+        response = self.client.get(reverse("register_confirm"))
+        self.assertRedirects(response, reverse("register"))
+
+    def test_email_taken_while_waiting(self):
+        self.start()
+        User.objects.create_user(email="test@mail.ru", password="x")
+        response = self.client.post(reverse("register_confirm"), {"code": code_from_mail(mail.outbox[0])})
+        self.assertRedirects(response, reverse("login"))
+        self.assertEqual(User.objects.count(), 1)
+
+
+class PasswordResetTests(TestCase):
+    NEW = "Novyi-parol-2026"
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="user@mail.ru", password="Staryi-parol-1")
+
+    def request_code(self, email="user@mail.ru"):
+        return self.client.post(reverse("password_reset"), {"email": email})
+
+    def confirm(self, code, p1=None, p2=None):
+        return self.client.post(reverse("password_reset_confirm"), {
+            "code": code, "password1": p1 or self.NEW, "password2": p2 or p1 or self.NEW,
+        })
+
+    def test_right_code_changes_password_and_logs_in(self):
+        response = self.request_code("USER@mail.ru")  # регистр не важен
+        self.assertRedirects(response, reverse("password_reset_confirm"))
+        self.assertEqual(mail.outbox[0].to, ["user@mail.ru"])
+        response = self.confirm(code_from_mail(mail.outbox[0]))
+        self.assertRedirects(response, reverse("profile"), fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.NEW))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.user.id)
+
+    def test_unknown_email_looks_the_same_but_sends_nothing(self):
+        response = self.request_code("nobody@mail.ru")
+        self.assertRedirects(response, reverse("password_reset_confirm"))
+        self.assertEqual(len(mail.outbox), 0)
+        response = self.confirm("123456")
+        self.assertEqual(response.status_code, 200)  # просто «неверный код»
+
+    def test_wrong_code_keeps_old_password(self):
+        self.request_code()
+        right = code_from_mail(mail.outbox[0])
+        response = self.confirm("000000" if right != "000000" else "111111")
+        self.assertContains(response, "Осталось попыток")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Staryi-parol-1"))
+
+    def test_weak_or_mismatched_password(self):
+        self.request_code()
+        code = code_from_mail(mail.outbox[0])
+        self.assertContains(self.confirm(code, "12345678"), "field__error")
+        self.assertContains(self.confirm(code, self.NEW, self.NEW + "x"), "Пароли не совпадают")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Staryi-parol-1"))
+
+    def test_registration_code_does_not_work_for_reset(self):
+        hash_reset = verification.password_reset._hash_code("user@mail.ru", "123456")
+        hash_reg = verification.registration._hash_code("user@mail.ru", "123456")
+        self.assertNotEqual(hash_reset, hash_reg)
+
+    def test_login_page_has_link(self):
+        self.assertContains(self.client.get(reverse("login")), reverse("password_reset"))

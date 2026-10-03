@@ -1,4 +1,6 @@
+from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,8 +15,15 @@ from apps.quiz import services as quiz_services
 from apps.recs import scoring as recs_scoring
 from apps.recs.profile import get_profile
 
-from .forms import ProfileForm, RegisterForm
-from .models import Favorite
+from . import verification
+from .forms import (
+    CodeForm,
+    PasswordResetCodeForm,
+    PasswordResetRequestForm,
+    ProfileForm,
+    RegisterForm,
+)
+from .models import Favorite, User
 
 
 def _safe_next(request, default):
@@ -28,15 +37,26 @@ def _safe_next(request, default):
 
 
 def register(request):
+    """Шаг 1 регистрации: форма. Аккаунт пока не создаём — сначала код на почту."""
     if request.user.is_authenticated:
         return redirect("profile")
 
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)  # сразу входим, чтобы не вводить пароль ещё раз
-            return redirect(_safe_next(request, "profile"))
+            try:
+                verification.registration.start(
+                    request,
+                    email=User.objects.normalize_email(form.cleaned_data["email"]),
+                    name=form.cleaned_data["name"],
+                    password_hash=make_password(form.cleaned_data["password1"]),
+                    next_url=_safe_next(request, ""),
+                )
+            except Exception:  # почтовый сервер недоступен, неверный пароль от SMTP и т.п.
+                verification.registration.finish(request)
+                form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+            else:
+                return redirect("register_confirm")
     else:
         form = RegisterForm()
 
@@ -44,6 +64,120 @@ def register(request):
         "form": form,
         "next": request.GET.get("next", ""),
     })
+
+
+def register_confirm(request):
+    """Шаг 2: ввод кода из письма. Код верный — создаём аккаунт и входим."""
+    if request.user.is_authenticated:
+        return redirect("profile")
+    pending = verification.registration.get(request)
+    if not pending:  # зашли напрямую или сессия истекла
+        return redirect("register")
+
+    form = CodeForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        ok, error = verification.registration.check(request, form.cleaned_data["code"])
+        if ok:
+            data = verification.registration.finish(request)
+            # Пока человек ждал письмо, почту мог занять кто-то другой
+            if User.objects.filter(email__iexact=data["email"]).exists():
+                messages.error(request, "Этот email уже зарегистрирован. Войдите.")
+                return redirect("login")
+            user = User(email=data["email"], name=data["name"])
+            user.password = data["password_hash"]  # уже хеш, set_password не нужен
+            user.save()
+            # backend указываем явно: пользователь не проходил authenticate()
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            return redirect(data["next_url"] or "profile")
+        form.add_error("code", error)
+
+    return render(request, "accounts/register_confirm.html", {
+        "form": form,
+        "email": verification.mask_email(pending["email"]),
+        "resend_wait": verification.registration.resend_wait(request),
+    })
+
+
+@require_POST
+def register_resend(request):
+    """Отправить новый код (не чаще раза в минуту)."""
+    if not verification.registration.get(request):
+        return redirect("register")
+    wait = verification.registration.resend_wait(request)
+    if wait:
+        messages.error(request, f"Новый код можно запросить через {wait} сек.")
+    else:
+        try:
+            verification.registration.send_new_code(request)
+        except Exception:
+            messages.error(request, "Не получилось отправить письмо. Попробуйте чуть позже.")
+        else:
+            messages.success(request, "Отправили новый код. Старый больше не действует.")
+    return redirect("register_confirm")
+
+
+def password_reset(request):
+    """«Забыли пароль», шаг 1: ввод почты."""
+    form = PasswordResetRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        email = User.objects.normalize_email(form.cleaned_data["email"])
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        try:
+            # Аккаунта нет — письмо не шлём (silent), но дальше всё выглядит одинаково
+            verification.password_reset.start(
+                request, email=user.email if user else email, silent=user is None,
+            )
+        except Exception:
+            verification.password_reset.finish(request)
+            form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+        else:
+            return redirect("password_reset_confirm")
+    return render(request, "accounts/password_reset.html", {"form": form})
+
+
+def password_reset_confirm(request):
+    """«Забыли пароль», шаг 2: код из письма + новый пароль."""
+    pending = verification.password_reset.get(request)
+    if not pending:
+        return redirect("password_reset")
+    user = User.objects.filter(email__iexact=pending["email"], is_active=True).first()
+
+    form = PasswordResetCodeForm(request.POST or None, user=user)
+    if request.method == "POST" and form.is_valid():
+        ok, error = verification.password_reset.check(request, form.cleaned_data["code"])
+        if ok and user:
+            verification.password_reset.finish(request)
+            user.set_password(form.cleaned_data["password1"])
+            # После смены пароля Django сам выкинет этот аккаунт на других устройствах:
+            # в их сессиях хранится хеш от старого пароля
+            user.save()
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            return redirect("profile")
+        form.add_error("code", error or "Неверный код.")
+
+    return render(request, "accounts/password_reset_confirm.html", {
+        "form": form,
+        "email": verification.mask_email(pending["email"]),
+        "resend_wait": verification.password_reset.resend_wait(request),
+    })
+
+
+@require_POST
+def password_reset_resend(request):
+    """Новый код для сброса пароля (не чаще раза в минуту)."""
+    if not verification.password_reset.get(request):
+        return redirect("password_reset")
+    wait = verification.password_reset.resend_wait(request)
+    if wait:
+        messages.error(request, f"Новый код можно запросить через {wait} сек.")
+    else:
+        try:
+            verification.password_reset.send_new_code(request)
+        except Exception:
+            messages.error(request, "Не получилось отправить письмо. Попробуйте чуть позже.")
+        else:
+            messages.success(request, "Отправили новый код. Старый больше не действует.")
+    return redirect("password_reset_confirm")
 
 
 @login_required

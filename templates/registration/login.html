@@ -12,6 +12,10 @@
   <div class="auth">
     <h1>Вход</h1>
 
+    {% for message in messages %}
+      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
     <form method="post" class="form" novalidate>
       {% csrf_token %}
 
@@ -33,6 +37,7 @@
                autocomplete="current-password" required
                {% if form.password.errors %}aria-invalid="true" aria-describedby="id_password_error"{% endif %}>
         {% for error in form.password.errors %}<p class="field__error" id="id_password_error">{{ error }}</p>{% endfor %}
+        <p class="field__hint"><a href="{% url 'password_reset' %}">Забыли пароль?</a></p>
       </div>
 
       <input type="hidden" name="next" value="{{ next }}">
