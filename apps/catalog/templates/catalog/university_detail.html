@@ -3,7 +3,11 @@
   Страница вуза (визуальный план v3, 13; 12.7, 12.11, 12.14, 12.18).
     Город, название (h1, колонки 1–8), справа лайк и «Сайт вуза».
     [ О вузе L (6) ][ Ключевое число + мини-график S (3) ][ Области S (3) ]
-    Карта (12): OpenFreeMap (данные OpenStreetMap) через MapLibre, только если задана university.map_point (uni-map.js).
+    [ Карта L (6) ][ место под галерею фото L (6) ] — второй ряд той же композиции, только если задана
+      university.map_point. Плитка .card без отступов: квадрат, на планшете 4:3. MapLibre + стиль positron
+      OpenFreeMap, перекрашенный в цвета сайта (uni-map.js). Поверх — стекло: справа вверху группа
+      кнопок-иконок +/− и «Открыть в OpenStreetMap» (ссылка, работает без JS), справа внизу подпись ©
+      в одну строку. Без JS — пустая плитка с одной кнопкой-ссылкой.
     Вкладки (12): О вузе | Программы | Баллы | Отзывы — без JS все разделы подряд (tabs.js).
   Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
   liked_ids, comments, comment_form, figure_areas, news.
@@ -79,22 +83,26 @@
           <p>Пока не определены.</p>
         {% endif %}
       </article>
+
+      {% comment %}
+        ===== Второй ряд: [ карта L ][ галерея фото L — позже ]. Ряд 6+3+3 заполнен, поэтому карта
+        встаёт под «О вузе»; галерею добавить следующей плиткой: <section class="card span-l …">.
+        Карта — только если в админке у вуза задана «Точка на карте» (uni-map.js) =====
+      {% endcomment %}
+      {% if university.map_lat %}
+        <section class="card span-l uni-map reveal" aria-labelledby="map-title">
+          <h2 id="map-title" class="visually-hidden">На карте</h2>
+          <div class="uni-map__canvas" data-map data-lat="{{ university.map_lat }}" data-lon="{{ university.map_lon }}"></div>
+          {# Группа кнопок справа вверху. Ссылка в разметке — работает без JS; с JS над ней встают +/− (uni-map.js) #}
+          <div class="uni-map__controls uni-map__glass" data-map-controls>
+            <a class="btn btn--icon" href="https://www.openstreetmap.org/?mlat={{ university.map_lat }}&amp;mlon={{ university.map_lon }}#map=17/{{ university.map_lat }}/{{ university.map_lon }}" target="_blank" rel="noopener" aria-label="Открыть в OpenStreetMap" title="Открыть в OpenStreetMap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg>
+            </a>
+          </div>
+        </section>
+      {% endif %}
     </div>
   </section>
-
-  {# ===== Карта (OpenFreeMap + MapLibre, uni-map.js): только если в админке у вуза задана «Точка на карте» ===== #}
-  {% if university.map_lat %}
-    <section class="section uni-map" aria-labelledby="map-title">
-      <h2 id="map-title" class="visually-hidden">На карте</h2>
-      <div class="uni-map__frame">
-        <div class="uni-map__canvas" data-map data-lat="{{ university.map_lat }}" data-lon="{{ university.map_lon }}"></div>
-        <a class="uni-map__open" href="https://www.openstreetmap.org/?mlat={{ university.map_lat }}&amp;mlon={{ university.map_lon }}#map=17/{{ university.map_lat }}/{{ university.map_lon }}" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="var(--surface-1)"/></svg>
-          Открыть карту
-        </a>
-      </div>
-    </section>
-  {% endif %}
 
   <section class="section uni-tabs">
     <nav class="tabs" aria-label="Разделы страницы" data-tabs>
