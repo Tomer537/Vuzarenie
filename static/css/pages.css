@@ -343,13 +343,66 @@
 .uni-scores:has(.uni-score) + .uni-scores__empty { display: none; }
 .uni-score__disclaimer { margin-top: var(--sp-6); }
 
-/* Новости: анонс не длиннее 4 строк, подпись об источнике под карточками */
-.uni-news > p:not([class]) {
+/* Новости: «газетная» сетка (components/_news_grid.html, js/news-grid.js).
+   Блоки по 7 карточек идут столбиком; каждый блок — своя сетка, чтобы новости
+   из разных блоков не перемешивались. Телефон — 1 колонка, от 600 px — 2, от 1024 px — 6. */
+.news-grid { display: flex; flex-direction: column; gap: var(--gap-tight); }
+.news-grid__more { align-self: flex-start; }
+.news-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-tight);
+}
+.news-block > * { min-width: 0; }
+
+/* Анонс обрезается по строкам; сколько строк — задаёт тип карточки через --clamp */
+.news-card > p:not([class]) {
   display: -webkit-box;
-  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--clamp);
+  line-clamp: var(--clamp);
   overflow: hidden;
 }
+.news-card--lead { --clamp: 5; --news-h: var(--news-h-lead); }
+.news-card--column { --clamp: 8; --news-h: var(--news-h-column); }
+.news-card--note { --news-h: var(--news-h-note); }
+.news-card--middle { --clamp: 3; --news-h: var(--news-h-middle); }
+.news-card--wide { --clamp: 3; --news-h: var(--news-h-wide); }
+
+/* Вариант высоты по id новости: s / m / l — 0, 1 или 2 шага сверх минимума типа */
+.news-card--s { --news-step: 0; }
+.news-card--m { --news-step: 1; }
+.news-card--l { --news-step: 2; }
+
+@media (min-width: 600px) {
+  /* Планшет: 2 колонки, главная на всю ширину.
+     dense — карточка встаёт в первое свободное место, даже если оно выше по сетке */
+  .news-block { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .news-card--lead { grid-column: 1 / -1; }
+  .news-card { min-height: calc(var(--news-h) + var(--news-h-step) * var(--news-step)); }
+}
+
+@media (min-width: 1024px) {
+  /* Десктоп: 6 колонок. Главная 4, колонка/заметки/средняя по 2, широкие по 3 */
+  .news-block { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .news-card--lead { grid-column: span 4; }
+  .news-card--column,
+  .news-card--note,
+  .news-card--middle { grid-column: span 2; }
+  .news-card--wide { grid-column: span 3; }
+
+  /* Зеркальный блок: колонка в колонках 1–2, главная в 3–6 */
+  .news-block--mirror .news-card--lead { grid-column: 3 / span 4; }
+  .news-block--mirror .news-card--column { grid-column: 1 / span 2; }
+
+  .news-card--lead .card__title { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+}
+
+/* Masonry (класс ставит news-grid.js, только от 600 px): строки по 1 px без зазора,
+   JS задаёт каждой карточке grid-row: span N, где N = высота карточки + отступ.
+   align-self: start — карточка своей высоты, а не растянута на N строк */
+.news-grid.is-masonry .news-block { grid-auto-rows: 1px; row-gap: 0; }
+.news-grid.is-masonry .news-card { align-self: start; }
 .uni-news__source { margin-top: var(--sp-5); }
 
 /* Отзывы: форма и список (8), правила сбоку (4) */

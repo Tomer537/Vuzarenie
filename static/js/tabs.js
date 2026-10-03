@@ -27,6 +27,9 @@
       tab.tabIndex = active ? 0 : -1;
       panels[i].hidden = !active;
     });
+    // Сообщаем панели, что её показали: скрытые элементы имеют нулевой размер,
+    // и тому, кто считает размеры (news-grid.js), нужно пересчитать их сейчас
+    panels[index].dispatchEvent(new CustomEvent('tabs:show', { bubbles: true }));
     if (push) history.replaceState(null, '', `#${panels[index].id}`);
     if (focus) tabs[index].focus();
   }
