@@ -199,6 +199,7 @@
   --surface-2: #222226;
   --surface-3: #2A2A2F;
   --surface-4: #34343A;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
+  --surface-5: #3E3E45;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
   --divider: rgba(255, 255, 255, 0.06);
   --line: #34343A;
   --line-strong: #5A5A62;
@@ -237,6 +238,7 @@
   --surface-2: #DADAD3;                         /* было #E3E3DE */
   --surface-3: #CDCDC5;                         /* было #D9D9D3 */
   --surface-4: #C1C1B8;                         /* [допущение] на ступень темнее surface-3 */
+  --surface-5: #B5B5AB;                         /* [допущение] на ступень темнее surface-4 */
   --divider: rgba(0, 0, 0, 0.10);               /* было 0.07 */
   --line: #CFCFCA;
   --line-strong: #A1A1AA;
