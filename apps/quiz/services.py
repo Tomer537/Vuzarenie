@@ -77,6 +77,11 @@ def get_scores(request):
     return request.session.get(SESSION_KEY)
 
 
+def has_result(request):
+    """Есть ли уже результат теста (у пользователя в базе или у гостя в сессии)."""
+    return bool(get_scores(request))
+
+
 def result_context(scores):
     """Всё для показа результата: все типы, ведущие (сильные) типы и подходящие области.
 
