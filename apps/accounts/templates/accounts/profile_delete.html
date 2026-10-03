@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% comment %}
+  Удаление аккаунта. Черновик. Данные: form (password, confirm).
+{% endcomment %}
+
+{% block title %}Удаление аккаунта — Navigator{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <h1>Удаление аккаунта</h1>
+    <p class="note">Аккаунт <strong>{{ user.email }}</strong> удалится сразу и навсегда. Восстановить его не получится.</p>
+
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_password" class="field__label">Пароль</label>
+        <input type="password" name="password" id="id_password" class="input" autocomplete="current-password" required
+               {% if form.password.errors %}aria-invalid="true"{% endif %}>
+        {% for error in form.password.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label class="checkbox">
+          <input type="checkbox" name="confirm" required{% if form.confirm.value %} checked{% endif %}>
+          <span>{{ form.confirm.label }}</span>
+        </label>
+        {% for error in form.confirm.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary btn--danger">Удалить аккаунт</button>
+        <a href="{% url 'profile_edit' %}" class="btn">Отмена</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

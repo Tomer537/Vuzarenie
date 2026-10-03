@@ -1,0 +1,36 @@
+{% extends "admin/index.html" %}
+{% comment %}
+  Главная админки: сверху цифры и «Что заполнить» (ссылки сразу открывают
+  отфильтрованные списки), ниже — обычный список разделов Django.
+  Данные — тег admin_dashboard (apps/catalog/templatetags/admin_dashboard.py).
+{% endcomment %}
+{% load admin_dashboard %}
+
+{% block content %}
+{% admin_dashboard as dash %}
+<div class="dash">
+  <div class="dash-stats">
+    {% for s in dash.stats %}
+      <a class="dash-stat" href="{{ s.url }}">
+        <span class="dash-stat__value">{{ s.value }}</span>
+        <span class="dash-stat__label">{{ s.label }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <section class="dash-todo module">
+    <h2>Что заполнить{% if dash.todo_left %} <span class="dash-badge">{{ dash.todo_left }}</span>{% endif %}</h2>
+    <ul>
+      {% for t in dash.todo %}
+        <li class="dash-todo__row{% if not t.value %} is-done{% endif %}">
+          <a href="{{ t.url }}">
+            <span class="dash-todo__name">{{ t.label }}{% if t.hint and t.value %}<small>{{ t.hint }}</small>{% endif %}</span>
+            <span class="dash-todo__value">{% if t.value %}{{ t.value }}{% else %}✓{% endif %}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{{ block.super }}
+{% endblock %}
