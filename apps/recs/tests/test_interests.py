@@ -3,7 +3,7 @@ from django.test import TestCase
 
 from apps.accounts.models import User
 from apps.recs.interests import (
-    apply_quiz, differs_from_quiz, quiz_areas, reset_to_quiz, save_selected, strong_types,
+    apply_quiz, differs_from_quiz, quiz_areas, reset_to_quiz, save_selected, strong_types, take_quiz,
 )
 from apps.recs.store import UserStore
 
@@ -28,29 +28,16 @@ ALL_AREAS = [
 
 class StrongTypesTests(TestCase):
     def test_one_type_stands_out(self):
-        strong, signal = strong_types(ARTIST)
-        self.assertEqual(strong, ["artistic"])
-        self.assertEqual(signal["artistic"], 1.0)
-        self.assertEqual(signal["realistic"], 0.0)  # на медиане
-        self.assertEqual(signal["investigative"], 0.0)  # ниже медианы — не меньше нуля
+        self.assertEqual(strong_types(ARTIST), ["artistic"])
 
     def test_gap_15_keeps_second_type(self):
-        strong, signal = strong_types(GLEB)
-        self.assertEqual(strong, ["realistic", "artistic"])
-        self.assertAlmostEqual(signal["artistic"], (88 - 75) / 25)
+        self.assertEqual(strong_types(GLEB), ["realistic", "artistic"])  # 88 ≥ 100 − 15
 
     def test_more_than_three_strong_means_none(self):
-        strong, signal = strong_types(FLAT)
-        self.assertEqual(strong, [])
-        self.assertEqual(set(signal.values()), {0.0})  # тест ничего не различает — сигнал 0 у всех
-
-    def test_small_spread_does_not_give_full_signal(self):
-        # Три сильных (60, 58, 58), медиана 51: разброс 9 меньше 10 — делим на 10
-        _, signal = strong_types({"a": 60, "b": 58, "c": 58, "d": 44, "e": 44, "f": 44})
-        self.assertAlmostEqual(signal["a"], 0.9)  # (60 − 51) / max(9, 10)
+        self.assertEqual(strong_types(FLAT), [])
 
     def test_no_quiz(self):
-        self.assertEqual(strong_types(None), ([], {}))
+        self.assertEqual(strong_types(None), [])
 
 
 class InterestsTestCase(TestCase):
@@ -73,35 +60,57 @@ class QuizAreasTests(InterestsTestCase):
         )
 
 
-class ApplyQuizTests(InterestsTestCase):
+class TakeQuizTests(InterestsTestCase):
+    """Тест заменяет интересы, а не добавляется поверх (план, 3.3)."""
+
     def test_1_one_strong_type(self):
-        apply_quiz(self.store, ARTIST)
+        take_quiz(self.store, ARTIST)
         self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
 
-    def test_2_flat_quiz_creates_nothing(self):
-        apply_quiz(self.store, FLAT)
-        self.assertEqual(self.store.get_all(), {})
+    def test_2_no_strong_types_no_chips(self):
+        self.store.set("physics", "on", "manual")
+        take_quiz(self.store, FLAT)
+        self.assertEqual(self.store.get_all(), {})  # чипов нет — интересы не учитываются
 
-    def test_retake_removes_old_quiz_areas(self):
-        apply_quiz(self.store, ARTIST)
-        apply_quiz(self.store, SCIENTIST)
+    def test_replaces_manual_on_and_off(self):
+        take_quiz(self.store, ARTIST)
+        save_selected(self.store, ["media", "philology", "physics"], ALL_AREAS)  # дизайн off, физика on
+        self.assertEqual(self.store.get_all()["design"], OFF_MANUAL)
+        take_quiz(self.store, ARTIST)  # повторный тест
+        self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
+
+    def test_retake_removes_previous_quiz_areas(self):
+        take_quiz(self.store, ARTIST)
+        take_quiz(self.store, SCIENTIST)
         self.assertEqual(set(self.store.get_all()), {"physics", "chemistry", "biology", "medicine"})
-        apply_quiz(self.store, FLAT)
-        self.assertEqual(self.store.get_all(), {})
 
-    def test_3_unchecked_quiz_area_stays_off(self):
-        apply_quiz(self.store, ARTIST)
-        save_selected(self.store, ["media", "philology"], ALL_AREAS)
-        self.assertEqual(self.store.get_all()["design"], OFF_MANUAL)
-        apply_quiz(self.store, ARTIST)  # повторный тест
-        self.assertEqual(self.store.get_all()["design"], OFF_MANUAL)
+    def test_turns_off_all_areas_keeps_city(self):
+        self.store.set_prefs(city="Томск", place="budget")
+        save_selected(self.store, [], ALL_AREAS)
+        take_quiz(self.store, ARTIST)
+        prefs = self.store.get_prefs()
+        self.assertEqual((prefs["all_areas"], prefs["city"], prefs["place"]), (False, "Томск", "budget"))
 
-    def test_4_manual_area_survives_retake(self):
+
+class SharedReplaceTests(InterestsTestCase):
+    def test_take_quiz_and_reset_use_one_replace(self):
+        from unittest import mock
+
+        with mock.patch("apps.recs.interests.replace_with_quiz") as replace:
+            take_quiz(self.store, ARTIST)
+            reset_to_quiz(self.store, ARTIST)
+        self.assertEqual(replace.call_count, 2)
+
+
+class ApplyQuizBackfillTests(InterestsTestCase):
+    """apply_quiz — только для recs_backfill: тест поверх записей, ручные не трогает."""
+
+    def test_keeps_manual(self):
+        self.store.set("physics", "on", "manual")
         apply_quiz(self.store, ARTIST)
-        save_selected(self.store, ["design", "media", "philology", "physics"], ALL_AREAS)
-        self.assertEqual(self.store.get_all()["physics"], ON_MANUAL)
-        apply_quiz(self.store, FLAT)  # тест больше не даёт ничего
-        self.assertEqual(self.store.get_all(), {"physics": ON_MANUAL})
+        self.assertEqual(self.store.get_all(), {
+            "physics": ON_MANUAL, "design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ,
+        })
 
 
 class SaveSelectedTests(InterestsTestCase):
@@ -124,6 +133,21 @@ class SaveSelectedTests(InterestsTestCase):
             "physics": ON_MANUAL,
         })
 
+    def test_no_chips_deletes_everything_and_turns_on_all_areas(self):
+        self.store.set("design", "on", "quiz")
+        self.store.set("physics", "on", "manual")
+        self.store.set("law", "off", "manual")
+        save_selected(self.store, [], ALL_AREAS)
+        # Удалены все записи, и исключение тоже: снятый чип не показывает «исключено»
+        self.assertEqual(self.store.get_all(), {})
+        self.assertTrue(self.store.get_prefs()["all_areas"])
+
+    def test_any_chip_turns_off_all_areas(self):
+        save_selected(self.store, [], ALL_AREAS)
+        save_selected(self.store, ["physics"], ALL_AREAS)
+        self.assertFalse(self.store.get_prefs()["all_areas"])
+        self.assertEqual(self.store.get_all(), {"physics": ON_MANUAL})
+
     def test_5_unchecked_manual_area_is_removed(self):
         save_selected(self.store, ["physics"], ALL_AREAS)
         save_selected(self.store, [], ALL_AREAS)
@@ -132,8 +156,8 @@ class SaveSelectedTests(InterestsTestCase):
     def test_hidden_chips_untouched(self):
         # Области без программ нет среди чипов: человек не мог её снять
         self.store.set("design", "on", "quiz")
-        save_selected(self.store, [], ["physics", "media"])
-        self.assertEqual(self.store.get_all(), {"design": ON_QUIZ})
+        save_selected(self.store, ["physics"], ["physics", "media"])
+        self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "physics": ON_MANUAL})
 
 
 class ResetToQuizTests(InterestsTestCase):
@@ -141,12 +165,25 @@ class ResetToQuizTests(InterestsTestCase):
         apply_quiz(self.store, ARTIST)
         save_selected(self.store, ["media", "physics"], ALL_AREAS)  # дизайн и филология off, физика on
         self.store.set_prefs(city="Томск", place="paid", max_fee=100000)
-        self.assertTrue(differs_from_quiz(self.store))
+        self.assertTrue(differs_from_quiz(self.store, ARTIST))
 
         reset_to_quiz(self.store, ARTIST)
         self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
-        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None})
-        self.assertFalse(differs_from_quiz(self.store))
+        self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None, "all_areas": False})
+        self.assertFalse(differs_from_quiz(self.store, ARTIST))
+
+    def test_reset_turns_off_all_areas(self):
+        apply_quiz(self.store, ARTIST)
+        save_selected(self.store, [], ALL_AREAS)
+        self.assertTrue(differs_from_quiz(self.store, ARTIST))  # режим включён — есть что сбросить
+        reset_to_quiz(self.store, ARTIST)
+        self.assertFalse(self.store.get_prefs()["all_areas"])
+        self.assertEqual(set(self.store.get_all()), {"design", "media", "philology"})
+
+    def test_cleared_quiz_areas_differ_from_quiz(self):
+        apply_quiz(self.store, ARTIST)
+        save_selected(self.store, [], ALL_AREAS)  # сняла все чипы
+        self.assertTrue(differs_from_quiz(self.store, ARTIST))  # есть что сбросить
 
     def test_without_quiz_everything_neutral(self):
         save_selected(self.store, ["physics"], ALL_AREAS)

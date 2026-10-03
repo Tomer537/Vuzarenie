@@ -5,17 +5,20 @@
   get_all()                      → {"physics": {"state": "on", "source": "manual"}, …}
   set(area_code, state, source)  — записать область (code должен быть у InterestArea)
   delete(area_code)              — область снова нейтральная
-  get_prefs()                    → {"city": "", "place": "any", "max_fee": None}
-  set_prefs(city, place, max_fee)
+  get_prefs()                    → {"city": "", "place": "any", "max_fee": None, "all_areas": False}
+  set_prefs(city, place, max_fee) — город, места, цена; режим «все области» не трогает
+  set_all_areas(value)           — включить / выключить режим «все области»
 """
 from apps.quiz.models import InterestArea
 
 from .models import UserInterest, UserPrefs
 
 INTERESTS_SESSION_KEY = "recs_interests"  # у гостя: {"physics": {"state": "on", "source": "manual"}, …}
-PREFS_SESSION_KEY = "recs_prefs"          # у гостя: {"city": "", "place": "any", "max_fee": None}
+# у гостя: {"city": "", "place": "any", "max_fee": None, "all_areas": False}. Ключи появляются,
+# только когда гость их задал: при входе переносится лишь то, что он сам сохранял
+PREFS_SESSION_KEY = "recs_prefs"
 
-DEFAULT_PREFS = {"city": "", "place": UserPrefs.Place.ANY.value, "max_fee": None}
+DEFAULT_PREFS = {"city": "", "place": UserPrefs.Place.ANY.value, "max_fee": None, "all_areas": False}
 
 
 def get_store(request):
@@ -61,7 +64,12 @@ class SessionStore:
 
     def set_prefs(self, city="", place="any", max_fee=None):
         _check_place(place)
-        self.session[PREFS_SESSION_KEY] = {"city": city, "place": place, "max_fee": max_fee}
+        data = self.session.get(PREFS_SESSION_KEY, {})
+        self.session[PREFS_SESSION_KEY] = {**data, "city": city, "place": place, "max_fee": max_fee}
+
+    def set_all_areas(self, value):
+        data = self.session.get(PREFS_SESSION_KEY, {})
+        self.session[PREFS_SESSION_KEY] = {**data, "all_areas": bool(value)}
 
 
 class UserStore:
@@ -88,10 +96,13 @@ class UserStore:
         prefs = UserPrefs.objects.filter(user=self.user).first()
         if prefs is None:
             return dict(DEFAULT_PREFS)
-        return {"city": prefs.city, "place": prefs.place, "max_fee": prefs.max_fee}
+        return {"city": prefs.city, "place": prefs.place, "max_fee": prefs.max_fee, "all_areas": prefs.all_areas}
 
     def set_prefs(self, city="", place="any", max_fee=None):
         _check_place(place)
         UserPrefs.objects.update_or_create(
             user=self.user, defaults={"city": city, "place": place, "max_fee": max_fee},
         )
+
+    def set_all_areas(self, value):
+        UserPrefs.objects.update_or_create(user=self.user, defaults={"all_areas": bool(value)})
