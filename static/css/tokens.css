@@ -241,8 +241,8 @@
   --line: #CFCFCA;
   --line-strong: #A1A1AA;
   --text: #111113;
-  --text-2: #5F5F66;
-  --text-3: #6B6B73;
+  --text-2: #48484F;                            /* было #5F5F66; ≥ 4.5:1 на surface-3 и стекле */
+  --text-3: #55555C;                            /* было #6B6B73 */
   --accent: #111113;
   --accent-hover: #000000;
   --on-accent: #FFFFFF;
