@@ -480,6 +480,10 @@
   overflow: hidden;
   clip-path: inset(0 round var(--r-lg));
   aspect-ratio: 1 / 1;
+  /* Safari игнорирует aspect-ratio у элемента, растянутого по высоте ряда сетки (align-self: stretch):
+     содержимое карты absolute, поэтому высота выходила 0, а колонка с фото и новостью (height: 0;
+     min-height: 100%) схлопывалась и наезжала на вкладки. start — высота строго по aspect-ratio */
+  align-self: start;
 }
 @media (min-width: 600px) and (max-width: 1023px) {
   .uni-map { aspect-ratio: 4 / 3; }
