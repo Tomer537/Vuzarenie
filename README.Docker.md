@@ -57,6 +57,7 @@ docker compose logs -f server                           # логи сайта
 docker compose exec server python manage.py shell       # любая manage.py-команда
 docker compose exec server python manage.py import_csv data/universities.csv data/directions.csv data/programs.csv
 docker compose exec server python manage.py fetch_photos   # фото вузов с Яндекс Карт (ссылки; --download — файлы)
+docker compose exec server python manage.py check_photos   # перепроверить собранные фото: битые прячутся, размеры заполняются
 docker compose exec db pg_dump -U navigator navigator > dump.sql   # бэкап базы
 ```
 

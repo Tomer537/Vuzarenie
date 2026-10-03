@@ -14,6 +14,8 @@
 Ссылка на организацию — в админке вуза, поле «Организация на Яндекс Картах».
 Повторный запуск безопасен: уже скачанные фото второй раз не появятся,
 команда только докачивает, если видимых фото меньше --limit.
+Каждое новое фото сразу проверяется: битое или мелкое сохраняется с «Не загружается»,
+на сайт не попадает и в --limit не считается. Перепроверить уже собранные — check_photos.
 """
 from django.conf import settings
 from django.core.management.base import BaseCommand
@@ -49,11 +51,11 @@ class Command(BaseCommand):
         mode = options["mode"] or settings.PHOTOS_MODE
         self.stdout.write(f"Режим: {'скачиваю файлы' if mode == 'download' else 'только ссылки'}")
 
-        total, errors = 0, 0
+        total, total_broken, errors = 0, 0, 0
         for university in universities:
             self.stdout.write(f"{university.short_name or university.name}:")
             try:
-                new = photos.collect_for(
+                new, broken = photos.collect_for(
                     university, options["limit"], download=(mode == "download"), log=self.stdout.write,
                 )
             except CaptchaError as error:
@@ -64,8 +66,9 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.ERROR(f"  {error}"))
                 errors += 1
                 continue
-            self.stdout.write(f"  новых фото: {new}")
+            self.stdout.write(f"  новых фото: {new}" + (f", не загружаются: {broken}" if broken else ""))
             total += new
+            total_broken += broken
 
         style = self.style.WARNING if errors else self.style.SUCCESS
-        self.stdout.write(style(f"Итого новых фото: {total}, вузов с ошибкой: {errors}"))
+        self.stdout.write(style(f"Итого новых фото: {total}, не загружаются: {total_broken}, вузов с ошибкой: {errors}"))
