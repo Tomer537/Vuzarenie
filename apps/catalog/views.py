@@ -78,8 +78,9 @@ def university_detail(request, slug):
         "news": news_services.for_university(university, limit=49),
         # Плитка-галерея справа от карты: [UniversityPhoto]; адрес картинки — photo.src
         # (свой файл или ссылка на Яндекс).
-        # Пусто — фото ещё не собраны (python manage.py fetch_photos), плитку не показываем
-        "photos": university.photos.filter(is_visible=True),
+        # Пусто — фото ещё не собраны (python manage.py fetch_photos), плитку не показываем.
+        # Битые (is_broken, ставят fetch_photos / check_photos) не отдаём: «Фото N» сразу точное
+        "photos": university.photos.filter(is_visible=True, is_broken=False),
     })
 
 
