@@ -154,3 +154,78 @@ class PasswordResetTests(TestCase):
 
     def test_login_page_has_link(self):
         self.assertContains(self.client.get(reverse("login")), reverse("password_reset"))
+
+
+class ProfileSettingsTests(TestCase):
+    PASSWORD = "Staryi-parol-1"
+
+    def setUp(self):
+        from apps.catalog.models import University
+
+        University.objects.create(name="Казанский университет", slug="kfu", city="Казань")
+        self.user = User.objects.create_user(email="user@mail.ru", password=self.PASSWORD, name="Аня")
+        self.client.force_login(self.user)
+
+    def test_settings_need_login(self):
+        self.client.logout()
+        response = self.client.get(reverse("profile_edit"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_save_name_and_prefs(self):
+        from apps.recs.models import UserPrefs
+
+        response = self.client.post(reverse("profile_edit"), {
+            "name": "Анна", "city": "Казань", "place": "budget", "max_fee": "",
+        })
+        self.assertRedirects(response, reverse("profile_edit"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.name, "Анна")
+        prefs = UserPrefs.objects.get(user=self.user)
+        self.assertEqual((prefs.city, prefs.place, prefs.max_fee), ("Казань", "budget", None))
+        # Форма показывает сохранённое
+        self.assertContains(self.client.get(reverse("profile_edit")), '<option value="Казань" selected>')
+
+    def test_unknown_city_rejected(self):
+        response = self.client.post(reverse("profile_edit"), {"name": "Анна", "city": "Атлантида", "place": "any"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_change_email_with_code(self):
+        response = self.client.post(reverse("profile_email"), {"email": "new@mail.ru", "password": self.PASSWORD})
+        self.assertRedirects(response, reverse("profile_email_confirm"))
+        self.assertEqual(mail.outbox[0].to, ["new@mail.ru"])
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "user@mail.ru")  # пока код не введён — старая
+
+        self.client.post(reverse("profile_email_confirm"), {"code": code_from_mail(mail.outbox[0])})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@mail.ru")
+        self.assertEqual(mail.outbox[-1].to, ["user@mail.ru"])  # уведомление на старую
+
+    def test_change_email_checks(self):
+        User.objects.create_user(email="taken@mail.ru", password="x")
+        url = reverse("profile_email")
+        self.assertContains(self.client.post(url, {"email": "new@mail.ru", "password": "wrong"}), "Неверный пароль")
+        self.assertContains(self.client.post(url, {"email": "TAKEN@mail.ru", "password": self.PASSWORD}), "уже занята")
+        self.assertContains(self.client.post(url, {"email": "user@mail.ru", "password": self.PASSWORD}), "и так ваша")
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_change_password_keeps_session(self):
+        new = "Novyi-parol-2026"
+        response = self.client.post(reverse("profile_password"), {
+            "old_password": self.PASSWORD, "new_password1": new, "new_password2": new,
+        })
+        self.assertRedirects(response, reverse("profile_edit"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(new))
+        self.assertEqual(self.client.get(reverse("profile")).status_code, 200)  # не выкинуло
+
+    def test_delete_account(self):
+        url = reverse("profile_delete")
+        self.client.post(url, {"password": "wrong", "confirm": "on"})
+        self.client.post(url, {"password": self.PASSWORD})  # без галочки
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+        response = self.client.post(url, {"password": self.PASSWORD, "confirm": "on"})
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+        self.assertNotIn("_auth_user_id", self.client.session)

@@ -11,6 +11,9 @@
    (Так в базе не копятся неподтверждённые аккаунты, и чужой человек
    не может «занять» вашу почту, просто начав регистрацию.)
 
+Смена почты (в настройках профиля): код уходит на НОВУЮ почту —
+так мы проверяем, что она правда ваша. Пока код не введён, почта старая.
+
 Сброс пароля:
 1. Человек вводит почту на /password/reset/.
 2. Если такой аккаунт есть — шлём код. Если нет — письмо НЕ шлём, но страница
@@ -139,4 +142,10 @@ password_reset = EmailCode(
     "pending_password_reset",
     subject="Код для сброса пароля: {code}",
     template="accounts/emails/password_reset_code.txt",
+)
+
+email_change = EmailCode(
+    "pending_email_change",
+    subject="Код для смены почты: {code}",
+    template="accounts/emails/email_change_code.txt",
 )

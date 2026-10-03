@@ -1,0 +1,348 @@
+/* Оформление админки Django под Navigator.
+   Подключается в templates/admin/base_site.html после стилей Django.
+   Принцип: Django весь построен на CSS-переменных (--body-bg, --link-fg…),
+   поэтому сначала переопределяем их (раздел 1), потом мягко правим формы
+   элементов: скругления, отступы, шрифт (разделы 2–9).
+   Цвета — из static/css/tokens.css (визуальный план v3). Тема: по системе,
+   переключатель в шапке админки (солнце/луна) работает как раньше. */
+
+/* ---------- 0. Шрифт как на сайте ---------- */
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/golos-text-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/golos-text-600.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+
+/* ---------- 1. Цвета ---------- */
+/* Светлая тема */
+:root,
+html[data-theme="light"] {
+  --nv-bg: #F6F6F3;
+  --nv-surface: #ECECE8;
+  --nv-surface-2: #E3E3DE;
+  --nv-field: #FFFFFF;
+  --nv-on-accent: #FFFFFF;
+  --nv-ring: rgba(74, 134, 194, 0.28);
+  --nv-warn-tint: #F6EDD3;   --nv-warn-ink: #7A5C14;
+  --nv-ok-ink: #23694E;
+  --nv-c1: #4A86C2; --nv-c2: #C9775A; --nv-c3: #8A72D6; --nv-c4: #3E9E78;
+
+  --primary: var(--nv-surface-2);
+  --secondary: #111113;
+  --accent: #111113;
+  --primary-fg: #111113;
+
+  --body-fg: #111113;
+  --body-bg: var(--nv-bg);
+  --body-quiet-color: #5F5F66;
+  --body-medium-color: #333338;
+  --body-loud-color: #000000;
+
+  --header-color: #5F5F66;
+  --header-branding-color: #111113;
+  --header-bg: var(--nv-bg);
+  --header-link-color: #111113;
+
+  --breadcrumbs-fg: #6B6B73;
+  --breadcrumbs-link-fg: #111113;
+  --breadcrumbs-bg: var(--nv-surface);
+
+  --link-fg: #285A8C;
+  --link-hover-color: #4A86C2;
+  --link-selected-fg: #285A8C;
+
+  --hairline-color: #E3E3DE;
+  --border-color: #CFCFCA;
+  --error-fg: #C04A4A;
+
+  --message-debug-bg: var(--nv-surface);
+  --message-info-bg: #E3EEF9;
+  --message-success-bg: #DFF2E9;
+  --message-warning-bg: #F6EDD3;
+  --message-error-bg: #F8E4E4;
+
+  --darkened-bg: var(--nv-surface);
+  --selected-bg: var(--nv-surface-2);
+  --selected-row: #E3EEF9;
+
+  --button-fg: #111113;
+  --button-bg: #D9D9D3;
+  --button-hover-bg: #CFCFCA;
+  --default-button-bg: #111113;
+  --default-button-hover-bg: #000000;
+  --close-button-bg: #D9D9D3;
+  --close-button-hover-bg: #CFCFCA;
+  --delete-button-bg: #C04A4A;
+  --delete-button-hover-bg: #A33A3A;
+
+  --object-tools-fg: #111113;
+  --object-tools-bg: #D9D9D3;
+  --object-tools-hover-bg: #CFCFCA;
+
+  --font-family-primary: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+/* Тёмная тема: и «как в системе» (media), и выбранная переключателем (data-theme).
+   Два одинаковых набора — CSS не умеет объединить @media и селектор в одно правило. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --nv-bg: #121214; --nv-surface: #1A1A1D; --nv-surface-2: #222226; --nv-field: #1A1A1D;
+    --nv-on-accent: #121214;
+    --nv-ring: rgba(142, 197, 240, 0.30);
+    --nv-warn-tint: rgba(235, 203, 139, 0.14); --nv-warn-ink: #EBCB8B;
+    --nv-ok-ink: #8FD6B8;
+    --nv-c1: #8EC5F0; --nv-c2: #F2B49B; --nv-c3: #B9A8F2; --nv-c4: #8FD6B8;
+
+    --primary: var(--nv-surface-2); --secondary: #EDEDEF; --accent: #EDEDEF; --primary-fg: #EDEDEF;
+    --body-fg: #EDEDEF; --body-bg: var(--nv-bg);
+    --body-quiet-color: #A0A0A8; --body-medium-color: #C8C8CE; --body-loud-color: #FFFFFF;
+    --header-color: #A0A0A8; --header-branding-color: #EDEDEF; --header-bg: var(--nv-bg); --header-link-color: #EDEDEF;
+    --breadcrumbs-fg: #8A8A93; --breadcrumbs-link-fg: #EDEDEF; --breadcrumbs-bg: var(--nv-surface);
+    --link-fg: #8EC5F0; --link-hover-color: #B8DBF6; --link-selected-fg: #8EC5F0;
+    --hairline-color: #26262B; --border-color: #34343A; --error-fg: #EE9A9A;
+    --message-debug-bg: var(--nv-surface-2);
+    --message-info-bg: rgba(142, 197, 240, 0.14); --message-success-bg: rgba(143, 214, 184, 0.14);
+    --message-warning-bg: rgba(235, 203, 139, 0.14); --message-error-bg: rgba(238, 154, 154, 0.14);
+    --darkened-bg: var(--nv-surface); --selected-bg: var(--nv-surface-2); --selected-row: rgba(142, 197, 240, 0.10);
+    --button-fg: #EDEDEF; --button-bg: #2A2A2F; --button-hover-bg: #34343A;
+    --default-button-bg: #EDEDEF; --default-button-hover-bg: #FFFFFF;
+    --close-button-bg: #2A2A2F; --close-button-hover-bg: #34343A;
+    --delete-button-bg: #8C3A3A; --delete-button-hover-bg: #A34444;
+    --object-tools-fg: #EDEDEF; --object-tools-bg: #2A2A2F; --object-tools-hover-bg: #34343A;
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"] {
+  --nv-bg: #121214; --nv-surface: #1A1A1D; --nv-surface-2: #222226; --nv-field: #1A1A1D;
+  --nv-on-accent: #121214;
+  --nv-ring: rgba(142, 197, 240, 0.30);
+  --nv-warn-tint: rgba(235, 203, 139, 0.14); --nv-warn-ink: #EBCB8B;
+  --nv-ok-ink: #8FD6B8;
+  --nv-c1: #8EC5F0; --nv-c2: #F2B49B; --nv-c3: #B9A8F2; --nv-c4: #8FD6B8;
+
+  --primary: var(--nv-surface-2); --secondary: #EDEDEF; --accent: #EDEDEF; --primary-fg: #EDEDEF;
+  --body-fg: #EDEDEF; --body-bg: var(--nv-bg);
+  --body-quiet-color: #A0A0A8; --body-medium-color: #C8C8CE; --body-loud-color: #FFFFFF;
+  --header-color: #A0A0A8; --header-branding-color: #EDEDEF; --header-bg: var(--nv-bg); --header-link-color: #EDEDEF;
+  --breadcrumbs-fg: #8A8A93; --breadcrumbs-link-fg: #EDEDEF; --breadcrumbs-bg: var(--nv-surface);
+  --link-fg: #8EC5F0; --link-hover-color: #B8DBF6; --link-selected-fg: #8EC5F0;
+  --hairline-color: #26262B; --border-color: #34343A; --error-fg: #EE9A9A;
+  --message-debug-bg: var(--nv-surface-2);
+  --message-info-bg: rgba(142, 197, 240, 0.14); --message-success-bg: rgba(143, 214, 184, 0.14);
+  --message-warning-bg: rgba(235, 203, 139, 0.14); --message-error-bg: rgba(238, 154, 154, 0.14);
+  --darkened-bg: var(--nv-surface); --selected-bg: var(--nv-surface-2); --selected-row: rgba(142, 197, 240, 0.10);
+  --button-fg: #EDEDEF; --button-bg: #2A2A2F; --button-hover-bg: #34343A;
+  --default-button-bg: #EDEDEF; --default-button-hover-bg: #FFFFFF;
+  --close-button-bg: #2A2A2F; --close-button-hover-bg: #34343A;
+  --delete-button-bg: #8C3A3A; --delete-button-hover-bg: #A34444;
+  --object-tools-fg: #EDEDEF; --object-tools-bg: #2A2A2F; --object-tools-hover-bg: #34343A;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Основа ---------- */
+body { font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+#content { padding: 24px 32px; }
+#content h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 20px; color: var(--body-loud-color); }
+#content h2.subhead, #content > h2 { font-weight: 400; color: var(--body-quiet-color); }
+/* Django 6 подчёркивает ссылки в тексте (так их видно не только по цвету). Оставляем,
+   но делаем подчёркивание тонким; в плитках, меню и фильтрах — без него. */
+a { text-underline-offset: 3px; text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+.dash a, #changelist-filter a, div.breadcrumbs a, #result_list a, #user-tools a,
+.inline-group a.inlinechangelink, .submit-row a { text-decoration: none !important; }
+/* !important: у правила Django в :not() стоит #id — его иначе не перебить */
+.dash a:hover, #changelist-filter a:hover, div.breadcrumbs a:hover, #result_list a:hover { text-decoration: underline !important; }
+:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 2px; }
+
+/* ---------- 3. Шапка и «хлебные крошки» ---------- */
+#header {
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--hairline-color);
+  color: var(--header-color);
+}
+#site-name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.nav-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--header-branding-color) !important; }
+.nav-brand:hover { text-decoration: none; }
+.nav-brand__mark { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.nav-brand__tag {
+  padding: 2px 8px; border-radius: 999px; background: var(--nv-surface-2);
+  font-size: 12px; font-weight: 400; color: var(--body-quiet-color);
+}
+#user-tools { font-size: 13px; text-transform: none; letter-spacing: 0; }
+#user-tools a { border-bottom: 0; }
+div.breadcrumbs {
+  padding: 10px 32px; font-size: 13px;
+  border-bottom: 1px solid var(--hairline-color);
+}
+
+/* ---------- 4. Боковое меню разделов ---------- */
+#nav-sidebar { background: var(--body-bg); border-right: 1px solid var(--hairline-color); }
+#nav-sidebar .module { border: 0; background: transparent; }
+#nav-sidebar .module caption, #nav-sidebar .module caption a { background: transparent; }
+#nav-sidebar .current-model { background: var(--selected-row); }
+#nav-filter { border-radius: 6px; background: var(--nv-field); border: 1px solid var(--border-color); padding: 6px 10px; }
+.toggle-nav-sidebar { background: var(--body-bg); border-right: 1px solid var(--hairline-color); color: var(--body-quiet-color); }
+
+/* ---------- 5. Блоки, таблицы ---------- */
+.module, .inline-group {
+  border-radius: 10px; overflow: hidden;
+  background: var(--darkened-bg);
+  border: 1px solid var(--hairline-color);
+}
+#nav-sidebar .module, .dashboard .module { overflow: visible; }
+.module h2, .module caption, .inline-group h2 {
+  background: var(--primary); color: var(--body-fg);
+  font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0;
+  padding: 10px 16px;
+}
+.module caption a, .module h2 a { color: var(--body-fg); }
+.app-list .module caption a, #nav-sidebar caption a { color: var(--body-loud-color); }
+fieldset.module { margin-bottom: 20px; }
+fieldset .fieldset-heading, fieldset.module h2 { font-weight: 600; font-size: 13px; }
+#content-related { background: transparent; }
+
+thead th, tfoot td, .module table thead th {
+  background: var(--darkened-bg); color: var(--body-quiet-color);
+  font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 12px;
+  border-bottom: 1px solid var(--hairline-color);
+}
+td, th { border-bottom-color: var(--hairline-color); padding: 10px 12px; }
+#result_list tbody tr:hover td, #result_list tbody tr:hover th { background: var(--selected-bg); }
+#changelist table thead th.sorted .text a { color: var(--body-fg); }
+.results { border-radius: 10px; border: 1px solid var(--hairline-color); overflow-x: auto; }
+#changelist .paginator { border-top: 0; background: transparent; }
+
+/* ---------- 6. Список: поиск, фильтры, действия ---------- */
+#result_list td { white-space: nowrap; }          /* цифры и коды не переносятся */
+#result_list th.field-name, #result_list td.field-name,
+#result_list td.field-university_short { white-space: normal; min-width: 220px; }
+#changelist #toolbar {
+  background: var(--darkened-bg); border: 1px solid var(--hairline-color);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+}
+#changelist-filter {
+  border-radius: 10px; border: 1px solid var(--hairline-color); background: var(--darkened-bg);
+  overflow: hidden;
+}
+#changelist-filter h2 { background: var(--primary); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; padding: 10px 16px; }
+#changelist-filter h3 { font-weight: 600; font-size: 13px; color: var(--body-fg); }
+#changelist-filter details summary { font-weight: 600; font-size: 13px; color: var(--body-fg); }
+#changelist-filter li.selected a { color: var(--link-fg) !important; font-weight: 600; }
+#changelist-filter-extra-actions, #changelist-filter .changelist-filter-clear { border-color: var(--hairline-color); }
+#changelist .actions {
+  background: var(--darkened-bg); border: 1px solid var(--hairline-color);
+  border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; color: var(--body-quiet-color);
+}
+#changelist .actions.selected { background: var(--selected-row); }
+
+/* ---------- 7. Поля ввода ---------- */
+input[type=text], input[type=password], input[type=email], input[type=url],
+input[type=number], input[type=tel], input[type=search], input[type=date], input[type=time],
+textarea, select, .vTextField {
+  background: var(--nv-field); color: var(--body-fg);
+  border: 1px solid var(--border-color); border-radius: 6px;
+  padding: 7px 10px; font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+select { padding-right: 28px; height: auto; }
+input:focus, textarea:focus, select:focus {
+  border-color: var(--link-fg); outline: none; box-shadow: 0 0 0 3px var(--nv-ring);
+}
+textarea { line-height: 1.5; }
+.aligned label, .form-row label { color: var(--body-medium-color); }
+.form-row { border-bottom-color: var(--hairline-color); padding: 12px 16px; }
+.help, p.help, div.help { color: var(--body-quiet-color); font-size: 12px; }
+.errornote { border-radius: 10px; border: 0; background: var(--message-error-bg); color: var(--error-fg); }
+ul.errorlist li { font-size: 13px; }
+.select2-container--admin-autocomplete .select2-selection--single,
+.select2-container--admin-autocomplete .select2-selection--multiple {
+  background: var(--nv-field) !important; border-color: var(--border-color) !important; border-radius: 6px !important; min-height: 34px;
+}
+.select2-container--admin-autocomplete .select2-selection--single .select2-selection__rendered { line-height: 32px; color: var(--body-fg); }
+.select2-dropdown { background: var(--nv-field); border-color: var(--border-color); border-radius: 6px; }
+
+/* ---------- 8. Кнопки ---------- */
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  border-radius: 6px; padding: 9px 16px; font-weight: 600; font-size: 13px;
+  transition: background 0.15s ease;
+}
+.button.default, input[type=submit].default, .submit-row input.default {
+  color: var(--nv-on-accent); background: var(--default-button-bg); text-transform: none;
+}
+.button.default:hover, input[type=submit].default:hover { background: var(--default-button-hover-bg); }
+.submit-row {
+  border-radius: 10px; border: 1px solid var(--hairline-color);
+  background: var(--darkened-bg); padding: 12px 16px; gap: 8px;
+}
+.submit-row a.deletelink, .submit-row a.closelink { border-radius: 6px; }
+.object-tools a:link, .object-tools a:visited {
+  border-radius: 999px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; padding: 6px 14px;
+}
+.messagelist li { border-radius: 10px; margin: 0 0 8px; color: var(--body-fg); font-size: 14px; }
+.inline-group .tabular tr.add-row td, .inline-group div.add-row { background: transparent; border-color: var(--hairline-color); }
+.inline-related h3 { background: var(--darkened-bg); color: var(--body-quiet-color); border-color: var(--hairline-color); }
+.selector .selector-available h2, .selector .selector-chosen h2 { border-radius: 6px 6px 0 0; }
+.selector-chosen h2 { background: var(--primary); color: var(--body-fg); }
+
+/* ---------- 9. Вход в админку ---------- */
+.login #container {
+  border-radius: 16px; border: 1px solid var(--hairline-color);
+  background: var(--darkened-bg); overflow: hidden;
+}
+.login #header { justify-content: center; }
+.login .submit-row { background: transparent; border: 0; padding: 1em 0 0; }
+
+/* ---------- 10. Главная: цифры и «Что заполнить» ---------- */
+.dash { margin-bottom: 24px; }
+.dash-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+}
+.dash-stat {
+  position: relative; display: flex; flex-direction: column; gap: 4px;
+  padding: 16px 18px; border-radius: 10px;
+  background: var(--darkened-bg); border: 1px solid var(--hairline-color);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.dash-stat::before {   /* пастельная метка — 4 цвета из типов интересов */
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--nv-c1); margin-bottom: 8px;
+}
+.dash-stat:nth-child(2)::before { background: var(--nv-c2); }
+.dash-stat:nth-child(3)::before { background: var(--nv-c3); }
+.dash-stat:nth-child(4)::before { background: var(--nv-c4); }
+.dash-stat:hover { text-decoration: none; border-color: var(--border-color); transform: translateY(-1px); }
+.dash-stat__value { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--body-loud-color); }
+.dash-stat__label { font-size: 13px; color: var(--body-quiet-color); }
+
+.dash-todo ul { list-style: none; margin: 0; padding: 0; }
+.dash-todo li { list-style: none; padding: 0; border-top: 1px solid var(--hairline-color); }
+.dash-todo li:first-child { border-top: 0; }
+.dash-todo__row a {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 16px; color: var(--body-fg);
+}
+.dash-todo__row a:hover { background: var(--selected-bg); text-decoration: none; }
+.dash-todo__name small { display: block; font-size: 12px; color: var(--body-quiet-color); }
+.dash-todo__value {
+  min-width: 32px; padding: 2px 10px; border-radius: 999px; text-align: center; font-weight: 600;
+  background: var(--nv-warn-tint); color: var(--nv-warn-ink);
+}
+.dash-todo__row.is-done .dash-todo__name { color: var(--body-quiet-color); }
+.dash-todo__row.is-done .dash-todo__value { background: transparent; color: var(--nv-ok-ink); }
+.dash-badge {
+  display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px;
+  background: var(--nv-warn-tint); color: var(--nv-warn-ink); font-size: 12px;
+}
+
+/* ---------- 11. Телефон ---------- */
+@media (max-width: 767px) {
+  #header, div.breadcrumbs { padding-left: 16px; padding-right: 16px; }
+  #content { padding: 16px; }
+  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

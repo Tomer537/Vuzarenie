@@ -1,5 +1,8 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
@@ -14,10 +17,13 @@ from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
 from apps.recs import scoring as recs_scoring
 from apps.recs.profile import get_profile
+from apps.recs.store import get_store
 
 from . import verification
 from .forms import (
+    AccountDeleteForm,
     CodeForm,
+    EmailChangeForm,
     PasswordResetCodeForm,
     PasswordResetRequestForm,
     ProfileForm,
@@ -248,11 +254,116 @@ def toggle_favorite(request, slug):
 
 @login_required
 def profile_edit(request):
-    form = ProfileForm(request.POST or None, instance=request.user)
+    """Настройки профиля, «Основное»: имя, город, места, цена.
+
+    Тут же ссылки на остальные настройки: почта, пароль, удаление аккаунта.
+    """
+    store = get_store(request)
+    form = ProfileForm(request.POST or None, instance=request.user, initial=store.get_prefs())
+    if request.method == "POST" and form.is_valid():
+        form.save()                          # имя → User
+        store.set_prefs(**form.prefs())      # город, места, цена → recs.UserPrefs (их читает подбор)
+        messages.success(request, "Сохранено.")
+        return redirect("profile_edit")      # редирект после POST: F5 не отправит форму второй раз
+    return render(request, "accounts/profile_edit.html", {"form": form})
+
+
+@login_required
+def profile_email(request):
+    """Смена почты, шаг 1: новая почта + пароль → код на новую почту."""
+    form = EmailChangeForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        try:
+            verification.email_change.start(request, email=form.cleaned_data["email"])
+        except Exception:
+            verification.email_change.finish(request)
+            form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+        else:
+            return redirect("profile_email_confirm")
+    return render(request, "accounts/profile_email.html", {"form": form})
+
+
+@login_required
+def profile_email_confirm(request):
+    """Смена почты, шаг 2: код из письма. Совпал — меняем почту."""
+    pending = verification.email_change.get(request)
+    if not pending:
+        return redirect("profile_email")
+
+    form = CodeForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        ok, error = verification.email_change.check(request, form.cleaned_data["code"])
+        if ok:
+            data = verification.email_change.finish(request)
+            new_email = data["email"]
+            if User.objects.filter(email__iexact=new_email).exclude(pk=request.user.pk).exists():
+                messages.error(request, "Пока вы ждали письмо, эту почту занял другой аккаунт.")
+                return redirect("profile_email")
+            old_email = request.user.email
+            request.user.email = new_email
+            request.user.save(update_fields=["email"])
+            # Предупреждаем старую почту: если это не хозяин, он хотя бы узнает
+            try:
+                send_mail(
+                    "Почта аккаунта изменена",
+                    render_to_string("accounts/emails/email_changed_notice.txt", {"new_email": new_email}),
+                    None, [old_email],
+                )
+            except Exception:
+                pass  # почта уже сменилась, из-за уведомления не падаем
+            messages.success(request, "Почта изменена.")
+            return redirect("profile_edit")
+        form.add_error("code", error)
+
+    return render(request, "accounts/profile_email_confirm.html", {
+        "form": form,
+        "email": pending["email"],  # своя новая почта — показываем целиком
+        "resend_wait": verification.email_change.resend_wait(request),
+    })
+
+
+@login_required
+@require_POST
+def profile_email_resend(request):
+    if not verification.email_change.get(request):
+        return redirect("profile_email")
+    wait = verification.email_change.resend_wait(request)
+    if wait:
+        messages.error(request, f"Новый код можно запросить через {wait} сек.")
+    else:
+        try:
+            verification.email_change.send_new_code(request)
+        except Exception:
+            messages.error(request, "Не получилось отправить письмо. Попробуйте чуть позже.")
+        else:
+            messages.success(request, "Отправили новый код. Старый больше не действует.")
+    return redirect("profile_email_confirm")
+
+
+@login_required
+def profile_password(request):
+    """Смена пароля: старый + новый дважды. Готовая форма Django."""
+    form = PasswordChangeForm(request.user, request.POST or None)
     if request.method == "POST" and form.is_valid():
         form.save()
-        return redirect("profile")
-    return render(request, "accounts/profile_edit.html", {"form": form})
+        # После смены пароля Django разлогинивает все сессии. Эту — оставляем
+        update_session_auth_hash(request, form.user)
+        messages.success(request, "Пароль изменён. На других устройствах нужно будет войти заново.")
+        return redirect("profile_edit")
+    return render(request, "accounts/profile_password.html", {"form": form})
+
+
+@login_required
+def profile_delete(request):
+    """Удаление аккаунта. Всё, что связано с пользователем (лайки, список, баллы,
+    результаты теста, интересы), удалится каскадом (on_delete=CASCADE в моделях)."""
+    form = AccountDeleteForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        user = request.user
+        logout(request)  # сначала выходим, потом удаляем
+        user.delete()
+        return redirect("home")
+    return render(request, "accounts/profile_delete.html", {"form": form})
 
 
 def privacy(request):

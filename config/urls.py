@@ -20,6 +20,11 @@ from django.urls import path, include
 from apps.catalog import views
 
 
+# Подписи админки (вместо «Администрирование Django»)
+admin.site.site_header = "Navigator"
+admin.site.site_title = "Navigator · админка"
+admin.site.index_title = "Панель управления"
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", views.home, name="home"),
