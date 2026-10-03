@@ -120,7 +120,7 @@
             </ul>
             <div class="card__footer">
               <a href="{% url 'quiz_result' %}" class="btn btn--text">Весь результат</a>
-              <a href="{% url 'quiz' %}" class="btn">Пройти заново</a>
+              <a href="{% url 'quiz' %}?again=1" class="btn">Пройти заново</a>
             </div>
           {% else %}
             <p>Тест подскажет области по интересам, а подбор поднимет подходящие программы выше.</p>
