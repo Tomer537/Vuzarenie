@@ -2,7 +2,11 @@
 // прорисовка графиков и рост полос при появлении, автоскрытие уведомлений.
 // При «уменьшить движение» и без IntersectionObserver ничего не прячется и не двигается:
 // класс has-motion не ставится, и CSS показывает всё в конечном виде.
+// window.navMotion.refresh(root) — разметить блоки и графики, вставленные после загрузки
+// (живой подбор, live-podbor.js); без движения ничего не делает — новое и так видно целиком.
 (() => {
+  window.navMotion = { refresh() {} };
+
   const html = document.documentElement;
   const css = getComputedStyle(html);
   const token = (name, fallback) => parseFloat(css.getPropertyValue(name)) || fallback;
@@ -87,7 +91,7 @@
     });
   }, { threshold: 0.15 });
 
-  document.querySelectorAll(REVEAL).forEach((el) => {
+  const revealIn = (root) => root.querySelectorAll(REVEAL).forEach((el) => {
     // Вложенный блок всплывает вместе с родителем, отдельно — нет
     if (el.parentElement.closest('.reveal')) return;
     if (el.getBoundingClientRect().top < window.innerHeight) {
@@ -114,7 +118,7 @@
     }
     return len;
   };
-  document.querySelectorAll('.js-draw:not(.chart__line--paid)').forEach((line) => {
+  const measureIn = (root) => root.querySelectorAll('.js-draw:not(.chart__line--paid)').forEach((line) => {
     line.style.setProperty('--len', Math.ceil(screenLength(line)));
     // После прорисовки снимаем штрих: при смене ширины окна в линии не появятся разрывы
     line.addEventListener('transitionend', () => line.classList.add('is-done'), { once: true });
@@ -133,5 +137,16 @@
       dataIO.unobserve(box);
     });
   }, { threshold: 0.15 });
-  document.querySelectorAll('.chart, .bars').forEach((box) => dataIO.observe(box));
+  const drawIn = (root) => root.querySelectorAll('.chart, .bars').forEach((box) => dataIO.observe(box));
+
+  revealIn(document);
+  measureIn(document);
+  drawIn(document);
+  // Новые узлы размечаются так же, как при загрузке (только после вставки в документ:
+  // длину линии меряем по экранным точкам)
+  window.navMotion.refresh = (root) => {
+    revealIn(root);
+    measureIn(root);
+    drawIn(root);
+  };
 })();
