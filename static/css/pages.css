@@ -343,12 +343,81 @@
 .uni-scores:has(.uni-score) + .uni-scores__empty { display: none; }
 .uni-score__disclaimer { margin-top: var(--sp-6); }
 
-/* Новости: анонс не длиннее 4 строк, подпись об источнике под карточками */
-.uni-news > p:not([class]) {
+/* Новости: «газетная» сетка (components/_news_grid.html, _news_card.html).
+   Блоки по 7 новостей идут столбиком, каждый блок — своя сетка из стопок:
+     десктоп:  [ главная  главная ][ C ]     зеркальный:  [ C ][ главная  главная ]
+               [    A   ][   B    ][ C ]                  [ C ][    A   ][   B    ]
+     планшет:  главная на всю ширину, ниже C слева, A и B друг под другом справа;
+     телефон:  одна колонка, стопки «растворяются» (display: contents) и карточки
+               идут по порядку даты — его задаёт style="order: N" в разметке. */
+.news-grid { display: flex; flex-direction: column; gap: var(--gap-tight); }
+.news-grid__more { align-self: center; }
+.news-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-tight);
+}
+.news-block > *,
+.news-stack > * { min-width: 0; }
+.news-stack { display: contents; }
+
+/* Анонс обрезается по строкам; сколько строк — задаёт тип карточки через --clamp */
+.news-card > p:not([class]) {
   display: -webkit-box;
-  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--clamp);
+  line-clamp: var(--clamp);
   overflow: hidden;
+}
+.news-card--lead { --clamp: 5; --news-h: var(--news-h-lead); }
+.news-card--column { --clamp: 8; --news-h: var(--news-h-column); }
+.news-card--note { --news-h: var(--news-h-note); }
+.news-card--middle { --clamp: 3; --news-h: var(--news-h-middle); }
+
+/* Вариант высоты по id новости: s / m / l — 0, 1 или 2 шага сверх минимума типа */
+.news-card--s { --news-step: 0; }
+.news-card--m { --news-step: 1; }
+.news-card--l { --news-step: 2; }
+
+@media (min-width: 600px) {
+  /* Планшет: главная на всю ширину и без минимальной высоты, ниже две стопки */
+  .news-block {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "lead lead"
+      "c    a"
+      "c    b";
+  }
+  .news-card--lead { grid-area: lead; }
+  .news-stack--a { grid-area: a; }
+  .news-stack--b { grid-area: b; }
+  .news-stack--c { grid-area: c; }
+
+  /* Стопка — колонка карточек. Сетка растягивает стопку до низа блока,
+     а последняя карточка забирает остаток (flex-grow), поэтому низ блока ровный */
+  .news-stack { display: flex; flex-direction: column; gap: var(--gap-tight); }
+  .news-stack > :last-child { flex-grow: 1; }
+  .news-stack > .news-card { min-height: calc(var(--news-h) + var(--news-h-step) * var(--news-step)); }
+
+  /* Анонса нет — пустую высоту не держим */
+  .news-stack > .news-card--bare { min-height: 0; }
+}
+
+@media (min-width: 1024px) {
+  /* Десктоп: три стопки одинаковой ширины, главная — на ширину двух */
+  .news-block {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "lead lead c"
+      "a    b    c";
+  }
+  .news-block--mirror {
+    grid-template-areas:
+      "c lead lead"
+      "c a    b";
+  }
+  .news-card--lead:not(.news-card--bare) { min-height: calc(var(--news-h) + var(--news-h-step) * var(--news-step)); }
+  .news-card--lead .card__title { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 }
 .uni-news__source { margin-top: var(--sp-5); }
 

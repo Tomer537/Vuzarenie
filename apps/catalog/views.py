@@ -72,9 +72,10 @@ def university_detail(request, slug):
         # Крупное число с мини-графиком в шапке вуза (визуальный план v3, 13):
         # программа вуза с лучшим счётом среди тех, у кого есть проходные (карта кода, Р7)
         "featured": recs_scoring.featured(items),
-        # Вкладка «Новости»: опубликованные новости вуза, новые сверху
-        # [NewsItem(title, url, published_at, summary)]
-        "news": news_services.for_university(university, limit=9),
+        # Вкладка «Новости»: опубликованные новости вуза, новые сверху. 49 = 7 блоков по 7:
+        # видны первые 7, остальные открывает «Показать ещё» (components/_news_grid.html)
+        # [NewsItem(id, title, url, published_at, summary)]
+        "news": news_services.for_university(university, limit=49),
     })
 
 
