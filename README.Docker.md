@@ -1,0 +1,62 @@
+# Запуск через Docker
+
+Внутри четыре контейнера:
+
+| Сервис   | Что делает |
+|----------|------------|
+| `server` | Django + gunicorn. При каждом старте сам применяет миграции |
+| `news`   | Раз в 5 часов запускает `fetch_news` |
+| `db`     | PostgreSQL 16, данные в томе `pgdata` |
+| `caddy`  | Принимает запросы на 80/443, сам получает и продлевает HTTPS-сертификат |
+
+Статика собирается при сборке образа и отдаётся через WhiteNoise.
+
+## Локально
+
+```bash
+docker compose up -d --build
+```
+
+Сайт: http://localhost. Порт 80 должен быть свободен.
+
+## На сервере
+
+1. Направьте A-запись домена на IP сервера. Откройте порты 80 и 443.
+2. Установите Docker: `curl -fsSL https://get.docker.com | sh`.
+3. Склонируйте репозиторий и создайте в нём `.env`:
+
+   ```
+   DOMAIN=navigator.ru
+   DB_PASSWORD=длинный-случайный-пароль
+   DJANGO_SUPERUSER_EMAIL=admin@navigator.ru
+   DJANGO_SUPERUSER_PASSWORD=пароль-админа
+   ```
+
+   Полный список переменных есть в `.env.example`.
+4. Запустите:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+Через минуту сайт откроется на https://navigator.ru.
+
+## Обновление
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Миграции применятся сами.
+
+## Полезные команды
+
+```bash
+docker compose logs -f server                           # логи сайта
+docker compose exec server python manage.py shell       # любая manage.py-команда
+docker compose exec server python manage.py import_csv data/universities.csv data/directions.csv data/programs.csv
+docker compose exec db pg_dump -U navigator navigator > dump.sql   # бэкап базы
+```
+
+`DB_PASSWORD` задаётся до первого запуска. Postgres записывает его, когда создаёт базу, поэтому позже поменять его через `.env` нельзя.

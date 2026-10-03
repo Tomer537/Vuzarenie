@@ -132,7 +132,7 @@ class UniversityAdmin(admin.ModelAdmin):
     save_on_top = True
     fieldsets = (
         (None, {"fields": ("name", "short_name", "slug", "city")}),
-        ("О вузе", {"fields": ("website", "description")}),
+        ("О вузе", {"fields": ("website", "description", "map_point")}),
     )
 
     def get_queryset(self, request):

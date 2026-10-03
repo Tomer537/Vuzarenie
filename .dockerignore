@@ -1,0 +1,32 @@
+# Что не попадает в образ
+
+# окружение и секреты
+**/.env
+venv
+**/.venv
+
+# git, системное, кеши
+**/.git
+**/.gitignore
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+.vscode
+.idea
+
+# локальные данные и сборки
+backup.json
+*.sqlite3
+staticfiles
+media
+
+# документы и черновики — на сервере не нужны
+docs
+Claude outputs
+*.md
+
+# сами docker-файлы
+**/.dockerignore
+**/Dockerfile*
+**/compose.y*ml
+**/docker-compose*
