@@ -11,6 +11,10 @@ from .models import Question, QuizResult
 
 
 def quiz(request):
+    # Тест уже пройден — показываем результат; заново — только по ссылке с ?again=1
+    if request.method == "GET" and "again" not in request.GET and services.has_result(request):
+        return redirect("quiz_result")
+
     questions = list(Question.objects.filter(is_active=True).select_related("interest_type"))
     error = None
 
