@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 from pathlib import Path
 
@@ -22,14 +24,31 @@ load_dotenv(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-+)6k90=heo0pw133oy35l_@q(*bs(ff)@do#5zk4g73wupnptq'
+# Режим, ключ и адрес берутся из окружения.
+# Локально (.env без этих переменных) всё как раньше: DEBUG включён, ключ тестовый.
+# В Docker DEBUG=0 задан в compose.yaml, а SECRET_KEY берётся из .env или создаётся сам.
+DEBUG = os.environ.get("DEBUG", "1") == "1"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get("SECRET_KEY") or (
+    'django-insecure-+)6k90=heo0pw133oy35l_@q(*bs(ff)@do#5zk4g73wupnptq' if DEBUG else ""
+)
+if not SECRET_KEY:
+    raise ImproperlyConfigured("Задайте SECRET_KEY в окружении (при DEBUG=0 он обязателен)")
 
-ALLOWED_HOSTS = []
+# DOMAIN — адрес сайта на сервере, например navigator.ru. Пусто — локальный запуск.
+DOMAIN = os.environ.get("DOMAIN", "").strip()
 
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+ALLOWED_HOSTS += [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+
+if DOMAIN:
+    ALLOWED_HOSTS.append(DOMAIN)
+    CSRF_TRUSTED_ORIGINS = [f"https://{DOMAIN}"]
+    SESSION_COOKIE_SECURE = True  # cookie только по HTTPS
+    CSRF_COOKIE_SECURE = True
+
+# Caddy принимает HTTPS и передаёт Django, что исходный запрос был защищённым
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -144,12 +163,23 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # сюда collectstatic собирает файлы для сервера
 
 if not DEBUG:
-    # На сервере Django добавляет к именам CSS/JS хеш содержимого (style.3f2a1c.css),
-    # поэтому после обновления браузер не берёт старые стили из кеша.
-    # Нужен python manage.py collectstatic перед запуском. Локально (DEBUG=True) не работает.
+    # На сервере к именам CSS/JS добавляется хеш содержимого (style.3f2a1c.css),
+    # поэтому после обновления браузер не берёт старые стили из кеша. Файлы ещё и
+    # сжимаются (gzip). Отдаёт их WhiteNoise. collectstatic выполняется при сборке Docker-образа.
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+    # WhiteNoise отдаёт статику на сервере (без nginx). Сразу после SecurityMiddleware.
+    # Локально (DEBUG=True) статику отдаёт runserver, и whitenoise ставить не обязательно.
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
+    # Ошибки (500 и т.п.) — в docker compose logs, иначе на сервере их не видно
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "root": {"handlers": ["console"], "level": "WARNING"},
     }
 
 # Email

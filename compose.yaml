@@ -1,0 +1,77 @@
+# Запуск (локально и на сервере одинаково):
+#   docker compose up -d --build
+# Локально сайт будет на http://localhost, на сервере — на https://<DOMAIN> из .env.
+# Подробности — в README.Docker.md.
+
+x-app: &app
+  build: .
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DEBUG: "0"
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: ${DB_NAME:-navigator}
+    DB_USER: ${DB_USER:-navigator}
+    DB_PASSWORD: ${DB_PASSWORD:-navigator}
+  volumes:
+    - appdata:/app/var
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  # Django + gunicorn. При каждом старте сам применяет миграции.
+  server:
+    <<: *app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  # Сбор новостей вузов раз в NEWS_INTERVAL секунд (по умолчанию 3 часа)
+  news:
+    <<: *app
+    command: ["sh", "/app/docker/news.sh"]
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-navigator}
+      POSTGRES_USER: ${DB_USER:-navigator}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-navigator}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Веб-сервер снаружи: HTTPS-сертификаты, сжатие, проксирование в server
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${DOMAIN:-:80}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - server
+
+volumes:
+  pgdata:       # база данных
+  appdata:      # SECRET_KEY, если он не задан в .env
+  caddy_data:   # HTTPS-сертификаты
+  caddy_config:

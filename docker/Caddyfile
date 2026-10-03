@@ -1,0 +1,7 @@
+# Адрес берётся из DOMAIN в .env (см. compose.yaml).
+# Домен (navigator.ru) → Caddy сам получит и будет продлевать HTTPS-сертификат.
+# Пусто → обычный http на 80-м порту (локальный запуск).
+{$SITE_ADDRESS}
+
+encode zstd gzip
+reverse_proxy server:8000

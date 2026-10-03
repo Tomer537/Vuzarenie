@@ -290,6 +290,77 @@
 .uni-key__empty { color: var(--text-2); }
 .uni-areas__hint { margin-top: auto; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 
+/* Карта вуза (OpenFreeMap, данные OpenStreetMap) — над вкладками. Без рамки, скругление как у карточек */
+.uni-map__frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 560px;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+.uni-map__canvas { background: var(--surface-1); font: inherit; }
+/* Двойной класс — сильнее, чем .maplibregl-map { position: relative } из CSS библиотеки:
+   иначе холст карты получает высоту 0 и блок пустой */
+.uni-map__frame .uni-map__canvas { position: absolute; inset: 0; }
+
+/* Метка: капля цвета текста с точкой цвета фона. Кончик в точке вуза (anchor: 'bottom' в uni-map.js) */
+.uni-map__pin { width: 28px; height: 28px; }
+.uni-map__pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 50% 0;
+  background: var(--text);
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .35);
+}
+.uni-map__pin::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+/* Кнопки +/− и подпись © в цветах сайта (по умолчанию у MapLibre они белые) */
+.uni-map .maplibregl-ctrl-group { border-radius: var(--r-md); overflow: hidden; background: var(--surface-1); box-shadow: none; }
+.uni-map .maplibregl-ctrl-group button { width: 36px; height: 36px; }
+.uni-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--surface-2); }
+.uni-map .maplibregl-ctrl-group button:hover { background: var(--surface-2); }
+/* Значки +/− у MapLibre — тёмные картинки; в тёмной теме делаем их светлыми */
+[data-theme="dark"] .uni-map .maplibregl-ctrl-icon { filter: invert(1); }
+.uni-map .maplibregl-ctrl-attrib {
+  padding: 2px var(--sp-2);
+  border-top-left-radius: var(--r-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 11px;
+}
+.uni-map .maplibregl-ctrl-attrib a { color: var(--text-2); }
+
+/* Плашка «Открыть карту» слева внизу (справа внизу — обязательная подпись © OpenMapTiles © OpenStreetMap) */
+.uni-map__open {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 3; /* выше холста карты */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  color: var(--text);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.uni-map__open:hover { background: var(--surface-2); }
+
 /* Вкладки и панели. Без JS панели идут подряд со своими заголовками;
    с JS заголовок панели повторяет вкладку — оставляем его только для программ чтения с экрана */
 .tabs__count { color: var(--text-2); }
