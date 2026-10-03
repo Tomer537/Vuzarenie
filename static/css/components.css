@@ -4,7 +4,7 @@
 
    Рамок нет. Разрешены только (6.2): рамка поля ввода, обводка фокуса, разделители
    внутри списков и таблиц, пунктир метки «не проверено», линия под вкладками.
-   Теней нет. Элементы отделяются ступенью заливки: bg → surface-1 → surface-2 → surface-3. */
+   Теней нет. Элементы отделяются ступенью заливки: bg → surface-1 → surface-2 → surface-3 → surface-4. */
 
 /* ===== Поверхности (4.1, 4.2, 12.1) ===== */
 .card {
@@ -111,9 +111,9 @@
 .btn:hover { background: var(--btn-bg-hover); color: var(--text); }
 .btn:active { transform: scale(var(--press-scale)); }
 
-/* на главной карточке и главной кнопке-иконке подложка светлее [допущение: наведение — --line] */
+/* на главной карточке подложка на ступень дальше: surface-3, наведение — surface-4 */
 .card--primary .btn,
-.card--primary .btn--secondary { --btn-bg: var(--surface-3); --btn-bg-hover: var(--line); }
+.card--primary .btn--secondary { --btn-bg: var(--surface-3); --btn-bg-hover: var(--surface-4); }
 
 .btn--primary {
   --btn-bg: var(--accent);
