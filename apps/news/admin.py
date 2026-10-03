@@ -4,10 +4,25 @@ from . import services
 from .models import NewsItem, NewsSource
 
 
+class HasErrorFilter(admin.SimpleListFilter):
+    title = "последняя проверка"
+    parameter_name = "has_error"
+
+    def lookups(self, request, model_admin):
+        return [("no", "без ошибок"), ("yes", "с ошибкой")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(last_error="")
+        if self.value() == "no":
+            return queryset.filter(last_error="")
+        return queryset
+
+
 @admin.register(NewsSource)
 class NewsSourceAdmin(admin.ModelAdmin):
     list_display = ("university", "kind", "url", "is_active", "auto_publish", "last_checked_at", "is_ok")
-    list_filter = ("kind", "is_active", "auto_publish")
+    list_filter = (HasErrorFilter, "kind", "is_active", "auto_publish")
     list_editable = ("is_active", "auto_publish")
     search_fields = ("university__name", "university__short_name", "url")
     autocomplete_fields = ("university",)
