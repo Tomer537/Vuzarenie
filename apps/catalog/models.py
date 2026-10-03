@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 # Естественные ключи: в фикстурах записи ссылаются друг на друга не по id
@@ -21,6 +22,25 @@ class ProgramManager(models.Manager):
         return self.get(university__slug=university_slug, direction__code=direction_code, name=name)
 
 
+def parse_map_point(value):
+    """«55.702868, 37.530865» (широта, долгота — как копирует Яндекс Карты) → (55.702868, 37.530865) или None."""
+    parts = (value or "").replace(";", ",").split(",")
+    if len(parts) != 2:
+        return None
+    try:
+        lat, lon = (float(p.strip()) for p in parts)
+    except ValueError:
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return lat, lon
+
+
+def validate_map_point(value):
+    if parse_map_point(value) is None:
+        raise ValidationError("Нужны координаты через запятую: широта, долгота — например 55.702868, 37.530865")
+
+
 class University(models.Model):
     name = models.CharField("Название", max_length=255)
     short_name = models.CharField("Сокращение", max_length=50, blank=True)
@@ -28,6 +48,11 @@ class University(models.Model):
     city = models.CharField("Город", max_length=100)
     website = models.URLField("Сайт", blank=True)
     description = models.TextField("Описание", blank=True)
+    map_point = models.CharField(
+        "Точка на карте", max_length=50, blank=True, validators=[validate_map_point],
+        help_text="Широта, долгота — например 55.702868, 37.530865. В Яндекс Картах нажмите на здание вуза: "
+                  "координаты будут в карточке, их можно скопировать. Пусто — карты на странице вуза нет.",
+    )
 
     objects = UniversityManager()
 
@@ -41,6 +66,12 @@ class University(models.Model):
 
     def natural_key(self):
         return (self.slug,)
+
+    @property
+    def map_ll(self):
+        """«долгота,широта» для Яндекс Карт (у них сначала долгота) или None — карты нет."""
+        point = parse_map_point(self.map_point)
+        return f"{point[1]},{point[0]}" if point else None
 
 
 class Direction(models.Model):

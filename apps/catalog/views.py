@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
@@ -76,6 +77,8 @@ def university_detail(request, slug):
         # видны первые 7, остальные открывает «Показать ещё» (components/_news_grid.html)
         # [NewsItem(id, title, url, published_at, summary)]
         "news": news_services.for_university(university, limit=49),
+        # Карта над вкладками: с ключом — JS API (двигается, тёмная тема), без — неподвижный виджет
+        "yandex_maps_key": settings.YANDEX_MAPS_API_KEY,
     })
 
 
