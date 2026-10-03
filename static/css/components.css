@@ -155,6 +155,9 @@
 /* Удаление: вторичная, текст цвета ошибки */
 .btn--danger { color: var(--danger); }
 .btn--danger:hover { color: var(--danger); }
+/* Опасная главная (удаление аккаунта): заливка --danger вместо --accent, текст --on-danger */
+.btn--primary.btn--danger { --btn-bg: var(--danger); --btn-bg-hover: var(--danger-hover); color: var(--on-danger); }
+.btn--primary.btn--danger:hover { color: var(--on-danger); }
 
 /* Недоступно: лучше избегать (12) */
 .btn:disabled { --btn-bg-hover: var(--btn-bg); color: var(--text-3); cursor: not-allowed; transform: none; }
