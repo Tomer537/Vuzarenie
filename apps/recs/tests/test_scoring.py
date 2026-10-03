@@ -85,10 +85,11 @@ class ProfileTests(ScoringTestCase):
             interests={"design": ("on", "quiz"), "physics": ("on", "manual"), "media": ("off", "manual")},
             type_scores=quiz,
         )
-        self.assertAlmostEqual(p.areas["design"].weight, 1 - 0.3 * 0.5)  # тест 0.7 + сигнал типа 0.5 × 1.0
+        self.assertAlmostEqual(p.areas["design"].weight, weights.CONTRIB_QUIZ_ON)  # только отметка теста
         self.assertEqual(p.areas["physics"].weight, 1.0)
         self.assertEqual(p.areas["media"].weight, 0.0)
-        self.assertAlmostEqual(p.areas["philology"].weight, 0.5)  # чипа нет, только сигнал типа
+        self.assertEqual(p.areas["philology"].weight, 0.0)  # тип сильный, но чипа нет — веса нет
+        self.assertEqual(p.areas["philology"].reasons, [])
         self.assertEqual(p.areas["law"].weight, 0.0)
         self.assertEqual(p.excluded, {"media"})
         self.assertEqual(p.areas["design"].reasons, ["По тесту: творец"])
@@ -238,16 +239,16 @@ class PerspectiveTests(ScoringTestCase):
         p = self.profile(type_scores=unsure, exams=EXAMS)
         self.assertEqual(perspective(self.items(p), p)["mode"], "empty")
 
-    def test_no_visible_reason_empty(self):
-        # Организатор 70 при медиане 60 и разбросе 40: сигнал 0.25 — вес математике есть, причины нет
-        math = Direction.objects.create(code="01.03.02", name="Прикладная математика и информатика")
-        self.program(self.b, math, "Математика Б", SAFE)
-        weak = {"realistic": 100, "conventional": 70, "artistic": 60, "social": 60, "enterprising": 50, "investigative": 50}
-        p = self.profile(interests={"law": ("on", "manual")}, type_scores=weak, exams=EXAMS)
-        self.assertGreater(p.areas["math"].weight, 0)
+    def test_only_programs_with_reason(self):
+        # Экономика весит 0.05 из-за лайка вуза В. Надёжная экономика Б лучше по счёту, но причины
+        # у неё нет — советуем экономику лайкнутого В («Вуз в избранном»)
+        liked = University.objects.create(name="В любимый", slug="liked", city="Казань")
+        self.program(self.b, self.econ, "Экономика Б", SAFE)
+        self.program(liked, self.econ, "Экономика В", DREAM)
+        p = self.profile(interests={"law": ("on", "manual")}, liked=[liked], exams=EXAMS)
         result = perspective(self.items(p), p)
-        self.assertNotEqual(result["direction"], math)
-        self.assertTrue(result["mode"] == "empty" or result["reasons"])
+        self.assertEqual(result["item"]["program"].name, "Экономика В")
+        self.assertIn("Вуз в избранном", result["reasons"])
 
     def test_18_no_signals(self):
         p = self.profile(exams=EXAMS)  # баллы — не сигнал интереса
@@ -294,9 +295,9 @@ class PerspectiveReasonsTests(ScoringTestCase):
 class ReasonsPrincipleTests(ScoringTestCase):
     """План, 7: у программы с interest_match = True есть хотя бы одна причина из профиля."""
 
-    # Повторный тест Глеба: четыре типа в пределах 15 — тест ничего не различает, сигнал 0 у всех
+    # Повторный тест Глеба: четыре типа в пределах 15 — тест ничего не различает, чипов не отмечает
     FLAT = {"artistic": 100, "conventional": 100, "social": 88, "investigative": 88, "realistic": 75, "enterprising": 62}
-    # Практик сильный; Организатор 84 не проходит порог 85, но сигнал (84 − 60) / 40 = 0.6
+    # Практик сильный; Организатор 84 близко к порогу 85, но не сильный
     SIGNAL = {"realistic": 100, "conventional": 84, "artistic": 60, "social": 60, "enterprising": 50, "investigative": 50}
 
     def setUp(self):
@@ -330,22 +331,19 @@ class ReasonsPrincipleTests(ScoringTestCase):
             reasons_for(self.item(p, "Прикладная информатика Б"), p), ["В вашем списке 1 программа этой области"],
         )
 
-    def test_type_signal_without_chip(self):
-        p = self.profile(type_scores=self.SIGNAL, exams=EXAMS)
-        self.assertEqual(p.strong_types, ["realistic"])
-        self.assertAlmostEqual(p.type_signal["conventional"], 0.6)
-        item = self.item(p, "Математика Б")  # математика — область Организатора, чипа нет
-        # Вес 0.5 × 0.6 = 0.3 — interest_match нет, но программу подняли, причина видна
-        self.assertFalse(item["interest_match"])
-        self.assertEqual(reasons_for(item, p), ["Подходит по тесту: организатор"])
+    def test_quiz_without_chips_gives_nothing(self):
+        # Тест пройден, но чипы не отмечены: у неотмеченных областей вес от теста 0 и причин про тест нет
+        for scores in (self.SIGNAL, self.FLAT):
+            p = self.profile(type_scores=scores, exams=EXAMS)
+            with self.subTest(scores=scores):
+                self.assertTrue(all(a.weight == 0 for a in p.areas.values()))
+                for item in self.items(p):
+                    self.assertFalse(any("тест" in r for r in reasons_for(item, p)))
+                    self.assertEqual(item["match"], 0)
 
-    def test_uninformative_quiz_gives_nothing(self):
-        # 4+ сильных типа: ни веса от теста, ни причины «Подходит по тесту»
-        p = self.profile(type_scores=self.FLAT, exams=EXAMS)
-        self.assertEqual(p.strong_types, [])
-        self.assertTrue(all(a.weight == 0 for a in p.areas.values()))
-        for item in self.items(p):
-            self.assertFalse(any(r.startswith("Подходит по тесту") for r in reasons_for(item, p)))
+    def test_uninformative_quiz_has_no_strong_types(self):
+        self.assertEqual(self.profile(type_scores=self.FLAT).strong_types, [])
+        self.assertEqual(self.profile(type_scores=self.SIGNAL).strong_types, ["realistic"])
 
     def test_marked_by_quiz_keeps_old_wording(self):
         p = self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT)

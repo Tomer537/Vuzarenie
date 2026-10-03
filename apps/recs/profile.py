@@ -53,7 +53,6 @@ class InterestProfile:
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
     lead_types: list  # ведущие типы — цвет точек и меток областей на страницах (lead_types_of)
     strong_types: list
-    type_signal: dict
     saved_program_ids: set
     saved_direction_ids: set
     saved_by_direction: dict  # {id направления: [(id вуза, название вуза), …]} — для «того же направления»
@@ -106,8 +105,7 @@ def build_profile(store, context):
     all_areas_mode = prefs["all_areas"]
     # В режиме «все области» интересов нет (сняты), а тест, список и лайки областям вес не дают
     interests = {} if all_areas_mode else store.get_all()
-    strong, signal = strong_types(context.type_scores)
-    area_signal = {} if all_areas_mode else signal
+    strong = strong_types(context.type_scores)  # для recs_explain; на вес областей тест влияет только чипами
 
     saved_by_area = {}
     for row in context.saved:
@@ -146,13 +144,6 @@ def build_profile(store, context):
             state.reasons.append(f"По тесту: {type_name}")
             state.contributions.append(("по тесту", weights.CONTRIB_QUIZ_ON))
 
-        type_signal = area_signal.get(area.type_code, 0.0)
-        if state.state is None and type_signal >= weights.TYPE_SIGNAL_REASON_MIN:
-            state.reasons.append(f"Подходит по тесту: {type_name}")
-        if type_signal > 0:
-            state.contributions.append((
-                f"тип «{type_name}» (сигнал {type_signal:.2f})", weights.CONTRIB_TYPE_SIGNAL * type_signal,
-            ))
         if not all_areas_mode:
             for _ in range(saved_by_area.get(area.code, 0)):
                 state.contributions.append(("программа в списке", weights.CONTRIB_SAVED_PROGRAM))
@@ -176,7 +167,6 @@ def build_profile(store, context):
         type_scores=context.type_scores,
         lead_types=lead_types_of(areas, interests_on),
         strong_types=strong,
-        type_signal=signal,
         saved_program_ids={row["program_id"] for row in context.saved},
         saved_direction_ids=set(saved_by_direction),
         saved_by_direction=saved_by_direction,

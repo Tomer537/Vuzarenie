@@ -53,8 +53,6 @@ class Command(BaseCommand):
             scores = ", ".join(f"{code} {value}" for code, value in sorted(latest.scores.items(), key=lambda x: -x[1]))
             out(f"Тест {latest.created_at:%d.%m.%Y %H:%M}: {scores}")
             out(f"Сильные типы: {', '.join(profile.strong_types) or 'нет (тест не различает)'}")
-            signal = ", ".join(f"{c} {v:.2f}" for c, v in sorted(profile.type_signal.items(), key=lambda x: -x[1]) if v)
-            out(f"Сигнал типа: {signal or 'нет'}")
         else:
             out("Тест: не пройден")
         exams = profile.exams["scores"]
