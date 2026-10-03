@@ -4,7 +4,8 @@
 
    Рамок нет. Разрешены только (6.2): рамка поля ввода, обводка фокуса, разделители
    внутри списков и таблиц, пунктир метки «не проверено», линия под вкладками.
-   Теней нет. Элементы отделяются ступенью заливки: bg → surface-1 → surface-2 → surface-3 → surface-4. */
+   Теней нет. Элементы отделяются ступенью заливки: bg → surface-1 → surface-2 → surface-3 → surface-4 → surface-5.
+   В тёмной теме каждая ступень светлее предыдущей, в светлой — темнее. */
 
 /* ===== Поверхности (4.1, 4.2, 12.1) ===== */
 .card {
@@ -41,6 +42,17 @@
 .card--primary:has(.card__title a):hover { background: var(--surface-3); }
 .card--glass.card--link:hover,
 .card--glass:has(.card__title a):hover { background: var(--glass-bg-hover); }
+
+/* Ступень для элементов внутри карточки: метка, кнопка, «чек» суммы, наведение на строку и лайк.
+   --raise — на ступень дальше от фона, чем карточка, --raise-hover — ещё на одну.
+   Карточка под курсором сдвигается на ступень, и всё внутри сдвигается вместе с ней.
+   Вне карточек элементы берут запасные значения (surface-2 / surface-3). */
+.card { --raise: var(--surface-2); --raise-hover: var(--surface-3); }
+.card--primary,
+.card.card--link:hover,
+.card:has(.card__title a):hover { --raise: var(--surface-3); --raise-hover: var(--surface-4); }
+.card--primary.card--link:hover,
+.card--primary:has(.card__title a):hover { --raise: var(--surface-4); --raise-hover: var(--surface-5); }
 
 .card__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); text-wrap: balance; }
 .card--primary .card__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
@@ -84,10 +96,10 @@
 
 /* ===== Кнопки (12.4) =====
    .btn без модификатора = .btn--secondary. На экране не больше одной .btn--primary.
-   Фон вторичной всегда на ступень светлее подложки: на surface-2 берёт surface-3. */
+   Фон вторичной всегда на ступень дальше от фона, чем подложка (--raise карточки). */
 .btn {
-  --btn-bg: var(--surface-2);
-  --btn-bg-hover: var(--surface-3);
+  --btn-bg: var(--raise, var(--surface-2));
+  --btn-bg-hover: var(--raise-hover, var(--surface-3));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -111,10 +123,6 @@
 .btn:hover { background: var(--btn-bg-hover); color: var(--text); }
 .btn:active { transform: scale(var(--press-scale)); }
 
-/* на главной карточке подложка на ступень дальше: surface-3, наведение — surface-4 */
-.card--primary .btn,
-.card--primary .btn--secondary { --btn-bg: var(--surface-3); --btn-bg-hover: var(--surface-4); }
-
 .btn--primary {
   --btn-bg: var(--accent);
   --btn-bg-hover: var(--accent-hover);
@@ -122,10 +130,8 @@
   font-weight: var(--fw-semibold);
 }
 .btn--primary:hover { color: var(--on-accent); }
-.card--primary .btn--primary { --btn-bg: var(--accent); --btn-bg-hover: var(--accent-hover); }
 
-.btn--text,
-.card--primary .btn--text {
+.btn--text {
   --btn-bg: transparent;
   --btn-bg-hover: transparent;
   min-height: auto;
@@ -154,16 +160,14 @@
 .btn:disabled { --btn-bg-hover: var(--btn-bg); color: var(--text-3); cursor: not-allowed; transform: none; }
 
 /* Кнопка-иконка: тема, лайк, бургер. 40×40, на телефоне 44×44. Без фона и рамки */
-.btn--icon,
-.card--primary .btn--icon {
+.btn--icon {
   --btn-bg: transparent;
-  --btn-bg-hover: var(--surface-2);
+  --btn-bg-hover: var(--raise, var(--surface-2));
   width: var(--icon-btn);
   height: var(--icon-btn);
   min-height: 0;
   padding: 0;
 }
-.card--primary .btn--icon { --btn-bg-hover: var(--surface-3); }
 .btn--icon svg { width: var(--icon-size); height: var(--icon-size); }
 .btn--icon[aria-current] { --btn-bg: var(--surface-2); }
 
@@ -330,7 +334,7 @@
   min-height: var(--control-h);
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--raise, var(--surface-2));
   color: var(--text-2);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
@@ -338,10 +342,10 @@
   user-select: none;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.chip:hover { background: var(--surface-3); color: var(--text); }
+.chip:hover { background: var(--raise-hover, var(--surface-3)); color: var(--text); }
 .chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .chip__check { width: 0; height: var(--icon-size); flex: none; opacity: 0; transition: width var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }
-.chip:has(.chip__input:checked) { background: var(--c-tint, var(--surface-3)); color: var(--c-ink, var(--text)); }
+.chip:has(.chip__input:checked) { background: var(--c-tint, var(--raise-hover, var(--surface-3))); color: var(--c-ink, var(--text)); }
 .chip:has(.chip__input:checked) .chip__check { width: var(--icon-size); opacity: 1; }
 .chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .chip:active { transform: scale(var(--press-scale)); }
@@ -366,7 +370,7 @@
   align-items: center;
   padding: var(--tag-pad-y) var(--tag-pad-x);
   border-radius: var(--r-sm);
-  background: var(--surface-2);
+  background: var(--raise, var(--surface-2));
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
@@ -374,18 +378,15 @@
   white-space: nowrap;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.card--primary .tag { background: var(--surface-3); }
 a.tag:hover { color: var(--text); }
 .tag--accent { color: var(--text); }
 /* «Не проверено»: смысл передаётся формой — пунктиром */
-.tag--unverified,
-.card--primary .tag--unverified {
+.tag--unverified {
   border: var(--border) dashed var(--line-strong);
   background: transparent;
 }
 /* Метка области или типа: <span class="tag tag--area c--investigative">Физика</span> */
-.tag--area,
-.card--primary .tag--area { background: var(--c-tint); color: var(--c-ink); }
+.tag--area { background: var(--c-tint); color: var(--c-ink); }
 a.tag--area:hover { color: var(--c-ink); }
 
 /* Точка типа: в списках рядом с областью (12.9) */
@@ -418,8 +419,7 @@ a.tag--area:hover { color: var(--c-ink); }
   border-radius: var(--r-md);
   transition: background-color var(--dur-fast) var(--ease);
 }
-.list__row--link:hover { background: var(--surface-2); }
-.card--primary .list__row--link:hover { background: var(--surface-3); }
+.list__row--link:hover { background: var(--raise, var(--surface-2)); }
 .list__row--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 /* Разделитель не виден под подложкой наведения: убираем у соседней строки */
 .list__row--link:hover + .list__row { border-top-color: transparent; }
@@ -598,12 +598,11 @@ a.tag--area:hover { color: var(--c-ink); }
   margin: 0;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--raise, var(--surface-2));
   color: var(--text-2);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
 }
-.card--primary .program-card__sum { background: var(--surface-3); }
 .program-card__sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
 .program-card__sum-row dt { min-width: 0; }
 .program-card__sum-row dd { flex: none; margin: 0; }
@@ -669,8 +668,7 @@ a.tag--area:hover { color: var(--c-ink); }
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
 }
-.like:hover { background: var(--surface-2); color: var(--text); }
-.card--primary .like:hover { background: var(--surface-3); }
+.like:hover { background: var(--raise, var(--surface-2)); color: var(--text); }
 .like:active { transform: scale(var(--press-scale)); }
 .like__icon {
   width: var(--icon-size);
