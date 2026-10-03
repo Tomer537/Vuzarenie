@@ -1,5 +1,9 @@
 """«Мои интересы»: как их меняют тест, форма подбора и вход на сайт (план, 3.3–3.5, 4.1).
 
+Режим «все области» (prefs["all_areas"]): ни одного отмеченного чипа = «все области мне
+одинаково интересны». Включается, когда сняли все чипы; выключается, когда отмечен чип,
+пройден тест или нажато «Сбросить фильтры» (план, 3.3).
+
 Функции работают с хранилищем из store.py и не знают, гость это или нет.
 request нужен только merge_session_into_user: там встречаются сессия и база.
 """
@@ -54,11 +58,18 @@ def quiz_areas(type_scores):
     return sorted(areas, key=lambda a: (strong.index(a.type_code), a.name))
 
 
-def apply_quiz(store, type_scores):
-    """Тест пройден (впервые или заново) — обновляем записи из теста (план, 3.3).
+def take_quiz(store, type_scores):
+    """Человек прошёл тест (сама страница теста): режим «все области» выключается, тест применяется.
 
-    Ручные записи не трогаем. Области сильных типов — on / quiz.
-    Старые on / quiz, которые тест больше не поддерживает, удаляем.
+    Перенос при входе и recs_backfill вызывают apply_quiz напрямую — режим они не трогают.
+    """
+    store.set_all_areas(False)
+    apply_quiz(store, type_scores)
+
+
+def apply_quiz(store, type_scores):
+    """Записи из теста (план, 3.3): ручные не трогаем, области сильных типов — on / quiz,
+    старые on / quiz, которые тест больше не поддерживает, удаляем.
     """
     store.remember_quiz(type_scores)  # гость: применить этот тест к профилю при входе
     wanted = {area.code for area in quiz_areas(type_scores)}
@@ -90,16 +101,18 @@ def save_selected(store, selected, offered_codes):
       off / manual  отмечен    on / manual
       off / manual  снят       без изменений
 
-    Ни одного чипа — «показать все области»: все on-записи (и от теста, и ручные) удаляются,
-    области становятся нейтральными, а не исключёнными; off / manual остаются.
+    Ни одного чипа — режим «все области»: удаляются ВСЕ записи (и on, и off — снятый чип
+    не показывает «исключено», а невидимое опускание областей при пустых чипах непонятно).
+    Отмечен хотя бы один чип — режим выключается и работает таблица.
     """
     selected = set(selected)
     current = store.get_all()
     if not selected:
-        for code in offered_codes:
-            if current.get(code, {}).get("state") == ON:
-                store.delete(code)
+        for code in current:
+            store.delete(code)
+        store.set_all_areas(True)
         return
+    store.set_all_areas(False)
     for code in offered_codes:
         record = current.get(code)
         checked = code in selected
@@ -117,8 +130,8 @@ def save_selected(store, selected, offered_codes):
 
 
 def differs_from_quiz(store, type_scores):
-    """Есть ли что сбрасывать: ручные записи, предпочтения не по умолчанию
-    или области теста уже не те, что дал бы тест (например, все чипы сняты)."""
+    """Есть ли что сбрасывать: ручные записи, предпочтения не по умолчанию (в том числе режим
+    «все области») или области теста уже не те, что дал бы тест."""
     current = store.get_all()
     if any(r["source"] == MANUAL for r in current.values()) or store.get_prefs() != DEFAULT_PREFS:
         return True
@@ -129,9 +142,10 @@ def differs_from_quiz(store, type_scores):
 def reset_to_quiz(store, type_scores):
     """«Сбросить фильтры» — вернуть к тесту, а не исключить всё.
 
-    Удаляет все ручные записи (и on, и off), заново отмечает области по тесту
-    (type_scores — последний результат или None) и очищает город, места и цену.
+    Выключает режим «все области», удаляет все ручные записи (и on, и off), заново отмечает
+    области по тесту (type_scores — последний результат или None) и очищает город, места и цену.
     """
+    store.set_all_areas(False)
     for code, record in store.get_all().items():
         if record["source"] == MANUAL:
             store.delete(code)
@@ -144,25 +158,36 @@ def reset_to_quiz(store, type_scores):
 def merge_session_into_user(request, user):
     """Гость вошёл или зарегистрировался: переносим интересы и предпочтения в базу (план, 3.5).
 
-      ручные записи из сессии — поверх базы (гость действовал позже);
-      записи теста — только если гость прошёл тест в этой сессии: применяем его к базе.
-        Иначе тест не трогаем — при каждом входе он вернул бы области, которые человек снял;
-      предпочтения из сессии — поверх базы, если гость их сохранял.
+    Перенос повторяет последнее состояние гостя:
+      режим «все области» у гостя — у пользователя удаляются все записи и включается режим,
+        тест из сессии не применяется (если гость прошёл тест после «снять всё», режим уже выключен);
+      иначе ручные записи из сессии — поверх базы (гость действовал позже), а тест — только
+        если гость прошёл его в этой сессии. Иначе тест не трогаем: при каждом входе он вернул бы
+        области, которые человек снял;
+      город, места, цена и режим — только то, что гость сам задавал.
     После переноса ключи сессии удаляются.
     """
     guest = SessionStore(request.session)
     target = UserStore(user)
+    saved_prefs = request.session.get(PREFS_SESSION_KEY, {})  # только то, что гость задавал
 
-    for code, record in guest.get_all().items():
-        if record["source"] == MANUAL and InterestArea.objects.filter(code=code).exists():
-            target.set(code, record["state"], MANUAL)
+    if saved_prefs.get("all_areas"):
+        for code in target.get_all():
+            target.delete(code)
+        target.set_all_areas(True)
+    else:
+        for code, record in guest.get_all().items():
+            if record["source"] == MANUAL and InterestArea.objects.filter(code=code).exists():
+                target.set(code, record["state"], MANUAL)
+        guest_quiz = request.session.get(QUIZ_SESSION_KEY)
+        if guest_quiz:
+            apply_quiz(target, guest_quiz)
+        if "all_areas" in saved_prefs:
+            target.set_all_areas(False)
 
-    guest_quiz = request.session.get(QUIZ_SESSION_KEY)
-    if guest_quiz:
-        apply_quiz(target, guest_quiz)
-
-    if PREFS_SESSION_KEY in request.session:
-        target.set_prefs(**guest.get_prefs())
+    if "city" in saved_prefs:
+        prefs = guest.get_prefs()
+        target.set_prefs(city=prefs["city"], place=prefs["place"], max_fee=prefs["max_fee"])
 
     for key in (INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, QUIZ_SESSION_KEY):
         request.session.pop(key, None)

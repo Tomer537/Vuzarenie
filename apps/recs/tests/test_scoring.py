@@ -50,12 +50,14 @@ class ScoringTestCase(TestCase):
             )
         return program
 
-    def profile(self, interests=None, type_scores=None, exams=None, saved=(), liked=(), city=""):
+    def profile(self, interests=None, type_scores=None, exams=None, saved=(), liked=(), city="", all_areas=False):
         store = SessionStore(DjangoSession())
         for code, (state, source) in (interests or {}).items():
             store.set(code, state, source)
         if city:
             store.set_prefs(city=city)
+        if all_areas:
+            store.set_all_areas(True)
         context = UserContext(
             type_scores=type_scores,
             exams=exams or podbor_services.empty_exams(),
@@ -372,3 +374,47 @@ class ReasonsPrincipleTests(ScoringTestCase):
                 if item["interest_match"]:
                     with self.subTest(profile=name, program=item["program"].name):
                         self.assertTrue(reasons_for(item, p))
+
+
+class AllAreasModeTests(ScoringTestCase):
+    """Режим «все области»: области равны, остаются только бонусы программы (план, 3.3, 4.3)."""
+
+    QUIZ = {"artistic": 90, "social": 55, "realistic": 55, "investigative": 55, "enterprising": 55, "conventional": 50}
+
+    def setUp(self):
+        self.saved = self.program(self.a, self.cs, "Информатика А", SAFE)
+        self.program(self.b, self.cs, "Информатика Б", SAFE)     # то же направление, другой вуз
+        self.program(self.b, self.design, "Дизайн Б", SAFE)       # область теста
+        self.program(self.a, self.phys, "Физика А", SAFE)         # лайкнутый вуз
+        self.program(self.b, self.econ, "Экономика Б", SAFE)      # город
+        self.mode = self.profile(type_scores=self.QUIZ, exams=EXAMS, saved=[self.saved], liked=[self.a],
+                                 city="Москва", all_areas=True)
+
+    def test_areas_weightless_and_no_lead_types(self):
+        p = self.mode
+        self.assertTrue(p.all_areas_mode)
+        self.assertTrue(all(a.weight == 0 and not a.reasons for a in p.areas.values()))
+        self.assertEqual(p.lead_types, [])
+
+    def test_only_program_level_reasons(self):
+        reasons = {i["program"].name: reasons_for(i, self.mode) for i in self.items(self.mode)}
+        self.assertEqual(reasons["Информатика Б"], ["Похоже на сохранённое: 09.03.01 в А университет"])
+        self.assertEqual(reasons["Физика А"], ["Вуз в избранном"])
+        self.assertEqual(reasons["Дизайн Б"], [])  # ни «По тесту», ни «Подходит по тесту»
+        for item_reasons in reasons.values():
+            self.assertFalse(any(r.startswith(("По тесту", "Подходит по тесту", "В вашем списке", "Отмечено"))
+                                 for r in item_reasons))
+
+    def test_program_bonuses_still_work(self):
+        match = {i["program"].name: round(i["match"], 2) for i in self.items(self.mode)}
+        self.assertEqual(match["Информатика Б"], round(weights.BONUS_SAME_DIRECTION + weights.BONUS_CITY, 2))
+        self.assertEqual(match["Физика А"], weights.BONUS_LIKED_UNIVERSITY)
+        self.assertEqual(match["Экономика Б"], weights.BONUS_CITY)
+        self.assertEqual(match["Дизайн Б"], weights.BONUS_CITY)  # тест области не поднимает
+
+    def test_perspective_by_program_reasons(self):
+        result = perspective(self.items(self.mode), self.mode)
+        self.assertIn(result["mode"], ("look", "confirm"))
+        self.assertTrue(result["reasons"])
+        empty = self.profile(type_scores=self.QUIZ, exams=EXAMS, all_areas=True)  # ни списка, ни лайков
+        self.assertEqual(perspective(self.items(empty), empty)["mode"], "empty")

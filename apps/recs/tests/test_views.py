@@ -106,14 +106,16 @@ class SaveViewTests(ViewsTestCase):
 
 
     def test_no_chips_clears_interests_everywhere(self):
-        # Сценарий Глеба: тест творец + физика вручную, потом снял все чипы
+        # Сценарий Глеба: тест творец, снял дизайн (стал off / manual), добавил физику, потом снял всё
         self.take_quiz("artistic")
-        self.save(["design", "media", "philology", "physics"])
+        self.save(["media", "philology", "physics"])
+        self.assertEqual(self.interests(self.user)["design"], ("off", "manual"))
         response = self.save([], city="Казань")
         self.assertRedirects(
             response, reverse("podbor") + "?only_areas=on&city=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C&place=any",
         )
-        self.assertEqual(self.interests(self.user), {})  # нейтрально, ничего не исключено
+        self.assertEqual(self.interests(self.user), {})  # удалены все записи, исключение дизайна тоже
+        self.assertTrue(UserPrefs.objects.get(user=self.user).all_areas)
         self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Казань")
 
         # Подбор без параметров — все области, чипы не отмечены
@@ -127,6 +129,12 @@ class SaveViewTests(ViewsTestCase):
 
         # «Сбросить фильтры» возвращает к тесту
         self.client.post(reverse("interests_reset"))
+        self.assertEqual(set(self.interests(self.user)), {"design", "media", "philology"})
+
+    def test_quiz_turns_off_all_areas(self):
+        self.save([])
+        self.take_quiz("artistic")
+        self.assertFalse(UserPrefs.objects.get(user=self.user).all_areas)
         self.assertEqual(set(self.interests(self.user)), {"design", "media", "philology"})
 
     def test_cleared_interests_survive_relogin(self):
@@ -193,6 +201,35 @@ class GuestTests(ViewsTestCase):
         self.client.post(reverse("interests_reset"))
         self.assertEqual(set(self.client.session[INTERESTS_SESSION_KEY]), {"design", "media", "philology"})
         self.assertEqual(self.client.session[PREFS_SESSION_KEY]["city"], "")
+
+    def test_guest_all_areas_moves_on_login(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "manual")
+        UserStore(user).set("law", "off", "manual")
+        UserStore(user).set_prefs(city="Томск")
+        self.take_quiz("artistic")
+        self.save([])  # гость снял всё, город не выбирал → в форме «Любой город»
+
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {})  # записи пользователя удалены, тест гостя не применён
+        prefs = UserPrefs.objects.get(user=user)
+        self.assertTrue(prefs.all_areas)
+        self.assertEqual(prefs.city, "")  # гость сохранял форму — город тоже его
+
+    def test_guest_quiz_after_clearing_wins(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        self.save([])
+        self.take_quiz("artistic")  # после «снять всё» прошёл тест — режим выключен
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(set(self.interests(user)), {"design", "media", "philology"})
+        self.assertFalse(UserPrefs.objects.get(user=user).all_areas)
+
+    def test_guest_quiz_only_keeps_user_city(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set_prefs(city="Томск")
+        self.take_quiz("artistic")  # форму подбора гость не трогал
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(UserPrefs.objects.get(user=user).city, "Томск")
 
     def test_7_guest_logs_in(self):
         user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
