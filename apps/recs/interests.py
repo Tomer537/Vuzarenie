@@ -1,5 +1,8 @@
 """«Мои интересы»: как их меняют тест, форма подбора и вход на сайт (план, 3.3–3.5, 4.1).
 
+Главное правило: интересы влияют на рекомендации ТОЛЬКО через отмеченные чипы («Мои интересы»).
+Тест влияет только тем, что отмечает чипы; своего «теневого» веса у него нет.
+
 Режим «все области» (prefs["all_areas"]): ни одного отмеченного чипа = «все области мне
 одинаково интересны». Включается, когда сняли все чипы; выключается, когда отмечен чип,
 пройден тест или нажато «Сбросить фильтры» (план, 3.3).
@@ -7,14 +10,12 @@
 Функции работают с хранилищем из store.py и не знают, гость это или нет.
 request нужен только merge_session_into_user: там встречаются сессия и база.
 """
-from statistics import median
-
 from apps.quiz.models import InterestArea
 
 from . import weights
 from .models import UserInterest
 from .store import (
-    DEFAULT_PREFS, INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, QUIZ_SESSION_KEY, SessionStore, UserStore,
+    DEFAULT_PREFS, INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, SessionStore, UserStore,
 )
 
 ON, OFF = UserInterest.State.ON, UserInterest.State.OFF
@@ -24,27 +25,19 @@ QUIZ, MANUAL = UserInterest.Source.QUIZ, UserInterest.Source.MANUAL
 # ---------- Тест → сильные типы → области ----------
 
 def strong_types(type_scores):
-    """Сильные типы и сигнал каждого типа (план, 4.1).
+    """Сильные типы — по ним тест решает, какие чипы отметить (план, 4.1).
 
     type_scores — проценты теста: {"artistic": 88, "realistic": 62, …}.
-    Возвращает (strong, signal):
-      strong — коды сильных типов от лучшего к худшему; пусто, если тест не пройден
-               или сильных больше MAX_STRONG_TYPES (тест ничего не различает);
-      signal — {код: от 0 до 1}, насколько тип выделяется над медианой.
-               Тест ничего не различает — сигнал 0 у всех: иначе плоский тест даёт шум (план, 4.1).
+    Возвращает коды сильных типов от лучшего к худшему: процент не ниже «лучший − 15».
+    Пусто, если тест не пройден или сильных больше MAX_STRONG_TYPES (тест ничего не различает).
     """
     if not type_scores:
-        return [], {}
+        return []
     best = max(type_scores.values())
-    med = median(type_scores.values())
-    spread = max(best - med, weights.TYPE_SIGNAL_MIN_SPREAD)
-    signal = {code: min(max((s - med) / spread, 0.0), 1.0) for code, s in type_scores.items()}
-
     strong = [code for code, s in type_scores.items() if s >= best - weights.STRONG_TYPE_GAP]
     if len(strong) > weights.MAX_STRONG_TYPES:
-        return [], {code: 0.0 for code in type_scores}
-    strong.sort(key=lambda code: -type_scores[code])
-    return strong, signal
+        return []
+    return sorted(strong, key=lambda code: -type_scores[code])
 
 
 def quiz_areas(type_scores):
@@ -53,25 +46,34 @@ def quiz_areas(type_scores):
     Та же функция даёт список областей на странице результата теста, чтобы они не расходились.
     Порядок: области более сильного типа выше, внутри типа — по названию.
     """
-    strong, _ = strong_types(type_scores)
+    strong = strong_types(type_scores)
     areas = InterestArea.objects.filter(main_type__code__in=strong).select_related("main_type")
     return sorted(areas, key=lambda a: (strong.index(a.type_code), a.name))
 
 
-def take_quiz(store, type_scores):
-    """Человек прошёл тест (сама страница теста): режим «все области» выключается, тест применяется.
+def replace_with_quiz(store, type_scores):
+    """Интересы — ровно как дал тест: все записи (on и off, quiz и manual) удаляются,
+    области сильных типов — on / quiz, режим «все области» выключается. Город, места, цена — как были.
 
-    Перенос при входе и recs_backfill вызывают apply_quiz напрямую — режим они не трогают.
+    Сильных типов нет (или теста нет) — чипов нет, интересы не учитываются.
+    Общая часть take_quiz и reset_to_quiz.
     """
+    for code in store.get_all():
+        store.delete(code)
+    for area in quiz_areas(type_scores):
+        store.set(area.code, ON, QUIZ)
     store.set_all_areas(False)
-    apply_quiz(store, type_scores)
+
+
+def take_quiz(store, type_scores):
+    """Человек прошёл тест (сама страница теста): тест заменяет интересы, а не добавляется поверх."""
+    replace_with_quiz(store, type_scores)
 
 
 def apply_quiz(store, type_scores):
-    """Записи из теста (план, 3.3): ручные не трогаем, области сильных типов — on / quiz,
-    старые on / quiz, которые тест больше не поддерживает, удаляем.
+    """Тест поверх существующих записей — только для recs_backfill (у кого записей ещё нет):
+    ручные не трогаем, области сильных типов — on / quiz, старые on / quiz вне теста удаляем.
     """
-    store.remember_quiz(type_scores)  # гость: применить этот тест к профилю при входе
     wanted = {area.code for area in quiz_areas(type_scores)}
     current = store.get_all()
     for code in wanted | set(current):
@@ -140,54 +142,40 @@ def differs_from_quiz(store, type_scores):
 
 
 def reset_to_quiz(store, type_scores):
-    """«Сбросить фильтры» — вернуть к тесту, а не исключить всё.
-
-    Выключает режим «все области», удаляет все ручные записи (и on, и off), заново отмечает
-    области по тесту (type_scores — последний результат или None) и очищает город, места и цену.
+    """«Сбросить фильтры» — интересы как после теста (replace_with_quiz) и город, места, цена
+    по умолчанию. type_scores — последний результат или None (тогда чипов нет).
     """
-    store.set_all_areas(False)
-    for code, record in store.get_all().items():
-        if record["source"] == MANUAL:
-            store.delete(code)
-    apply_quiz(store, type_scores)
+    replace_with_quiz(store, type_scores)
     store.set_prefs()
 
 
 # ---------- Вход и регистрация ----------
 
 def merge_session_into_user(request, user):
-    """Гость вошёл или зарегистрировался: переносим интересы и предпочтения в базу (план, 3.5).
+    """Гость вошёл или зарегистрировался — перенос в базу (план, 3.5).
 
-    Перенос повторяет последнее состояние гостя:
-      режим «все области» у гостя — у пользователя удаляются все записи и включается режим,
-        тест из сессии не применяется (если гость прошёл тест после «снять всё», режим уже выключен);
-      иначе ручные записи из сессии — поверх базы (гость действовал позже), а тест — только
-        если гость прошёл его в этой сессии. Иначе тест не трогаем: при каждом входе он вернул бы
-        области, которые человек снял;
-      город, места, цена и режим — только то, что гость сам задавал.
-    После переноса ключи сессии удаляются.
+    Гость в этой сессии трогал интересы (прошёл тест, менял чипы, снял всё, сбросил) —
+    у пользователя интересы становятся ровно такими же, как у гостя: записи пользователя
+    удаляются, записи гостя копируются, режим «все области» — как у гостя. Гость видел именно
+    этот набор и с ним работал. Не трогал — у пользователя ничего не меняется.
+    Признак «трогал»: каждое такое действие записывает режим в recs_prefs (ключ all_areas).
+    Город, места, цена — только если гость их сам задавал. После переноса ключи сессии удаляются.
     """
     guest = SessionStore(request.session)
     target = UserStore(user)
     saved_prefs = request.session.get(PREFS_SESSION_KEY, {})  # только то, что гость задавал
 
-    if saved_prefs.get("all_areas"):
+    if "all_areas" in saved_prefs:
         for code in target.get_all():
             target.delete(code)
-        target.set_all_areas(True)
-    else:
         for code, record in guest.get_all().items():
-            if record["source"] == MANUAL and InterestArea.objects.filter(code=code).exists():
-                target.set(code, record["state"], MANUAL)
-        guest_quiz = request.session.get(QUIZ_SESSION_KEY)
-        if guest_quiz:
-            apply_quiz(target, guest_quiz)
-        if "all_areas" in saved_prefs:
-            target.set_all_areas(False)
+            if InterestArea.objects.filter(code=code).exists():
+                target.set(code, record["state"], record["source"])
+        target.set_all_areas(saved_prefs["all_areas"])
 
     if "city" in saved_prefs:
         prefs = guest.get_prefs()
         target.set_prefs(city=prefs["city"], place=prefs["place"], max_fee=prefs["max_fee"])
 
-    for key in (INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, QUIZ_SESSION_KEY):
+    for key in (INTERESTS_SESSION_KEY, PREFS_SESSION_KEY):
         request.session.pop(key, None)
