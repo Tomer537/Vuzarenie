@@ -38,7 +38,7 @@
           <div class="card__footer">
             <div class="card__actions">
               <a href="{% url 'exams' %}?next={% url 'podbor' %}" class="btn btn--text">Изменить баллы</a>
-              <a href="{% url 'quiz' %}" class="btn btn--text">Пройти тест заново</a>
+              <a href="{% url 'quiz' %}?again=1" class="btn btn--text">Пройти тест заново</a>
             </div>
             <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Открыть подбор</a>
           </div>
