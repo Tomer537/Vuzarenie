@@ -180,6 +180,36 @@ class QuizResultTests(ViewsTestCase):
         self.assertEqual(shown, [a.code for a in quiz_areas(user.quiz_results.first().scores)])
         self.assertEqual(set(shown), set(self.interests(user)))
 
+    def answer(self, liked_types):
+        """Пройти тест: «нравится» на вопросы типов liked_types, «не нравится» на остальные."""
+        answers = {
+            f"q_{q.id}": 2 if q.interest_type.code in liked_types else 0
+            for q in Question.objects.filter(is_active=True).select_related("interest_type")
+        }
+        self.client.post(reverse("quiz"), answers)
+        return self.client.get(reverse("quiz_result"))
+
+    def test_flat_quiz_says_no_clear_type(self):
+        # «Нравится» на всё: все шесть по 100% — тест ничего не различает
+        response = self.answer({"realistic", "investigative", "artistic", "social", "enterprising", "conventional"})
+        self.assertEqual(response.context["top"], [])
+        self.assertContains(response, "Явного типа нет")
+        self.assertNotContains(response, 'class="bar c--')  # полосы нейтральные
+        self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], [])  # и чипов нет
+
+    def test_headline_names_strong_types_like_chips(self):
+        for liked, headline in [
+            ({"artistic"}, "Творец</h1>"),
+            ({"realistic", "investigative"}, "Практик и исследователь</h1>"),
+            ({"realistic", "investigative", "artistic"}, "Практик, исследователь и творец</h1>"),
+        ]:
+            with self.subTest(liked=liked):
+                response = self.answer(liked)
+                self.assertContains(response, headline)
+                self.assertEqual(set(response.context["top_codes"]), liked)
+                colored = {t.code for t in response.context["types"] if f'class="bar c--{t.code}"' in response.content.decode()}
+                self.assertEqual(colored, liked)
+
 
 class GuestTests(ViewsTestCase):
     def test_guest_interests_in_session(self):
