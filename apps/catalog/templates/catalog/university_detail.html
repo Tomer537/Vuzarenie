@@ -3,11 +3,12 @@
   Страница вуза (визуальный план v3, 13; 12.7, 12.11, 12.14, 12.18).
     Город, название (h1, колонки 1–8), справа лайк и «Сайт вуза».
     [ О вузе L (6) ][ Ключевое число + мини-график S (3) ][ Области S (3) ]
-    [ Карта L (6) ][ место под галерею фото L (6) ] — второй ряд той же композиции, только если задана
-      university.map_point. Плитка .card без отступов: квадрат, на планшете 4:3. MapLibre + стиль positron
-      OpenFreeMap, перекрашенный в цвета сайта (uni-map.js). Поверх — стекло: справа вверху группа
-      кнопок-иконок +/− и «Открыть в OpenStreetMap» (ссылка, работает без JS), справа внизу подпись ©
-      в одну строку. Без JS — пустая плитка с одной кнопкой-ссылкой.
+    [ Карта L (6) ][ Фото над Новостью L (6) ] — второй ряд той же композиции: карта — если задана
+      university.map_point, фото — если собраны, новость — news.0; чего нет, того нет (см. .uni-side).
+      Карта — плитка .card без отступов: квадрат, на планшете 4:3. MapLibre + стиль positron OpenFreeMap,
+      перекрашенный в цвета сайта (uni-map.js). Поверх — стекло: справа вверху группа кнопок-иконок +/−
+      и «Открыть в OpenStreetMap» (ссылка, работает без JS), справа внизу подпись © в одну строку.
+      Без JS — пустая плитка с одной кнопкой-ссылкой.
     Вкладки (12): О вузе | Программы | Баллы | Новости | Фото (если есть) | Отзывы — без JS все разделы подряд (tabs.js).
   Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
   liked_ids, comments, comment_form, figure_areas, news, photos.
@@ -37,26 +38,36 @@
     </div>
 
     <div class="compose uni-head__cards">
-      <article class="card span-l uni-about">
-        <h2 class="card__title">О вузе</h2>
-        {% if university.description %}
-          <p>{{ university.description|truncatewords:45 }}</p>
-          {% if university.description|wordcount > 45 %}
-            <div class="card__footer"><a href="#about" class="btn btn--text">Читать полностью</a></div>
-          {% endif %}
-        {% else %}
-          <p>Описание пока не добавлено.</p>
-        {% endif %}
-      </article>
+      {% comment %}
+        Плитки-ссылки на свою вкладку: вся плитка — одна растянутая ссылка .uni-tile__link (::after на всю карточку),
+        data-tab-link — tabs.js открывает вкладку и прокручивает к ряду вкладок; без JS это обычный якорь.
+        Других ссылок и кнопок внутри плитки нет. Наведение — .card--link (components.css), стрелка ↗ — .uni-tile__arrow
+      {% endcomment %}
+      {# Описания нет — плитка не ссылка: ни стрелки, ни наведения #}
+      {% if university.description %}
+        <article class="card card--link span-l uni-tile uni-about">
+          <h2 class="card__title"><a href="#about" class="uni-tile__link" data-tab-link>О вузе</a></h2>
+          <svg class="uni-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7h9v9"/></svg>
+          {# Полный текст — во вкладке «О вузе»; здесь обрезается до 5 строк (CSS) #}
+          <p class="uni-about__text">{{ university.description }}</p>
+        </article>
+      {% else %}
+        <article class="card span-l uni-about">
+          <h2 class="card__title">О вузе</h2>
+          <p class="uni-about__text">Описание пока не добавлено.</p>
+        </article>
+      {% endif %}
 
+      {# Баллов нет — плитка не ссылка: ни стрелки, ни наведения #}
       {% if featured and featured.chart.latest %}
-        <article class="card span-s uni-key{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+        <article class="card card--link span-s uni-tile uni-key{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
           <dl class="stats">
             <div class="stat">
-              <dt>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</dt>
+              <dt><a href="#scores" class="uni-tile__link" data-tab-link>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</a></dt>
               <dd class="num uni-key__score">{{ featured.chart.latest.score }}</dd>
             </div>
           </dl>
+          <svg class="uni-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7h9v9"/></svg>
           <p class="uni-key__program">{{ featured.program.name }}</p>
           {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
         </article>
@@ -66,8 +77,9 @@
         </article>
       {% endif %}
 
-      <article class="card span-s uni-areas">
-        <h2 class="card__title">Области</h2>
+      <article class="card card--link span-s uni-tile uni-areas">
+        <h2 class="card__title"><a href="#programs" class="uni-tile__link" data-tab-link>Области</a></h2>
+        <svg class="uni-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7h9v9"/></svg>
         {% if university_areas %}
           <ul class="list">
             {% for a in university_areas %}
@@ -85,10 +97,66 @@
       </article>
 
       {% comment %}
-        ===== Второй ряд: [ карта L ][ галерея фото L — позже ]. Ряд 6+3+3 заполнен, поэтому карта
-        встаёт под «О вузе»; галерею добавить следующей плиткой: <section class="card span-l …">.
+        ===== Второй ряд: [ карта L ][ правая колонка .uni-side L: фото сверху (остаток высоты), новость снизу (по содержимому) ].
+        Низ правой колонки ровно по низу квадрата карты (десктоп). Модификаторы .uni-side — из шаблона:
+          --map   есть карта: колонка не влияет на высоту ряда и тянется по карте (только от 1024 px);
+          --photo / --news — какие плитки есть. Нет карты и есть обе — рядом 6 + 6, высота по содержимому.
+        В разметке колонка идёт раньше карты: на телефоне и планшете порядок «фото, новость, карта»;
+        на десктопе карта встаёт слева через order (pages.css).
         Карта — только если в админке у вуза задана «Точка на карте» (uni-map.js) =====
       {% endcomment %}
+      {% if photos or news %}
+        <div class="span-l uni-side reveal{% if university.map_lat %} uni-side--map{% endif %}{% if photos %} uni-side--photo{% endif %}{% if news %} uni-side--news{% endif %}" data-uni-side>
+          {% if photos %}
+            {% comment %}
+              Плитка «Фото»: лента первых фото со scroll-snap (свайп на телефоне — нативный), кнопки ‹ › в стекле,
+              счётчик «n / 5» и метка «Все фото · N» (uni-photos.js). Сколько фото в плитке — только здесь, в slice.
+              Каждый слайд — ссылка на вкладку «Фото» без фокуса (tabindex="-1"): растянутая ссылка поверх ленты
+              перехватила бы свайп. С клавиатуры на вкладку ведёт метка «Все фото». Кнопки — соседи ленты, не внутри ссылок.
+              Кнопки листают по кругу. Одно фото — без кнопок и счётчика
+            {% endcomment %}
+            {% with tile_photos=photos|slice:":5" %}
+              <section class="card uni-photo-tile" aria-label="Фото" data-photo-tile>
+                <div class="uni-photo-tile__track" tabindex="-1" data-photo-track>
+                  {% for photo in tile_photos %}
+                    <a href="#photos" class="uni-photo-tile__slide" tabindex="-1" data-tab-link>
+                      <img src="{{ photo.src }}" alt="Фото {{ university.short_name|default:university.name }}, {{ forloop.counter }} из {{ photos|length }}"
+                           {% if not forloop.first %}loading="lazy" {% endif %}decoding="async" referrerpolicy="no-referrer">
+                    </a>
+                  {% endfor %}
+                </div>
+                {% if tile_photos|length > 1 %}
+                  <button type="button" class="btn btn--icon uni-photo-tile__nav uni-photo-tile__nav--prev" aria-label="Предыдущее фото" data-photo-prev>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                  </button>
+                  <button type="button" class="btn btn--icon uni-photo-tile__nav uni-photo-tile__nav--next" aria-label="Следующее фото" data-photo-next>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                  <p class="num uni-photo-tile__chip uni-photo-tile__counter" data-photo-counter>1 / {{ tile_photos|length }}</p>
+                {% endif %}
+                <a href="#photos" class="uni-photo-tile__chip uni-photo-tile__all" data-tab-link>Все фото · <span class="num" data-photo-count>{{ photos|length }}</span></a>
+              </section>
+            {% endwith %}
+          {% endif %}
+
+          {% if news %}
+            {% with item=news.0 %}
+              {# Вся плитка ведёт на вкладку «Новости»; внешняя ссылка на новость — только во вкладке #}
+              <article class="card card--link uni-tile uni-news-tile">
+                <h2 class="card__title"><a href="#news" class="uni-tile__link" data-tab-link>Новости</a></h2>
+                <svg class="uni-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7h9v9"/></svg>
+                {% if item.published_at %}
+                  <p class="uni-news-tile__date"><time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time></p>
+                {% endif %}
+                <h3 class="uni-news-tile__title">{{ item.title }}</h3>
+                {% if item.summary %}<p class="uni-news-tile__summary">{{ item.summary }}</p>{% endif %}
+                <span class="uni-news-tile__more">Все новости →</span>
+              </article>
+            {% endwith %}
+          {% endif %}
+        </div>
+      {% endif %}
+
       {% if university.map_lat %}
         <section class="card span-l uni-map reveal" aria-labelledby="map-title">
           <h2 id="map-title" class="visually-hidden">На карте</h2>
@@ -224,39 +292,31 @@
     </section>
 
     {% comment %}
-      ===== Фото: «кирпичная» сетка, клик — просмотр поверх страницы с листанием (photo-viewer.js).
-      Без JS ссылка просто открывает фото. Вкладки нет, если фото не собраны (python manage.py fetch_photos).
-      photo.src — свой файл или ссылка на Яндекс =====
+      ===== Фото: «кирпичная» сетка на всю ширину, под ней одной строкой источник и ссылка на Яндекс Карты.
+      Фото своей высоты без обрезки, просто картинки, клика нет. 1–2 фото — ряд вместо колонок (uni-photos--few).
+      Битые фото (удалены на Яндексе) прячет uni-photos.js и пересчитывает числа [data-photo-count].
+      Вкладки нет, если фото не собраны (python manage.py fetch_photos).
+      photo.src — свой файл или ссылка на Яндекс (referrerpolicy="no-referrer" обязателен для Яндекса) =====
     {% endcomment %}
     {% if photos %}
       <section id="photos" class="uni-panel" aria-labelledby="photos-title">
-        <h2 id="photos-title" class="uni-panel__title">Фото <span class="num uni-panel__count">{{ photos|length }}</span></h2>
-        <ul class="uni-photos" role="list">
+        <h2 id="photos-title" class="uni-panel__title">Фото <span class="num uni-panel__count" data-photo-count>{{ photos|length }}</span></h2>
+        <ul class="uni-photos{% if photos|length <= 2 %} uni-photos--few{% endif %}" role="list" data-photo-grid>
           {% for photo in photos %}
             <li>
-              <a class="uni-photos__item" href="{{ photo.src }}" data-photo>
-                <img src="{{ photo.src }}" alt="{{ university.short_name|default:university.name }}, фото {{ forloop.counter }}"
+              <figure class="uni-photos__item">
+                <img src="{{ photo.src }}" alt="Фото {{ university.short_name|default:university.name }}, {{ forloop.counter }} из {{ photos|length }}"
                      loading="lazy" decoding="async" referrerpolicy="no-referrer">
-              </a>
+              </figure>
             </li>
           {% endfor %}
         </ul>
-        <p class="note uni-photos__source">Фото с Яндекс Карт, авторы — пользователи карт.</p>
-
-        {# Просмотрщик: открывает photo-viewer.js. ← → листают, Esc закрывает, на телефоне — свайп #}
-        <dialog class="photo-viewer" aria-label="Просмотр фото" data-photo-viewer>
-          <img class="photo-viewer__img" alt="" referrerpolicy="no-referrer" data-viewer-img>
-          <p class="photo-viewer__count num" data-viewer-count></p>
-          <button type="button" class="btn btn--icon photo-viewer__btn photo-viewer__close" aria-label="Закрыть" data-viewer-close>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-          <button type="button" class="btn btn--icon photo-viewer__btn photo-viewer__prev" aria-label="Предыдущее фото" data-viewer-prev>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-          </button>
-          <button type="button" class="btn btn--icon photo-viewer__btn photo-viewer__next" aria-label="Следующее фото" data-viewer-next>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-          </button>
-        </dialog>
+        <p class="note uni-photos__empty" data-photo-empty hidden>Фото не загрузились.</p>
+        {# Источник обязателен: фото чужие. Тихо, одной строкой под сеткой #}
+        <p class="note uni-photos__source">
+          Фото с Яндекс Карт, авторы — пользователи карт{% if university.yandex_maps_url %} ·
+          <a href="{{ university.yandex_maps_url }}" class="uni-photos__source-link" target="_blank" rel="noopener noreferrer">Открыть на Яндекс Картах <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></a>{% endif %}
+        </p>
       </section>
     {% endif %}
 
@@ -331,5 +391,5 @@
     <script src="{% static 'js/uni-map.js' %}?v={{ asset_v }}" defer></script>
   {% endif %}
   <script src="{% static 'js/news-grid.js' %}?v={{ asset_v }}" defer></script>
-  {% if photos %}<script src="{% static 'js/photo-viewer.js' %}?v={{ asset_v }}" defer></script>{% endif %}
+  {% if photos %}<script src="{% static 'js/uni-photos.js' %}?v={{ asset_v }}" defer></script>{% endif %}
 {% endblock %}
