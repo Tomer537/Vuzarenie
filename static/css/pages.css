@@ -280,7 +280,38 @@
 }
 .uni-head__cards { margin-top: var(--sp-7); }
 
-.uni-about > p:not([class]) { color: var(--text); }
+/* Плитки-ссылки на вкладки (шаг «плитка → вкладка», tabs.js): вся карточка — одна растянутая ссылка.
+   Наведение — общее .card--link (фон на ступень, подъём, --dur-base); стрелка ↗ проявляется за --dur-fast.
+   Фокус с клавиатуры — обводка по контуру всей плитки, у самой ссылки её нет */
+.uni-tile__link { color: inherit; }
+.uni-tile__link:hover { color: inherit; }
+.uni-tile__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.uni-tile__link:focus-visible { outline: none; }
+.uni-tile:has(.uni-tile__link:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
+.uni-tile > :first-child { padding-right: calc(var(--icon-size) + var(--sp-2)); }
+.uni-tile__arrow {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-4);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+  pointer-events: none;
+}
+.uni-tile:hover .uni-tile__arrow,
+.uni-tile:has(.uni-tile__link:focus-visible) .uni-tile__arrow { opacity: 1; }
+
+/* Текст «О вузе» — до 5 строк, полный текст во вкладке */
+.uni-about__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+  color: var(--text);
+}
 /* Одно крупное число: подпись во всю ширину карточки, не в узкую колонку .stats */
 .uni-key .stats,
 .uni-score__main .stats { grid-template-columns: minmax(0, 1fr); }
@@ -289,6 +320,151 @@
 .uni-key .chart { margin-top: auto; }
 .uni-key__empty { color: var(--text-2); }
 .uni-areas__hint { margin-top: auto; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+
+/* Второй ряд: [ карта L ][ правая колонка .uni-side L: фото + новость ]. Модификаторы — из шаблона.
+   Телефон и планшет: всё по содержимому одной колонкой (фото, новость, карта), фото 4:3 как карта.
+   Десктоп с картой: колонка не участвует в высоте ряда (height: 0) и тянется до низа квадрата карты
+   (min-height: 100%); фото забирает остаток, новость — по содержимому.
+   Десктоп без карты: фото и новость рядом 6 + 6, высота по содержимому, фото 4:3. */
+.uni-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-tight);
+  align-content: start;
+}
+.uni-side > * { min-width: 0; }
+.uni-photo-tile { aspect-ratio: 4 / 3; }
+
+@media (min-width: 1024px) {
+  /* Карта слева, колонка справа: в разметке колонка раньше карты (порядок на телефоне) */
+  .uni-side--map { order: 2; }
+  .uni-head__cards > .uni-map { order: 1; }
+
+  .uni-side--map {
+    height: 0;
+    min-height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .uni-side--map.uni-side--photo.uni-side--news { grid-template-rows: minmax(0, 1fr) auto; }
+  .uni-side--map .uni-photo-tile { aspect-ratio: auto; }
+
+  /* Нет карты, есть фото и новость — рядом 6 + 6 */
+  .uni-side--photo.uni-side--news:not(.uni-side--map) {
+    grid-column: span 12;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+}
+
+/* Плитка «Фото»: лента фото на всю площадь, скругление как у карты, без подъёма при наведении.
+   Листание — горизонтальная прокрутка со scroll-snap; кнопки ‹ › в стекле по краям (как кнопки карты),
+   внизу стеклянные метки: слева «Все фото · N», справа счётчик «n / 5» (uni-photos.js) */
+.uni-photo-tile {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(0 round var(--r-lg));
+  background: var(--surface-2);  /* видно, пока фото грузится */
+}
+.uni-photo-tile__track {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: inherit;
+}
+.uni-photo-tile__track::-webkit-scrollbar { display: none; }
+.uni-photo-tile__track:focus { outline: none; }  /* tabindex="-1" — фокус только программный */
+.uni-photo-tile__slide {
+  display: block;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.uni-photo-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Кнопки ‹ › — стеклянные кнопки-иконки, как у карты. По центру по высоте через calc:
+   у .btn transform занят анимацией нажатия */
+.uni-photo-tile__nav {
+  --btn-bg: var(--glass-bg);
+  --btn-bg-hover: var(--glass-bg-hover);
+  position: absolute;
+  top: calc(50% - var(--icon-btn) / 2);
+  border-radius: var(--r-md);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  transition: opacity var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.uni-photo-tile__nav--prev { left: var(--sp-3); }
+.uni-photo-tile__nav--next { right: var(--sp-3); }
+/* С мышью стрелки видны при наведении и при фокусе внутри плитки; на тач-устройствах — всегда */
+@media (hover: hover) {
+  .uni-photo-tile__nav { opacity: 0; }
+  .uni-photo-tile:hover .uni-photo-tile__nav,
+  .uni-photo-tile:focus-within .uni-photo-tile__nav { opacity: 1; }
+}
+
+/* Стеклянные метки внизу: «Все фото · N» (ссылка, в фокусе с клавиатуры) и счётчик */
+.uni-photo-tile__chip {
+  position: absolute;
+  bottom: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.uni-photo-tile__all { left: var(--sp-3); color: var(--text); transition: background-color var(--dur-fast) var(--ease); }
+.uni-photo-tile__all:hover { background: var(--glass-bg-hover); color: var(--text); }
+.uni-photo-tile__counter { right: var(--sp-3); color: var(--text-2); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .uni-photo-tile__nav { --btn-bg: var(--glass-fallback); }
+  .uni-photo-tile__chip { background: var(--glass-fallback); }
+}
+
+/* Плитка «Новость»: подпись, дата, заголовок до 3 строк, анонс до 2, внизу «Все новости →» */
+.uni-news-tile__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.uni-news-tile__title,
+.uni-news-tile__summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.uni-news-tile__title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.uni-news-tile__summary {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+/* Узкий десктоп с картой: без анонса, иначе фото над новостью ниже ~250 px (на 1024 — около 190) */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .uni-side--map.uni-side--photo .uni-news-tile__summary { display: none; }
+}
+.uni-news-tile__more {
+  margin-top: auto;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
 
 /* Карта вуза (uni-map.js): плитка .card span-l во втором ряду композиции, под «О вузе».
    Без отступов — карта заполняет плитку. Не кликабельная: без подъёма и смены фона.
@@ -541,27 +717,41 @@
 }
 .uni-news__source { margin-top: var(--sp-5); }
 
-/* Вкладка «Фото»: «кирпичная» раскладка как в Яндекс Картах — колонки, фото своей высоты без обрезки.
-   Колонок 3 на компьютере (минимум 240 px каждая), на телефоне 2. Фото идут сверху вниз по колонкам. */
+/* Вкладка «Фото»: «кирпичная» раскладка на всю ширину, как в Яндекс Картах — колонки, фото своей высоты
+   без обрезки, идут сверху вниз. Колонок: телефон 2, планшет 3, десктоп 4 (при 1200 px фото ~290 px).
+   Под сеткой одной строкой — источник и ссылка на Яндекс Карты */
 .uni-photos {
-  columns: 3 240px;
-  column-gap: var(--sp-3);
+  columns: 2;
+  column-gap: var(--sp-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (max-width: 599px) {
-  .uni-photos { columns: 2; column-gap: var(--sp-2); }
-}
 .uni-photos > li {
   break-inside: avoid;           /* фото не рвётся между колонками */
-  margin-bottom: var(--sp-3);
+  margin-bottom: var(--sp-2);
 }
-@media (max-width: 599px) {
-  .uni-photos > li { margin-bottom: var(--sp-2); }
+@media (min-width: 600px) {
+  .uni-photos { columns: 3; column-gap: var(--sp-3); }
+  .uni-photos > li { margin-bottom: var(--sp-3); }
+}
+@media (min-width: 1024px) {
+  .uni-photos { columns: 4; }
+}
+/* 1–2 фото [допущение]: колонки вышли бы пустыми — ряд из половинок, одно фото — половина ширины */
+.uni-photos--few {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  columns: auto;
+}
+.uni-photos--few > li { flex: 0 1 calc((100% - var(--sp-2)) / 2); margin-bottom: 0; }
+@media (min-width: 600px) {
+  .uni-photos--few { gap: var(--sp-3); }
+  .uni-photos--few > li { flex-basis: calc((100% - var(--sp-3)) / 2); }
 }
 .uni-photos__item {
-  display: block;
+  margin: 0;
   overflow: hidden;
   border-radius: var(--r-sm);
   background: var(--surface-2);  /* видно, пока фото грузится */
@@ -570,64 +760,11 @@
   display: block;
   width: 100%;
   height: auto;                  /* своя высота: вертикальные фото выше, горизонтальные ниже */
-  transition: transform .3s ease;
 }
-.uni-photos__item:hover img { transform: scale(1.03); }
-@media (prefers-reduced-motion: reduce) {
-  .uni-photos__item img { transition: none; }
-  .uni-photos__item:hover img { transform: none; }
-}
+.uni-photos__empty[hidden] { display: none; }
 .uni-photos__source { margin-top: var(--sp-5); }
-/* Без обводки панели «Фото»: клик по фото в Safari ставит фокус на панель, и вокруг сетки появлялась рамка */
-#photos[role="tabpanel"]:focus-visible { outline: none; }
-
-/* Просмотр фото (photo-viewer.js): тёмный фон на весь экран, фото по центру целиком */
-.photo-viewer {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
-}
-.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.92); }
-.photo-viewer[open] { display: grid; place-items: center; }
-.photo-viewer__img {
-  max-width: calc(100vw - 2 * var(--sp-9));   /* по бокам место под стрелки */
-  max-height: calc(100dvh - 2 * var(--sp-8)); /* сверху и снизу — под счётчик и крестик */
-  object-fit: contain;
-  border-radius: var(--r-sm);
-  user-select: none;
-}
-.photo-viewer__count {
-  position: absolute;
-  bottom: var(--sp-5);
-  left: 50%;
-  margin: 0;
-  transform: translateX(-50%);
-  color: rgba(255, 255, 255, 0.7);
-}
-.photo-viewer__btn {
-  position: absolute;
-  color: #fff;
-  --btn-bg: rgba(255, 255, 255, 0.08);
-  --btn-bg-hover: rgba(255, 255, 255, 0.18);
-}
-.photo-viewer__close { top: var(--sp-4); right: var(--sp-4); }
-.photo-viewer__btn:hover { color: #fff; }
-/* По центру по высоте через calc, а не transform: у .btn transform занят анимацией нажатия */
-.photo-viewer__prev { left: var(--sp-4); top: calc(50% - var(--icon-btn) / 2); }
-.photo-viewer__next { right: var(--sp-4); top: calc(50% - var(--icon-btn) / 2); }
-.photo-viewer__btn[hidden] { display: none; }
-@media (max-width: 599px) {
-  /* На телефоне фото во всю ширину, стрелки внизу по бокам от счётчика; листать удобнее свайпом */
-  .photo-viewer__img { max-width: 100vw; max-height: calc(100dvh - 2 * var(--sp-9)); border-radius: 0; }
-  .photo-viewer__prev, .photo-viewer__next { top: auto; bottom: var(--sp-3); }
-}
-.is-viewer-open { overflow: hidden; }
+.uni-photos__source-link { white-space: nowrap; }
+.uni-photos__source-link svg { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }
 
 /* Отзывы: форма и список (8), правила сбоку (4) */
 .uni-reviews { display: flex; flex-direction: column; gap: var(--sp-4); }
