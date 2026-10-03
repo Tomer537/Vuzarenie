@@ -127,15 +127,83 @@ class PasswordResetCodeForm(CodeForm):
 
 
 class ProfileForm(forms.ModelForm):
-    """Изменение имени в профиле."""
+    """Настройки профиля, «Основное»: имя + предпочтения подбора (город, места, цена).
 
+    Имя хранится в User, а город/места/цена — в apps.recs (UserPrefs): по ним же
+    работают подбор и рекомендации. Поэтому здесь только поле name «из модели»,
+    остальные — обычные поля формы, а сохраняет их view через recs.store.
+    """
+
+    PLACE_CHOICES = [("any", "Бюджет и платное"), ("budget", "Только бюджет"), ("paid", "Только платное")]
+
+    city = forms.ChoiceField(label="Город, где хотите учиться", required=False)
+    place = forms.ChoiceField(label="Места", choices=PLACE_CHOICES, initial="any")
+    max_fee = forms.IntegerField(
+        label="Платное: не дороже, ₽ в год", min_value=0, required=False,
+        widget=forms.NumberInput(attrs={"step": 10000, "placeholder": "без ограничения"}),
+    )
     class Meta:
         model = User
         fields = ("name",)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        from apps.catalog.models import University
+
         self.fields["name"].required = True
+        # Те же города, что в фильтре подбора: только где есть вузы
+        cities = University.objects.order_by("city").values_list("city", flat=True).distinct()
+        self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in cities]
 
     def clean_name(self):
         return clean_display_name(self.cleaned_data["name"])
+
+    def prefs(self):
+        """Город, места и цена в виде, который ждёт store.set_prefs()."""
+        data = self.cleaned_data
+        return {"city": data["city"], "place": data["place"], "max_fee": data["max_fee"]}
+
+
+class EmailChangeForm(forms.Form):
+    """Смена почты: новая почта + текущий пароль (чтобы чужой не сменил почту с открытого ноутбука)."""
+
+    email = forms.EmailField(label="Новый email")
+    password = forms.CharField(label="Текущий пароль", strip=False)
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_email(self):
+        email = User.objects.normalize_email(self.cleaned_data["email"])
+        if email.lower() == self.user.email.lower():
+            raise forms.ValidationError("Это и так ваша почта.")
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Эта почта уже занята другим аккаунтом.")
+        return email
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("Неверный пароль.")
+        return password
+
+
+class AccountDeleteForm(forms.Form):
+    """Удаление аккаунта: пароль + галочка «понимаю»."""
+
+    password = forms.CharField(label="Пароль", strip=False)
+    confirm = forms.BooleanField(
+        label="Понимаю, что лайки, мой список, баллы, результат теста и отзывы удалятся навсегда",
+        error_messages={"required": "Поставьте галочку, чтобы удалить аккаунт."},
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("Неверный пароль.")
+        return password

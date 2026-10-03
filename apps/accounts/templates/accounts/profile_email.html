@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% comment %}
+  Смена почты, шаг 1: новая почта + текущий пароль. Черновик. Данные: form (email, password), user.email.
+{% endcomment %}
+
+{% block title %}Смена почты — Navigator{% endblock %}
+
+{% block content %}
+  <div class="auth">
+    <h1>Смена почты</h1>
+    <p class="note">Сейчас: <strong>{{ user.email }}</strong>. На новую почту придёт код — почта сменится, когда вы его введёте.</p>
+
+    {% for message in messages %}
+      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
+
+      <div class="field">
+        <label for="id_email" class="field__label">Новый email</label>
+        <input type="email" name="email" id="id_email" class="input" autocomplete="email" autofocus required
+               value="{{ form.email.value|default:'' }}" {% if form.email.errors %}aria-invalid="true"{% endif %}>
+        {% for error in form.email.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="id_password" class="field__label">Текущий пароль</label>
+        <input type="password" name="password" id="id_password" class="input" autocomplete="current-password" required
+               {% if form.password.errors %}aria-invalid="true"{% endif %}>
+        {% for error in form.password.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">Получить код</button>
+        <a href="{% url 'profile_edit' %}" class="btn">Отмена</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
