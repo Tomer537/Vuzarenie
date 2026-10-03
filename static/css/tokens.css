@@ -249,7 +249,7 @@
   --accent-hover: #000000;
   --on-accent: #FFFFFF;
   --focus: #111113;
-  --danger: #C04A4A;
+  --danger: #933333;                            /* было #C04A4A; ≥ 4.5:1 на bg, surface-1…3 и стекле */
   --field-bg: #FFFFFF;
   --glass-bg: rgba(222, 222, 216, 0.62);        /* было rgba(226, 226, 222, 0.54) */
   --glass-bg-hover: rgba(208, 208, 202, 0.72);  /* было rgba(218, 218, 213, 0.66) */
