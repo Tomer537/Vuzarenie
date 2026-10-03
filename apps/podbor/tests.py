@@ -203,11 +203,10 @@ class ViewTests(PodborTestCase):
     def test_card_shows_sum_line(self):
         self.post_exams()  # русский 90, математика 80, информатика 85, достижения 3
         html = self.client.get(reverse("podbor") + "?all=1").content.decode()
-        self.assertIn(
-            'русский язык <span class="num">90</span> + математика (профильная) <span class="num">80</span> + '
-            'информатика <span class="num">85</span> + <span class="num">3</span> достижения = <span class="num">258</span>',
-            html,
-        )
+        for row in ['<dt>русский язык</dt><dd class="num">90</dd>', '<dt>математика (профильная)</dt><dd class="num">80</dd>',
+                    '<dt>информатика</dt><dd class="num">85</dd>', '<dt>достижения</dt><dd class="num">+3</dd>',
+                    '<dt>сумма</dt><dd class="num">258</dd>']:
+            self.assertIn(row, html)
 
     def test_exams_form_wrong_score_has_only_field_error(self):
         response = self.client.post(reverse("exams"), {"subject_math": 120, "bonus": 0})

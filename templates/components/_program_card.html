@@ -40,7 +40,16 @@
   {% endif %}
 
   {% if item.exam_parts and item.diff is not None %}
-    <p class="note">{% for part in item.exam_parts %}{{ part.name }} <span class="num">{{ part.score }}</span>{% if not forloop.last %} + {% endif %}{% endfor %}{% if item.bonus %} + <span class="num">{{ item.bonus }}</span> достижения{% endif %} = <span class="num">{{ item.total }}</span></p>
+    {# «Чек»: из чего сложилась сумма — предмет слева, балл справа, итог под чертой #}
+    <dl class="program-card__sum" aria-label="Из чего сложилась сумма">
+      {% for part in item.exam_parts %}
+        <div class="program-card__sum-row"><dt>{{ part.name }}</dt><dd class="num">{{ part.score }}</dd></div>
+      {% endfor %}
+      {% if item.bonus %}
+        <div class="program-card__sum-row"><dt>достижения</dt><dd class="num">+{{ item.bonus }}</dd></div>
+      {% endif %}
+      <div class="program-card__sum-row program-card__sum-total"><dt>сумма</dt><dd class="num">{{ item.total }}</dd></div>
+    </dl>
   {% endif %}
 
   {% if item.problem %}
