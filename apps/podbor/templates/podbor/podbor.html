@@ -8,7 +8,10 @@
     3) результаты: группы «Надёжно / Реально / Мечта» — карточки M, первая в группе главная;
     «Шансы пока не посчитать» — тихий список строк, а не карточки.
   Группы шансов нейтральные: подпись и форма значка (круг, половина, контур), без цвета типа (1.2.4).
-  Фильтры — обычная GET-форма, имена полей как в PodborForm.
+  Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
+  Живой подбор (static/js/live-podbor.js): с JS форма применяется сама, ответ подменяет только
+  области data-live="…" — exams, chances, summary, reset, fee-errors, results (у results data-total).
+  Без JS всё как раньше: кнопка «Показать программы».
 {% endcomment %}
 {% load static %}
 
@@ -32,7 +35,7 @@
   <section class="section" aria-label="Баллы, шансы и фильтры">
     <div class="compose">
       {% if has_exams %}
-        <article class="card card--primary span-xl podbor-exams">
+        <article class="card card--primary span-xl podbor-exams" data-live="exams">
           <div class="podbor-exams__head">
             <h2 class="card__title">Ваши баллы ЕГЭ</h2>
             {% if is_estimate %}<span class="tag">предполагаемые</span>{% endif %}
@@ -51,7 +54,7 @@
           </div>
         </article>
       {% else %}
-        <article class="card card--primary span-xl podbor-exams">
+        <article class="card card--primary span-xl podbor-exams" data-live="exams">
           <h2 class="card__title">Введите баллы ЕГЭ</h2>
           <p>Посчитаем шансы на каждую программу. Можно примерные, потом поправите.</p>
           <div class="card__footer">
@@ -61,7 +64,7 @@
         </article>
       {% endif %}
 
-      <article class="card span-m podbor-chances">
+      <article class="card span-m podbor-chances" data-live="chances">
         <h2 class="card__title">Шансы</h2>
         <ul class="list">
           {% for group in result.groups %}
@@ -88,14 +91,14 @@
       <details class="card span-full filters" open data-collapse-phone>
       <summary class="filters__summary">
         <h2 class="filters__title" id="filters-title">Фильтры</h2>
-        <span class="filters__state">
+        <span class="filters__state" data-live="summary">
           {% if selected_areas %}Областей: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}
         </span>
         {# Tabler Icons (MIT): chevron-down #}
         <svg class="filters__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
 
-      <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll>
+      <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll data-live-form>
         {% csrf_token %}
         <fieldset class="filters__areas">
           <legend class="field__label">{{ form.areas.label }}</legend>
@@ -148,21 +151,24 @@
                    min="0" step="10000" inputmode="numeric" placeholder="без ограничения"
                    value="{{ form.max_fee.value|default_if_none:'' }}"
                    {% if form.max_fee.errors %}aria-invalid="true" aria-describedby="{{ form.max_fee.auto_id }}_error"{% endif %}>
-            {% for error in form.max_fee.errors %}<p class="field__error" id="{{ form.max_fee.auto_id }}_error">{{ error }}</p>{% endfor %}
+            <div data-live="fee-errors">{% for error in form.max_fee.errors %}<p class="field__error" id="{{ form.max_fee.auto_id }}_error">{{ error }}</p>{% endfor %}</div>
           </div>
         </div>
 
         <div class="form__actions">
-          <button type="submit" class="btn">Показать программы</button>
+          {# С JS кнопка не нужна (форма применяется сама) — CSS прячет её у .filters__form.is-live #}
+          <button type="submit" class="btn" data-live-submit>Показать программы</button>
           {# Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию #}
-          {% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text">Сбросить фильтры</button>{% endif %}
+          <span data-live="reset">{% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text">Сбросить фильтры</button>{% endif %}</span>
+          {# «Обновляем…» / «Найдено N программ» — пишет live-podbor.js #}
+          <p class="note" role="status" aria-live="polite" data-live-status></p>
         </div>
       </form>
       </details>
     </div>
   </section>
 
-  <section class="section results" aria-label="Программы">
+  <section class="section results" aria-label="Программы" data-live="results" data-total="{{ result.total }}">
     {% if not result.total %}
       <div class="empty">
         <p class="empty__title">По этим фильтрам программ нет</p>
@@ -237,4 +243,5 @@
 
 {% block scripts %}
   <script src="{% static 'js/collapse.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/live-podbor.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
