@@ -15,9 +15,11 @@
 """
 import re
 import time
+from io import BytesIO
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import requests
+from PIL import Image, UnidentifiedImageError
 
 # Притворяемся обычным браузером: на «python-requests» Яндекс сразу отвечает капчей
 HEADERS = {
@@ -31,8 +33,12 @@ HEADERS = {
 TIMEOUT = 20
 PAUSE = 2  # секунд между запросами к Яндексу — чтобы реже ловить капчу
 
-# Размеры от большего к меньшему: берём первый, который отдался
+# Размеры от большего к меньшему: берём первый, который отдался.
+# Длинная сторона у Яндекса: L 500, XL 800, XXL 1024, XXXL 1280 px; нет такого размера — ответ 404
 SIZES = ("XXXL", "XXL", "XL")
+MIN_SIDE = 400  # px: картинки меньше — обычно логотипы и иконки, пропускаем (и в photos.to_webp)
+# EXIF Orientation 5–8: фото с телефона «лёжа на боку», ширина и высота меняются местами
+ROTATED = {5, 6, 7, 8}
 
 # Ключ фото внутри HTML/JSON. Слэши в JSON бывают экранированы (\/ или /) —
 # перед поиском их возвращаем в «/» (см. unescape).
@@ -48,6 +54,9 @@ class YandexError(Exception):
 
 class CaptchaError(YandexError):
     """Капча: дальше спрашивать Яндекс бесполезно, команда останавливается."""
+
+
+CAPTCHA_MESSAGE = "Яндекс показал капчу. Подожди 10–30 минут или запусти с другого интернета"
 
 
 def org_id(url):
@@ -103,6 +112,23 @@ def photo_url(key, size="XXXL"):
     return f"https://avatars.mds.yandex.net/get-altay/{key}/{size}"
 
 
+def image_size(data):
+    """(ширина, высота) картинки, как её покажет браузер, или None, если это не картинка.
+
+    Читается только заголовок, вся картинка не декодируется. Поворот из EXIF учитываем
+    (как exif_transpose в photos.to_webp): вертикальное фото с телефона остаётся вертикальным.
+    """
+    try:
+        image = Image.open(BytesIO(data))
+        width, height = image.size
+        orientation = image.getexif().get(0x0112)  # 0x0112 — тег Orientation
+    except (UnidentifiedImageError, OSError):
+        return None
+    if orientation in ROTATED:
+        width, height = height, width
+    return width, height
+
+
 # ---------- Запросы к Яндексу ----------
 
 def _get(session, url, **kwargs):
@@ -132,20 +158,38 @@ def fetch_photo_keys(session, url):
     oid = resolve_org_id(session, url)
     response = _get(session, gallery_url(oid))
     if is_captcha(response.url, response.text):
-        raise CaptchaError("Яндекс показал капчу. Подожди 10–30 минут или запусти с другого интернета")
+        raise CaptchaError(CAPTCHA_MESSAGE)
     if response.status_code != 200:
         raise YandexError(f"галерея ответила кодом {response.status_code}")
     return extract_photo_keys(response.text)
 
 
 def download_photo(session, key):
-    """Байты картинки самого большого доступного размера или None."""
+    """(адрес, байты) картинки самого большого доступного размера или None, если ни один не отдался."""
     for size in SIZES:
-        response = _get(session, photo_url(key, size))
+        url = photo_url(key, size)
+        response = _get(session, url)
         content_type = response.headers.get("Content-Type", "")
         if response.status_code == 200 and content_type.startswith("image/"):
-            return response.content
+            return url, response.content
+        if content_type.startswith("text/html") and is_captcha(response.url, response.text):
+            raise CaptchaError(CAPTCHA_MESSAGE)
     return None
+
+
+def probe_photo(session, key):
+    """Проверка фото для режима links: (адрес, ширина, высота) или None.
+
+    None — ни один размер не отдался, это не картинка или она меньше MIN_SIDE (логотип).
+    """
+    found = download_photo(session, key)
+    if found is None:
+        return None
+    url, data = found
+    size = image_size(data)
+    if size is None or min(size) < MIN_SIDE:
+        return None
+    return url, *size
 
 
 def pause():
