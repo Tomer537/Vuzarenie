@@ -1,0 +1,55 @@
+{% comment %}
+  Новости вуза — «газетная» сетка (вкладка «Новости» на странице вуза).
+  Контекст: news — [NewsItem(id, title, url, published_at, summary)], новые сверху.
+
+  Новости идут блоками по 7. Блок на десктопе — три стопки одинаковой ширины:
+      [ главная (0) — на две стопки ][ C: колонка (1) ]
+      [ A: 2, 5     ][ B: 3, 6     ][    и 4         ]
+  Каждый второй блок зеркальный: стопка C слева, главная справа.
+  Последняя карточка каждой стопки тянется до низа блока — низ блока ровный.
+  Разметка одной карточки — components/_news_card.html. «Показать ещё» — js/news-grid.js;
+  без JS все блоки видны, кнопки нет.
+{% endcomment %}
+<div class="news-grid" data-news-grid>
+  {% for item in news %}
+    {# Каждая 7-я новость (0, 7, 14…) открывает блок. Внутри блока нужны новости по номерам, #}
+    {# поэтому берём срез news|slice:"7:14": строку среза собираем через add (он склеивает строки) #}
+    {% if forloop.counter0|divisibleby:7 %}
+      {% with start=forloop.counter0|stringformat:"d" end=forloop.counter0|add:7|stringformat:"d" %}
+      {% with bounds=start|add:":"|add:end %}
+      {% with b=news|slice:bounds %}
+        {# cycle внутри if срабатывает раз на блок: каждый второй блок зеркальный #}
+        <div class="news-block{% cycle '' ' news-block--mirror' %}">
+          {% include "components/_news_card.html" with item=b.0 kind="lead" pos=0 %}
+
+          {# Стопка C: колонка с длинным анонсом и под ней ещё одна новость #}
+          {% if b.1 %}
+            <div class="news-stack news-stack--c">
+              {% include "components/_news_card.html" with item=b.1 kind="column" pos=1 %}
+              {% if b.4 %}{% include "components/_news_card.html" with item=b.4 kind="middle" pos=4 %}{% endif %}
+            </div>
+          {% endif %}
+
+          {# Стопки A и B под главной: сверху заметка, под ней средняя #}
+          {% if b.2 %}
+            <div class="news-stack news-stack--a">
+              {% include "components/_news_card.html" with item=b.2 kind="note" pos=2 %}
+              {% if b.5 %}{% include "components/_news_card.html" with item=b.5 kind="middle" pos=5 %}{% endif %}
+            </div>
+          {% endif %}
+          {% if b.3 %}
+            <div class="news-stack news-stack--b">
+              {% include "components/_news_card.html" with item=b.3 kind="note" pos=3 %}
+              {% if b.6 %}{% include "components/_news_card.html" with item=b.6 kind="middle" pos=6 %}{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endwith %}
+      {% endwith %}
+      {% endwith %}
+    {% endif %}
+  {% endfor %}
+
+  {# Кнопку показывает JS, если блоков больше одного #}
+  <button class="btn news-grid__more" type="button" data-news-more hidden>Показать ещё</button>
+</div>
