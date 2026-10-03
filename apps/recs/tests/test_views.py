@@ -89,13 +89,17 @@ class SaveViewTests(ViewsTestCase):
             "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
         })
         self.save(["media", "philology", "physics"])  # 3: сняла дизайн, 4: добавила физику
-        self.take_quiz("artistic")                    # повторный тест
-        self.assertEqual(self.interests(self.user), {
-            "design": ("off", "manual"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
-            "physics": ("on", "manual"),
-        })
+        self.assertEqual(self.interests(self.user)["design"], ("off", "manual"))
         self.save(["media", "philology"])             # 5: сняла физику, отмеченную вручную
         self.assertNotIn("physics", self.interests(self.user))
+        self.save(["media", "philology", "physics"])
+        self.take_quiz("artistic")                    # повторный тест заменяет всё, что было
+        self.assertEqual(self.interests(self.user), {
+            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+        })
+        # В подборе чипы ровно как дал тест
+        self.assertEqual(sorted(self.client.get(reverse("podbor")).context["selected_areas"]),
+                         ["design", "media", "philology"])
 
     def test_6_link_does_not_change_interests(self):
         self.save(["physics"], city="Казань")
@@ -224,11 +228,37 @@ class GuestTests(ViewsTestCase):
         self.assertEqual(set(self.interests(user)), {"design", "media", "philology"})
         self.assertFalse(UserPrefs.objects.get(user=user).all_areas)
 
-    def test_guest_quiz_only_keeps_user_city(self):
+    def test_login_guest_took_quiz(self):
         user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("physics", "on", "manual")
+        UserStore(user).set("law", "off", "manual")
         UserStore(user).set_prefs(city="Томск")
         self.take_quiz("artistic")  # форму подбора гость не трогал
         self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        # Интересы — ровно как у гостя (тест), город пользователя не тронут
+        self.assertEqual(self.interests(user), {
+            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+        })
+        self.assertEqual(UserPrefs.objects.get(user=user).city, "Томск")
+
+    def test_login_guest_changed_chips(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "quiz")
+        UserStore(user).set("law", "off", "manual")
+        self.save(["physics", "medicine"])  # гость без теста отметил две области
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {"physics": ("on", "manual"), "medicine": ("on", "manual")})
+        self.assertFalse(UserPrefs.objects.get(user=user).all_areas)
+
+    def test_login_guest_touched_nothing(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "quiz")
+        UserStore(user).set("law", "off", "manual")
+        UserStore(user).set_all_areas(False)
+        UserStore(user).set_prefs(city="Томск")
+        self.client.get(reverse("podbor"))  # гость только смотрел
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {"design": ("on", "quiz"), "law": ("off", "manual")})
         self.assertEqual(UserPrefs.objects.get(user=user).city, "Томск")
 
     def test_7_guest_logs_in(self):
@@ -239,7 +269,7 @@ class GuestTests(ViewsTestCase):
 
         self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
 
-        # Ручные записи гостя — поверх базы, записи теста — из перенесённого результата
+        # Интересы — ровно как у гостя в сессии: старый ручной дизайн пользователя заменён
         self.assertEqual(self.interests(user), {
             "design": ("off", "manual"), "media": ("on", "quiz"), "philology": ("off", "manual"),
             "physics": ("on", "manual"),

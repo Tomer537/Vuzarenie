@@ -8,7 +8,6 @@
   get_prefs()                    → {"city": "", "place": "any", "max_fee": None, "all_areas": False}
   set_prefs(city, place, max_fee) — город, места, цена; режим «все области» не трогает
   set_all_areas(value)           — включить / выключить режим «все области»
-  remember_quiz(type_scores)     — гость: запомнить тест для переноса при входе; у вошедшего ничего
 """
 from apps.quiz.models import InterestArea
 
@@ -18,7 +17,6 @@ INTERESTS_SESSION_KEY = "recs_interests"  # у гостя: {"physics": {"state":
 # у гостя: {"city": "", "place": "any", "max_fee": None, "all_areas": False}. Ключи появляются,
 # только когда гость их задал: при входе переносится лишь то, что он сам сохранял
 PREFS_SESSION_KEY = "recs_prefs"
-QUIZ_SESSION_KEY = "recs_quiz"            # у гостя: проценты теста, пройденного в этой сессии
 
 DEFAULT_PREFS = {"city": "", "place": UserPrefs.Place.ANY.value, "max_fee": None, "all_areas": False}
 
@@ -73,10 +71,6 @@ class SessionStore:
         data = self.session.get(PREFS_SESSION_KEY, {})
         self.session[PREFS_SESSION_KEY] = {**data, "all_areas": bool(value)}
 
-    def remember_quiz(self, type_scores):
-        """Гость прошёл тест: при входе он применится к профилю (interests.merge_session_into_user)."""
-        self.session[QUIZ_SESSION_KEY] = type_scores
-
 
 class UserStore:
     """Вошедший пользователь: UserInterest и UserPrefs в базе."""
@@ -112,6 +106,3 @@ class UserStore:
 
     def set_all_areas(self, value):
         UserPrefs.objects.update_or_create(user=self.user, defaults={"all_areas": bool(value)})
-
-    def remember_quiz(self, type_scores):
-        """У вошедшего тест уже в базе (QuizResult) — запоминать нечего."""
