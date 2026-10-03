@@ -5,7 +5,7 @@
     [ О вузе L (6) ][ Ключевое число + мини-график S (3) ][ Области S (3) ]
     Вкладки (12): О вузе | Программы | Баллы | Отзывы — без JS все разделы подряд (tabs.js).
   Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
-  liked_ids, comments, comment_form, figure_areas.
+  liked_ids, comments, comment_form, figure_areas, news.
   Предметы ЕГЭ (12.18): program.subjects — без prefetch во view это запрос на программу,
   см. сообщение Данилу в docs/План-фронтенда.md.
 {% endcomment %}
@@ -188,21 +188,11 @@
       <p class="note uni-score__disclaimer">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
     </section>
 
-    {# ===== Новости: первая (свежая) крупно, остальные по три в ряд ===== #}
+    {# ===== Новости: «газетная» сетка блоками по 7 (components/_news_grid.html) ===== #}
     <section id="news" class="uni-panel" aria-labelledby="news-title">
       <h2 id="news-title" class="uni-panel__title">Новости</h2>
       {% if news %}
-        <div class="compose">
-          {% for item in news %}
-            <article class="card {% if forloop.first %}card--primary span-xl{% else %}span-m{% endif %} uni-news">
-              <h3 class="card__title"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></h3>
-              {% if item.published_at %}
-                <p class="card__meta"><time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time></p>
-              {% endif %}
-              {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
-            </article>
-          {% endfor %}
-        </div>
+        {% include "components/_news_grid.html" %}
         <p class="note uni-news__source">Новости собираются с сайта вуза{% if university.website %}. Все новости — на <a href="{{ university.website }}" target="_blank" rel="noopener">сайте вуза</a>{% endif %}.</p>
       {% else %}
         <p class="note">Новостей пока нет.</p>
@@ -273,4 +263,5 @@
 
 {% block scripts %}
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/news-grid.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

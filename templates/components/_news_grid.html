@@ -1,0 +1,40 @@
+{% comment %}
+  Новости вуза — «газетная» сетка (вкладка «Новости» на странице вуза).
+  Контекст: news — [NewsItem(id, title, url, published_at, summary)], новые сверху.
+
+  Новости идут блоками по 7. Рисунок блока на десктопе (6 колонок):
+    1 главная (4 колонки) · 2 колонка (2) · 3–4 заметки (по 2) · 5 средняя (2) · 6–7 широкие (по 3).
+  Каждый второй блок зеркальный: колонка слева, главная справа.
+  Вариант высоты s/m/l берётся из id новости (id % 3): соседние карточки разной высоты,
+  а при перезагрузке вид тот же.
+  Masonry и «Показать ещё» — js/news-grid.js. Без JS все блоки видны обычной сеткой, кнопки нет.
+{% endcomment %}
+<div class="news-grid" data-news-grid>
+  {% for item in news %}
+    {# Тип карточки по номеру в блоке (forloop.counter0 % 7): cycle перебирает 7 значений по кругу #}
+    {% cycle 'lead' 'column' 'note' 'note' 'middle' 'wide' 'wide' as kind silent %}
+
+    {# Каждая 7-я новость (0, 7, 14…) открывает блок. cycle внутри if срабатывает раз на блок: каждый второй — зеркальный #}
+    {% if forloop.counter0|divisibleby:7 %}
+      <div class="news-block{% cycle '' ' news-block--mirror' %}">
+    {% endif %}
+
+    {# Вариант высоты: id % 3 = 0 → s, 1 → m, 2 → l (в шаблонах Django нет %, считаем через divisibleby) #}
+    <article class="card news-card news-card--{{ kind }} news-card--{% if item.id|divisibleby:3 %}s{% elif item.id|add:1|divisibleby:3 %}l{% else %}m{% endif %}{% if kind == 'lead' %} card--primary{% endif %}">
+      <h3 class="card__title"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></h3>
+      {% if item.published_at %}
+        <p class="card__meta"><time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time></p>
+      {% endif %}
+      {# У заметки только дата и заголовок #}
+      {% if item.summary and kind != 'note' %}<p>{{ item.summary }}</p>{% endif %}
+    </article>
+
+    {# Блок закрывается на 7-й новости или на последней #}
+    {% if forloop.counter|divisibleby:7 or forloop.last %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  {# Кнопку показывает JS, если блоков больше одного #}
+  <button class="btn news-grid__more" type="button" data-news-more hidden>Показать ещё</button>
+</div>
