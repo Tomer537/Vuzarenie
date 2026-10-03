@@ -121,13 +121,15 @@ class PassingScoreInline(TodayCheckedMixin, admin.TabularInline):
 
 
 class UniversityPhotoInline(admin.TabularInline):
-    """Фото вуза (собирает fetch_photos). Неудачное — сними «Показывать», порядок — число в «Порядок»."""
+    """Фото вуза (собирает fetch_photos). Неудачное — сними «Показывать», порядок — число в «Порядок».
+    «Не загружается», размер и дату проверки ставят fetch_photos и check_photos — здесь только для чтения."""
 
     model = UniversityPhoto
     extra = 0
-    fields = ("preview", "position", "is_visible", "source_url")
-    readonly_fields = ("preview", "source_url")
-    verbose_name_plural = "Фото (python manage.py fetch_photos; неудачное — сними «Показывать»)"
+    fields = ("preview", "position", "is_visible", "is_broken", "size", "checked_at", "source_url")
+    readonly_fields = ("preview", "is_broken", "size", "checked_at", "source_url")
+    verbose_name_plural = ("Фото (python manage.py fetch_photos; неудачное — сними «Показывать»; "
+                           "битые ищет check_photos)")
 
     @admin.display(description="Фото")
     def preview(self, obj):
@@ -135,6 +137,10 @@ class UniversityPhotoInline(admin.TabularInline):
             return "—"
         return format_html('<a href="{0}" target="_blank"><img src="{0}" style="height:90px;border-radius:6px"></a>',
                            obj.src)
+
+    @admin.display(description="Размер")
+    def size(self, obj):
+        return f"{obj.width}×{obj.height}" if obj.width and obj.height else "—"
 
 
 # ---------- страницы ----------

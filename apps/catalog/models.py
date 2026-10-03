@@ -181,7 +181,18 @@ class UniversityPhoto(models.Model):
         "Показывать", default=True,
         help_text="Сними галочку, если фото неудачное: команда не скачает его снова.",
     )
+    # Результат проверки, а не ручное решение (это is_visible). Битые не удаляем:
+    # по source_key они остаются «известными», и fetch_photos не добавит их снова
+    is_broken = models.BooleanField(
+        "Не загружается", default=False,
+        help_text="Битая ссылка, не картинка или меньше 400 px — ставят fetch_photos и check_photos.",
+    )
+    # Размеры той картинки, что видит браузер (свой файл или source_url): <img width height> против прыжков сетки.
+    # Заполняет photos.py явно, без width_field у ImageField: тот обнуляет их, когда файла нет (режим links)
+    width = models.PositiveIntegerField("Ширина", null=True, blank=True)
+    height = models.PositiveIntegerField("Высота", null=True, blank=True)
     fetched_at = models.DateTimeField("Скачано", auto_now_add=True)
+    checked_at = models.DateTimeField("Проверено", null=True, blank=True)
 
     class Meta:
         verbose_name = "фото вуза"

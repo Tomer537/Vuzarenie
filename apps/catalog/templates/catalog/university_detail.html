@@ -121,6 +121,7 @@
                   {% for photo in tile_photos %}
                     <a href="#photos" class="uni-photo-tile__slide" tabindex="-1" data-tab-link>
                       <img src="{{ photo.src }}" alt="Фото {{ university.short_name|default:university.name }}, {{ forloop.counter }} из {{ photos|length }}"
+                           {% if photo.width and photo.height %} width="{{ photo.width }}" height="{{ photo.height }}"{% endif %}
                            {% if not forloop.first %}loading="lazy" {% endif %}decoding="async" referrerpolicy="no-referrer">
                     </a>
                   {% endfor %}
@@ -294,7 +295,9 @@
     {% comment %}
       ===== Фото: «кирпичная» сетка на всю ширину, под ней одной строкой источник и ссылка на Яндекс Карты.
       Фото своей высоты без обрезки, просто картинки, клика нет. 1–2 фото — ряд вместо колонок (uni-photos--few).
-      Битые фото (удалены на Яндексе) прячет uni-photos.js и пересчитывает числа [data-photo-count].
+      width/height у <img> (если известны) — браузер заранее знает пропорцию, сетка не прыгает при загрузке.
+      Битые фото отсеивает сервер (is_broken, check_photos), так что числа сразу точные; удалённые с Яндекса
+      после проверки страхует uni-photos.js: прячет фото и пересчитывает числа [data-photo-count].
       Вкладки нет, если фото не собраны (python manage.py fetch_photos).
       photo.src — свой файл или ссылка на Яндекс (referrerpolicy="no-referrer" обязателен для Яндекса) =====
     {% endcomment %}
@@ -306,6 +309,7 @@
             <li>
               <figure class="uni-photos__item">
                 <img src="{{ photo.src }}" alt="Фото {{ university.short_name|default:university.name }}, {{ forloop.counter }} из {{ photos|length }}"
+                     {% if photo.width and photo.height %} width="{{ photo.width }}" height="{{ photo.height }}"{% endif %}
                      loading="lazy" decoding="async" referrerpolicy="no-referrer">
               </figure>
             </li>

@@ -319,6 +319,10 @@
 .uni-key__program { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .uni-key .chart { margin-top: auto; }
 .uni-key__empty { color: var(--text-2); }
+/* Узкая плитка (1024 px): длинное слово («предпринимательство») переносится по слогам (lang="ru" в base.html),
+   а не наезжает на число программ; число не сжимается */
+.uni-areas .list__name { overflow-wrap: anywhere; hyphens: auto; }
+.uni-areas .list__value { flex-shrink: 0; }
 .uni-areas__hint { margin-top: auto; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 
 /* Второй ряд: [ карта L ][ правая колонка .uni-side L: фото + новость ]. Модификаторы — из шаблона.
