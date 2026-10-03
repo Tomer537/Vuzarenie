@@ -76,6 +76,10 @@ def university_detail(request, slug):
         # видны первые 7, остальные открывает «Показать ещё» (components/_news_grid.html)
         # [NewsItem(id, title, url, published_at, summary)]
         "news": news_services.for_university(university, limit=49),
+        # Плитка-галерея справа от карты: [UniversityPhoto]; адрес картинки — photo.src
+        # (свой файл или ссылка на Яндекс).
+        # Пусто — фото ещё не собраны (python manage.py fetch_photos), плитку не показываем
+        "photos": university.photos.filter(is_visible=True),
     })
 
 

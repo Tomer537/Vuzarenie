@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 # Естественные ключи: в фикстурах записи ссылаются друг на друга не по id
 # (у каждого в базе id свои), а по slug, коду направления и т. п.
@@ -52,6 +54,12 @@ class University(models.Model):
         "Точка на карте", max_length=50, blank=True, validators=[validate_map_point],
         help_text="Широта, долгота — например 55.702868, 37.530865. На openstreetmap.org: правый клик по зданию "
                   "вуза → «Показать адрес», координаты будут слева. Пусто — карты на странице вуза нет.",
+    )
+    yandex_maps_url = models.URLField(
+        "Организация на Яндекс Картах", max_length=500, blank=True,
+        help_text="Только для сбора фото (python manage.py fetch_photos). Найди вуз на yandex.ru/maps, "
+                  "открой карточку и скопируй ссылку из адресной строки — вида "
+                  "https://yandex.ru/maps/org/<имя>/<цифры>/. Пусто — фото не собираются.",
     )
 
     objects = UniversityManager()
@@ -146,3 +154,58 @@ class Program(models.Model):
         return (self.university.slug, self.direction.code, self.name)
 
     natural_key.dependencies = ["catalog.university", "catalog.direction"]
+
+
+def photo_upload_to(photo, filename):
+    """media/universities/<slug вуза>/<имя файла>"""
+    return f"universities/{photo.university.slug}/{filename}"
+
+
+class UniversityPhoto(models.Model):
+    """Фото вуза для плитки-галереи на странице вуза. Собирает команда fetch_photos.
+
+    По умолчанию храним только ссылку на фото у Яндекса (source_url), картинку браузер
+    берёт прямо оттуда. С флагом --download команда скачивает файл к нам в media/.
+    """
+
+    university = models.ForeignKey(
+        University, on_delete=models.CASCADE, related_name="photos", verbose_name="Вуз",
+    )
+    # Пусто — фото не скачано, картинка грузится прямо с Яндекса по source_url (см. src)
+    image = models.ImageField("Файл фото", upload_to=photo_upload_to, blank=True)
+    # Ключ фото у источника (у Яндекса «1234567/2a00…»): по нему не скачиваем одно фото дважды
+    source_key = models.CharField("Ключ у источника", max_length=200, blank=True)
+    source_url = models.URLField("Откуда взято", max_length=500, blank=True)
+    position = models.PositiveSmallIntegerField("Порядок", default=0)
+    is_visible = models.BooleanField(
+        "Показывать", default=True,
+        help_text="Сними галочку, если фото неудачное: команда не скачает его снова.",
+    )
+    fetched_at = models.DateTimeField("Скачано", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "фото вуза"
+        verbose_name_plural = "фото вузов"
+        ordering = ["university", "position", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["university", "source_key"],
+                condition=~models.Q(source_key=""),
+                name="unique_university_photo_source",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Фото {self.position} — {self.university}"
+
+    @property
+    def src(self):
+        """Адрес картинки для <img src>: свой файл, если скачан, иначе ссылка на Яндекс."""
+        return self.image.url if self.image else self.source_url
+
+
+@receiver(post_delete, sender=UniversityPhoto)
+def delete_photo_file(sender, instance, **kwargs):
+    """Удалили фото в админке (или вместе с вузом) — убираем и файл из media/."""
+    if instance.image:
+        instance.image.delete(save=False)
