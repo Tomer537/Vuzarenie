@@ -78,11 +78,21 @@ def get_scores(request):
 
 
 def result_context(scores):
-    """Всё для показа результата: все типы, топ-2 и подходящие области (по сильным типам)."""
+    """Всё для показа результата: все типы, ведущие (сильные) типы и подходящие области.
+
+    top — сильные типы (1–3), те же, по которым тест отмечает чипы (apps.recs.interests.strong_types).
+    Пусто, если тест ничего не различает (больше трёх сильных): тогда страница честно пишет
+    «Явного типа нет», а чипы не отмечаются.
+    """
+    from apps.recs.interests import strong_types  # здесь, чтобы не было циклического импорта
+
     types = ranked_types(scores)
+    strong = strong_types(scores)
+    top = [t for t in types if t.code in strong]
     return {
         "types": types,
-        "top": types[:2],
+        "top": top,
+        "top_codes": [t.code for t in top],
         "areas": areas_for(scores),
     }
 
@@ -142,12 +152,15 @@ def attach_areas(universities, n=3, areas=None):
 
 
 def result_area_codes(scores):
-    """Коды областей для фигур на страницах после теста (результат, лента, профиль)."""
-    if not scores:
-        return []
-    top = [t.code for t in ranked_types(scores)[:2]]
-    # Только области, чей главный тип — один из двух ведущих (фигуры того же цвета, что и тип)
+    """Коды областей для фигур на страницах после теста (результат, лента, профиль).
+
+    Области сильных типов — тех же, что отмечает тест; сильных нет — пусто (смесь фигур).
+    """
+    from apps.recs.interests import strong_types  # здесь, чтобы не было циклического импорта
+
+    top = strong_types(scores)
+    # Только области, чей главный тип — сильный (фигуры того же цвета, что и тип)
     rows = InterestArea.objects.filter(main_type__code__in=top).values_list("code", "main_type__code")
-    # Сначала области первого типа, потом второго; внутри типа — порядок в базе
+    # Сначала области более сильного типа; внутри типа — порядок в базе
     rows = sorted(rows.order_by("pk"), key=lambda row: top.index(row[1]))
     return [code for code, _ in rows]
