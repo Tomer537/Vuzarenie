@@ -1,59 +1,38 @@
-// Карта вуза (Яндекс Карты JS API v3). Подключается только при ключе YANDEX_MAPS_API_KEY.
-// Карту можно двигать и приближать; тема — как у сайта (data-theme на <html>) и меняется вместе с ней.
-// Без карточек организаций и рекламы: схема, наша метка и копирайт Яндекса (его убирать нельзя).
-// Если API не загрузилось (ключ не активен, не тот тип ключа, сайт не разрешён в кабинете) —
-// вместо пустого блока показываем неподвижный бесплатный виджет, а причину пишем в консоль.
-function fallback(el, reason) {
-  console.warn('[uni-map] Яндекс Карты JS API не загрузились, показываю простой виджет:', reason);
-  const ll = el.dataset.ll;
-  el.outerHTML =
-    `<iframe src="https://yandex.ru/map-widget/v1/?ll=${ll}&z=15" title="Карта" loading="lazy" tabindex="-1"></iframe>` +
-    '<span class="uni-map__pin" aria-hidden="true"></span>';
-}
+// Карта вуза: MapLibre GL + стили OpenFreeMap (данные OpenStreetMap). Без ключа, лимитов и рекламы.
+// Тёмная («dark») или светлая («positron») — как тема сайта (data-theme на <html>), меняется вместе с ней.
+// Подпись © OpenMapTiles © OpenStreetMap справа внизу убирать нельзя — это условие использования.
+(() => {
+  const el = document.querySelector('[data-map]');
+  if (!el || !window.maplibregl) return; // библиотека не загрузилась — остаётся плашка «Открыть карту»
 
-(async () => {
-  const el = document.querySelector('[data-yandex-map]');
-  if (!el) return;
-  if (!window.ymaps3) return fallback(el, 'скрипт api-maps.yandex.ru не загрузился (проверь ключ)');
-  try {
-    // ready не должен висеть вечно: 10 секунд — и показываем виджет
-    await Promise.race([
-      ymaps3.ready,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('таймаут 10 с')), 10000)),
-    ]);
-    init(el);
-  } catch (error) {
-    fallback(el, error);
-  }
-})();
+  const point = [Number(el.dataset.lon), Number(el.dataset.lat)]; // у MapLibre сначала долгота
+  const styleUrl = () =>
+    `https://tiles.openfreemap.org/styles/${document.documentElement.dataset.theme === 'light' ? 'positron' : 'dark'}`;
 
-function init(el) {
-  const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = ymaps3;
-  const center = el.dataset.ll.split(',').map(Number); // [долгота, широта]
-  const theme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-
-  const map = new YMap(el, {
-    location: { center, zoom: 15 },
-    theme: theme(),
-    // Колёсико не зумит: иначе страница перестаёт прокручиваться, когда курсор над картой.
-    // Приблизить — двойной клик или щипок на телефоне.
-    behaviors: ['drag', 'pinchZoom', 'dblClick'],
-    showScaleInCopyrights: false,
+  const map = new maplibregl.Map({
+    container: el,
+    style: styleUrl(),
+    center: point,
+    zoom: 15.5,
+    attributionControl: { compact: false },
+    scrollZoom: false,     // колёсико прокручивает страницу, а не карту; зум — кнопками и двойным кликом
+    dragRotate: false,     // карту нельзя случайно повернуть
+    pitchWithRotate: false,
   });
+  // В стиле «dark» нет некоторых картинок (например, «wood-pattern» — штриховка лесов).
+  // Подставляем пустую прозрачную картинку, чтобы не было предупреждений в консоли
+  map.on('styleimagemissing', (event) => {
+    if (!map.hasImage(event.id)) map.addImage(event.id, { width: 1, height: 1, data: new Uint8Array(4) });
+  });
+  map.touchZoomRotate.disableRotation(); // на телефоне щипок только приближает, без поворота
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
-  map.addChild(new YMapDefaultSchemeLayer({
-    customization: [
-      { stylers: [{ saturation: -1 }] },                             // ч/б, как на макете
-      { tags: { any: ['poi'] }, stylers: [{ visibility: 'off' }] },  // без значков кафе, магазинов и т. п.
-    ],
-  }));
-  map.addChild(new YMapDefaultFeaturesLayer({}));
-
+  // Метка: div со стилями .uni-map__pin (pages.css); anchor: 'bottom' — кончик капли в точке вуза
   const pin = document.createElement('div');
   pin.className = 'uni-map__pin';
-  map.addChild(new YMapMarker({ coordinates: center }, pin));
+  new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(point).addTo(map);
 
-  // Переключили тему сайта — перекрашиваем и карту
-  new MutationObserver(() => map.update({ theme: theme() }))
+  // Переключили тему сайта — меняем стиль карты (метка остаётся)
+  new MutationObserver(() => map.setStyle(styleUrl()))
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-}
+})();

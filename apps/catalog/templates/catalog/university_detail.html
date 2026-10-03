@@ -3,7 +3,7 @@
   Страница вуза (визуальный план v3, 13; 12.7, 12.11, 12.14, 12.18).
     Город, название (h1, колонки 1–8), справа лайк и «Сайт вуза».
     [ О вузе L (6) ][ Ключевое число + мини-график S (3) ][ Области S (3) ]
-    Карта (12): Яндекс Карты, только если задана university.map_point (uni-map.js; без ключа — виджет).
+    Карта (12): OpenFreeMap (данные OpenStreetMap) через MapLibre, только если задана university.map_point (uni-map.js).
     Вкладки (12): О вузе | Программы | Баллы | Отзывы — без JS все разделы подряд (tabs.js).
   Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
   liked_ids, comments, comment_form, figure_areas, news.
@@ -82,25 +82,15 @@
     </div>
   </section>
 
-  {# ===== Карта (Яндекс Карты): только если в админке у вуза задана «Точка на карте» ===== #}
-  {% if university.map_ll %}
+  {# ===== Карта (OpenFreeMap + MapLibre, uni-map.js): только если в админке у вуза задана «Точка на карте» ===== #}
+  {% if university.map_lat %}
     <section class="section uni-map" aria-labelledby="map-title">
       <h2 id="map-title" class="visually-hidden">На карте</h2>
-      {% comment %}
-        С ключом YANDEX_MAPS_API_KEY — JS API (uni-map.js): карта двигается, тема как у сайта, наша метка.
-        Без ключа — бесплатный виджет: ч/б и тёмный CSS-фильтром, неподвижный (иначе метка уедет с вуза).
-      {% endcomment %}
       <div class="uni-map__frame">
-        {% if yandex_maps_key %}
-          <div class="uni-map__canvas" data-yandex-map data-ll="{{ university.map_ll }}"></div>
-        {% else %}
-          <iframe src="https://yandex.ru/map-widget/v1/?ll={{ university.map_ll }}&amp;z=15"
-                  title="{{ university.short_name|default:university.name }} на карте" loading="lazy" tabindex="-1"></iframe>
-          <span class="uni-map__pin" aria-hidden="true"></span>
-        {% endif %}
-        <a class="uni-map__open" href="https://yandex.ru/maps/?pt={{ university.map_ll }}&amp;z=17" target="_blank" rel="noopener">
+        <div class="uni-map__canvas" data-map data-lat="{{ university.map_lat }}" data-lon="{{ university.map_lon }}"></div>
+        <a class="uni-map__open" href="https://www.openstreetmap.org/?mlat={{ university.map_lat }}&amp;mlon={{ university.map_lon }}#map=17/{{ university.map_lat }}/{{ university.map_lon }}" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="var(--surface-1)"/></svg>
-          Открыть в Яндекс Картах
+          Открыть карту
         </a>
       </div>
     </section>
@@ -288,8 +278,10 @@
 
 {% block scripts %}
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
-  {% if university.map_ll and yandex_maps_key %}
-    <script src="https://api-maps.yandex.ru/v3/?apikey={{ yandex_maps_key|urlencode }}&amp;lang=ru_RU"></script>
+  {% if university.map_lat %}
+    {# MapLibre GL 5 — библиотека карты; стили и тайлы — OpenFreeMap (бесплатно, без ключа) #}
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
     <script src="{% static 'js/uni-map.js' %}?v={{ asset_v }}" defer></script>
   {% endif %}
   <script src="{% static 'js/news-grid.js' %}?v={{ asset_v }}" defer></script>

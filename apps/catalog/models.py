@@ -23,7 +23,7 @@ class ProgramManager(models.Manager):
 
 
 def parse_map_point(value):
-    """«55.702868, 37.530865» (широта, долгота — как копирует Яндекс Карты) → (55.702868, 37.530865) или None."""
+    """«55.702868, 37.530865» (широта, долгота) → (55.702868, 37.530865) или None."""
     parts = (value or "").replace(";", ",").split(",")
     if len(parts) != 2:
         return None
@@ -50,8 +50,8 @@ class University(models.Model):
     description = models.TextField("Описание", blank=True)
     map_point = models.CharField(
         "Точка на карте", max_length=50, blank=True, validators=[validate_map_point],
-        help_text="Широта, долгота — например 55.702868, 37.530865. В Яндекс Картах нажмите на здание вуза: "
-                  "координаты будут в карточке, их можно скопировать. Пусто — карты на странице вуза нет.",
+        help_text="Широта, долгота — например 55.702868, 37.530865. На openstreetmap.org: правый клик по зданию "
+                  "вуза → «Показать адрес», координаты будут слева. Пусто — карты на странице вуза нет.",
     )
 
     objects = UniversityManager()
@@ -68,10 +68,17 @@ class University(models.Model):
         return (self.slug,)
 
     @property
-    def map_ll(self):
-        """«долгота,широта» для Яндекс Карт (у них сначала долгота) или None — карты нет."""
+    def map_lat(self):
+        """Широта для карты на странице вуза («55.702868») или None — карты нет."""
         point = parse_map_point(self.map_point)
-        return f"{point[1]},{point[0]}" if point else None
+        return f"{point[0]:.6f}" if point else None
+
+    @property
+    def map_lon(self):
+        """Долгота («37.530865») или None."""
+        point = parse_map_point(self.map_point)
+        return f"{point[1]:.6f}" if point else None
+
 
 
 class Direction(models.Model):
