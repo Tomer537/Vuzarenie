@@ -17,7 +17,7 @@ from django.utils.html import format_html
 
 from apps.scores.models import PassingScore, ProgramSubject
 
-from .models import Direction, Program, University
+from .models import Direction, Program, University, UniversityPhoto
 
 
 # ---------- фильтры «заполнено / не заполнено» ----------
@@ -120,6 +120,23 @@ class PassingScoreInline(TodayCheckedMixin, admin.TabularInline):
     ordering = ("-year", "place_type")
 
 
+class UniversityPhotoInline(admin.TabularInline):
+    """Фото вуза (собирает fetch_photos). Неудачное — сними «Показывать», порядок — число в «Порядок»."""
+
+    model = UniversityPhoto
+    extra = 0
+    fields = ("preview", "position", "is_visible", "source_url")
+    readonly_fields = ("preview", "source_url")
+    verbose_name_plural = "Фото (python manage.py fetch_photos; неудачное — сними «Показывать»)"
+
+    @admin.display(description="Фото")
+    def preview(self, obj):
+        if not obj.src:
+            return "—"
+        return format_html('<a href="{0}" target="_blank"><img src="{0}" style="height:90px;border-radius:6px"></a>',
+                           obj.src)
+
+
 # ---------- страницы ----------
 
 @admin.register(University)
@@ -128,11 +145,11 @@ class UniversityAdmin(admin.ModelAdmin):
     list_filter = (HasProgramsFilter, "city")
     search_fields = ("name", "short_name", "city")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = [ProgramInline]
+    inlines = [ProgramInline, UniversityPhotoInline]
     save_on_top = True
     fieldsets = (
         (None, {"fields": ("name", "short_name", "slug", "city")}),
-        ("О вузе", {"fields": ("website", "description", "map_point")}),
+        ("О вузе", {"fields": ("website", "description", "map_point", "yandex_maps_url")}),
     )
 
     def get_queryset(self, request):

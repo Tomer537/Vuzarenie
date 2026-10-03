@@ -4,4 +4,14 @@
 {$SITE_ADDRESS}
 
 encode zstd gzip
-reverse_proxy server:8000
+
+# Фото вузов (media/) Caddy отдаёт сам из тома media — быстрее, чем через Django
+handle_path /media/* {
+	root * /srv/media
+	header Cache-Control "public, max-age=604800"
+	file_server
+}
+
+handle {
+	reverse_proxy server:8000
+}

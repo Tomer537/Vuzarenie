@@ -18,6 +18,7 @@ x-app: &app
     DB_PASSWORD: ${DB_PASSWORD:-navigator}
   volumes:
     - appdata:/app/var
+    - media:/app/media   # фото вузов (fetch_photos)
   depends_on:
     db:
       condition: service_healthy
@@ -67,11 +68,13 @@ services:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+      - media:/srv/media:ro   # Caddy сам отдаёт фото вузов по /media/…
     depends_on:
       - server
 
 volumes:
   pgdata:       # база данных
   appdata:      # SECRET_KEY, если он не задан в .env
+  media:        # фото вузов
   caddy_data:   # HTTPS-сертификаты
   caddy_config:

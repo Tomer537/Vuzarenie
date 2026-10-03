@@ -14,3 +14,4 @@ typing_extensions==4.16.0
 urllib3==2.8.0
 gunicorn>=23.0
 whitenoise>=6.9
+pillow>=11.0

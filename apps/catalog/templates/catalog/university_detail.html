@@ -8,9 +8,9 @@
       OpenFreeMap, перекрашенный в цвета сайта (uni-map.js). Поверх — стекло: справа вверху группа
       кнопок-иконок +/− и «Открыть в OpenStreetMap» (ссылка, работает без JS), справа внизу подпись ©
       в одну строку. Без JS — пустая плитка с одной кнопкой-ссылкой.
-    Вкладки (12): О вузе | Программы | Баллы | Отзывы — без JS все разделы подряд (tabs.js).
+    Вкладки (12): О вузе | Программы | Баллы | Новости | Фото (если есть) | Отзывы — без JS все разделы подряд (tabs.js).
   Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
-  liked_ids, comments, comment_form, figure_areas, news.
+  liked_ids, comments, comment_form, figure_areas, news, photos.
   Предметы ЕГЭ (12.18): program.subjects — без prefetch во view это запрос на программу,
   см. сообщение Данилу в docs/План-фронтенда.md.
 {% endcomment %}
@@ -110,6 +110,7 @@
       <a href="#programs">Программы</a>
       <a href="#scores">Баллы</a>
       <a href="#news">Новости</a>
+      {% if photos %}<a href="#photos">Фото <span class="num tabs__count">{{ photos|length }}</span></a>{% endif %}
       <a href="#reviews">Отзывы{% if university.comments_count %} <span class="num tabs__count">{{ university.comments_count }}</span>{% endif %}</a>
     </nav>
 
@@ -222,6 +223,43 @@
       {% endif %}
     </section>
 
+    {% comment %}
+      ===== Фото: «кирпичная» сетка, клик — просмотр поверх страницы с листанием (photo-viewer.js).
+      Без JS ссылка просто открывает фото. Вкладки нет, если фото не собраны (python manage.py fetch_photos).
+      photo.src — свой файл или ссылка на Яндекс =====
+    {% endcomment %}
+    {% if photos %}
+      <section id="photos" class="uni-panel" aria-labelledby="photos-title">
+        <h2 id="photos-title" class="uni-panel__title">Фото <span class="num uni-panel__count">{{ photos|length }}</span></h2>
+        <ul class="uni-photos" role="list">
+          {% for photo in photos %}
+            <li>
+              <a class="uni-photos__item" href="{{ photo.src }}" data-photo>
+                <img src="{{ photo.src }}" alt="{{ university.short_name|default:university.name }}, фото {{ forloop.counter }}"
+                     loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="note uni-photos__source">Фото с Яндекс Карт, авторы — пользователи карт.</p>
+
+        {# Просмотрщик: открывает photo-viewer.js. ← → листают, Esc закрывает, на телефоне — свайп #}
+        <dialog class="photo-viewer" aria-label="Просмотр фото" data-photo-viewer>
+          <img class="photo-viewer__img" alt="" referrerpolicy="no-referrer" data-viewer-img>
+          <p class="photo-viewer__count num" data-viewer-count></p>
+          <button type="button" class="btn btn--icon photo-viewer__btn photo-viewer__close" aria-label="Закрыть" data-viewer-close>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <button type="button" class="btn btn--icon photo-viewer__btn photo-viewer__prev" aria-label="Предыдущее фото" data-viewer-prev>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button type="button" class="btn btn--icon photo-viewer__btn photo-viewer__next" aria-label="Следующее фото" data-viewer-next>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </dialog>
+      </section>
+    {% endif %}
+
     {# ===== Отзывы (12.14, 13): форма и список (8), правила сбоку (4) ===== #}
     <section id="reviews" class="uni-panel" aria-labelledby="reviews-title">
       <h2 id="reviews-title" class="uni-panel__title">Отзывы{% if university.comments_count %} <span class="num uni-panel__count">{{ university.comments_count }}</span>{% endif %}</h2>
@@ -293,4 +331,5 @@
     <script src="{% static 'js/uni-map.js' %}?v={{ asset_v }}" defer></script>
   {% endif %}
   <script src="{% static 'js/news-grid.js' %}?v={{ asset_v }}" defer></script>
+  {% if photos %}<script src="{% static 'js/photo-viewer.js' %}?v={{ asset_v }}" defer></script>{% endif %}
 {% endblock %}

@@ -162,6 +162,17 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # сюда collectstatic собирает файлы для сервера
 
+# Загруженные и скачанные файлы (фото вузов). В git не попадают (.gitignore).
+# Локально их отдаёт runserver (config/urls.py), на сервере — Caddy из тома media.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Фото вузов по умолчанию: "links" — храним только ссылки на Яндекс, "download" — скачиваем файлы.
+# Поменять: python manage.py photos_mode download (пишет PHOTOS_MODE в .env). Разово — флагом fetch_photos.
+PHOTOS_MODE = os.environ.get("PHOTOS_MODE", "links").strip().lower()
+if PHOTOS_MODE not in ("links", "download"):
+    raise ImproperlyConfigured('PHOTOS_MODE в .env должен быть "links" или "download"')
+
 if not DEBUG:
     # На сервере к именам CSS/JS добавляется хеш содержимого (style.3f2a1c.css),
     # поэтому после обновления браузер не берёт старые стили из кеша. Файлы ещё и

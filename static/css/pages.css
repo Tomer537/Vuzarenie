@@ -541,6 +541,94 @@
 }
 .uni-news__source { margin-top: var(--sp-5); }
 
+/* Вкладка «Фото»: «кирпичная» раскладка как в Яндекс Картах — колонки, фото своей высоты без обрезки.
+   Колонок 3 на компьютере (минимум 240 px каждая), на телефоне 2. Фото идут сверху вниз по колонкам. */
+.uni-photos {
+  columns: 3 240px;
+  column-gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 599px) {
+  .uni-photos { columns: 2; column-gap: var(--sp-2); }
+}
+.uni-photos > li {
+  break-inside: avoid;           /* фото не рвётся между колонками */
+  margin-bottom: var(--sp-3);
+}
+@media (max-width: 599px) {
+  .uni-photos > li { margin-bottom: var(--sp-2); }
+}
+.uni-photos__item {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);  /* видно, пока фото грузится */
+}
+.uni-photos__item img {
+  display: block;
+  width: 100%;
+  height: auto;                  /* своя высота: вертикальные фото выше, горизонтальные ниже */
+  transition: transform .3s ease;
+}
+.uni-photos__item:hover img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) {
+  .uni-photos__item img { transition: none; }
+  .uni-photos__item:hover img { transform: none; }
+}
+.uni-photos__source { margin-top: var(--sp-5); }
+/* Без обводки панели «Фото»: клик по фото в Safari ставит фокус на панель, и вокруг сетки появлялась рамка */
+#photos[role="tabpanel"]:focus-visible { outline: none; }
+
+/* Просмотр фото (photo-viewer.js): тёмный фон на весь экран, фото по центру целиком */
+.photo-viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.92); }
+.photo-viewer[open] { display: grid; place-items: center; }
+.photo-viewer__img {
+  max-width: calc(100vw - 2 * var(--sp-9));   /* по бокам место под стрелки */
+  max-height: calc(100dvh - 2 * var(--sp-8)); /* сверху и снизу — под счётчик и крестик */
+  object-fit: contain;
+  border-radius: var(--r-sm);
+  user-select: none;
+}
+.photo-viewer__count {
+  position: absolute;
+  bottom: var(--sp-5);
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.7);
+}
+.photo-viewer__btn {
+  position: absolute;
+  color: #fff;
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-bg-hover: rgba(255, 255, 255, 0.18);
+}
+.photo-viewer__close { top: var(--sp-4); right: var(--sp-4); }
+.photo-viewer__btn:hover { color: #fff; }
+/* По центру по высоте через calc, а не transform: у .btn transform занят анимацией нажатия */
+.photo-viewer__prev { left: var(--sp-4); top: calc(50% - var(--icon-btn) / 2); }
+.photo-viewer__next { right: var(--sp-4); top: calc(50% - var(--icon-btn) / 2); }
+.photo-viewer__btn[hidden] { display: none; }
+@media (max-width: 599px) {
+  /* На телефоне фото во всю ширину, стрелки внизу по бокам от счётчика; листать удобнее свайпом */
+  .photo-viewer__img { max-width: 100vw; max-height: calc(100dvh - 2 * var(--sp-9)); border-radius: 0; }
+  .photo-viewer__prev, .photo-viewer__next { top: auto; bottom: var(--sp-3); }
+}
+.is-viewer-open { overflow: hidden; }
+
 /* Отзывы: форма и список (8), правила сбоку (4) */
 .uni-reviews { display: flex; flex-direction: column; gap: var(--sp-4); }
 .uni-rules { align-self: start; }
