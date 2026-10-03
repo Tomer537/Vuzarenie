@@ -290,76 +290,124 @@
 .uni-key__empty { color: var(--text-2); }
 .uni-areas__hint { margin-top: auto; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 
-/* Карта вуза (OpenFreeMap, данные OpenStreetMap) — над вкладками. Без рамки, скругление как у карточек */
-.uni-map__frame {
-  position: relative;
+/* Карта вуза (uni-map.js): плитка .card span-l во втором ряду композиции, под «О вузе».
+   Без отступов — карта заполняет плитку. Не кликабельная: без подъёма и смены фона.
+   Фон --surface-1 виден, пока грузятся тайлы, и без JS. Поверх — стеклянные плашки, отступ 12 px.
+   clip-path скругляет углы: Firefox не обрезает WebGL-холст через overflow + border-radius */
+.uni-map {
+  gap: 0;
+  padding: 0;
   overflow: hidden;
-  width: 100%;
+  clip-path: inset(0 round var(--r-lg));
   aspect-ratio: 1 / 1;
-  max-height: 560px;
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
 }
-.uni-map__canvas { background: var(--surface-1); font: inherit; }
-/* Двойной класс — сильнее, чем .maplibregl-map { position: relative } из CSS библиотеки:
-   иначе холст карты получает высоту 0 и блок пустой */
-.uni-map__frame .uni-map__canvas { position: absolute; inset: 0; }
+@media (min-width: 600px) and (max-width: 1023px) {
+  .uni-map { aspect-ratio: 4 / 3; }
+}
+/* Двойной класс сильнее .maplibregl-map { position: relative } из CSS библиотеки,
+   иначе у холста высота 0. isolation — слои MapLibre (z-index) не всплывают над нашими плашками */
+.uni-map .uni-map__canvas {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  border-radius: inherit;
+  background: var(--surface-1);
+  font: inherit;
+}
+.uni-map .maplibregl-canvas-container,
+.uni-map .maplibregl-canvas { border-radius: inherit; }
+/* Фокус на холсте карты (стрелки двигают карту) — внутри плитки: снаружи его обрезал бы clip-path */
+.uni-map .maplibregl-canvas:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: calc(-1 * var(--border-strong)); }
 
-/* Метка: капля цвета текста с точкой цвета фона. Кончик в точке вуза (anchor: 'bottom' в uni-map.js) */
-.uni-map__pin { width: 28px; height: 28px; }
+/* Стекло для плашек поверх карты (4.2): размытие обязательно, без него — плотный фоллбэк */
+.uni-map__glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .uni-map__glass { background: var(--glass-fallback); }
+}
+
+/* Метка: капля --text с точкой --bg, без тени. Кончик в точке вуза (anchor: 'bottom' в uni-map.js) */
+.uni-map__pin { width: var(--map-pin); height: var(--map-pin); }
 .uni-map__pin::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 50% 50% 50% 0;
+  border-radius: var(--r-round) var(--r-round) var(--r-round) 0;
   background: var(--text);
   transform: rotate(-45deg);
-  box-shadow: 0 2px 8px rgb(0 0 0 / .35);
 }
 .uni-map__pin::after {
   content: "";
   position: absolute;
-  top: 9px;
-  left: 9px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  inset: calc((var(--map-pin) - var(--map-pin-dot)) / 2);
+  border-radius: var(--r-round);
   background: var(--bg);
 }
 
-/* Кнопки +/− и подпись © в цветах сайта (по умолчанию у MapLibre они белые) */
-.uni-map .maplibregl-ctrl-group { border-radius: var(--r-md); overflow: hidden; background: var(--surface-1); box-shadow: none; }
-.uni-map .maplibregl-ctrl-group button { width: 36px; height: 36px; }
-.uni-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--surface-2); }
-.uni-map .maplibregl-ctrl-group button:hover { background: var(--surface-2); }
-/* Значки +/− у MapLibre — тёмные картинки; в тёмной теме делаем их светлыми */
-[data-theme="dark"] .uni-map .maplibregl-ctrl-icon { filter: invert(1); }
-.uni-map .maplibregl-ctrl-attrib {
-  padding: 2px var(--sp-2);
-  border-top-left-radius: var(--r-sm);
-  background: var(--surface-1);
-  color: var(--text-2);
-  font-size: 11px;
-}
-.uni-map .maplibregl-ctrl-attrib a { color: var(--text-2); }
-
-/* Плашка «Открыть карту» слева внизу (справа внизу — обязательная подпись © OpenMapTiles © OpenStreetMap) */
-.uni-map__open {
+/* Группа кнопок-иконок справа вверху: +/− (uni-map.js) и «Открыть в OpenStreetMap» (ссылка в разметке).
+   .btn--icon 40×40, на телефоне 44×44; между кнопками --divider. Без JS в группе одна ссылка */
+.uni-map__controls {
   position: absolute;
-  left: var(--sp-4);
-  bottom: var(--sp-4);
-  z-index: 3; /* выше холста карты */
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  top: var(--sp-3);
+  right: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: var(--r-md);
-  background: var(--surface-1);
-  color: var(--text);
-  font-size: var(--fs-small);
-  text-decoration: none;
+  clip-path: inset(0 round var(--r-md));
 }
-.uni-map__open:hover { background: var(--surface-2); }
+.uni-map__controls .btn--icon { --btn-bg-hover: var(--glass-bg-hover); border-radius: 0; }
+.uni-map__controls .btn--icon + .btn--icon { border-top: var(--border) solid var(--divider); }
+/* фокус внутри плашки: снаружи его обрезал бы clip-path */
+.uni-map__controls .btn--icon:focus-visible { outline-offset: calc(-1 * var(--border-strong)); }
+
+/* Подпись © (лицензия, убирать нельзя): одна строка справа внизу, на стекле.
+   Если не влезает — обрезается многоточием, но при 375 px все три имени видны */
+/* угол MapLibre растянут на всю ширину карты: иначе max-width ниже считается от ширины самой подписи */
+.uni-map .maplibregl-ctrl-bottom-right { left: 0; }
+.uni-map .maplibregl-ctrl-bottom-right .uni-map__attrib {
+  max-width: calc(100% - 2 * var(--sp-3));
+  margin: 0 var(--sp-3) var(--sp-3) 0;
+  padding: var(--sp-1) var(--sp-2);
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  clip-path: inset(0 round var(--r-sm));
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .uni-map .maplibregl-ctrl-bottom-right .uni-map__attrib { background: var(--glass-fallback); }
+}
+/* .uni-map впереди: CSS MapLibre подключается после pages.css и красит ссылки тёмным */
+.uni-map .uni-map__attrib a { color: var(--text-2); }
+.uni-map .uni-map__attrib a:hover { color: var(--text); }
+/* фокус внутри плашки: снаружи его обрезал бы clip-path */
+.uni-map .uni-map__attrib a:focus-visible { outline-offset: 0; }
+
+/* Подсказка cooperativeGestures («двигайте двумя пальцами») — стекло и шрифт сайта */
+.uni-map .maplibregl-cooperative-gesture-screen {
+  padding: var(--sp-5);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-align: center;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .uni-map .maplibregl-cooperative-gesture-screen { background: var(--glass-fallback); }
+}
 
 /* Вкладки и панели. Без JS панели идут подряд со своими заголовками;
    с JS заголовок панели повторяет вкладку — оставляем его только для программ чтения с экрана */
