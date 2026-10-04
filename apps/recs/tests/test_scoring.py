@@ -7,7 +7,8 @@ from django.test import TestCase
 from apps.catalog.models import Direction, Program, University
 from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
-from apps.quiz.models import InterestType
+from apps.quiz.models import InterestType, QuizResult
+from apps.quiz.testing import quiz_result_data
 from apps.recs import weights
 from apps.recs.profile import UserContext, build_profile
 from apps.recs.scoring import (
@@ -15,6 +16,11 @@ from apps.recs.scoring import (
 )
 from apps.recs.store import SessionStore
 from apps.scores.models import PassingScore, ProgramSubject, Subject
+
+
+def quiz_result(top_types=(), top_areas=(), confidence="clear"):
+    """Результат теста (версия 2) без базы — как его видит профиль."""
+    return QuizResult(**quiz_result_data(list(top_types), list(top_areas), confidence))
 
 # Русский 80 + математика 80 = 160. Проходной 140 → +20 надёжно, 155 → +5 реально,
 # 170 → −10 мечта, 190 → −30 не хватает много.
@@ -50,7 +56,7 @@ class ScoringTestCase(TestCase):
             )
         return program
 
-    def profile(self, interests=None, type_scores=None, exams=None, saved=(), liked=(), city="", all_areas=False):
+    def profile(self, interests=None, quiz=None, exams=None, saved=(), liked=(), city="", all_areas=False):
         store = SessionStore(DjangoSession())
         for code, (state, source) in (interests or {}).items():
             store.set(code, state, source)
@@ -59,7 +65,7 @@ class ScoringTestCase(TestCase):
         if all_areas:
             store.set_all_areas(True)
         context = UserContext(
-            type_scores=type_scores,
+            quiz_result=quiz,
             exams=exams or podbor_services.empty_exams(),
             saved=[{
                 "program_id": p.id, "direction_id": p.direction_id, "direction_code": p.direction.code,
@@ -80,10 +86,10 @@ class ScoringTestCase(TestCase):
 
 class ProfileTests(ScoringTestCase):
     def test_weights_from_interests_and_quiz(self):
-        quiz = {"artistic": 88, "realistic": 62, "social": 62, "conventional": 62, "enterprising": 62, "investigative": 50}
+        quiz = quiz_result(["artistic"], ["design", "media", "philology"])
         p = self.profile(
             interests={"design": ("on", "quiz"), "physics": ("on", "manual"), "media": ("off", "manual")},
-            type_scores=quiz,
+            quiz=quiz,
         )
         self.assertAlmostEqual(p.areas["design"].weight, weights.CONTRIB_QUIZ_ON)  # только отметка теста
         self.assertEqual(p.areas["physics"].weight, 1.0)
@@ -235,8 +241,8 @@ class PerspectiveTests(ScoringTestCase):
 
     def test_unsure_persona_empty(self):
         # Персонаж «Не знаю»: плоский тест, без интересов, списка и лайков — совета нет
-        unsure = {"realistic": 68, "investigative": 66, "artistic": 65, "social": 64, "enterprising": 63, "conventional": 62}
-        p = self.profile(type_scores=unsure, exams=EXAMS)
+        unsure = quiz_result(confidence="unclear")
+        p = self.profile(quiz=unsure, exams=EXAMS)
         self.assertEqual(perspective(self.items(p), p)["mode"], "empty")
 
     def test_only_programs_with_reason(self):
@@ -296,9 +302,9 @@ class ReasonsPrincipleTests(ScoringTestCase):
     """План, 7: у программы с interest_match = True есть хотя бы одна причина из профиля."""
 
     # Повторный тест Глеба: четыре типа в пределах 15 — тест ничего не различает, чипов не отмечает
-    FLAT = {"artistic": 100, "conventional": 100, "social": 88, "investigative": 88, "realistic": 75, "enterprising": 62}
-    # Практик сильный; Организатор 84 близко к порогу 85, но не сильный
-    SIGNAL = {"realistic": 100, "conventional": 84, "artistic": 60, "social": 60, "enterprising": 50, "investigative": 50}
+    FLAT = quiz_result(confidence="unclear")  # тест ничего не различает
+    # Практик сильный, подходящие области — его; математика (организатор) в них не вошла
+    SIGNAL = quiz_result(["realistic"], ["engineering", "architecture", "it"])
 
     def setUp(self):
         self.applied_it = Direction.objects.create(code="09.03.03", name="Прикладная информатика")
@@ -334,7 +340,7 @@ class ReasonsPrincipleTests(ScoringTestCase):
     def test_quiz_without_chips_gives_nothing(self):
         # Тест пройден, но чипы не отмечены: у неотмеченных областей вес от теста 0 и причин про тест нет
         for scores in (self.SIGNAL, self.FLAT):
-            p = self.profile(type_scores=scores, exams=EXAMS)
+            p = self.profile(quiz=scores, exams=EXAMS)
             with self.subTest(scores=scores):
                 self.assertTrue(all(a.weight == 0 for a in p.areas.values()))
                 for item in self.items(p):
@@ -342,11 +348,11 @@ class ReasonsPrincipleTests(ScoringTestCase):
                     self.assertEqual(item["match"], 0)
 
     def test_uninformative_quiz_has_no_strong_types(self):
-        self.assertEqual(self.profile(type_scores=self.FLAT).strong_types, [])
-        self.assertEqual(self.profile(type_scores=self.SIGNAL).strong_types, ["realistic"])
+        self.assertEqual(self.profile(quiz=self.FLAT).strong_types, [])
+        self.assertEqual(self.profile(quiz=self.SIGNAL).strong_types, ["realistic"])
 
     def test_marked_by_quiz_keeps_old_wording(self):
-        p = self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT)
+        p = self.profile(interests={"design": ("on", "quiz")}, quiz=self.FLAT)
         self.assertEqual(reasons_for(self.item(p, "Дизайн Б"), p), ["По тесту: творец"])
 
     def test_every_interest_match_has_reason(self):
@@ -354,18 +360,18 @@ class ReasonsPrincipleTests(ScoringTestCase):
             "пусто": self.profile(),
             "только баллы": self.profile(exams=EXAMS),
             "вручную": self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS),
-            "тест": self.profile(interests={"design": ("on", "quiz")}, type_scores=self.FLAT),
-            "плоский тест": self.profile(type_scores=self.FLAT, exams=EXAMS),
-            "сигнал без отметки": self.profile(type_scores=self.SIGNAL, exams=EXAMS),
-            "сигнал + лайки + город": self.profile(type_scores=self.SIGNAL, liked=[self.a, self.b], city="Москва"),
+            "тест": self.profile(interests={"design": ("on", "quiz")}, quiz=self.FLAT),
+            "плоский тест": self.profile(quiz=self.FLAT, exams=EXAMS),
+            "сигнал без отметки": self.profile(quiz=self.SIGNAL, exams=EXAMS),
+            "сигнал + лайки + город": self.profile(quiz=self.SIGNAL, liked=[self.a, self.b], city="Москва"),
             "плоский тест + лайки + город": self.profile(
-                type_scores=self.FLAT, liked=[self.a, self.b], city="Москва"),
+                quiz=self.FLAT, liked=[self.a, self.b], city="Москва"),
             "список": self.profile(saved=[self.cs_a, self.se_a]),
             "лайки": self.profile(liked=[self.a, self.b], exams=EXAMS),
             "исключение": self.profile(interests={"it": ("off", "manual")}, saved=[self.cs_a, self.se_a]),
             "всё сразу": self.profile(
                 interests={"physics": ("on", "manual"), "design": ("off", "manual")},
-                type_scores=self.FLAT, exams=EXAMS, saved=[self.cs_a], liked=[self.b], city="Москва"),
+                quiz=self.FLAT, exams=EXAMS, saved=[self.cs_a], liked=[self.b], city="Москва"),
         }
         for name, p in profiles.items():
             for item in self.items(p):
@@ -377,7 +383,7 @@ class ReasonsPrincipleTests(ScoringTestCase):
 class AllAreasModeTests(ScoringTestCase):
     """Режим «все области»: области равны, остаются только бонусы программы (план, 3.3, 4.3)."""
 
-    QUIZ = {"artistic": 90, "social": 55, "realistic": 55, "investigative": 55, "enterprising": 55, "conventional": 50}
+    QUIZ = quiz_result(["artistic"], ["design", "media", "philology"])
 
     def setUp(self):
         self.saved = self.program(self.a, self.cs, "Информатика А", SAFE)
@@ -385,7 +391,7 @@ class AllAreasModeTests(ScoringTestCase):
         self.program(self.b, self.design, "Дизайн Б", SAFE)       # область теста
         self.program(self.a, self.phys, "Физика А", SAFE)         # лайкнутый вуз
         self.program(self.b, self.econ, "Экономика Б", SAFE)      # город
-        self.mode = self.profile(type_scores=self.QUIZ, exams=EXAMS, saved=[self.saved], liked=[self.a],
+        self.mode = self.profile(quiz=self.QUIZ, exams=EXAMS, saved=[self.saved], liked=[self.a],
                                  city="Москва", all_areas=True)
 
     def test_areas_weightless_and_no_lead_types(self):
@@ -414,5 +420,5 @@ class AllAreasModeTests(ScoringTestCase):
         result = perspective(self.items(self.mode), self.mode)
         self.assertIn(result["mode"], ("look", "confirm"))
         self.assertTrue(result["reasons"])
-        empty = self.profile(type_scores=self.QUIZ, exams=EXAMS, all_areas=True)  # ни списка, ни лайков
+        empty = self.profile(quiz=self.QUIZ, exams=EXAMS, all_areas=True)  # ни списка, ни лайков
         self.assertEqual(perspective(self.items(empty), empty)["mode"], "empty")

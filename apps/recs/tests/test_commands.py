@@ -6,7 +6,7 @@ from django.core.management.base import CommandError
 
 from apps.accounts.models import Favorite, User
 from apps.podbor.models import SavedProgram
-from apps.quiz.models import QuizResult
+from apps.quiz.testing import make_quiz_result
 from apps.recs.store import UserStore
 
 from .test_scoring import SAFE, ScoringTestCase
@@ -20,9 +20,7 @@ class ExplainTests(ScoringTestCase):
 
     def test_full_profile(self):
         user = User.objects.create_user(email="Full@example.com", password="pass12345!")
-        QuizResult.objects.create(user=user, scores={
-            "artistic": 88, "realistic": 62, "social": 62, "conventional": 62, "enterprising": 62, "investigative": 50,
-        })
+        make_quiz_result(user, ["artistic"], ["design", "media", "philology"])
         UserStore(user).set("physics", "on", "manual")
         UserStore(user).set("design", "off", "manual")
         program = self.program(self.a, self.phys, "Общая физика", SAFE)
@@ -32,6 +30,7 @@ class ExplainTests(ScoringTestCase):
 
         text = self.explain("full@example.com")  # регистр email не важен
         self.assertIn("Сильные типы: artistic", text)
+        self.assertIn("Подходящие области: design, media, philology", text)
         self.assertIn("physics", text)
         self.assertIn("отмечено вами 1.00, программа в списке 0.30, лайкнутый вуз 0.05", text)
         self.assertIn("off / manual", text)

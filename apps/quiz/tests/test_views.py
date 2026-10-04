@@ -1,0 +1,212 @@
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.accounts.models import User
+
+from .. import services
+from ..models import QuizResult
+from ..testing import make_quiz_result
+
+OLD_SCORES = {"realistic": 10, "investigative": 90}
+
+
+class QuizClientMixin:
+    fixtures = ["quiz", "quiz_items"]
+
+    def run_data(self):
+        return self.client.session[services.RUN_KEY]
+
+    def answer(self, choice="a", step=None, **headers):
+        step = len(self.run_data()["answers"]) if step is None else step
+        return self.client.post(reverse("quiz_answer"), {"choice": choice, "step": step}, **headers)
+
+    def finish_quiz(self, choice="a"):
+        """Проходит тест до конца без JS. Возвращает последний ответ сервера."""
+        self.client.get(reverse("quiz") + "?again=1")
+        for _ in range(40):
+            response = self.answer(choice)
+            if response["Location"] == reverse("quiz_result"):
+                return response
+        self.fail("Тест не закончился за 40 ответов")
+
+
+class QuizRedirectTests(QuizClientMixin, TestCase):
+    """Пройденный тест: /test/ ведёт на результат, новое прохождение — только по ?again=1."""
+
+    def login_with_result(self):
+        user = User.objects.create_user(email="a@a.ru", password="pass12345!")
+        make_quiz_result(user, ["investigative"], ["physics", "chemistry"])
+        self.client.force_login(user)
+        return user
+
+    def test_guest_without_result_sees_question(self):
+        response = self.client.get(reverse("quiz"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "quiz/quiz.html")
+        self.assertContains(response, 'name="choice" value="none"')
+
+    def test_guest_with_result_in_session_goes_to_result(self):
+        self.finish_quiz()
+        response = self.client.get(reverse("quiz"))
+        self.assertRedirects(response, reverse("quiz_result"), fetch_redirect_response=False)
+
+    def test_user_with_result_goes_to_result(self):
+        self.login_with_result()
+        response = self.client.get(reverse("quiz"))
+        self.assertRedirects(response, reverse("quiz_result"), fetch_redirect_response=False)
+
+    def test_user_with_result_can_retake(self):
+        self.login_with_result()
+        response = self.client.get(reverse("quiz") + "?again=1")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "quiz/quiz.html")
+
+    def test_retake_saves_new_result(self):
+        user = self.login_with_result()
+        self.finish_quiz()
+        self.assertEqual(user.quiz_results.count(), 2)  # старый результат остаётся в истории
+        self.assertEqual(user.quiz_results.first().version, 2)
+        self.assertTrue(user.quiz_results.first().answers)
+
+    def test_old_result_counts_as_no_result(self):
+        user = User.objects.create_user(email="old@a.ru", password="pass12345!")
+        QuizResult.objects.create(user=user, version=1, scores=OLD_SCORES)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("quiz")).status_code, 200)
+        self.assertContains(self.client.get(reverse("quiz_result")), "Тест обновился")
+
+    def test_unfinished_run_continues_even_with_result(self):
+        """?again=1 нужен только чтобы начать: дальше /test/ показывает незаконченное прохождение."""
+        self.login_with_result()
+        self.client.get(reverse("quiz") + "?again=1")
+        self.answer()
+        self.assertEqual(self.client.get(reverse("quiz")).status_code, 200)
+
+
+class QuizFlowTests(QuizClientMixin, TestCase):
+    """План адаптивного теста, 12.1, № 11–16."""
+
+    def test_11_reload_shows_same_pair(self):
+        first = self.client.get(reverse("quiz")).context["question"]
+        again = self.client.get(reverse("quiz")).context["question"]
+        self.assertEqual((first["pair"].a, first["pair"].b), (again["pair"].a, again["pair"].b))
+        self.assertEqual(again["number"], 1)
+
+    def test_12_old_step_does_not_add_answer(self):
+        self.client.get(reverse("quiz"))
+        self.answer(step=0)
+        self.answer(step=0)  # двойной клик: второй запрос с тем же step
+        self.assertEqual(len(self.run_data()["answers"]), 1)
+
+    def test_12_unknown_choice_is_ignored(self):
+        self.client.get(reverse("quiz"))
+        self.answer(choice="left")
+        self.assertEqual(self.run_data()["answers"], [])
+
+    def test_13_without_js_redirects_303(self):
+        self.client.get(reverse("quiz"))
+        response = self.answer()
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response["Location"], reverse("quiz"))
+        last = self.finish_quiz()
+        self.assertEqual(last.status_code, 303)
+        self.assertEqual(last["Location"], reverse("quiz_result"))
+        self.assertNotIn(services.RUN_KEY, self.client.session)
+
+    def test_answer_records_choice_kind_and_time(self):
+        self.client.get(reverse("quiz"))
+        self.answer("b")
+        recorded = self.run_data()["answers"][0]
+        self.assertEqual((recorded["choice"], recorded["kind"]), ("b", "pair"))
+        self.assertIsInstance(recorded["ms"], int)
+
+    def test_14_json_gives_html_then_redirect(self):
+        self.client.get(reverse("quiz"))
+        response = self.answer(HTTP_ACCEPT="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Вопрос 2", response.json()["html"])
+        self.assertNotIn("<html", response.json()["html"])
+        for _ in range(40):
+            data = self.answer(HTTP_ACCEPT="application/json").json()
+            if "redirect" in data:
+                break
+        self.assertEqual(data, {"redirect": reverse("quiz_result")})
+
+    def test_15_guest_result_moves_to_profile_on_login(self):
+        self.finish_quiz()
+        guest = self.client.session[services.RESULT_KEY]
+        user = User.objects.create_user(email="g@a.ru", password="pass12345!")
+        self.client.login(email="g@a.ru", password="pass12345!")
+        saved = user.quiz_results.get()
+        for field in services.RESULT_FIELDS:
+            self.assertEqual(getattr(saved, field), guest[field], field)
+        self.assertNotIn(services.RESULT_KEY, self.client.session)
+
+    def test_15_unfinished_run_survives_login(self):
+        self.client.get(reverse("quiz"))
+        self.answer()
+        seed = self.run_data()["seed"]
+        User.objects.create_user(email="g@a.ru", password="pass12345!")
+        self.client.login(email="g@a.ru", password="pass12345!")
+        self.assertEqual(self.run_data()["seed"], seed)
+        self.assertEqual(self.client.get(reverse("quiz")).context["question"]["number"], 2)
+
+    def test_16_restart_gives_new_seed(self):
+        self.client.get(reverse("quiz"))
+        self.answer()
+        seed = self.run_data()["seed"]
+        response = self.client.post(reverse("quiz_restart"))
+        self.assertEqual(response.status_code, 303)
+        self.assertNotEqual(self.run_data()["seed"], seed)
+        self.assertEqual(self.run_data()["answers"], [])
+
+    def test_progress_never_goes_back(self):
+        self.client.get(reverse("quiz"))
+        seen = []
+        for _ in range(15):
+            self.answer()
+            seen.append(self.client.get(reverse("quiz")).context["question"]["progress"])
+        self.assertEqual(seen, sorted(seen))
+
+
+class ResultPageTests(TestCase):
+    """Заголовок и подпись результата по confidence (план адаптивного теста, 6.3)."""
+
+    fixtures = ["quiz"]
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="r@a.ru", password="pass12345!")
+        self.client.force_login(self.user)
+
+    def page(self, top_types, confidence, reason=""):
+        areas = {"artistic": ["design", "media"], "social": ["psychology"], "realistic": ["it"]}
+        top_areas = [a for t in top_types for a in areas[t]][:4]
+        make_quiz_result(self.user, top_types, top_areas, confidence, reason=reason)
+        return self.client.get(reverse("quiz_result"))
+
+    def test_clear(self):
+        response = self.page(["artistic"], "clear")
+        self.assertContains(response, "Творец</h1>")
+        self.assertContains(response, "Ваш ведущий тип интересов")
+
+    def test_mixed_with_three_types_is_broad(self):
+        response = self.page(["artistic", "social", "realistic"], "mixed")
+        self.assertContains(response, "Широкие интересы</h1>")
+        self.assertContains(response, "Сильнее всего: творец, социальный и практик")
+
+    def test_mixed_with_one_or_two_types_names_them_softly(self):
+        response = self.page(["artistic"], "mixed")
+        self.assertContains(response, "Творец</h1>")
+        self.assertContains(response, "Похоже, это ваш ведущий тип, но ответы не во всём однозначны")
+        self.assertNotContains(response, "Широкие интересы")
+        response = self.page(["artistic", "social"], "mixed")
+        self.assertContains(response, "Творец и социальный</h1>")
+        self.assertContains(response, "Похоже, это ваши ведущие типы, но ответы не во всём однозначны")
+
+    def test_unclear_texts_by_reason(self):
+        response = self.page([], "unclear", reason="too_fast")
+        self.assertContains(response, "Явного типа нет</h1>")
+        self.assertContains(response, "Ответы получились противоречивыми")
+        response = self.page([], "unclear", reason="undecided")
+        self.assertContains(response, "Тест не может выбрать за вас")
+        self.assertEqual(response.context["areas"], [])

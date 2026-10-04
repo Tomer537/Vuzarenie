@@ -6,7 +6,7 @@ from apps.comments.models import Comment
 from apps.news import services as news_services
 from apps.quiz import services as quiz_services
 from apps.podbor import services as podbor_services
-from apps.quiz.models import Question
+from apps.quiz import config as quiz_config
 from apps.recs import scoring as recs_scoring
 from apps.recs.profile import get_profile
 from apps.scores.services import score_chart
@@ -122,7 +122,7 @@ def home(request):
         "featured": featured,
         "featured_type_code": recs_scoring.featured_type_code(featured, profile),  # цвет карточки или None
         "areas": recs_scoring.order_areas(areas, profile),
-        "questions_count": Question.objects.filter(is_active=True).count(),  # «24 вопроса»
+        "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
         "liked_ids": profile.liked_university_ids,
         "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
         "has_quiz": bool(profile.type_scores),  # тест пройден → карточки «Пройти тест» нет
