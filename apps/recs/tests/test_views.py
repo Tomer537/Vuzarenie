@@ -9,7 +9,8 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.catalog.models import Direction, Program, University
-from apps.quiz.models import Question
+from apps.quiz.models import InterestArea
+from apps.quiz.testing import TYPES, finish_quiz
 from apps.recs.interests import quiz_areas
 from apps.recs.models import UserInterest, UserPrefs
 from apps.recs.store import INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, UserStore
@@ -38,12 +39,19 @@ class ViewsTestCase(TestCase):
         return self.client.post(reverse("interests_save"), data)
 
     def take_quiz(self, strong_type):
-        """Пройти тест: «нравится» на вопросы одного типа, «не нравится» на остальные."""
-        answers = {
-            f"q_{q.id}": 2 if q.interest_type.code == strong_type else 0
-            for q in Question.objects.filter(is_active=True).select_related("interest_type")
-        }
-        return self.client.post(reverse("quiz"), answers)
+        """Пройти тест с явным типом strong_type: подходящие области — все области этого типа."""
+        return self.take_quiz_types([strong_type])
+
+    def take_quiz_types(self, types, confidence="clear"):
+        """Результат теста как после прохождения (services.finish): у вошедшего — в базе, у гостя — в сессии."""
+        areas = [
+            a.code for t in types
+            for a in InterestArea.objects.filter(main_type__code=t).order_by("name")
+        ]
+        user = self.client.session.get("_auth_user_id")
+        user = User.objects.get(pk=user) if user else None
+        finish_quiz(self.client, types, areas[:4], confidence, user=user)
+        return self.client.get(reverse("quiz_result"))
 
 
 class SaveViewTests(ViewsTestCase):
@@ -181,17 +189,12 @@ class QuizResultTests(ViewsTestCase):
         self.assertEqual(set(shown), set(self.interests(user)))
 
     def answer(self, liked_types):
-        """Пройти тест: «нравится» на вопросы типов liked_types, «не нравится» на остальные."""
-        answers = {
-            f"q_{q.id}": 2 if q.interest_type.code in liked_types else 0
-            for q in Question.objects.filter(is_active=True).select_related("interest_type")
-        }
-        self.client.post(reverse("quiz"), answers)
-        return self.client.get(reverse("quiz_result"))
+        """Результат теста с сильными типами liked_types (в порядке TYPES, как на сайте)."""
+        return self.take_quiz_types([t for t in TYPES if t in liked_types])
 
     def test_flat_quiz_says_no_clear_type(self):
-        # «Нравится» на всё: все шесть по 100% — тест ничего не различает
-        response = self.answer({"realistic", "investigative", "artistic", "social", "enterprising", "conventional"})
+        # Тест ничего не различает: явного типа нет
+        response = self.take_quiz_types([], confidence="unclear")
         self.assertEqual(response.context["top"], [])
         self.assertContains(response, "Явного типа нет")
         self.assertNotContains(response, 'class="bar c--')  # полосы нейтральные
