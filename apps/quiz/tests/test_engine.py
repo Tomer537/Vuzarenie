@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 
 from .. import config
 from ..engine import (
-    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, assess, progress, replay,
+    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, Tally, assess, progress, replay,
 )
 
 # Типы и области как на сайте: у исследователя 4 области, у практика и творца по 3, у остальных по 2
@@ -92,6 +92,34 @@ def play(choose, seed=1, bank=BANK):
         answers.append({"a": pair.a, "b": pair.b, "choice": choice, "kind": pair.kind, "ms": ms})
 
 
+class ScoreTests(SimpleTestCase):
+    """Счёт Брэдли — Терри (5.2)."""
+
+    def test_no_answers_is_half_and_never_100(self):
+        t = Tally("xyz")
+        self.assertEqual(t.scores(), {"x": 0.5, "y": 0.5, "z": 0.5})
+        for _ in range(20):
+            t.add("x", "y", "a")
+        self.assertLess(t.score("x"), 1)
+
+    def test_equal_opponents_give_plain_share(self):
+        """Два равных соперника, по разу выиграли друг у друга — у обоих 0.5, как (1 + 1) / (2 + 2)."""
+        t = Tally("xy")
+        t.add("x", "y", "a")
+        t.add("x", "y", "b")
+        self.assertAlmostEqual(t.score("x"), 0.5)
+
+    def test_losing_to_strong_costs_less_than_losing_to_weak(self):
+        t = Tally(["top", "second", "third", "weak1", "weak2"])
+        for weak in ("weak1", "weak2"):
+            t.add("top", weak, "a")
+            t.add("second", weak, "a")
+            t.add("third", weak, "a")
+        t.add("top", "second", "a")    # second проиграл сильному
+        t.add("third", "weak1", "b")   # third проиграл слабому
+        self.assertGreater(t.score("second"), t.score("third"))
+
+
 class Stage1Tests(SimpleTestCase):
     def test_1_nine_pairs_each_type_three_times_no_repeats(self):
         for seed in range(20):
@@ -130,6 +158,16 @@ class ItemsTests(SimpleTestCase):
             _, answers, _ = play(persona(liking("social"), seed), seed=seed)
             regular = [i for x in answers if x["kind"] != CHECK for i in (x["a"], x["b"])]
             self.assertEqual(len(regular), len(set(regular)), seed)
+
+    def test_check_pair_is_the_most_decisive(self):
+        """Проверочная пара — с наибольшей разницей счетов сторон в момент показа (5.7)."""
+        _, answers, shown = play(persona(liking("realistic")), seed=4)
+        i = next(i for i, x in enumerate(answers) if x["kind"] == CHECK)
+        snap = replay(BANK, 4, answers[:i])
+        gap = lambda x: abs(snap.type_scores[BANK.items[x["a"]].type_code] - snap.type_scores[BANK.items[x["b"]].type_code])
+        stage1 = [x for x in answers[:9] if x["choice"] != "none"]
+        repeated = next(x for x in stage1 if (x["b"], x["a"]) == (answers[i]["a"], answers[i]["b"]))
+        self.assertAlmostEqual(gap(repeated), max(gap(x) for x in stage1))
 
     def test_check_pair_repeats_earlier_pair_with_sides_swapped(self):
         _, answers, shown = play(persona(liking("realistic")), seed=4)
@@ -242,10 +280,10 @@ class ConfidenceTests(SimpleTestCase):
             ((1, 0.9, 0, 0.4, 2000), (UNCLEAR, "undecided")),
             ((1, 0.9, 0, 0, 600), (UNCLEAR, "too_fast")),
             ((3, 0.9, 0, 0, 2000), (MIXED, "")),
-            ((1, 0.7, 0, 0, 2000), (MIXED, "")),
+            ((1, config.CONSIST_CLEAR - 0.01, 0, 0, 2000), (MIXED, "")),
             ((2, 0.9, 1, 0, 2000), (MIXED, "")),
             ((2, 0.9, 0.5, 0, 2000), (CLEAR, "")),
-            ((1, 0.78, 0, 0.39, 700), (CLEAR, "")),
+            ((1, config.CONSIST_CLEAR, 0, config.NONE_SHARE_MAX - 0.01, config.FAST_MS), (CLEAR, "")),
         ]
         for args, expected in cases:
             self.assertEqual(assess(*args), expected, args)
