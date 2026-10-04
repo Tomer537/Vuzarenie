@@ -10,6 +10,8 @@
 //   чтения с экрана обновляются; фокус — на первую плитку;
 //   {redirect} — финал: маршрут до ромба, цвет ведущего типа, блок гаснет, через 600 мс переход.
 // Клавиши ← и → выбирают левое и правое занятие. При «уменьшить движение» — всё сразу, без ожиданий.
+// Ответ раньше --quiz-settle (150 мс) после вставки вопроса не принимается: так быстрое второе
+// нажатие или клик не отвечают на вопрос, который человек ещё не видел. Кнопки при этом не отключаются.
 (() => {
   const slot = document.querySelector('[data-quiz-slot]');
   if (!slot) return;
@@ -24,6 +26,8 @@
   const restart = document.querySelector('[data-quiz-restart]');
   const status = document.querySelector('[data-quiz-status]');
   let busy = false;  // ответ ушёл, новый блок ещё не вставлен: второй клик и стрелка ничего не отправят
+  let shownAt = -Infinity;  // когда вставлен текущий вопрос (performance.now); первый — с загрузкой страницы
+  const settling = () => performance.now() - shownAt < ms('--quiz-settle', 150);
 
   // Не удалось — отправляем форму обычным способом (без перехвата), чтобы ответ не потерялся
   function fallback(form, choice) {
@@ -93,6 +97,7 @@
     if (!still) slot.classList.add('is-entering');
     slot.innerHTML = html;
     busy = false;  // новые кнопки кликабельны сразу после вставки
+    shownAt = performance.now();
 
     const first = slot.querySelector('.question__choices button');
     if (first) first.focus({ preventScroll: true });
@@ -142,7 +147,7 @@
     const button = event.submitter;
     if (!form || !button || button.name !== 'choice') return;
     event.preventDefault();
-    if (busy) return;
+    if (busy || settling()) return;
     busy = true;
 
     const data = new FormData(form);
@@ -180,9 +185,10 @@
     }
   });
 
-  // Второй клик двойного клика (detail > 1) не отвечает: новый блок приходит раньше, чем кончается
-  // двойной клик (при «уменьшить движение» — через ~20 мс), и второй клик попал бы в новую плитку.
-  // Новые плитки при этом кликабельны сразу — отсекается только продолжение двойного клика.
+  // Второй клик двойного клика (detail > 1) не отвечает — ни по плиткам, ни по «Не могу выбрать»
+  // (все три кнопки формы стоят на тех же местах в каждом блоке): новый блок приходит раньше,
+  // чем кончается двойной клик, и второй клик попал бы в новый вопрос. Медленный двойной клик
+  // (дольше --quiz-settle) правило выше не ловит, это ловит только detail.
   slot.addEventListener('click', (event) => {
     if (event.detail > 1 && event.target.closest('[data-quiz] button')) event.preventDefault();
   }, true);
@@ -192,7 +198,7 @@
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
-    if (busy) return;
+    if (busy || settling()) return;
     const form = slot.querySelector('[data-quiz]');
     const button = form && form.querySelectorAll('.question__choices button')[event.key === 'ArrowLeft' ? 0 : 1];
     if (!button || button.disabled) return;
