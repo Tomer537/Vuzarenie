@@ -167,3 +167,46 @@ class QuizFlowTests(QuizClientMixin, TestCase):
             self.answer()
             seen.append(self.client.get(reverse("quiz")).context["question"]["progress"])
         self.assertEqual(seen, sorted(seen))
+
+
+class ResultPageTests(TestCase):
+    """Заголовок и подпись результата по confidence (план адаптивного теста, 6.3)."""
+
+    fixtures = ["quiz"]
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="r@a.ru", password="pass12345!")
+        self.client.force_login(self.user)
+
+    def page(self, top_types, confidence, reason=""):
+        areas = {"artistic": ["design", "media"], "social": ["psychology"], "realistic": ["it"]}
+        top_areas = [a for t in top_types for a in areas[t]][:4]
+        make_quiz_result(self.user, top_types, top_areas, confidence, reason=reason)
+        return self.client.get(reverse("quiz_result"))
+
+    def test_clear(self):
+        response = self.page(["artistic"], "clear")
+        self.assertContains(response, "Творец</h1>")
+        self.assertContains(response, "Ваш ведущий тип интересов")
+
+    def test_mixed_with_three_types_is_broad(self):
+        response = self.page(["artistic", "social", "realistic"], "mixed")
+        self.assertContains(response, "Широкие интересы</h1>")
+        self.assertContains(response, "Сильнее всего: творец, социальный и практик")
+
+    def test_mixed_with_one_or_two_types_names_them_softly(self):
+        response = self.page(["artistic"], "mixed")
+        self.assertContains(response, "Творец</h1>")
+        self.assertContains(response, "Похоже, это ваш ведущий тип, но ответы не во всём однозначны")
+        self.assertNotContains(response, "Широкие интересы")
+        response = self.page(["artistic", "social"], "mixed")
+        self.assertContains(response, "Творец и социальный</h1>")
+        self.assertContains(response, "Похоже, это ваши ведущие типы, но ответы не во всём однозначны")
+
+    def test_unclear_texts_by_reason(self):
+        response = self.page([], "unclear", reason="too_fast")
+        self.assertContains(response, "Явного типа нет</h1>")
+        self.assertContains(response, "Ответы получились противоречивыми")
+        response = self.page([], "unclear", reason="undecided")
+        self.assertContains(response, "Тест не может выбрать за вас")
+        self.assertEqual(response.context["areas"], [])
