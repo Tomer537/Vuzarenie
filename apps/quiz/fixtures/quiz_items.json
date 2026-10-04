@@ -1,0 +1,1586 @@
+[
+  {
+    "model": "quiz.quizitem",
+    "pk": 1,
+    "fields": {
+      "text": "Собрать полку по чертежу и повесить её на стену",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 2,
+    "fields": {
+      "text": "Починить велосипед: заменить цепь и настроить тормоза",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 3,
+    "fields": {
+      "text": "Поставить палатку и развести костёр в походе",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 4,
+    "fields": {
+      "text": "Вырезать из дерева подставку для телефона",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 5,
+    "fields": {
+      "text": "Разобрать сломанный фен и найти поломку",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 6,
+    "fields": {
+      "text": "Сколотить с ребятами скамейку для школьного двора",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 7,
+    "fields": {
+      "text": "Заменить смеситель на кухне по видеоинструкции",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 8,
+    "fields": {
+      "text": "Вскопать грядки и наладить полив на даче",
+      "interest_type": 1,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 9,
+    "fields": {
+      "text": "Выяснить, почему опыт дал неожиданный результат",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 10,
+    "fields": {
+      "text": "Проверить по разным источникам, правдив ли вирусный факт",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 11,
+    "fields": {
+      "text": "Поставить дома опыт и записывать результаты в журнал",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 12,
+    "fields": {
+      "text": "Придумать гипотезу и проверить её простым экспериментом",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 13,
+    "fields": {
+      "text": "Разобраться в непонятном месте научной лекции",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 14,
+    "fields": {
+      "text": "Взять пробы воды из реки и выяснить, чем она загрязнена",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 15,
+    "fields": {
+      "text": "Наблюдать в телескоп и сверить увиденное со звёздной картой",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 16,
+    "fields": {
+      "text": "Подготовить с командой исследование для научной конференции школьников",
+      "interest_type": 2,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 17,
+    "fields": {
+      "text": "Придумать и нарисовать афишу школьного концерта",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 18,
+    "fields": {
+      "text": "Сочинить песню и записать её на телефон",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 19,
+    "fields": {
+      "text": "Сыграть роль в школьном спектакле",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 20,
+    "fields": {
+      "text": "Написать рассказ для школьного литературного конкурса",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 21,
+    "fields": {
+      "text": "Расписать стену в рекреации вместе с одноклассниками",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 22,
+    "fields": {
+      "text": "Поснимать город на прогулке в необычных ракурсах",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 23,
+    "fields": {
+      "text": "Слепить из глины фигурку героя мультфильма",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 24,
+    "fields": {
+      "text": "Поставить с друзьями танец для выпускного",
+      "interest_type": 3,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 25,
+    "fields": {
+      "text": "Объяснить младшему школьнику тему, которую он не понял",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 26,
+    "fields": {
+      "text": "Помочь новенькому в классе освоиться и найти друзей",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 27,
+    "fields": {
+      "text": "Провести игру для младшеклассников на школьном празднике",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 28,
+    "fields": {
+      "text": "Выслушать друга, который поссорился с родителями",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 29,
+    "fields": {
+      "text": "Навещать с волонтёрами пожилых людей и помогать им",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 30,
+    "fields": {
+      "text": "Помирить одноклассников после ссоры",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 31,
+    "fields": {
+      "text": "Придумать занятия для детей в летнем лагере и провести их",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 32,
+    "fields": {
+      "text": "Собрать с классом тёплые вещи для детского дома",
+      "interest_type": 4,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 33,
+    "fields": {
+      "text": "Убедить администрацию школы поддержать идею класса",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 34,
+    "fields": {
+      "text": "Собрать команду для школьного фестиваля и раздать роли",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 35,
+    "fields": {
+      "text": "Выступить на школьных дебатах и отстоять свою позицию",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 36,
+    "fields": {
+      "text": "Договориться с музеем об экскурсии для всего класса",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 37,
+    "fields": {
+      "text": "Запустить в школе новый клуб и привлечь участников",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 38,
+    "fields": {
+      "text": "Уговорить друзей на поход и спланировать поездку",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 39,
+    "fields": {
+      "text": "Защитить проект класса перед жюри конкурса",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 40,
+    "fields": {
+      "text": "Придумать, как привлечь больше людей на школьный концерт",
+      "interest_type": 5,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 41,
+    "fields": {
+      "text": "Свести расходы класса на выпускной в аккуратную таблицу",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 42,
+    "fields": {
+      "text": "Составить расписание дежурств, чтобы никто не дежурил дважды подряд",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 43,
+    "fields": {
+      "text": "Расставить книги школьной библиотеки по системе и составить каталог",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 44,
+    "fields": {
+      "text": "Сверить список участников олимпиады и найти ошибки в данных",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 45,
+    "fields": {
+      "text": "Расписать поездку класса по часам: билеты, маршрут, остановки",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 46,
+    "fields": {
+      "text": "Разобрать коллекцию марок или монет и составить её опись",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 47,
+    "fields": {
+      "text": "Вести протокол школьного соревнования и подсчитать итоги",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 48,
+    "fields": {
+      "text": "Составить с командой чек-лист подготовки к школьному празднику",
+      "interest_type": 6,
+      "area": null,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 49,
+    "fields": {
+      "text": "Рассчитать, под каким углом бросить мяч, чтобы попасть в кольцо",
+      "interest_type": null,
+      "area": 3,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 50,
+    "fields": {
+      "text": "Посчитать, сколько электричества за месяц тратит квартира",
+      "interest_type": null,
+      "area": 3,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 51,
+    "fields": {
+      "text": "Выяснить, почему радуга появляется только после дождя",
+      "interest_type": null,
+      "area": 3,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 52,
+    "fields": {
+      "text": "Проверить на опыте, от чего зависит период качания маятника",
+      "interest_type": null,
+      "area": 3,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 53,
+    "fields": {
+      "text": "Рассчитать, хватит ли солнечной панели, чтобы заряжать телефон",
+      "interest_type": null,
+      "area": 3,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 54,
+    "fields": {
+      "text": "Разобраться, почему тяжёлый самолёт держится в воздухе",
+      "interest_type": null,
+      "area": 3,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 55,
+    "fields": {
+      "text": "Подобрать раствор, в котором кристаллы вырастут крупнее",
+      "interest_type": null,
+      "area": 4,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 56,
+    "fields": {
+      "text": "Выяснить, из чего состоит налёт в чайнике, и растворить его",
+      "interest_type": null,
+      "area": 4,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 57,
+    "fields": {
+      "text": "Определить с помощью индикатора кислотность разных напитков",
+      "interest_type": null,
+      "area": 4,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 58,
+    "fields": {
+      "text": "Сварить мыло по рецепту и подобрать нужные пропорции",
+      "interest_type": null,
+      "area": 4,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 59,
+    "fields": {
+      "text": "Разобраться, почему ржавеет железо и как этому помешать",
+      "interest_type": null,
+      "area": 4,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 60,
+    "fields": {
+      "text": "Провести с напарником реакцию, при которой раствор меняет цвет",
+      "interest_type": null,
+      "area": 4,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 61,
+    "fields": {
+      "text": "Неделю наблюдать за муравейником и описать жизнь колонии",
+      "interest_type": null,
+      "area": 5,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 62,
+    "fields": {
+      "text": "Вырастить растения при разном освещении и сравнить их рост",
+      "interest_type": null,
+      "area": 5,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 63,
+    "fields": {
+      "text": "Рассмотреть под микроскопом каплю воды из пруда",
+      "interest_type": null,
+      "area": 5,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 64,
+    "fields": {
+      "text": "Определить по атласу птиц, которые живут в парке у дома",
+      "interest_type": null,
+      "area": 5,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 65,
+    "fields": {
+      "text": "Ухаживать за обитателями живого уголка и записывать их поведение",
+      "interest_type": null,
+      "area": 5,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 66,
+    "fields": {
+      "text": "Составить с классом карту растений школьного двора",
+      "interest_type": null,
+      "area": 5,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 67,
+    "fields": {
+      "text": "Разобраться, как лекарство от простуды действует на организм",
+      "interest_type": null,
+      "area": 6,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 68,
+    "fields": {
+      "text": "Освоить первую помощь при вывихе и наложить шину",
+      "interest_type": null,
+      "area": 6,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 69,
+    "fields": {
+      "text": "Измерить давление и пульс у родных и разобраться в цифрах",
+      "interest_type": null,
+      "area": 6,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 70,
+    "fields": {
+      "text": "Разобраться, как прививка учит организм бороться с болезнью",
+      "interest_type": null,
+      "area": 6,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 71,
+    "fields": {
+      "text": "Дежурить в медпункте на школьных соревнованиях",
+      "interest_type": null,
+      "area": 6,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 72,
+    "fields": {
+      "text": "Разобраться, что означают показатели в анализе крови",
+      "interest_type": null,
+      "area": 6,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 73,
+    "fields": {
+      "text": "Спаять схему, которая включает свет по хлопку",
+      "interest_type": null,
+      "area": 7,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 74,
+    "fields": {
+      "text": "Сделать механическую руку из шприцев и трубок",
+      "interest_type": null,
+      "area": 7,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 75,
+    "fields": {
+      "text": "Собрать радиоуправляемую машинку из деталей конструктора",
+      "interest_type": null,
+      "area": 7,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 76,
+    "fields": {
+      "text": "Разобрать двигатель мопеда и понять, как он работает",
+      "interest_type": null,
+      "area": 7,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 77,
+    "fields": {
+      "text": "Напечатать на 3D-принтере деталь взамен сломанной",
+      "interest_type": null,
+      "area": 7,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 78,
+    "fields": {
+      "text": "Собрать с командой робота для школьных соревнований",
+      "interest_type": null,
+      "area": 7,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 79,
+    "fields": {
+      "text": "Начертить план удобной комнаты в общежитии",
+      "interest_type": null,
+      "area": 8,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 80,
+    "fields": {
+      "text": "Склеить из картона макет небольшого дома с двором",
+      "interest_type": null,
+      "area": 8,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 81,
+    "fields": {
+      "text": "Спроектировать новый школьный двор с площадками и дорожками",
+      "interest_type": null,
+      "area": 8,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 82,
+    "fields": {
+      "text": "Рассчитать, сколько плитки нужно на ремонт ванной",
+      "interest_type": null,
+      "area": 8,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 83,
+    "fields": {
+      "text": "Сделать модель моста из реек и проверить её нагрузкой",
+      "interest_type": null,
+      "area": 8,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 84,
+    "fields": {
+      "text": "Помочь построить на даче сарай по своему чертежу",
+      "interest_type": null,
+      "area": 8,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 85,
+    "fields": {
+      "text": "Написать программу, которая сама сортирует фотографии по датам",
+      "interest_type": null,
+      "area": 1,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 86,
+    "fields": {
+      "text": "Сделать сайт для школьного кружка",
+      "interest_type": null,
+      "area": 1,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 87,
+    "fields": {
+      "text": "Написать чат-бота, который присылает расписание уроков",
+      "interest_type": null,
+      "area": 1,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 88,
+    "fields": {
+      "text": "Найти и исправить ошибку в коде игры",
+      "interest_type": null,
+      "area": 1,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 89,
+    "fields": {
+      "text": "Сделать с другом простую компьютерную игру",
+      "interest_type": null,
+      "area": 1,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 90,
+    "fields": {
+      "text": "Настроить домашний роутер и защитить сеть паролем",
+      "interest_type": null,
+      "area": 1,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 91,
+    "fields": {
+      "text": "Придумать логотип и фирменные цвета для школьного проекта",
+      "interest_type": null,
+      "area": 16,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 92,
+    "fields": {
+      "text": "Подобрать цвета и мебель для зоны отдыха в рекреации",
+      "interest_type": null,
+      "area": 16,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 93,
+    "fields": {
+      "text": "Нарисовать иллюстрации к прочитанной книге",
+      "interest_type": null,
+      "area": 16,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 94,
+    "fields": {
+      "text": "Придумать, как будет выглядеть упаковка домашнего печенья",
+      "interest_type": null,
+      "area": 16,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 95,
+    "fields": {
+      "text": "Написать картину маслом с натуры в парке",
+      "interest_type": null,
+      "area": 16,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 96,
+    "fields": {
+      "text": "Нарисовать с друзьями комикс про жизнь класса",
+      "interest_type": null,
+      "area": 16,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 97,
+    "fields": {
+      "text": "Снять и смонтировать короткий ролик о жизни школы",
+      "interest_type": null,
+      "area": 12,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 98,
+    "fields": {
+      "text": "Взять интервью у выпускника и написать о нём заметку",
+      "interest_type": null,
+      "area": 12,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 99,
+    "fields": {
+      "text": "Вести канал школьных новостей в мессенджере",
+      "interest_type": null,
+      "area": 12,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 100,
+    "fields": {
+      "text": "Записать с другом подкаст о школьных событиях",
+      "interest_type": null,
+      "area": 12,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 101,
+    "fields": {
+      "text": "Сделать репортаж с городского праздника",
+      "interest_type": null,
+      "area": 12,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 102,
+    "fields": {
+      "text": "Проверить слух перед публикацией в школьной газете",
+      "interest_type": null,
+      "area": 12,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 103,
+    "fields": {
+      "text": "Разобрать, почему перевод песни звучит хуже оригинала",
+      "interest_type": null,
+      "area": 13,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 104,
+    "fields": {
+      "text": "Выяснить, откуда в русском языке взялось слово «вокзал»",
+      "interest_type": null,
+      "area": 13,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 105,
+    "fields": {
+      "text": "Перевести на русский стихотворение с английского",
+      "interest_type": null,
+      "area": 13,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 106,
+    "fields": {
+      "text": "Освоить за лето основы нового языка",
+      "interest_type": null,
+      "area": 13,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 107,
+    "fields": {
+      "text": "Разобрать, как устроен сюжет известного романа",
+      "interest_type": null,
+      "area": 13,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 108,
+    "fields": {
+      "text": "Расшифровать с командой фразу на незнакомом языке по подсказкам",
+      "interest_type": null,
+      "area": 13,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 109,
+    "fields": {
+      "text": "Понять, почему друг злится, хотя говорит, что всё нормально",
+      "interest_type": null,
+      "area": 15,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 110,
+    "fields": {
+      "text": "Провести в классе опрос о стрессе перед экзаменами",
+      "interest_type": null,
+      "area": 15,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 111,
+    "fields": {
+      "text": "Разобраться, почему одним запоминать легче, чем другим",
+      "interest_type": null,
+      "area": 15,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 112,
+    "fields": {
+      "text": "Придумать, как помочь первокласснику привыкнуть к школе",
+      "interest_type": null,
+      "area": 15,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 113,
+    "fields": {
+      "text": "Понаблюдать, как меняется поведение людей в очереди",
+      "interest_type": null,
+      "area": 15,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 114,
+    "fields": {
+      "text": "Помочь другу справиться с волнением перед выступлением",
+      "interest_type": null,
+      "area": 15,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 115,
+    "fields": {
+      "text": "Найти в архиве, в честь кого названа улица у школы",
+      "interest_type": null,
+      "area": 14,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 116,
+    "fields": {
+      "text": "Расспросить бабушку о её юности и записать воспоминания",
+      "interest_type": null,
+      "area": 14,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 117,
+    "fields": {
+      "text": "Сравнить, как одно событие описывают учебники разных стран",
+      "interest_type": null,
+      "area": 14,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 118,
+    "fields": {
+      "text": "Разобраться, как устроены выборы в разных странах",
+      "interest_type": null,
+      "area": 14,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 119,
+    "fields": {
+      "text": "Провести для гостей экскурсию по старому центру города",
+      "interest_type": null,
+      "area": 14,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 120,
+    "fields": {
+      "text": "Восстановить с командой ход древней битвы по картам",
+      "interest_type": null,
+      "area": 14,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 121,
+    "fields": {
+      "text": "Распределить задачи в команде, чтобы проект успели к сроку",
+      "interest_type": null,
+      "area": 10,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 122,
+    "fields": {
+      "text": "Спланировать школьный фестиваль: площадки, люди, сроки",
+      "interest_type": null,
+      "area": 10,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 123,
+    "fields": {
+      "text": "Придумать, как сократить очередь в школьной столовой",
+      "interest_type": null,
+      "area": 10,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 124,
+    "fields": {
+      "text": "Организовать сбор макулатуры по всей школе",
+      "interest_type": null,
+      "area": 10,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 125,
+    "fields": {
+      "text": "Провести планёрку команды и договориться, кто что делает",
+      "interest_type": null,
+      "area": 10,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 126,
+    "fields": {
+      "text": "Придумать сервис для школьников и продумать, как его запустить",
+      "interest_type": null,
+      "area": 10,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 127,
+    "fields": {
+      "text": "Выяснить, обязан ли магазин вернуть деньги за бракованный товар",
+      "interest_type": null,
+      "area": 11,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 128,
+    "fields": {
+      "text": "Разобраться, может ли школа запретить телефоны на уроках",
+      "interest_type": null,
+      "area": 11,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 129,
+    "fields": {
+      "text": "Выступить защитником на школьном модельном суде",
+      "interest_type": null,
+      "area": 11,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 130,
+    "fields": {
+      "text": "Составить устав школьного клуба с правами и обязанностями",
+      "interest_type": null,
+      "area": 11,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 131,
+    "fields": {
+      "text": "Найти в законе, с какого возраста можно подрабатывать летом",
+      "interest_type": null,
+      "area": 11,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 132,
+    "fields": {
+      "text": "Разобрать с друзьями спорный случай и решить, кто прав",
+      "interest_type": null,
+      "area": 11,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 133,
+    "fields": {
+      "text": "Сравнить, где выгоднее копить деньги на летнюю поездку",
+      "interest_type": null,
+      "area": 9,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 134,
+    "fields": {
+      "text": "Выяснить, почему цены на продукты выросли за год",
+      "interest_type": null,
+      "area": 9,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 135,
+    "fields": {
+      "text": "Составить бюджет семьи на месяц и найти, где сэкономить",
+      "interest_type": null,
+      "area": 9,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 136,
+    "fields": {
+      "text": "Посчитать, окупятся ли затраты на школьную ярмарку",
+      "interest_type": null,
+      "area": 9,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 137,
+    "fields": {
+      "text": "Сравнить тарифы связи и выбрать подходящий для семьи",
+      "interest_type": null,
+      "area": 9,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 138,
+    "fields": {
+      "text": "Сыграть с командой в биржевую игру и разобрать свои сделки",
+      "interest_type": null,
+      "area": 9,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 139,
+    "fields": {
+      "text": "Найти закономерность в ряду чисел и доказать, что она верна",
+      "interest_type": null,
+      "area": 2,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 140,
+    "fields": {
+      "text": "Решить олимпиадную задачу несколькими способами",
+      "interest_type": null,
+      "area": 2,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 141,
+    "fields": {
+      "text": "Посчитать по данным, когда в столовой больше всего людей",
+      "interest_type": null,
+      "area": 2,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 142,
+    "fields": {
+      "text": "Построить график своих оценок за год и найти тренд",
+      "interest_type": null,
+      "area": 2,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 143,
+    "fields": {
+      "text": "Вычислить вероятность выигрыша в настольной игре",
+      "interest_type": null,
+      "area": 2,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "quiz.quizitem",
+    "pk": 144,
+    "fields": {
+      "text": "Собрать статистику футбольной команды и найти, что влияет на победы",
+      "interest_type": null,
+      "area": 2,
+      "is_active": true,
+      "created_at": "2026-10-04T12:00:00Z"
+    }
+  }
+]
