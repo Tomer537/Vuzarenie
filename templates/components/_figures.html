@@ -9,12 +9,13 @@
   Сервер возвращает для каждой фигуры номер слота (0 — гигантская, 1–6 — остальные) и признак mobile.
   Позиции слотов — в layers.css (.fig--slot-N): у краёв, не под заголовком первого экрана.
   «Тихие» страницы (вуз, профиль, служебные) — класс figures--quiet: без ближней глубины, медленнее.
+  draw=True — гигантская фигура один раз прорисовывается линией (figures--draw, motion.js; страница результата).
 {% endcomment %}
 {% load figures %}
 {% with page=page|default:"service" %}
   {% get_figures page figure_areas as figures %}
   {% if figures %}
-    <div class="figures{% if page == 'university' or page == 'profile' or page == 'service' %} figures--quiet{% endif %}" aria-hidden="true">
+    <div class="figures{% if page == 'university' or page == 'profile' or page == 'service' %} figures--quiet{% endif %}{% if draw %} figures--draw{% endif %}" aria-hidden="true">
       {% for f in figures %}
         <div class="fig fig--{{ f.depth }} fig--slot-{{ f.slot }}{% if f.type_code %} c--{{ f.type_code }}{% endif %}{% if not f.mobile %} fig--no-phone{% endif %}"
              data-depth="{{ f.depth }}" style="--float-dur: {{ f.float_dur|stringformat:"s" }}s; --float-delay: {{ f.float_delay|stringformat:"s" }}s;">
