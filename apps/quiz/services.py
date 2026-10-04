@@ -15,10 +15,6 @@ from . import engine
 from .bank import load_bank
 from .models import InterestArea, InterestType, QuizItem, QuizResult
 
-# Варианты ответа: (баллы, подпись). Порядок = порядок кнопок на странице.
-CHOICES = [(2, "Нравится"), (1, "Всё равно"), (0, "Не нравится")]
-MAX_POINTS = max(points for points, _ in CHOICES)
-
 SESSION_KEY = "quiz_scores"  # старый тест (версия 1): проценты гостя; новый код его не читает
 
 RUN_KEY = "quiz_run"        # незаконченное прохождение (план, 5.1)
@@ -27,30 +23,6 @@ RESULT_FIELDS = (
     "version", "scores", "area_scores", "top_types", "top_areas", "consistency",
     "confidence", "reason", "questions_count", "seed", "answers",
 )
-
-
-def read_answers(data, questions):
-    """Достаёт ответы из формы. Возвращает ({id вопроса: баллы}, сколько пропущено)."""
-    valid = {str(points) for points, _ in CHOICES}
-    answers, missing = {}, 0
-    for question in questions:
-        raw = data.get(f"q_{question.id}")
-        if raw in valid:
-            answers[question.id] = int(raw)
-        else:
-            missing += 1
-    return answers, missing
-
-
-def calculate_scores(questions, answers):
-    """Баллы по каждому типу в процентах от максимума: {"investigative": 88, "realistic": 63, ...}."""
-    got = defaultdict(int)
-    possible = defaultdict(int)
-    for question in questions:
-        code = question.interest_type.code
-        got[code] += answers.get(question.id, 0)
-        possible[code] += MAX_POINTS
-    return {code: round(got[code] * 100 / possible[code]) for code in possible}
 
 
 def ranked_types(scores):

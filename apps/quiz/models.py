@@ -81,26 +81,6 @@ class InterestArea(models.Model):
         return q
 
 
-class Question(models.Model):
-    """Утверждение теста. Ответ по шкале: нравится / всё равно / не нравится."""
-
-    text = models.CharField("Утверждение", max_length=255)
-    interest_type = models.ForeignKey(
-        InterestType, on_delete=models.PROTECT,
-        related_name="questions", verbose_name="Тип интересов",
-    )
-    order = models.PositiveSmallIntegerField("Порядок", default=0)
-    is_active = models.BooleanField("Показывать", default=True)
-
-    class Meta:
-        verbose_name = "вопрос"
-        verbose_name_plural = "вопросы"
-        ordering = ["order", "id"]
-
-    def __str__(self):
-        return self.text
-
-
 class QuizItem(models.Model):
     """Занятие для адаптивного теста: «Спаять схему, которая включает свет по хлопку».
 
