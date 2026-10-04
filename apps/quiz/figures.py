@@ -121,6 +121,48 @@ def figures_for(page, area_codes=None, rng=None):
     return _place(picked[:giant_count], picked[giant_count:], giant_count, mobile_count, mood, rng)
 
 
+PAIR_LAYOUTS = 6  # раскладок фигур пары на странице теста (план дизайна теста v2, 4.2)
+
+
+def pair_figures(item_a, item_b, number):
+    """Фигуры текущей пары на странице теста (план дизайна теста v2, 4 и 8.1).
+
+    item_a, item_b — занятия (QuizItem) из пары, number — номер вопроса.
+    Возвращает {"layout": 0–5, "a": [ближняя, средняя], "b": [ближняя, средняя]},
+    фигура — {"svg", "type_code", "area_code", "name"}. Фигур нет — пустой список.
+    """
+    from .models import InterestArea  # здесь: модуль импортируется до загрузки моделей
+
+    areas = list(InterestArea.objects.values_list("id", "code", "main_type_id", "main_type__code"))
+    return {
+        "layout": number % PAIR_LAYOUTS,
+        "a": _item_figures(item_a, number, areas),
+        "b": _item_figures(item_b, number, areas),
+    }
+
+
+def _item_figures(item, number, areas):
+    """Две разные фигуры области занятия; у общего занятия — любой области его типа.
+
+    Выбор зависит только от id занятия и номера вопроса: перезагрузка показывает те же фигуры,
+    следующий вопрос — другие. Свой генератор: общий random не трогаем.
+    """
+    rng = random.Random(f"{item.pk}:{number}")
+    if item.area_id:
+        options = [(code, type_code) for pk, code, _, type_code in areas if pk == item.area_id]
+    else:
+        options = [(code, type_code) for _, code, type_id, type_code in areas if type_id == item.interest_type_id]
+    options = [o for o in sorted(options) if area_figures(o[0])]
+    if not options:
+        return []
+    code, type_code = rng.choice(options)
+    pool = area_figures(code)
+    return [
+        {"svg": f["svg"], "type_code": type_code, "area_code": code, "name": f["name"]}
+        for f in rng.sample(pool, min(2, len(pool)))
+    ]
+
+
 def _place(giants, others, giant_count, mobile_count, mood, rng, neutral=False):
     result = []
     slowdown = 1.3 if mood == "quiet" else 1.0

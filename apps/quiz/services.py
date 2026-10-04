@@ -11,7 +11,7 @@ from django.db.models import Count
 
 from apps.catalog.models import Direction, Program
 
-from . import engine
+from . import engine, figures
 from .bank import load_bank
 from .models import InterestArea, InterestType, QuizItem, QuizResult
 
@@ -84,6 +84,7 @@ def question_context(request, run, snapshot):
         "number": answered + 1,
         "remaining": snapshot.remaining,
         "progress": round(run["progress_max"] * 100),
+        "figures": figures.pair_figures(texts[pair.a], texts[pair.b], answered + 1),  # план дизайна теста v2, 8.1
     }
 
 
