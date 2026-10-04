@@ -67,7 +67,7 @@
         {% if not has_quiz %}
           <article class="card span-m home-quiz">
             <h2 class="card__title">Не знаете, что интересно?</h2>
-            <p>Тест из <span class="num">{{ questions_count }}</span> вопросов подскажет области, а подбор поднимет их выше.</p>
+            <p>Тест примерно из <span class="num">{{ questions_count }}</span> вопросов подскажет области, а подбор поднимет их выше.</p>
             <div class="card__footer"><span></span><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
           </article>
         {% endif %}
