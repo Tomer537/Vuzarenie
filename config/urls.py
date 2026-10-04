@@ -38,12 +38,10 @@ urlpatterns = [
 
 # Служебные страницы для разработки: только при DEBUG=True
 if settings.DEBUG:
-    from apps.quiz.dev_states import dev_quiz_states  # временно, удалить перед PR
     from apps.quiz.views import dev_figures
 
     urlpatterns += [
         path("dev/figures/", dev_figures, name="dev_figures"),
-        path("dev/quiz/", dev_quiz_states, name="dev_quiz_states"),
     ]
     # Фото вузов из media/ (на сервере их отдаёт Caddy)
     from django.conf.urls.static import static
