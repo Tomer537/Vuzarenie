@@ -172,7 +172,7 @@ class DeterminismTests(SimpleTestCase):
 
     def test_prompts_alternate_by_step(self):
         _, _, shown = play(coin(3), seed=3)
-        self.assertEqual([p.prompt for _, p in shown[:3]], config.PROMPTS)
+        self.assertEqual([p.prompt for _, p in shown[:len(config.PROMPTS)]], config.PROMPTS)  # этап 1 — 9 вопросов
 
 
 class ItemsTests(SimpleTestCase):
