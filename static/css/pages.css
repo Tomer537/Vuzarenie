@@ -247,6 +247,7 @@
 }
 .result-desc__name { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
 .result-desc__type p { max-width: var(--measure); margin-top: var(--sp-2); color: var(--text-2); }
+.result-desc__type p:first-child { margin-top: 0; }  /* один тип: только описание, без названия */
 
 .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-6); }
 .result-actions__note { margin-top: var(--sp-3); }
