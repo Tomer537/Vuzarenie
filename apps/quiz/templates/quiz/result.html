@@ -11,14 +11,17 @@
   Первый экран: заголовок, фраза, описания сильных типов (1–3 колонки), кнопки, строка гостю —
   всплывают по очереди (pages.css, .result-head). Ниже: [ Области и направления XL (8), главная ][ Полосы M (4) ].
   Цветом типа красятся только сильные типы — точки описаний, полосы и точки их областей (не больше трёх цветов, 1.3).
-  Сильных типов нет — заголовок «Явного типа нет», описаний нет, полосы нейтральные, областей нет.
+  Один сильный тип — только описание: название уже в заголовке.
+  Сильных типов нет — заголовок «Явного типа нет», описаний нет, полосы нейтральные, областей нет,
+  фигуры нейтральные (neutral=True) и без прорисовки — цвет не подсказывает тип. Так же при outdated.
   Главная кнопка ведёт в подбор: при первом заходе он сам отмечает области из теста.
   Гигантская фигура (из лучшей подходящей области) прорисовывается линией один раз — figures--draw, motion.js.
 {% endcomment %}
 
 {% block title %}Результат теста — Navigator{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="result" draw=True %}{% endblock %}
+{# Сильные типы есть — фигуры подходящих областей, гигантская прорисовывается; нет (unclear, outdated) — нейтральные #}
+{% block figures %}{% if top %}{% include "components/_figures.html" with page="result" draw=True %}{% else %}{% include "components/_figures.html" with page="result" neutral=True %}{% endif %}{% endblock %}
 
 {% block content %}
   <section class="section">
@@ -47,14 +50,19 @@
         {% endif %}
 
         {% if top and not outdated %}
-          <div class="result-desc" style="--cols: {{ top|length }};">
-            {% for t in top %}
-              <div class="result-desc__type c--{{ t.code }}">
-                <h2 class="result-desc__name"><span class="dot" aria-hidden="true"></span>{{ t.name }}</h2>
-                {% if t.description %}<p>{{ t.description }}</p>{% endif %}
-              </div>
-            {% endfor %}
-          </div>
+          {% if top|length == 1 %}
+            {# Один тип: название уже в заголовке — только описание #}
+            {% if top.0.description %}<div class="result-desc"><div class="result-desc__type"><p>{{ top.0.description }}</p></div></div>{% endif %}
+          {% else %}
+            <div class="result-desc" style="--cols: {{ top|length }};">
+              {% for t in top %}
+                <div class="result-desc__type c--{{ t.code }}">
+                  <h2 class="result-desc__name"><span class="dot" aria-hidden="true"></span>{{ t.name }}</h2>
+                  {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
         {% endif %}
 
         {% if outdated %}

@@ -10,6 +10,8 @@
   Позиции слотов — в layers.css (.fig--slot-N): у краёв, не под заголовком первого экрана.
   «Тихие» страницы (вуз, профиль, служебные) — класс figures--quiet: без ближней глубины, медленнее.
   draw=True — гигантская фигура один раз прорисовывается линией (figures--draw, motion.js; страница результата).
+  neutral=True — все фигуры без цвета типа (--text-2, как на 404): результат без сильных типов и «Тест обновился»,
+  чтобы цвет не выглядел подсказкой типа.
 {% endcomment %}
 {% load figures %}
 {% with page=page|default:"service" %}
@@ -17,7 +19,7 @@
   {% if figures %}
     <div class="figures{% if page == 'university' or page == 'profile' or page == 'service' %} figures--quiet{% endif %}{% if draw %} figures--draw{% endif %}" aria-hidden="true">
       {% for f in figures %}
-        <div class="fig fig--{{ f.depth }} fig--slot-{{ f.slot }}{% if f.type_code %} c--{{ f.type_code }}{% endif %}{% if not f.mobile %} fig--no-phone{% endif %}"
+        <div class="fig fig--{{ f.depth }} fig--slot-{{ f.slot }}{% if f.type_code and not neutral %} c--{{ f.type_code }}{% endif %}{% if not f.mobile %} fig--no-phone{% endif %}"
              data-depth="{{ f.depth }}" style="--float-dur: {{ f.float_dur|stringformat:"s" }}s; --float-delay: {{ f.float_delay|stringformat:"s" }}s;">
           <div class="fig__inner">{{ f.svg }}</div>
         </div>
