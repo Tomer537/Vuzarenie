@@ -279,6 +279,7 @@
 
 /* ===== Лента вузов (13) ===== */
 .feed-head .lead { max-width: var(--measure); margin-top: var(--sp-3); }
+.feed-result__lead { margin-top: var(--sp-1); color: var(--text-2); }  /* названия ведущих типов (план дизайна теста v2, 7.2) */
 .feed-result .bars { margin-top: var(--sp-1); }
 .feed-quiz > p:not([class]) { color: var(--text-2); }
 
@@ -950,6 +951,8 @@
 }
 .my-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
 .my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
+.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
 .my-promising__name { color: var(--text); }
 .my-promising__name .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
 .my-promising__code { color: var(--text-2); font-size: var(--fs-small); }
