@@ -90,6 +90,13 @@
   .quiz--steps .question { padding: var(--sp-7) var(--sp-6); }
 }
 
+/* Адаптивный тест: занятия — кнопки .btn. Без переноса длинное занятие вылезает за блок на телефоне;
+   на десктопе две равные колонки, как у .choice. Остальной вид — задача дизайна страницы теста */
+.question__choices .btn { white-space: normal; text-align: center; }
+@media (min-width: 600px) {
+  .question__choices .btn { flex: 1; }
+}
+
 .quiz__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
 .quiz__nav [data-submit],
 .quiz__nav [data-next] { margin-left: auto; }
