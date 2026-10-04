@@ -1,6 +1,6 @@
 """Профиль интересов: все сигналы о человеке в одном месте (план, разделы 2, 4.1–4.2, 10.3).
 
-  load_context(user, type_scores, exams) — достаёт из базы то, что нужно профилю (несколько запросов);
+  load_context(user, quiz_result, exams) — достаёт из базы то, что нужно профилю (несколько запросов);
   build_profile(store, context)          — считает профиль, без request;
   get_profile(request)                   — обёртка для view: собирает один раз за запрос.
 """
@@ -20,7 +20,12 @@ from .store import UserStore, get_store
 class UserContext:
     """Сырые данные о человеке. Для гостя saved и liked пустые."""
 
-    type_scores: dict | None = None  # проценты теста {"artistic": 88, …} или None
+    quiz_result: object = None  # QuizResult версии 2 (из базы или сессии гостя) или None
+
+    @property
+    def type_scores(self):
+        """Проценты типов последнего теста {"artistic": 71, …} или None."""
+        return self.quiz_result.scores if self.quiz_result else None
     exams: dict = field(default_factory=podbor_services.empty_exams)
     # «Мой список»: [{"program_id", "direction_id", "direction_code", "university_id", "university_name"}, …]
     saved: list = field(default_factory=list)
@@ -51,6 +56,7 @@ class InterestProfile:
     interests_on: list     # коды «on» — отмеченные чипы
     excluded: set          # коды исключённых областей
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
+    quiz_result: object       # последний результат теста (версия 2) или None
     lead_types: list  # ведущие типы — цвет точек и меток областей на страницах (lead_types_of)
     strong_types: list
     saved_program_ids: set
@@ -105,7 +111,7 @@ def build_profile(store, context):
     all_areas_mode = prefs["all_areas"]
     # В режиме «все области» интересов нет (сняты), а тест, список и лайки областям вес не дают
     interests = {} if all_areas_mode else store.get_all()
-    strong = strong_types(context.type_scores)  # для recs_explain; на вес областей тест влияет только чипами
+    strong = strong_types(context.quiz_result)  # для recs_explain; на вес областей тест влияет только чипами
 
     saved_by_area = {}
     for row in context.saved:
@@ -159,12 +165,13 @@ def build_profile(store, context):
 
     interests_on = [code for code, a in areas.items() if a.state == ON]
     has_exams = bool(context.exams["scores"])
-    has_interest_signals = bool(interests or context.type_scores or context.saved or context.liked)
+    has_interest_signals = bool(interests or context.quiz_result or context.saved or context.liked)
     return InterestProfile(
         areas=areas,
         interests_on=interests_on,
         excluded={code for code, a in areas.items() if a.excluded},
         type_scores=context.type_scores,
+        quiz_result=context.quiz_result,
         lead_types=lead_types_of(areas, interests_on),
         strong_types=strong,
         saved_program_ids={row["program_id"] for row in context.saved},
@@ -181,10 +188,10 @@ def build_profile(store, context):
     )
 
 
-def load_context(user, type_scores, exams):
+def load_context(user, quiz_result, exams):
     """Данные для профиля из базы. user=None — гость: без списка и лайков."""
     context = UserContext(
-        type_scores=type_scores,
+        quiz_result=quiz_result,
         exams=exams,
         areas=quiz_services.all_areas(),
         type_names=dict(InterestType.objects.values_list("code", "name")),
@@ -212,8 +219,7 @@ def load_context(user, type_scores, exams):
 
 def profile_for_user(user):
     """Профиль пользователя без request (recs_explain, recs_personas)."""
-    latest = user.quiz_results.first()
-    context = load_context(user, latest.scores if latest else None, podbor_services.user_exams(user))
+    context = load_context(user, quiz_services.latest_result(user), podbor_services.user_exams(user))
     return build_profile(UserStore(user), context)
 
 
@@ -222,7 +228,7 @@ def get_profile(request):
     profile = getattr(request, "_recs_profile", None)
     if profile is None:
         user = request.user if request.user.is_authenticated else None
-        context = load_context(user, quiz_services.get_scores(request), podbor_services.get_exams(request))
+        context = load_context(user, quiz_services.current_result(request), podbor_services.get_exams(request))
         profile = build_profile(get_store(request), context)
         request._recs_profile = profile
     return profile

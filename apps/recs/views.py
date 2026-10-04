@@ -48,5 +48,5 @@ def interests_save(request):
 @require_POST
 def interests_reset(request):
     """«Сбросить фильтры»: интересы снова как по тесту, город, места и цена — по умолчанию."""
-    reset_to_quiz(get_store(request), quiz_services.get_scores(request))
+    reset_to_quiz(get_store(request), quiz_services.current_result(request))
     return redirect("podbor")

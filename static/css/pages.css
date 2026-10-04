@@ -57,46 +57,17 @@
   text-wrap: balance;
 }
 .question__text + * { clear: both; }
-.question__num { color: var(--text-2); }
 
-/* Ответы: крупные вторичные кнопки (48 px), в ряд на десктопе, столбиком на телефоне.
-   Выбранный — --accent; смысл держит и подложка, и контраст текста */
+/* Ответы — два занятия-кнопки .btn: столбиком на телефоне, две равные колонки на десктопе.
+   Без переноса длинное занятие вылезает за блок. Остальной вид — задача дизайна страницы теста */
 .question__choices { display: flex; flex-direction: column; gap: var(--sp-2); }
+.question__choices .btn { white-space: normal; text-align: center; }
 @media (min-width: 600px) {
-  .question__choices { flex-direction: row; flex-wrap: wrap; }
-  .choice { flex: 1; }
-}
-.choice { position: relative; cursor: pointer; }
-.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.choice span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--control-h-lg);
-  padding-inline: var(--btn-pad-x-lg);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text);
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
-}
-.choice:hover span { background: var(--surface-3); }
-.choice:active span { transform: scale(var(--press-scale)); }
-.choice input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: var(--fw-semibold); }
-.choice input:focus-visible + span { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
-
-/* Пошаговый режим (включает quiz.js): номер не нужен, есть «Вопрос 7 из 24» */
-.quiz--steps .question__num { display: none; }
-@media (min-width: 600px) {
-  .quiz--steps .question { padding: var(--sp-7) var(--sp-6); }
+  .question__choices { flex-direction: row; }
+  .question__choices .btn { flex: 1; }
 }
 
 .quiz__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
-.quiz__nav [data-submit],
-.quiz__nav [data-next] { margin-left: auto; }
-
-@media (prefers-reduced-motion: reduce) {
-  .choice:active span { transform: none; }
-}
 
 /* ===== Результат теста (12.13, 13) =====
    [ Полосы по типам XL, главная ][ Области M ], ниже действия. */

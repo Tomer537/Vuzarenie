@@ -5,7 +5,7 @@
 
 Персонажи собираются на текущих данных: программы для «Моего списка» берутся из базы
 по областям (сначала те, у кого есть проходные). Войти под ними нельзя — пароля нет,
-смотреть их выдачу — через recs_explain. Проценты теста и баллы здесь — данные персонажей,
+смотреть их выдачу — через recs_explain. Результат теста (сильные типы, области) и баллы — данные персонажей,
 а не коэффициенты: все числа рекомендаций — в weights.py.
 """
 from django.conf import settings
@@ -19,6 +19,7 @@ from apps.podbor.models import SavedProgram
 from apps.podbor.services import save_user_exams
 from apps.quiz import services as quiz_services
 from apps.quiz.models import QuizResult
+from apps.quiz.testing import quiz_result_data
 from apps.recs.interests import apply_quiz
 from apps.recs.store import UserStore
 
@@ -27,7 +28,7 @@ PERSONAS = [
         "email": "persona-tech@navigator.local",
         "name": "Технарь",
         "about": "технарь с высокими баллами: тест исследователь и практик, сам отметил IT и физику",
-        "quiz": {"investigative": 92, "realistic": 88, "conventional": 70, "enterprising": 45, "artistic": 40, "social": 35},
+        "quiz": (["investigative", "realistic"], ["physics", "it", "engineering", "chemistry"], "clear"),
         "exams": {"russian": 88, "math": 94, "physics": 90, "informatics": 95},
         "manual": ["it", "physics"],
         "saved": {"it": 2, "physics": 1},
@@ -37,7 +38,7 @@ PERSONAS = [
         "email": "persona-hum@navigator.local",
         "name": "Гуманитарий",
         "about": "гуманитарий со средними баллами: тест творец и социальный, сам отметил филологию",
-        "quiz": {"artistic": 90, "social": 85, "enterprising": 60, "conventional": 50, "investigative": 45, "realistic": 30},
+        "quiz": (["artistic", "social"], ["philology", "media", "psychology", "history"], "clear"),
         "exams": {"russian": 78, "literature": 72, "history": 70, "social": 74, "foreign": 75},
         "manual": ["philology"],
         "saved": {"design": 1, "psychology": 1},
@@ -47,7 +48,7 @@ PERSONAS = [
         "email": "persona-unsure@navigator.local",
         "name": "Не знаю",
         "about": "не знает, чего хочет: плоский тест, без лайков и списка",
-        "quiz": {"realistic": 68, "investigative": 66, "artistic": 65, "social": 64, "enterprising": 63, "conventional": 62},
+        "quiz": ([], [], "unclear"),
         "exams": {"russian": 72, "math": 68, "social": 70},
         "manual": [],
         "saved": {},
@@ -57,7 +58,7 @@ PERSONAS = [
         "email": "persona-mixed@navigator.local",
         "name": "Противоречивый",
         "about": "противоречивый: тест творец, а сохраняет экономику",
-        "quiz": {"artistic": 90, "social": 55, "realistic": 55, "investigative": 55, "enterprising": 55, "conventional": 50},
+        "quiz": (["artistic"], ["design", "media", "philology"], "clear"),
         "exams": {"russian": 82, "math": 80, "social": 76},
         "manual": [],
         "saved": {"economics": 3},
@@ -92,10 +93,10 @@ class Command(BaseCommand):
 
         for persona in PERSONAS:
             user = users.create_user(email=persona["email"], password=None, name=persona["name"])
-            QuizResult.objects.create(user=user, scores=persona["quiz"])
+            result = QuizResult.objects.create(user=user, **quiz_result_data(*persona["quiz"]))
             save_user_exams(user, persona["exams"])
             store = UserStore(user)
-            apply_quiz(store, persona["quiz"])
+            apply_quiz(store, result)
             for code in persona["manual"]:
                 store.set(code, "on", "manual")
             liked = set(persona["extra_likes"])

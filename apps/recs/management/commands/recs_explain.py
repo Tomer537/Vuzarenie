@@ -10,6 +10,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.catalog.models import University
+from apps.quiz import services as quiz_services
 from apps.recs.profile import profile_for_user
 from apps.recs.scoring import chance_factor, evaluate_programs, perspective, rank_universities, reasons_for
 
@@ -48,11 +49,13 @@ class Command(BaseCommand):
         out = self.stdout.write
 
         self.section(f"Профиль: {user.email}")
-        latest = user.quiz_results.first()
+        latest = quiz_services.latest_result(user)
         if latest:
             scores = ", ".join(f"{code} {value}" for code, value in sorted(latest.scores.items(), key=lambda x: -x[1]))
             out(f"Тест {latest.created_at:%d.%m.%Y %H:%M}: {scores}")
+            out(f"Уверенность: {latest.confidence}{f' ({latest.reason})' if latest.reason else ''}")
             out(f"Сильные типы: {', '.join(profile.strong_types) or 'нет (тест не различает)'}")
+            out(f"Подходящие области: {', '.join(latest.top_areas) or 'нет'}")
         else:
             out("Тест: не пройден")
         exams = profile.exams["scores"]
