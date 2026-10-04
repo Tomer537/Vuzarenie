@@ -4,7 +4,7 @@ from django.urls import reverse
 from apps.accounts.models import User
 
 from .. import services
-from ..models import QuizResult
+from ..models import QuizItem, QuizResult
 from ..testing import make_quiz_result
 
 OLD_SCORES = {"realistic": 10, "investigative": 90}
@@ -130,7 +130,41 @@ class QuizFlowTests(QuizClientMixin, TestCase):
             data = self.answer(HTTP_ACCEPT="application/json").json()
             if "redirect" in data:
                 break
-        self.assertEqual(data, {"redirect": reverse("quiz_result")})
+        top_types = self.client.session[services.RESULT_KEY]["top_types"]
+        self.assertEqual(data, {"redirect": reverse("quiz_result"), "lead_type": top_types[0] if top_types else ""})
+
+    def finish_quiz_json(self, prefer_type):
+        """Проходит тест через JSON, выбирая занятие типа prefer_type, когда оно есть в паре.
+
+        Перед каждым ответом shown_at сдвигается на 3 с назад: иначе ответы в тесте приходят
+        за миллисекунды и результат всегда unclear (too_fast). Возвращает последний JSON."""
+        self.client.get(reverse("quiz"))
+        for _ in range(40):
+            session = self.client.session
+            run = session[services.RUN_KEY]
+            run["shown_at"] -= 3
+            session.save()
+            pair = services.engine.replay(services.load_bank(), run["seed"], run["answers"]).pending
+            choice = "b" if QuizItem.objects.get(pk=pair.b).type_code == prefer_type else "a"
+            data = self.answer(choice, HTTP_ACCEPT="application/json").json()
+            if "redirect" in data:
+                return data
+        self.fail("Тест не закончился за 40 ответов")
+
+    def test_final_json_gives_lead_type(self):
+        data = self.finish_quiz_json("artistic")
+        top_types = self.client.session[services.RESULT_KEY]["top_types"]
+        self.assertEqual(top_types[0], "artistic")
+        self.assertEqual(data, {"redirect": reverse("quiz_result"), "lead_type": "artistic"})
+
+    def test_final_json_lead_type_empty_when_unclear(self):
+        self.client.get(reverse("quiz"))
+        for _ in range(40):
+            data = self.answer("none", HTTP_ACCEPT="application/json").json()
+            if "redirect" in data:
+                break
+        self.assertEqual(self.client.session[services.RESULT_KEY]["confidence"], "unclear")
+        self.assertEqual(data["lead_type"], "")
 
     def test_15_guest_result_moves_to_profile_on_login(self):
         self.finish_quiz()
