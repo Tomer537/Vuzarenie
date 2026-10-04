@@ -189,8 +189,8 @@
 .route__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .route__done,
 .route__ahead { fill: none; stroke: currentColor; stroke-width: var(--route-line); stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.route__done { opacity: var(--fig-op-near); }
-.route__ahead { stroke-dasharray: var(--route-dash); opacity: var(--fig-op-giant); }
+.route__done { opacity: var(--route-op); }
+.route__ahead { stroke-dasharray: var(--route-dash); opacity: var(--route-op-ahead); }
 /* 100 — pathLength путей масок: маска пройденного открывает [0, progress], маска пути — [progress, 100] */
 .route__mask--done { stroke-dashoffset: calc((100 - var(--progress)) * 1px); }
 .route__mask--ahead { stroke-dashoffset: calc(var(--progress) * -1px); }
@@ -204,10 +204,10 @@
   translate: -50% -50%;
   border: var(--route-stop-line) solid currentColor;
   border-radius: var(--r-round);
-  opacity: var(--fig-op-far);
+  opacity: var(--route-op-ahead);
   transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
-.route__stop.is-passed { background: currentColor; opacity: var(--fig-op-near); }
+.route__stop.is-passed { background: currentColor; opacity: var(--route-op); }
 .route__finish {
   flex: none;
   width: var(--route-mark);
@@ -217,7 +217,7 @@
   stroke-width: var(--route-line);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  opacity: var(--fig-op-far);
+  opacity: var(--route-op-ahead);
   transition: opacity var(--dur-slow) var(--ease);
 }
 .route__finish * { vector-effect: non-scaling-stroke; }
