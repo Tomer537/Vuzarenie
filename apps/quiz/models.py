@@ -101,15 +101,81 @@ class Question(models.Model):
         return self.text
 
 
+class QuizItem(models.Model):
+    """Занятие для адаптивного теста: «Спаять схему, которая включает свет по хлопку».
+
+    Пары из двух занятий собираются на лету (план адаптивного теста, 4.1).
+    Заполнено ровно одно поле: interest_type — общее занятие типа, area — занятие области.
+    Тип занятия области берётся из area.main_type и отдельно не хранится.
+    """
+
+    text = models.CharField("Занятие", max_length=160)
+    interest_type = models.ForeignKey(
+        InterestType, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="quiz_items", verbose_name="Тип (общее занятие)",
+    )
+    area = models.ForeignKey(
+        InterestArea, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="quiz_items", verbose_name="Область",
+    )
+    is_active = models.BooleanField("Активно", default=True)  # выключенное не попадает в новые пары
+    created_at = models.DateTimeField("Создано", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "занятие теста"
+        verbose_name_plural = "занятия теста"
+        ordering = ["id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(interest_type__isnull=False, area__isnull=True)
+                    | Q(interest_type__isnull=True, area__isnull=False)
+                ),
+                name="quiz_item_type_xor_area",
+            ),
+        ]
+
+    def __str__(self):
+        return self.text
+
+    @property
+    def type_code(self):
+        """Код типа занятия: свой у общего, main_type области у занятия области."""
+        if self.interest_type_id:
+            return self.interest_type.code
+        return self.area.type_code
+
+
 class QuizResult(models.Model):
-    """Результат прохождения теста зарегистрированным пользователем."""
+    """Результат прохождения теста зарегистрированным пользователем.
+
+    version 1 — старый тест из 24 утверждений (есть только scores), такие результаты не читаются.
+    version 2 — адаптивный тест (план адаптивного теста, 6.1).
+    """
+
+    class Confidence(models.TextChoices):
+        CLEAR = "clear", "Ясный результат"
+        MIXED = "mixed", "Широкие интересы"
+        UNCLEAR = "unclear", "Явного типа нет"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
         related_name="quiz_results", verbose_name="Пользователь",
     )
-    # Баллы по типам в процентах: {"investigative": 88, "realistic": 63, ...}
+    version = models.PositiveSmallIntegerField("Версия теста", default=2)
+    # Проценты по типам (type_scores): {"investigative": 71, "realistic": 58, ...}.
+    # С version 2 — доля выборов, а не «насколько нравится»; 100% не бывает.
     scores = models.JSONField("Баллы по типам")
+    area_scores = models.JSONField("Баллы по областям", default=dict, blank=True)  # только показанные области
+    top_types = models.JSONField("Сильные типы", default=list, blank=True)  # коды, лучший первым, 0–3
+    top_areas = models.JSONField("Подходящие области", default=list, blank=True)  # коды, лучшая первой, 0–4
+    consistency = models.FloatField("Согласованность", null=True, blank=True)  # 0–1
+    confidence = models.CharField("Уверенность", max_length=10, choices=Confidence.choices, blank=True)
+    reason = models.CharField("Причина уверенности", max_length=20, blank=True)  # flat, inconsistent…
+    questions_count = models.PositiveSmallIntegerField("Вопросов", null=True, blank=True)
+    # Для отладки и quiz_explain: по seed и answers прохождение проигрывается заново
+    seed = models.BigIntegerField("Seed", null=True, blank=True)
+    answers = models.JSONField("Ответы", default=list, blank=True)
     created_at = models.DateTimeField("Дата", auto_now_add=True)
 
     class Meta:
