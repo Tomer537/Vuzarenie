@@ -1,4 +1,5 @@
-"""«Мои интересы»: как их меняют тест, форма подбора и вход на сайт (план, 3.3–3.5, 4.1).
+"""«Мои интересы»: как их меняют тест, форма подбора и вход на сайт (план, 3.3–3.5, 4.1;
+план адаптивного теста, 7.1).
 
 Главное правило: интересы влияют на рекомендации ТОЛЬКО через отмеченные чипы («Мои интересы»).
 Тест влияет только тем, что отмечает чипы; своего «теневого» веса у него нет.
@@ -12,7 +13,6 @@ request нужен только merge_session_into_user: там встречаю
 """
 from apps.quiz.models import InterestArea
 
-from . import weights
 from .models import UserInterest
 from .store import (
     DEFAULT_PREFS, INTERESTS_SESSION_KEY, PREFS_SESSION_KEY, SessionStore, UserStore,
@@ -22,59 +22,50 @@ ON, OFF = UserInterest.State.ON, UserInterest.State.OFF
 QUIZ, MANUAL = UserInterest.Source.QUIZ, UserInterest.Source.MANUAL
 
 
-# ---------- Тест → сильные типы → области ----------
+# ---------- Тест → сильные типы и подходящие области ----------
+# Тест сам решает, какие типы сильные и какие области подходят (план адаптивного теста, 6.1, 7.1).
+# Здесь только читаем result.top_types и result.top_areas — никакого пересчёта по процентам.
+# result — QuizResult версии 2 (из базы или несохранённый, из сессии гостя) или None.
 
-def strong_types(type_scores):
-    """Сильные типы — по ним тест решает, какие чипы отметить (план, 4.1).
-
-    type_scores — проценты теста: {"artistic": 88, "realistic": 62, …}.
-    Возвращает коды сильных типов от лучшего к худшему: процент не ниже «лучший − 15».
-    Пусто, если тест не пройден или сильных больше MAX_STRONG_TYPES (тест ничего не различает).
-    """
-    if not type_scores:
-        return []
-    best = max(type_scores.values())
-    strong = [code for code, s in type_scores.items() if s >= best - weights.STRONG_TYPE_GAP]
-    if len(strong) > weights.MAX_STRONG_TYPES:
-        return []
-    return sorted(strong, key=lambda code: -type_scores[code])
+def strong_types(result):
+    """Сильные типы теста, лучший первым. Нет теста или явного типа (unclear) — пусто."""
+    return list(result.top_types) if result else []
 
 
-def quiz_areas(type_scores):
-    """Области, которые тест отмечает в «Моих интересах»: главный тип области — сильный.
+def quiz_areas(result):
+    """Области, которые тест отмечает в «Моих интересах», — result.top_areas, лучшая первой.
 
     Та же функция даёт список областей на странице результата теста, чтобы они не расходились.
-    Порядок: области более сильного типа выше, внутри типа — по названию.
     """
-    strong = strong_types(type_scores)
-    areas = InterestArea.objects.filter(main_type__code__in=strong).select_related("main_type")
-    return sorted(areas, key=lambda a: (strong.index(a.type_code), a.name))
+    codes = list(result.top_areas) if result else []
+    areas = InterestArea.objects.filter(code__in=codes).select_related("main_type")
+    return sorted(areas, key=lambda a: codes.index(a.code))
 
 
-def replace_with_quiz(store, type_scores):
+def replace_with_quiz(store, result):
     """Интересы — ровно как дал тест: все записи (on и off, quiz и manual) удаляются,
-    области сильных типов — on / quiz, режим «все области» выключается. Город, места, цена — как были.
+    подходящие области теста — on / quiz, режим «все области» выключается. Город, места, цена — как были.
 
-    Сильных типов нет (или теста нет) — чипов нет, интересы не учитываются.
+    Явного типа нет (или теста нет) — чипов нет, интересы не учитываются.
     Общая часть take_quiz и reset_to_quiz.
     """
     for code in store.get_all():
         store.delete(code)
-    for area in quiz_areas(type_scores):
+    for area in quiz_areas(result):
         store.set(area.code, ON, QUIZ)
     store.set_all_areas(False)
 
 
-def take_quiz(store, type_scores):
+def take_quiz(store, result):
     """Человек прошёл тест (сама страница теста): тест заменяет интересы, а не добавляется поверх."""
-    replace_with_quiz(store, type_scores)
+    replace_with_quiz(store, result)
 
 
-def apply_quiz(store, type_scores):
+def apply_quiz(store, result):
     """Тест поверх существующих записей — только для recs_backfill (у кого записей ещё нет):
-    ручные не трогаем, области сильных типов — on / quiz, старые on / quiz вне теста удаляем.
+    ручные не трогаем, подходящие области теста — on / quiz, старые on / quiz вне теста удаляем.
     """
-    wanted = {area.code for area in quiz_areas(type_scores)}
+    wanted = {area.code for area in quiz_areas(result)}
     current = store.get_all()
     for code in wanted | set(current):
         record = current.get(code)
@@ -131,21 +122,21 @@ def save_selected(store, selected, offered_codes):
             store.set(code, ON, MANUAL)
 
 
-def differs_from_quiz(store, type_scores):
+def differs_from_quiz(store, result):
     """Есть ли что сбрасывать: ручные записи, предпочтения не по умолчанию (в том числе режим
     «все области») или области теста уже не те, что дал бы тест."""
     current = store.get_all()
     if any(r["source"] == MANUAL for r in current.values()) or store.get_prefs() != DEFAULT_PREFS:
         return True
     from_quiz = {code for code, r in current.items() if r == {"state": ON, "source": QUIZ}}
-    return from_quiz != {area.code for area in quiz_areas(type_scores)}
+    return from_quiz != {area.code for area in quiz_areas(result)}
 
 
-def reset_to_quiz(store, type_scores):
+def reset_to_quiz(store, result):
     """«Сбросить фильтры» — интересы как после теста (replace_with_quiz) и город, места, цена
-    по умолчанию. type_scores — последний результат или None (тогда чипов нет).
+    по умолчанию. result — последний результат или None (тогда чипов нет).
     """
-    replace_with_quiz(store, type_scores)
+    replace_with_quiz(store, result)
     store.set_prefs()
 
 

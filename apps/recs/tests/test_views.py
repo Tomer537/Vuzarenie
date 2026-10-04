@@ -185,7 +185,7 @@ class QuizResultTests(ViewsTestCase):
         self.take_quiz("investigative")
         response = self.client.get(reverse("quiz_result"))
         shown = [a.code for a in response.context["areas"]]
-        self.assertEqual(shown, [a.code for a in quiz_areas(user.quiz_results.first().scores)])
+        self.assertEqual(shown, [a.code for a in quiz_areas(user.quiz_results.first())])
         self.assertEqual(set(shown), set(self.interests(user)))
 
     def answer(self, liked_types):
@@ -326,13 +326,15 @@ class GuestTests(ViewsTestCase):
 class BackfillTests(ViewsTestCase):
     def test_backfill_once(self):
         from apps.quiz.models import QuizResult
+        from apps.quiz.testing import make_quiz_result
 
         old = User.objects.create_user(email="old@a.ru", password=PASSWORD)
-        QuizResult.objects.create(user=old, scores={
-            "artistic": 88, "realistic": 62, "social": 62, "conventional": 62, "enterprising": 62, "investigative": 50,
-        })
+        make_quiz_result(old, ["artistic"], ["design", "media", "philology"])
         has_own = User.objects.create_user(email="own@a.ru", password=PASSWORD)
-        QuizResult.objects.create(user=has_own, scores={"investigative": 90, "artistic": 10})
+        make_quiz_result(has_own, ["investigative"], ["physics", "chemistry"])
+        # Только старый тест (версия 1) — пропускается: считается, что теста нет (план адаптивного теста, 7.3)
+        only_old = User.objects.create_user(email="v1@a.ru", password=PASSWORD)
+        QuizResult.objects.create(user=only_old, version=1, scores={"artistic": 88, "realistic": 62})
         UserStore(has_own).set("law", "on", "manual")  # уже есть свои интересы — не трогаем
         User.objects.create_user(email="noquiz@a.ru", password=PASSWORD)
 
@@ -342,6 +344,8 @@ class BackfillTests(ViewsTestCase):
         self.assertIn("пользователям: 1", out.getvalue())
         self.assertEqual(set(self.interests(old)), {"design", "media", "philology"})
         self.assertEqual(self.interests(has_own), {"law": ("on", "manual")})
+        self.assertEqual(self.interests(only_old), {})
+        self.assertNotIn("v1@a.ru", out.getvalue())
 
         before = list(UserInterest.objects.values_list("id", "updated_at"))
         out = StringIO()

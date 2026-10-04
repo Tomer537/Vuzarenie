@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 
 from .. import config
 from ..engine import (
-    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, Tally, assess, progress, replay,
+    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, Tally, assess, progress, replay, strong_of,
 )
 
 # Типы и области как на сайте: у исследователя 4 области, у практика и творца по 3, у остальных по 2
@@ -118,6 +118,29 @@ class ScoreTests(SimpleTestCase):
         t.add("top", "second", "a")    # second проиграл сильному
         t.add("third", "weak1", "b")   # third проиграл слабому
         self.assertGreater(t.score("second"), t.score("third"))
+
+
+class StrongTypesTests(SimpleTestCase):
+    """Сильные типы (5.3): не ниже «лучший − TYPE_GAP» и не ниже STRONG_MIN. Раньше это считал apps/recs."""
+
+    ORDER = list(TYPE_AREAS)
+
+    def test_gap_keeps_close_second_type(self):
+        scores = dict.fromkeys(self.ORDER, 0.4)
+        scores.update(realistic=0.80, artistic=0.80 - config.TYPE_GAP)
+        self.assertEqual(strong_of(scores, self.ORDER), ["realistic", "artistic"])
+        scores["artistic"] -= 0.01
+        self.assertEqual(strong_of(scores, self.ORDER), ["realistic"])
+
+    def test_strong_min(self):
+        scores = dict.fromkeys(self.ORDER, 0.4)
+        scores["realistic"] = config.STRONG_MIN - 0.01
+        self.assertEqual(strong_of(scores, self.ORDER), [])
+
+    def test_more_than_max_strong_is_flat(self):
+        scores = dict.fromkeys(self.ORDER, 0.6)
+        self.assertEqual(len(strong_of(scores, self.ORDER)), 6)
+        self.assertEqual(assess(6, 0.9, 0, 0, 2000), (UNCLEAR, "flat"))
 
 
 class Stage1Tests(SimpleTestCase):

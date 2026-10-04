@@ -45,7 +45,7 @@ def podbor(request):
     """Подбор программ: группы «надёжно / реально / мечта» с причинами."""
     profile = get_profile(request)  # «Мои интересы», предпочтения, баллы, список, лайки
     exams = profile.exams
-    quiz_scores = quiz_services.get_scores(request)
+    quiz_result = quiz_services.current_result(request)
 
     area_options = services.area_options()  # один подсчёт и для формы, и для цветных чипов
     # «Мои интересы» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4).
@@ -91,12 +91,12 @@ def podbor(request):
         "bonus": exams["bonus"],
         "is_estimate": exams["is_estimate"],
         "has_exams": result["has_exams"],
-        "has_quiz": bool(quiz_scores),
+        "has_quiz": quiz_result is not None,
         "result": result,
         "saved_ids": _saved_ids(request),
         "figure_areas": filters["area_codes"][:3],
         # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
-        "can_reset": bool(request.GET) or differs_from_quiz(get_store(request), quiz_scores),
+        "can_reset": bool(request.GET) or differs_from_quiz(get_store(request), quiz_result),
     })
 
 

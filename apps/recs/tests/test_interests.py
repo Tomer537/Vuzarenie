@@ -2,6 +2,8 @@
 from django.test import TestCase
 
 from apps.accounts.models import User
+from apps.quiz.models import QuizResult
+from apps.quiz.testing import quiz_result_data
 from apps.recs.interests import (
     apply_quiz, differs_from_quiz, quiz_areas, reset_to_quiz, save_selected, strong_types, take_quiz,
 )
@@ -11,14 +13,21 @@ ON_QUIZ = {"state": "on", "source": "quiz"}
 ON_MANUAL = {"state": "on", "source": "manual"}
 OFF_MANUAL = {"state": "off", "source": "manual"}
 
-# Творец заметно выше остальных (пример preview@navigator.local из плана, 4.1)
-ARTIST = {"artistic": 88, "realistic": 62, "social": 62, "conventional": 62, "enterprising": 62, "investigative": 50}
-# Пять типов в пределах 15 — тест ничего не различает
-FLAT = {"realistic": 80, "investigative": 78, "artistic": 75, "social": 72, "enterprising": 70, "conventional": 40}
-# Результат Глеба: Практик 100, Творец 88 — оба сильные при пороге 15
-GLEB = {"realistic": 100, "artistic": 88, "conventional": 75, "enterprising": 75, "social": 50, "investigative": 50}
-# Исследователь выше остальных
-SCIENTIST = {"investigative": 90, "realistic": 50, "artistic": 50, "social": 50, "enterprising": 50, "conventional": 50}
+
+
+def result(top_types=(), top_areas=(), confidence="clear"):
+    """Результат теста (версия 2) без базы. Сильные типы и области решает сам тест (план адаптивного теста, 6.1)."""
+    return QuizResult(**quiz_result_data(list(top_types), list(top_areas), confidence))
+
+
+# Творец — явный тип, подходящие области — все три его
+ARTIST = result(["artistic"], ["design", "media", "philology"])
+# Тест ничего не различает — явного типа нет
+FLAT = result(confidence="unclear")
+# Практик и Творец — оба сильные; подходящих областей не больше четырёх, лучшая первой
+GLEB = result(["realistic", "artistic"], ["it", "engineering", "design", "media"])
+# Исследователь
+SCIENTIST = result(["investigative"], ["physics", "chemistry", "biology", "medicine"])
 
 ALL_AREAS = [
     "it", "math", "physics", "chemistry", "biology", "medicine", "engineering", "architecture",
@@ -30,10 +39,11 @@ class StrongTypesTests(TestCase):
     def test_one_type_stands_out(self):
         self.assertEqual(strong_types(ARTIST), ["artistic"])
 
-    def test_gap_15_keeps_second_type(self):
-        self.assertEqual(strong_types(GLEB), ["realistic", "artistic"])  # 88 ≥ 100 − 15
+    def test_order_from_result(self):
+        """Порог сильного типа решает тест (TYPE_GAP в apps/quiz/config.py, проверка — test_engine)."""
+        self.assertEqual(strong_types(GLEB), ["realistic", "artistic"])
 
-    def test_more_than_three_strong_means_none(self):
+    def test_unclear_means_none(self):
         self.assertEqual(strong_types(FLAT), [])
 
     def test_no_quiz(self):
@@ -49,15 +59,14 @@ class InterestsTestCase(TestCase):
 
 
 class QuizAreasTests(InterestsTestCase):
-    def test_areas_by_main_type(self):
+    def test_areas_from_top_areas(self):
         self.assertEqual([a.code for a in quiz_areas(ARTIST)], ["design", "media", "philology"])
+        self.assertEqual(quiz_areas(FLAT), [])
+        self.assertEqual(quiz_areas(None), [])
 
-    def test_stronger_type_first(self):
-        # Сначала Практик, потом Творец; внутри типа — по названию (Архитектура, Машиностроение, Программирование)
-        self.assertEqual(
-            [a.code for a in quiz_areas(GLEB)],
-            ["architecture", "engineering", "it", "design", "media", "philology"],
-        )
+    def test_best_area_first(self):
+        # Порядок — как в результате теста (лучшая первой), а не по типам и названиям
+        self.assertEqual([a.code for a in quiz_areas(GLEB)], ["it", "engineering", "design", "media"])
 
 
 class TakeQuizTests(InterestsTestCase):
