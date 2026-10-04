@@ -85,6 +85,30 @@
   .question__choice { flex: 1 1 0; min-width: 0; }
 }
 
+/* Отклик выбора и смена вопроса (план v2, 5). Классы ставит quiz.js; без JS ничего этого нет.
+   Пока идёт запрос, кнопки disabled — но выглядят как выбранная и погасшая, а не как недоступные. */
+.question__choice {
+  transition:
+    background-color var(--dur-pick) var(--ease),
+    color var(--dur-pick) var(--ease),
+    transform var(--dur-press) var(--ease),
+    opacity var(--dur-pick) var(--ease);
+}
+.question__choice:disabled,
+.question__none:disabled { color: var(--text); cursor: default; }
+.question__choice.is-picked { --btn-bg: var(--surface-4); }
+.question__choice.is-dimmed { opacity: var(--pick-dim); }
+.question__choice.is-half { opacity: var(--pick-half); }
+
+[data-quiz-slot] { transition: opacity var(--dur-step) var(--ease), transform var(--dur-step) var(--ease); }
+[data-quiz-slot].is-leaving { opacity: 0; transform: translateX(calc(-1 * var(--step-shift))); }
+[data-quiz-slot].is-entering { opacity: 0; transform: translateX(var(--step-shift)); transition: none; }
+[data-quiz-slot].is-entering .question__or + .question__choice { opacity: 0; transition: none; }
+[data-quiz-slot].is-arriving .question__or + .question__choice {
+  transition-duration: var(--dur-pick), var(--dur-pick), var(--dur-press), var(--dur-step);
+  transition-delay: 0s, 0s, 0s, var(--stagger-pair);
+}
+
 /* «Не могу выбрать» — тихая текстовая кнопка по центру под плитками */
 .question__none { display: flex; width: fit-content; margin: var(--sp-5) auto 0; }
 
@@ -118,7 +142,11 @@
   height: 100%;
   animation: fig-float var(--float-dur, var(--float-near)) var(--ease-float) var(--float-delay, 0s) infinite alternate;
 }
-.qfig__shape { width: 100%; height: 100%; color: var(--c, var(--text-2)); }
+/* Старая и новая фигура места лежат друг на друге: при смене вопроса одна гаснет, другая проявляется */
+.qfig__float { position: relative; }
+.qfig__shape { position: absolute; inset: 0; color: var(--c, var(--text-2)); transition: opacity var(--dur-reveal) var(--ease); }
+.qfig__shape.is-new,
+.qfig__shape.is-old { opacity: 0; }
 [data-theme="light"] .qfig__shape { color: var(--c-ink, var(--text-2)); }
 .qfig__shape svg { display: block; width: 100%; height: 100%; }
 @media (max-width: 1023.98px) {
@@ -155,7 +183,7 @@
 /* ----- Маршрут прогресса (3): кривая, 4 остановки, ромб с кругом. Разметка — quiz/_route.html -----
    До 1024 px — компактный над счётчиком (ширина колонки), от 1024 px — широкий во всю ширину окна.
    Пройденная часть и путь впереди вырезаются масками по --progress (0–100). */
-.route { position: relative; display: flex; align-items: center; color: var(--c, var(--text-2)); pointer-events: none; }
+.route { position: relative; display: flex; align-items: center; color: var(--c, var(--text-2)); pointer-events: none; transition: color var(--dur-slow) var(--ease); }
 [data-theme="light"] .route { color: var(--c-ink, var(--text-2)); }
 .route__track { position: relative; flex: 1; min-width: 0; }
 .route__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -166,6 +194,7 @@
 /* 100 — pathLength путей масок: маска пройденного открывает [0, progress], маска пути — [progress, 100] */
 .route__mask--done { stroke-dashoffset: calc((100 - var(--progress)) * 1px); }
 .route__mask--ahead { stroke-dashoffset: calc(var(--progress) * -1px); }
+.route__mask { transition: stroke-dashoffset var(--dur-route) var(--ease); }  /* дорисовка после ответа */
 .route__stop {
   position: absolute;
   left: var(--x);
@@ -176,6 +205,7 @@
   border: var(--route-stop-line) solid currentColor;
   border-radius: var(--r-round);
   opacity: var(--fig-op-far);
+  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
 .route__stop.is-passed { background: currentColor; opacity: var(--fig-op-near); }
 .route__finish {
@@ -188,8 +218,10 @@
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   opacity: var(--fig-op-far);
+  transition: opacity var(--dur-slow) var(--ease);
 }
 .route__finish * { vector-effect: non-scaling-stroke; }
+.route.is-finished .route__finish { opacity: 1; }  /* финал: линия дошла до ромба */
 .route--compact .route__track { height: var(--route-compact-h); }
 .route--compact .route__finish { width: var(--route-mark-compact); height: var(--route-mark-compact); }
 .route--wide { display: none; }
