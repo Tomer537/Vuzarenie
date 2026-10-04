@@ -134,18 +134,22 @@ def pair_figures(item_a, item_b, number):
     from .models import InterestArea  # здесь: модуль импортируется до загрузки моделей
 
     areas = list(InterestArea.objects.values_list("id", "code", "main_type_id", "main_type__code"))
+    figs_a = _item_figures(item_a, number, areas)
+    # Одна и та же фигура с двух сторон не повторяется (оба занятия могут быть из одной области)
+    taken = {(f["area_code"], f["name"]) for f in figs_a}
     return {
         "layout": number % PAIR_LAYOUTS,
-        "a": _item_figures(item_a, number, areas),
-        "b": _item_figures(item_b, number, areas),
+        "a": figs_a,
+        "b": _item_figures(item_b, number, areas, taken),
     }
 
 
-def _item_figures(item, number, areas):
+def _item_figures(item, number, areas, taken=()):
     """Две разные фигуры области занятия; у общего занятия — любой области его типа.
 
     Выбор зависит только от id занятия и номера вопроса: перезагрузка показывает те же фигуры,
     следующий вопрос — другие. Свой генератор: общий random не трогаем.
+    taken — пары (область, имя) фигур, уже занятых другой стороной.
     """
     rng = random.Random(f"{item.pk}:{number}")
     if item.area_id:
@@ -156,7 +160,7 @@ def _item_figures(item, number, areas):
     if not options:
         return []
     code, type_code = rng.choice(options)
-    pool = area_figures(code)
+    pool = [f for f in area_figures(code) if (code, f["name"]) not in taken]
     return [
         {"svg": f["svg"], "type_code": type_code, "area_code": code, "name": f["name"]}
         for f in rng.sample(pool, min(2, len(pool)))

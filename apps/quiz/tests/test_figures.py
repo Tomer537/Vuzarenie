@@ -53,6 +53,13 @@ class PairFiguresTests(TestCase):
         self.assertEqual(names(5), names(5))
         self.assertGreater(len({tuple(names(n)) for n in range(1, 11)}), 1)
 
+    def test_same_area_pair_gives_four_different_figures(self):
+        item_a, item_b = QuizItem.objects.filter(area=self.area_item.area)[:2]
+        for number in range(1, 31):
+            figs = figures.pair_figures(item_a, item_b, number)
+            names = {(f["area_code"], f["name"]) for f in figs["a"] + figs["b"]}
+            self.assertEqual(len(names), 4, number)
+
     def test_layout_is_question_number_mod_6(self):
         for number in (1, 6, 7, 12, 31):
             self.assertEqual(figures.pair_figures(self.area_item, self.type_item, number)["layout"], number % 6)
