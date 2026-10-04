@@ -115,4 +115,6 @@ class HomeTests(TestCase):
     fixtures = ["quiz"]
 
     def test_20_questions_count_from_config(self):
-        self.assertEqual(self.client.get(reverse("home")).context["questions_count"], config.TYPICAL_LENGTH)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["questions_count"], config.TYPICAL_LENGTH)
+        self.assertContains(response, f'Тест примерно из <span class="num">{config.TYPICAL_LENGTH}</span> вопросов')
