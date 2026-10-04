@@ -140,7 +140,8 @@ PERSONAS = [
         ("unclear", lambda r, p, b: r.confidence == UNCLEAR, 0.95, "≥"),
     ]),
     ("coin_slow", "Случайный медленный", coin_slow, [
-        ("clear", lambda r, p, b: r.confidence == CLEAR, 0.10, "≤"),
+        # было ≤ 10%: решение Глеба 04.10.2026, обоснование — план, 13.1
+        ("clear", lambda r, p, b: r.confidence == CLEAR, 0.15, "≤"),
     ]),
     ("always_left", "Всегда левый", always_left, [
         ("clear", lambda r, p, b: r.confidence == CLEAR, 0.10, "≤"),
