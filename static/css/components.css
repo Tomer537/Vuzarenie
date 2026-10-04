@@ -131,19 +131,25 @@
 }
 .btn--primary:hover { color: var(--on-accent); }
 
+/* Текстовая кнопка (12.4): без подчёркивания, цвет --text-2; при наведении подложка --raise и цвет --text.
+   Поля внутрь (подложке есть где лечь) компенсированы отрицательным margin: текст стоит там же, где стоял
+   бы без полей, и не прыгает рядом с другим текстом. Свой margin у кнопки — компенсировать там же. */
 .btn--text {
   --btn-bg: transparent;
-  --btn-bg-hover: transparent;
+  --btn-bg-hover: var(--raise, var(--surface-2));
   min-height: auto;
-  padding: 0;
-  border-radius: 0;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: var(--sp-1);
-  transition: text-decoration-color var(--dur-fast) var(--ease);
+  margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3));
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
-.btn--text:hover { text-decoration-color: var(--text); }
 .btn--text:active { transform: none; }
+/* Сразу за другой кнопкой в ряду («Войти» → «Регистрация», «Пройти заново» → «Смотреть вузы»)
+   левую компенсацию не делаем: иначе подложка при наведении встаёт вплотную к соседней кнопке */
+.btn + .btn--text { margin-inline-start: 0; }
 
 .btn--lg {
   min-height: var(--control-h-lg);
@@ -179,7 +185,8 @@
 [data-theme="light"] .theme-toggle__sun { display: none; }
 [data-theme="light"] .theme-toggle__moon { display: block; }
 
-/* ===== Ссылки в тексте: подчёркнуты ===== */
+/* ===== Ссылки в тексте: подчёркнуты тонко (1 px, --text-3), при наведении подчёркивание --text =====
+   Текстовые кнопки (.btn--text) не подчёркиваются — у них подложка при наведении (12.4). */
 .prose a,
 .note a,
 .empty a:not(.btn),
@@ -189,8 +196,10 @@
 .comment__meta a {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: var(--border);
+  text-decoration-color: var(--text-3);
   text-underline-offset: var(--sp-1);
+  transition: text-decoration-color var(--dur-fast) var(--ease);
 }
 .prose a:hover,
 .note a:hover,
@@ -741,6 +750,7 @@ a.tag--area:hover { color: var(--c-ink); }
 .comment__meta { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .comment__date { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
 .comment__text { margin-top: var(--sp-2); color: var(--text); }
+.comment__edit { margin-inline-start: 0; }  /* подложка «Изменить» не встаёт вплотную к дате */
 
 /* Аватар-буква: круг на --surface-3, без рамки и фото */
 .avatar {

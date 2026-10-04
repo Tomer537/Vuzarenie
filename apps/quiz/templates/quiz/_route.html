@@ -1,0 +1,39 @@
+{% comment %}
+  Маршрут прогресса теста (план дизайна теста v2, 3). Декоративный: aria-hidden, прогресс для программ
+  чтения с экрана — скрытый текст счётчика в _question.html.
+  route — "wide" (от 1024 px, во всю ширину окна) или "compact" (до 1024 px, ширина колонки, 24 px);
+  форма одна, у компактного она сплющена (preserveAspectRatio="none").
+  progress — question.progress (0–100), пишется в --progress; без JS маршрут сразу стоит на месте.
+
+  Линия рисуется целиком (non-scaling-stroke: 1.75 px при любом масштабе), пройденную часть и путь
+  впереди вырезают маски. У путей масок нет non-scaling-stroke, поэтому их pathLength="100"
+  и stroke-dashoffset считаются по длине кривой. [С non-scaling-stroke Firefox считает штрих
+  в пикселях экрана, и pathLength на самой линии даёт неверную длину — проверено.]
+  Остановки — на 20, 40, 60 и 80% длины кривой; координаты посчитаны один раз по этой кривой
+  (в процентах холста 1600 × 140), пройденные отмечает сервер классом is-passed.
+  Ромб с кругом на конце — как знак логотипа (_header.html).
+{% endcomment %}
+{% with d="M0 104 C180 104 260 48 440 52 C620 56 700 112 880 100 C1060 88 1160 36 1340 48 C1520 60 1520 70 1600 70" %}
+<div class="route route--{{ route }}" style="--progress: {{ progress }};" aria-hidden="true" data-quiz-route>
+  <div class="route__track">
+    <svg class="route__line" viewBox="0 0 1600 140" preserveAspectRatio="none" focusable="false">
+      <mask id="route-done-{{ route }}" maskUnits="userSpaceOnUse" x="-20" y="-60" width="1640" height="260">
+        <path class="route__mask route__mask--done" d="{{ d }}" pathLength="100" stroke-dasharray="100" fill="none" stroke="white" stroke-width="60"/>
+      </mask>
+      <mask id="route-ahead-{{ route }}" maskUnits="userSpaceOnUse" x="-20" y="-60" width="1640" height="260">
+        <path class="route__mask route__mask--ahead" d="{{ d }}" pathLength="100" stroke-dasharray="100" fill="none" stroke="white" stroke-width="60"/>
+      </mask>
+      <path class="route__ahead" d="{{ d }}" mask="url(#route-ahead-{{ route }})"/>
+      <path class="route__done" d="{{ d }}" mask="url(#route-done-{{ route }})"/>
+    </svg>
+    <span class="route__stop{% if progress >= 20 %} is-passed{% endif %}" style="--x: 19.93%; --y: 41.90%;" data-at="20"></span>
+    <span class="route__stop{% if progress >= 40 %} is-passed{% endif %}" style="--x: 39.95%; --y: 55.57%;" data-at="40"></span>
+    <span class="route__stop{% if progress >= 60 %} is-passed{% endif %}" style="--x: 59.97%; --y: 65.57%;" data-at="60"></span>
+    <span class="route__stop{% if progress >= 80 %} is-passed{% endif %}" style="--x: 79.91%; --y: 33.05%;" data-at="80"></span>
+  </div>
+  <svg class="route__finish" viewBox="0 0 24 24" focusable="false">
+    <path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/>
+    <circle cx="12" cy="12" r="3.5"/>
+  </svg>
+</div>
+{% endwith %}

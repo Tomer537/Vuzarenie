@@ -56,6 +56,18 @@
 .fig--giant svg * { vector-effect: non-scaling-stroke; stroke-width: var(--fig-giant-stroke); }
 .fig--giant .fig__inner { animation-name: fig-float-giant; }
 
+/* Прорисовка гигантской фигуры (страница результата, план дизайна теста v2, 6.3): слой .figures--draw.
+   До прорисовки фигура скрыта, motion.js рисует её линией и ставит .is-drawing. Если motion.js не сработал,
+   фигура через --fig-draw-wait сама проявляется — скрытой не остаётся. Без JS и при «уменьшить движение»
+   правило не действует: фигура видна сразу. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .figures--draw .fig--giant svg { opacity: 0; animation: fig-appear var(--dur-reveal) var(--ease) var(--fig-draw-wait) forwards; }
+  .js .figures--draw .fig--giant.is-drawing svg { opacity: 1; animation: none; }
+}
+@keyframes fig-appear {
+  to { opacity: 1; }
+}
+
 /* Слоты (9.5): позиции фигур. Сервер раздаёт номера слотов, шаблон ставит класс .fig--slot-N.
    Гигантская (0) — у правого края первого экрана, видна на 70%, остальное срезано краем.
    Обычные (1–8) — в поле слева и справа от контейнера, по очереди слева и справа.
