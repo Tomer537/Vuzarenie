@@ -95,7 +95,7 @@
     opacity var(--dur-pick) var(--ease);
 }
 .question__choice:disabled,
-.question__none:disabled { color: var(--text); cursor: default; }
+.question__none:disabled { color: var(--text-2); cursor: default; }
 .question__choice.is-picked { --btn-bg: var(--surface-4); }
 .question__choice.is-dimmed { opacity: var(--pick-dim); }
 .question__choice.is-half { opacity: var(--pick-half); }
@@ -110,7 +110,7 @@
 }
 
 /* «Не могу выбрать» — тихая текстовая кнопка по центру под плитками */
-.question__none { display: flex; width: fit-content; margin: var(--sp-5) auto 0; }
+.question__none { display: flex; width: fit-content; margin: calc(var(--sp-5) - var(--sp-2)) auto calc(-1 * var(--sp-2)); }  /* компенсация полей .btn--text */
 
 
 /* ----- Фигуры текущей пары (4): слой за блоком вопроса, места a1, a2 (левое занятие), b1, b2 (правое) -----
