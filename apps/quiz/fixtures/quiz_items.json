@@ -102,7 +102,7 @@
     "model": "quiz.quizitem",
     "pk": 10,
     "fields": {
-      "text": "Проверить по разным источникам, правдив ли вирусный факт",
+      "text": "Проверить опытом, работает ли лайфхак из интернета",
       "interest_type": 2,
       "area": null,
       "is_active": true,
@@ -113,7 +113,7 @@
     "model": "quiz.quizitem",
     "pk": 11,
     "fields": {
-      "text": "Поставить дома опыт и записывать результаты в журнал",
+      "text": "Разгадать, как устроен фокус иллюзиониста",
       "interest_type": 2,
       "area": null,
       "is_active": true,
@@ -344,7 +344,7 @@
     "model": "quiz.quizitem",
     "pk": 32,
     "fields": {
-      "text": "Собрать с классом тёплые вещи для детского дома",
+      "text": "Научить бабушку пользоваться смартфоном",
       "interest_type": 4,
       "area": null,
       "is_active": true,
@@ -487,7 +487,7 @@
     "model": "quiz.quizitem",
     "pk": 45,
     "fields": {
-      "text": "Расписать поездку класса по часам: билеты, маршрут, остановки",
+      "text": "Вести учёт инвентаря спортзала: что выдано и кому",
       "interest_type": 6,
       "area": null,
       "is_active": true,
@@ -498,7 +498,7 @@
     "model": "quiz.quizitem",
     "pk": 46,
     "fields": {
-      "text": "Разобрать коллекцию марок или монет и составить её опись",
+      "text": "Навести порядок в файлах на компьютере и придумать систему названий",
       "interest_type": 6,
       "area": null,
       "is_active": true,
@@ -520,7 +520,7 @@
     "model": "quiz.quizitem",
     "pk": 48,
     "fields": {
-      "text": "Составить с командой чек-лист подготовки к школьному празднику",
+      "text": "Составить по шагам точную инструкцию для новичков кружка",
       "interest_type": 6,
       "area": null,
       "is_active": true,
@@ -938,7 +938,7 @@
     "model": "quiz.quizitem",
     "pk": 86,
     "fields": {
-      "text": "Сделать сайт для школьного кружка",
+      "text": "Сделать сайт кружка с формой записи на занятия",
       "interest_type": null,
       "area": 1,
       "is_active": true,
@@ -1004,7 +1004,7 @@
     "model": "quiz.quizitem",
     "pk": 92,
     "fields": {
-      "text": "Подобрать цвета и мебель для зоны отдыха в рекреации",
+      "text": "Придумать обложку и шрифты для школьного журнала",
       "interest_type": null,
       "area": 16,
       "is_active": true,
