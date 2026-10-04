@@ -1,15 +1,18 @@
 """Тест и остальной сайт (план адаптивного теста, 7; 12.1, № 17–20)."""
-from django.test import TestCase
+from unittest import mock
+
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from apps.accounts.models import User
+from apps.catalog.models import Direction, Program, University
 from apps.recs.interests import apply_quiz, take_quiz
 from apps.recs.models import UserInterest
 from apps.recs.store import INTERESTS_SESSION_KEY, UserStore
 
 from .. import config, services
 from ..bank import load_bank
-from ..models import QuizResult
+from ..models import InterestArea, QuizResult
 from ..testing import make_quiz_result
 
 # Персонаж сквозного теста: строгий порядок типов и областей — что выше, то и выбирает
@@ -18,9 +21,20 @@ AREA_ORDER = ["design", "media", "philology"]
 
 
 class EndToEndTests(TestCase):
-    """Гость честно проходит тест через страницы (без JS) — «Мои интересы» ровно top_areas результата."""
+    """Гость честно проходит тест через страницы (без JS) — «Мои интересы» и чипы подбора ровно top_areas."""
 
     fixtures = ["quiz", "quiz_items"]
+    SEEDS = (1, 2, 3, 4, 5)
+
+    @classmethod
+    def setUpTestData(cls):
+        # По программе в каждой из 16 областей: чип подбора есть только у области с программами
+        university = University.objects.create(name="Тестовый", slug="tu", city="Москва")
+        for area in InterestArea.objects.all():
+            group = area.group_list()[0]
+            code = f"{group}.03.01" if len(group) == 2 else group
+            direction, _ = Direction.objects.get_or_create(code=code, defaults={"name": area.name})
+            Program.objects.create(university=university, direction=direction, name=area.name)
 
     def prefer(self, item):
         area_rank = AREA_ORDER.index(item.area_code) if item.area_code in AREA_ORDER else len(AREA_ORDER)
@@ -44,14 +58,20 @@ class EndToEndTests(TestCase):
         self.fail("Тест не закончился")
 
     def test_17_clear_result_marks_only_top_areas(self):
-        result = self.pass_quiz()
-        self.assertNotEqual(result.confidence, "unclear")
-        self.assertEqual(result.top_types[0], "artistic")
-        self.assertTrue(2 <= len(result.top_areas) <= config.TOP_AREAS_MAX)
-        self.assertEqual(self.client.session[INTERESTS_SESSION_KEY],
-                         {code: {"state": "on", "source": "quiz"} for code in result.top_areas})
-        page = self.client.get(reverse("quiz_result"))
-        self.assertEqual([a.code for a in page.context["areas"]], result.top_areas)
+        for seed in self.SEEDS:
+            with self.subTest(seed=seed), mock.patch("apps.quiz.services.secrets.randbelow", return_value=seed):
+                self.client = Client()  # новый гость
+                result = self.pass_quiz()
+                self.assertEqual(result.seed, seed)
+                self.assertNotEqual(result.confidence, "unclear")
+                self.assertEqual(result.top_types[0], "artistic")
+                self.assertTrue(2 <= len(result.top_areas) <= config.TOP_AREAS_MAX)
+                self.assertEqual(self.client.session[INTERESTS_SESSION_KEY],
+                                 {code: {"state": "on", "source": "quiz"} for code in result.top_areas})
+                self.assertEqual(sorted(self.client.get(reverse("podbor")).context["selected_areas"]),
+                                 sorted(result.top_areas))
+                page = self.client.get(reverse("quiz_result"))
+                self.assertEqual([a.code for a in page.context["areas"]], result.top_areas)
 
 
 class QuizInterestsTests(TestCase):
