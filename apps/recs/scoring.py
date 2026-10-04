@@ -174,7 +174,7 @@ def figure_areas(profile):
     Ведущих типов нет — как раньше: по результату теста, а без теста — пусто (смесь).
     """
     if not profile.lead_types:
-        return quiz_services.result_area_codes(profile.type_scores)
+        return quiz_services.result_area_codes(profile.quiz_result)
     codes = [c for c in profile.interests_on if profile.areas[c].type_code in profile.lead_types]
     return sorted(codes, key=lambda c: (profile.lead_types.index(profile.areas[c].type_code),
                                         -profile.areas[c].weight))

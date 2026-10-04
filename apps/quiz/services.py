@@ -61,14 +61,14 @@ def ranked_types(scores):
     return sorted(types, key=lambda t: (-t.score, t.order))
 
 
-def areas_for(scores):
+def areas_for(result):
     """Подходящие области по результату теста — те же, что тест отмечает в «Моих интересах».
 
     Список берётся из apps.recs.interests.quiz_areas, чтобы результат и интересы не расходились.
     """
     from apps.recs.interests import quiz_areas  # здесь, чтобы не было циклического импорта
 
-    areas = quiz_areas(scores)
+    areas = quiz_areas(result)
     for area in areas:
         # Направления из нашей базы, которые входят в эту область
         area.directions = (
@@ -165,7 +165,7 @@ def finish(request, run, snapshot):
         request.session[RESULT_KEY] = data
         result = QuizResult(**data)
     request.session.pop(RUN_KEY, None)
-    take_quiz(get_store(request), r.type_scores)  # области сильных типов — в «Мои интересы»
+    take_quiz(get_store(request), result)  # подходящие области — в «Мои интересы»
     return result
 
 
@@ -189,6 +189,13 @@ def current_result(request):
     return None
 
 
+def has_old_result(request):
+    """Есть только результат старого теста (версия 1): «Тест обновился — пройдите заново» (7.3)."""
+    if request.user.is_authenticated:
+        return request.user.quiz_results.filter(version=1).exists()
+    return SESSION_KEY in request.session
+
+
 def get_scores(request):
     """Проценты типов последнего результата или None."""
     result = current_result(request)
@@ -200,23 +207,24 @@ def has_result(request):
     return current_result(request) is not None
 
 
-def result_context(scores):
-    """Всё для показа результата: все типы, ведущие (сильные) типы и подходящие области.
+def result_context(result):
+    """Всё для показа результата (план адаптивного теста, 6.1, 6.3).
 
-    top — сильные типы (1–3), те же, по которым тест отмечает чипы (apps.recs.interests.strong_types).
-    Пусто, если тест ничего не различает (больше трёх сильных): тогда страница честно пишет
-    «Явного типа нет», а чипы не отмечаются.
+    types — все шесть типов с .score (процент), по убыванию; top — сильные типы (result.top_types,
+    0–3, лучший первым) — те же, по которым тест отмечает чипы; areas — подходящие области
+    (result.top_areas). confidence: clear / mixed / unclear, reason — причина unclear.
+    При unclear top и areas пустые: страница пишет «Явного типа нет», чипы не отмечаются.
     """
-    from apps.recs.interests import strong_types  # здесь, чтобы не было циклического импорта
-
-    types = ranked_types(scores)
-    strong = strong_types(scores)
-    top = [t for t in types if t.code in strong]
+    types = ranked_types(result.scores)
+    by_code = {t.code: t for t in types}
+    top = [by_code[code] for code in result.top_types if code in by_code]
     return {
         "types": types,
         "top": top,
         "top_codes": [t.code for t in top],
-        "areas": areas_for(scores),
+        "areas": areas_for(result),
+        "confidence": result.confidence,
+        "reason": result.reason,
     }
 
 
@@ -274,16 +282,9 @@ def attach_areas(universities, n=3, areas=None):
     return universities
 
 
-def result_area_codes(scores):
+def result_area_codes(result):
     """Коды областей для фигур на страницах после теста (результат, лента, профиль).
 
-    Области сильных типов — тех же, что отмечает тест; сильных нет — пусто (смесь фигур).
+    Подходящие области теста (result.top_areas), лучшая первой; теста или явного типа нет — пусто (смесь).
     """
-    from apps.recs.interests import strong_types  # здесь, чтобы не было циклического импорта
-
-    top = strong_types(scores)
-    # Только области, чей главный тип — сильный (фигуры того же цвета, что и тип)
-    rows = InterestArea.objects.filter(main_type__code__in=top).values_list("code", "main_type__code")
-    # Сначала области более сильного типа; внутри типа — порядок в базе
-    rows = sorted(rows.order_by("pk"), key=lambda row: top.index(row[1]))
-    return [code for code, _ in rows]
+    return list(result.top_areas) if result else []

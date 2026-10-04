@@ -40,11 +40,12 @@ def finish_quiz(client, top_types, top_areas, confidence="clear", user=None):
 
     if user is not None:
         result = make_quiz_result(user, top_types, top_areas, confidence)
-        take_quiz(UserStore(user), result.scores)
+        take_quiz(UserStore(user), result)
         return result
     session = client.session
     data = quiz_result_data(top_types, top_areas, confidence)
     session[RESULT_KEY] = data
-    take_quiz(SessionStore(session), data["scores"])
+    result = QuizResult(**data)
+    take_quiz(SessionStore(session), result)
     session.save()
-    return QuizResult(**data)
+    return result

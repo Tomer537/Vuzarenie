@@ -172,7 +172,6 @@ class LeadTypesTests(PagesTestCase):
 class ScreenColorsTests(PagesTestCase):
     """Фигуры, витрина и полосы — из того же набора ведущих типов (план, 16)."""
 
-    QUIZ = {"artistic": 90, "social": 55, "realistic": 55, "investigative": 55, "enterprising": 55, "conventional": 50}
 
     def colors(self, html):
         return set(re.findall(r'\bc--(\w+)', html))
@@ -194,13 +193,13 @@ class ScreenColorsTests(PagesTestCase):
         self.assertNotIn("conventional", self.colors(feed.content.decode()))
 
     def test_bars_only_lead_types_and_three_colors_max(self):
-        from apps.quiz.models import QuizResult
+        from apps.quiz.testing import make_quiz_result
 
         for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
                                 (self.design, "Дизайн")]:
             self.program(self.a, direction, name, SAFE)
         user = self.login(LeadTypesTests.FIVE)
-        QuizResult.objects.create(user=user, scores=self.QUIZ)  # тест — творец, а ведущие — из интересов
+        make_quiz_result(user, ["artistic"], ["design", "media", "philology"])  # тест — творец, а ведущие — из интересов
         for url in [reverse("home"), reverse("feed")]:
             html = self.client.get(url).content.decode()
             with self.subTest(url=url):
