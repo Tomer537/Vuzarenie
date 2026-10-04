@@ -81,7 +81,7 @@ class Migration(migrations.Migration):
                 'verbose_name': 'занятие теста',
                 'verbose_name_plural': 'занятия теста',
                 'ordering': ['id'],
-                'constraints': [models.CheckConstraint(condition=models.Q(models.Q(('area__isnull', True), ('interest_type__isnull', False)), models.Q(('area__isnull', False), ('interest_type__isnull', True)), _connector='OR'), name='quiz_item_type_xor_area')],
+                'constraints': [models.CheckConstraint(condition=models.Q(models.Q(('area__isnull', True), ('interest_type__isnull', False)), models.Q(('area__isnull', False), ('interest_type__isnull', True)), _connector='OR'), name='quiz_item_type_xor_area', violation_error_message='Укажите что-то одно: тип (общее занятие) или область.')],
             },
         ),
     ]

@@ -3,8 +3,8 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 
-from . import services
-from .models import Question, QuizResult
+from .. import services
+from ..models import Question, QuizResult
 
 OLD_SCORES = {"realistic": 10, "investigative": 90}
 
