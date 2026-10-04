@@ -1,42 +1,61 @@
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
-
-from apps.recs.interests import take_quiz
-from apps.recs.store import get_store
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from . import figures
+from . import services
 from .models import InterestArea
 
-from . import services
-from .models import Question, QuizResult
+
+def see_other(name):
+    """Redirect 303: после POST браузер открывает адрес обычным GET."""
+    response = redirect(name)
+    response.status_code = 303
+    return response
+
+
+def wants_json(request):
+    """Запрос из quiz.js: ждёт JSON с новым блоком вопроса или адресом перехода."""
+    return "application/json" in request.headers.get("Accept", "")
 
 
 def quiz(request):
-    # Тест уже пройден — показываем результат; заново — только по ссылке с ?again=1
-    if request.method == "GET" and "again" not in request.GET and services.has_result(request):
-        return redirect("quiz_result")
-
-    questions = list(Question.objects.filter(is_active=True).select_related("interest_type"))
-    error = None
-
-    if request.method == "POST":
-        answers, missing = services.read_answers(request.POST, questions)
-        if missing:
-            error = f"Ответьте на все вопросы. Пропущено: {missing}."
-            for q in questions:  # чтобы не терять уже выбранные ответы
-                q.answer = answers.get(q.id)
-        else:
-            scores = services.calculate_scores(questions, answers)
-            request.session[services.SESSION_KEY] = scores  # для гостя и на всякий случай
-            if request.user.is_authenticated:
-                QuizResult.objects.create(user=request.user, scores=scores)
-            take_quiz(get_store(request), scores)  # области сильных типов — в «Мои интересы»
+    """Тест (план адаптивного теста, 10.2): незаконченное прохождение — текущий вопрос;
+    есть результат и нет ?again=1 — страница результата; иначе — новое прохождение."""
+    run = services.get_run(request)
+    if run is None:
+        if "again" not in request.GET and services.has_result(request):
             return redirect("quiz_result")
+        run = services.start_run(request)
+    _, question = services.current_question(request, run)
+    if question is None:
+        return redirect("quiz_result")
+    return render(request, "quiz/quiz.html", {"question": question})
 
-    return render(request, "quiz/quiz.html", {
-        "questions": questions,
-        "choices": services.CHOICES,
-        "error": error,
-    })
+
+@require_POST
+def answer(request):
+    """Ответ: кнопка choice (a / b / none) и step. Без JS — 303 на /test/ или результат, с JS — JSON."""
+    if services.get_run(request) is None:
+        target = "quiz_result" if services.has_result(request) else "quiz"
+        if wants_json(request):
+            return JsonResponse({"redirect": reverse(target)})
+        return see_other(target)
+    _, question = services.submit_answer(request, request.POST.get("choice"), request.POST.get("step"))
+    if wants_json(request):
+        if question is None:
+            return JsonResponse({"redirect": reverse("quiz_result")})
+        return JsonResponse({"html": render_to_string("quiz/_question.html", {"question": question}, request)})
+    return see_other("quiz" if question else "quiz_result")
+
+
+@require_POST
+def restart(request):
+    """«Начать сначала» посреди теста: новое прохождение с новым seed."""
+    services.start_run(request)
+    return see_other("quiz")
 
 
 def result(request):

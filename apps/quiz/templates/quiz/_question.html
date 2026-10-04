@@ -1,0 +1,27 @@
+{% comment %}
+  Блок вопроса адаптивного теста (план адаптивного теста, 9). Отдаётся и в странице, и в JSON-ответе.
+  question: prompt, item_a, item_b, step (скрытое поле — защита от двойного клика),
+  number («Вопрос 7»), remaining («ещё примерно 15»), progress (0–100, не уменьшается).
+  Клик по любой кнопке — это и есть ответ; «Назад» и «Дальше» нет.
+{% endcomment %}
+<form method="post" action="{% url 'quiz_answer' %}" class="quiz" data-quiz>
+  {% csrf_token %}
+  <input type="hidden" name="step" value="{{ question.step }}">
+
+  <div class="quiz__progress">
+    <div class="quiz__bar" aria-hidden="true"><div class="quiz__bar-fill" style="width: {{ question.progress }}%"></div></div>
+    <p class="quiz__count" aria-live="polite">Вопрос {{ question.number }} · ещё примерно {{ question.remaining }}</p>
+  </div>
+
+  <fieldset class="question card--glass">
+    <legend class="question__text">{{ question.prompt }}</legend>
+    <div class="question__choices">
+      <button type="submit" name="choice" value="a" class="btn btn--lg">{{ question.item_a }}</button>
+      <button type="submit" name="choice" value="b" class="btn btn--lg">{{ question.item_b }}</button>
+    </div>
+  </fieldset>
+
+  <div class="quiz__nav">
+    <button type="submit" name="choice" value="none" class="btn btn--text">Не могу выбрать</button>
+  </div>
+</form>
