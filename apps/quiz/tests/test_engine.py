@@ -1,0 +1,287 @@
+"""Тесты движка адаптивного теста: без базы, на искусственном банке (план адаптивного теста, 12.1, № 1–10)."""
+import math
+import random
+from collections import Counter
+from itertools import count
+
+from django.test import SimpleTestCase
+
+from .. import config
+from ..engine import (
+    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, assess, progress, replay,
+)
+
+# Типы и области как на сайте: у исследователя 4 области, у практика и творца по 3, у остальных по 2
+TYPE_AREAS = {
+    "realistic": ["engineering", "architecture", "it"],
+    "investigative": ["physics", "chemistry", "biology", "medicine"],
+    "artistic": ["design", "media", "philology"],
+    "social": ["psychology", "history"],
+    "enterprising": ["management", "law"],
+    "conventional": ["economics", "math"],
+}
+
+
+def make_bank(general=8, per_area=6, area_items=None):
+    """Банк из пронумерованных занятий. area_items — {область: сколько занятий} вместо per_area."""
+    ids = count(1)
+    items = {}
+    for t, areas in TYPE_AREAS.items():
+        for _ in range(general):
+            i = next(ids)
+            items[i] = Item(i, t)
+        for area in areas:
+            for _ in range((area_items or {}).get(area, per_area)):
+                i = next(ids)
+                items[i] = Item(i, t, area)
+    return Bank(items, {t: list(a) for t, a in TYPE_AREAS.items()})
+
+
+BANK = make_bank()
+
+
+def liking(type_code=None, area=None):
+    """Насколько нравятся области: всё 0.2, области типа 0.9, одна область 1.0."""
+    u = {a: 0.2 for areas in TYPE_AREAS.values() for a in areas}
+    if type_code:
+        for a in TYPE_AREAS[type_code]:
+            u[a] = 0.9
+    if area:
+        u[area] = 1.0
+    return u
+
+
+def utility(u, item):
+    if item.area_code:
+        return u[item.area_code]
+    values = [u[a] for a in TYPE_AREAS[item.type_code]]
+    return 0.5 * max(values) + 0.5 * sum(values) / len(values)
+
+
+def persona(u, seed=0, ms=2500):
+    """Ответчик как в симуляции (12.2): чем больше разница, тем вернее выбор."""
+    rng = random.Random(seed)
+
+    def choose(pair, bank, answers):
+        d = utility(u, bank.items[pair.a]) - utility(u, bank.items[pair.b])
+        if rng.random() < (0.15 if abs(d) < 0.2 else 0.03):
+            return "none", ms
+        return ("a" if rng.random() < 1 / (1 + math.exp(-d / 0.15)) else "b"), ms
+    return choose
+
+
+def always(choice, ms=2000):
+    return lambda pair, bank, answers: (choice, ms)
+
+
+def coin(seed, ms=2500):
+    rng = random.Random(seed)
+    return lambda pair, bank, answers: (rng.choice("ab"), ms)
+
+
+def play(choose, seed=1, bank=BANK):
+    """Проходит тест до конца. Возвращает (последний Snapshot, ответы, показанные пары по шагам)."""
+    answers, shown = [], []
+    while True:
+        snap = replay(bank, seed, answers)
+        if snap.pending is None:
+            return snap, answers, shown
+        pair = snap.pending
+        shown.append((snap.stage, pair))
+        choice, ms = choose(pair, bank, answers)
+        answers.append({"a": pair.a, "b": pair.b, "choice": choice, "kind": pair.kind, "ms": ms})
+
+
+class Stage1Tests(SimpleTestCase):
+    def test_1_nine_pairs_each_type_three_times_no_repeats(self):
+        for seed in range(20):
+            _, _, shown = play(coin(seed), seed=seed)
+            first = [pair for stage, pair in shown[:9]]
+            self.assertTrue(all(stage == 1 for stage, _ in shown[:9]))
+            self.assertNotEqual(shown[9][0], 1)  # десятый вопрос — уже этап 2
+            types = [(BANK.items[p.a].type_code, BANK.items[p.b].type_code) for p in first]
+            self.assertTrue(all(x != y for x, y in types))
+            self.assertEqual(Counter(t for pair in types for t in pair), Counter({t: 3 for t in TYPE_AREAS}))
+            self.assertEqual(len({frozenset(pair) for pair in types}), 9)
+            self.assertTrue(all(BANK.items[i].area_code is None for p in first for i in (p.a, p.b)))
+
+
+class DeterminismTests(SimpleTestCase):
+    def test_2_same_seed_and_answers_give_same_pair(self):
+        _, answers, _ = play(persona(liking("artistic")), seed=7)
+        for n in (0, 5, 12, len(answers) - 1):
+            self.assertEqual(replay(BANK, 7, answers[:n]).pending, replay(BANK, 7, answers[:n]).pending)
+
+    def test_2_other_seed_gives_other_items(self):
+        first = [replay(BANK, seed, []).pending for seed in range(10)]
+        self.assertGreater(len({(p.a, p.b) for p in first}), 5)
+        _, a1, _ = play(always("a"), seed=1)
+        _, a2, _ = play(always("a"), seed=2)
+        self.assertNotEqual([(x["a"], x["b"]) for x in a1], [(x["a"], x["b"]) for x in a2])
+
+    def test_prompts_alternate_by_step(self):
+        _, _, shown = play(coin(3), seed=3)
+        self.assertEqual([p.prompt for _, p in shown[:3]], config.PROMPTS)
+
+
+class ItemsTests(SimpleTestCase):
+    def test_3_items_do_not_repeat_except_checks(self):
+        for seed in range(30):
+            _, answers, _ = play(persona(liking("social"), seed), seed=seed)
+            regular = [i for x in answers if x["kind"] != CHECK for i in (x["a"], x["b"])]
+            self.assertEqual(len(regular), len(set(regular)), seed)
+
+    def test_check_pair_repeats_earlier_pair_with_sides_swapped(self):
+        _, answers, shown = play(persona(liking("realistic")), seed=4)
+        checks = [i for i, x in enumerate(answers) if x["kind"] == CHECK]
+        self.assertEqual(len(checks), config.CHECKS)
+        for i in checks:
+            earlier = [(x["a"], x["b"]) for x in answers[:i] if x["kind"] != CHECK and x["choice"] != "none"]
+            self.assertIn((answers[i]["b"], answers[i]["a"]), earlier)
+        # первая — сразу после 2-го ответа этапа 2, и это повтор пары этапа 1
+        stage2 = [i for i, (stage, p) in enumerate(shown) if stage == 2 and p.kind != CHECK]
+        self.assertEqual(checks[0], stage2[1] + 1)
+        self.assertIn((answers[checks[0]]["b"], answers[checks[0]]["a"]),
+                      [(x["a"], x["b"]) for x in answers[:9]])
+
+
+class SidesTests(SimpleTestCase):
+    def test_4_always_left_is_rarely_clear(self):
+        clear = sum(play(always("a"), seed=seed)[0].result.confidence == CLEAR for seed in range(200))
+        self.assertLessEqual(clear, 20)
+
+
+class PersonaTests(SimpleTestCase):
+    def test_5_one_type_comes_first(self):
+        for t in TYPE_AREAS:
+            snap, _, _ = play(persona(liking(t), seed=11), seed=11)
+            self.assertEqual(snap.result.top_types[:1], [t], snap.result)
+
+
+class LengthTests(SimpleTestCase):
+    def test_6_length_between_20_and_31(self):
+        choosers = [
+            lambda s: persona(liking("investigative"), s),
+            lambda s: persona(liking("social", "history"), s),
+            lambda s: persona({a: 0.6 for areas in TYPE_AREAS.values() for a in areas}, s),
+            lambda s: coin(s),
+            lambda s: always("a"),
+            lambda s: always("none"),
+        ]
+        lengths = []
+        for make in choosers:
+            for seed in range(40):
+                snap, answers, _ = play(make(seed), seed=seed)
+                lengths.append(len(answers))
+                self.assertEqual(snap.result.questions_count, len(answers))
+        self.assertGreaterEqual(min(lengths), config.MIN_LENGTH)
+        self.assertLessEqual(max(lengths), config.MAX_LENGTH)
+
+    def test_progress_and_remaining(self):
+        snap = replay(BANK, 1, [])
+        self.assertEqual(snap.remaining, 9 + config.EST2 + config.EST3 + config.CHECKS)
+        self.assertEqual(progress(0, snap.remaining), 0)
+        final, answers, _ = play(coin(1), seed=1)
+        self.assertEqual(final.remaining, 0)
+        self.assertEqual(final.stage, 4)
+
+
+def reverse_checks(n, base):
+    """Как base, но в первых n проверочных парах выбирает противоположное прошлому выбору."""
+    flipped = [0]
+
+    def choose(pair, bank, answers):
+        if pair.kind == CHECK and flipped[0] < n:
+            flipped[0] += 1
+            original = next(x for x in reversed(answers) if {x["a"], x["b"]} == {pair.a, pair.b})
+            chosen = original["a"] if original["choice"] == "a" else original["b"]
+            return ("b" if pair.a == chosen else "a"), 2500
+        return base(pair, bank, answers)
+    return choose
+
+
+class ConfidenceTests(SimpleTestCase):
+    def test_7_one_contradiction_is_not_clear(self):
+        for seed in range(10):
+            snap, _, _ = play(reverse_checks(1, persona(liking("artistic"), seed)), seed=seed)
+            self.assertGreaterEqual(snap.result.contradictions, 1)
+            self.assertIn(snap.result.confidence, (MIXED, UNCLEAR))
+
+    def test_7_two_contradictions_are_unclear_inconsistent(self):
+        for seed in range(10):
+            snap, _, _ = play(reverse_checks(2, persona(liking("artistic"), seed)), seed=seed)
+            self.assertEqual((snap.result.confidence, snap.result.reason), (UNCLEAR, "inconsistent"))
+            self.assertEqual(snap.result.top_types, [])
+            self.assertEqual(snap.result.top_areas, [])
+
+    def test_8_undecided(self):
+        """«Не могу выбрать» на всех вопросах этапа 3 и в проверочных — не меньше 40% ответов."""
+        base = persona(liking("conventional"), 5)
+
+        def choose(pair, bank, answers):
+            snap = replay(bank, 5, answers)
+            if snap.stage == 3 or pair.kind == CHECK:
+                return "none", 2500
+            return base(pair, bank, answers)
+
+        snap, _, _ = play(choose, seed=5)
+        self.assertGreaterEqual(snap.result.none_share, config.NONE_SHARE_MAX)
+        self.assertEqual((snap.result.confidence, snap.result.reason), (UNCLEAR, "undecided"))
+
+    def test_9_too_fast(self):
+        snap, _, _ = play(persona(liking("enterprising"), 2, ms=500), seed=2)
+        self.assertEqual(snap.result.median_ms, 500)
+        self.assertEqual((snap.result.confidence, snap.result.reason), (UNCLEAR, "too_fast"))
+
+    def test_assess_order(self):
+        cases = [
+            ((0, 0.9, 0, 0, 2000), (UNCLEAR, "flat")),
+            ((4, 0.9, 0, 0, 2000), (UNCLEAR, "flat")),
+            ((1, 0.6, 0, 0, 2000), (UNCLEAR, "inconsistent")),
+            ((1, 0.9, 2, 0, 2000), (UNCLEAR, "inconsistent")),
+            ((1, 0.9, 0, 0.4, 2000), (UNCLEAR, "undecided")),
+            ((1, 0.9, 0, 0, 600), (UNCLEAR, "too_fast")),
+            ((3, 0.9, 0, 0, 2000), (MIXED, "")),
+            ((1, 0.7, 0, 0, 2000), (MIXED, "")),
+            ((2, 0.9, 1, 0, 2000), (MIXED, "")),
+            ((2, 0.9, 0.5, 0, 2000), (CLEAR, "")),
+            ((1, 0.78, 0, 0.39, 700), (CLEAR, "")),
+        ]
+        for args, expected in cases:
+            self.assertEqual(assess(*args), expected, args)
+
+    def test_clear_persona_has_top_areas_of_its_type(self):
+        snap, _, _ = play(persona(liking("investigative", "chemistry"), 3), seed=3)
+        result = snap.result
+        self.assertIn(result.confidence, (CLEAR, MIXED))  # доля clear — цель симуляции (12.2)
+        self.assertIn("chemistry", result.top_areas)
+        self.assertTrue(2 <= len(result.top_areas) <= config.TOP_AREAS_MAX)
+        self.assertTrue(all(s < 100 for s in result.type_scores.values()))  # 100% не бывает
+
+
+class BankChangesTests(SimpleTestCase):
+    def test_10_area_without_items_never_shown(self):
+        bank = make_bank(area_items={"law": 0, "management": 1})
+        for seed in range(15):
+            snap, answers, _ = play(persona(liking("enterprising"), seed), seed=seed, bank=bank)
+            areas = Counter(bank.items[i].area_code for x in answers if x["kind"] != CHECK for i in (x["a"], x["b"]))
+            self.assertNotIn("law", areas)
+            self.assertLessEqual(areas["management"], 1)
+            self.assertNotIn("law", snap.result.top_areas)
+
+    def test_10_answer_on_deleted_item_is_skipped(self):
+        _, answers, _ = play(persona(liking("artistic")), seed=9)
+        removed = answers[3]["a"]
+        items = {i: item for i, item in BANK.items.items() if i != removed}
+        bank = Bank(items, BANK.type_areas)
+        snap = replay(bank, 9, answers)  # не падает
+        skipped = sum(1 for x in answers if removed in (x["a"], x["b"]))
+        if snap.pending is None:
+            self.assertEqual(snap.result.questions_count, len(answers) - skipped)
+        self.assertEqual(snap.step, len(answers))
+
+    def test_extra_answers_after_finish_are_ignored(self):
+        snap, answers, _ = play(coin(4), seed=4)
+        again = replay(BANK, 4, answers + answers[:3])
+        self.assertIsNone(again.pending)
+        self.assertEqual(again.result, snap.result)
