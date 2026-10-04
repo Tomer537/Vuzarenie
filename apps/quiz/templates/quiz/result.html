@@ -4,7 +4,8 @@
   Контекст: types (все типы по убыванию, у каждого .code, .name, .score, .description),
   top (сильные типы, 0–3 — те же, по которым тест отмечает чипы), top_codes,
   areas (подходящие области: .code, .name, .type_code, .directions), figure_areas,
-  confidence: clear — заголовок по типам; mixed — «Широкие интересы»; unclear — «Явного типа нет»,
+  confidence: clear — заголовок по типам; mixed — с тремя сильными типами «Широкие интересы», с одним-двумя
+  заголовок по типам и подпись мягче; unclear — «Явного типа нет»,
   текст по reason (flat, undecided — выбрать самому; inconsistent, too_fast — пройти ещё раз, не торопясь).
   outdated — есть только результат старого теста: «Тест обновился», больше ничего.
   [ Полосы по типам XL (8), главная ][ Области M (4) ], ниже действия.
@@ -24,12 +25,16 @@
         {% if outdated %}
           <h1 class="display">Тест обновился</h1>
           <p class="lead result-head__lead">Тест обновился — пройдите заново. Теперь он сравнивает занятия парами и точнее находит ваши интересы, это около 5 минут.</p>
-        {% elif confidence == "mixed" %}
+        {% elif confidence == "mixed" and top|length >= 3 %}
           <h1 class="display">Широкие интересы</h1>
           <p class="lead result-head__lead">Сильнее всего: {% for t in top %}{% if forloop.first %}{{ t.name|lower }}{% elif forloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endfor %}. Это подсказка, с чего начать поиск, а не диагноз: интересы меняются, и это нормально.</p>
         {% elif top %}
           <h1 class="display">{% for t in top %}{% if forloop.first %}{{ t.name }}{% elif forloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endfor %}</h1>
-          <p class="lead result-head__lead">{% if top|length == 1 %}Ваш ведущий тип интересов{% else %}Ваши ведущие типы интересов{% endif %}. Это подсказка, с чего начать поиск, а не диагноз: интересы меняются, и это нормально.</p>
+          {% if confidence == "mixed" %}
+            <p class="lead result-head__lead">Похоже, {% if top|length == 1 %}это ваш ведущий тип{% else %}это ваши ведущие типы{% endif %}, но ответы не во всём однозначны. Это подсказка, с чего начать поиск, а не диагноз.</p>
+          {% else %}
+            <p class="lead result-head__lead">{% if top|length == 1 %}Ваш ведущий тип интересов{% else %}Ваши ведущие типы интересов{% endif %}. Это подсказка, с чего начать поиск, а не диагноз: интересы меняются, и это нормально.</p>
+          {% endif %}
         {% else %}
           <h1 class="display">Явного типа нет</h1>
           {% if reason == "inconsistent" or reason == "too_fast" %}
