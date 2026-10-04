@@ -43,10 +43,12 @@ def answer(request):
         if wants_json(request):
             return JsonResponse({"redirect": reverse(target)})
         return see_other(target)
-    _, question = services.submit_answer(request, request.POST.get("choice"), request.POST.get("step"))
+    snapshot, question = services.submit_answer(request, request.POST.get("choice"), request.POST.get("step"))
     if wants_json(request):
         if question is None:
-            return JsonResponse({"redirect": reverse("quiz_result")})
+            # lead_type — цвет финиша маршрута (план дизайна теста v2, 8.2); сильных типов нет — ""
+            top_types = snapshot.result.top_types if snapshot.result else []
+            return JsonResponse({"redirect": reverse("quiz_result"), "lead_type": top_types[0] if top_types else ""})
         return JsonResponse({"html": render_to_string("quiz/_question.html", {"question": question}, request)})
     return see_other("quiz" if question else "quiz_result")
 
