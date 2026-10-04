@@ -73,7 +73,7 @@ class QuizRedirectTests(QuizClientMixin, TestCase):
         QuizResult.objects.create(user=user, version=1, scores=OLD_SCORES)
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("quiz")).status_code, 200)
-        self.assertRedirects(self.client.get(reverse("quiz_result")), reverse("quiz"), fetch_redirect_response=False)
+        self.assertContains(self.client.get(reverse("quiz_result")), "Тест обновился")
 
     def test_unfinished_run_continues_even_with_result(self):
         """?again=1 нужен только чтобы начать: дальше /test/ показывает незаконченное прохождение."""

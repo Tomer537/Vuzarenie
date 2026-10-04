@@ -59,12 +59,14 @@ def restart(request):
 
 
 def result(request):
-    scores = services.get_scores(request)
-    if not scores:
+    result = services.current_result(request)
+    if result is None:
+        if services.has_old_result(request):  # только результат старого теста (план, 7.3)
+            return render(request, "quiz/result.html", {"outdated": True})
         return redirect("quiz")  # теста ещё не было
 
-    context = services.result_context(scores)
-    context["figure_areas"] = services.result_area_codes(scores)
+    context = services.result_context(result)
+    context["figure_areas"] = services.result_area_codes(result)
     return render(request, "quiz/result.html", context)
 
 
