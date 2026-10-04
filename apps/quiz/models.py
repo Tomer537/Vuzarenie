@@ -132,6 +132,7 @@ class QuizItem(models.Model):
                     | Q(interest_type__isnull=True, area__isnull=False)
                 ),
                 name="quiz_item_type_xor_area",
+                violation_error_message="Укажите что-то одно: тип (общее занятие) или область.",
             ),
         ]
 
