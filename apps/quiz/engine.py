@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import math
 import random
 import statistics
 from collections import Counter
@@ -109,17 +110,30 @@ class Step:
         return {A: self.b, B: self.a}.get(self.choice)
 
 
-# ---------- Счёт: score = (wins + 1) / (seen + 2) ----------
+# ---------- Счёт Брэдли — Терри (5.2) ----------
 
 class Tally:
+    """Счёт с учётом силы соперника.
+
+    У каждого типа (области) есть сила s. Вероятность, что x выберут против y, — s_x / (s_x + s_y).
+    Силы подбираются так, чтобы эти вероятности лучше всего объясняли ответы. Сглаживание —
+    воображаемый «средний» соперник силы 1, у которого каждый выиграл один раз и один раз проиграл.
+    score = s / (s + 1) — шанс, что выберут против среднего. Если все соперники средние,
+    это ровно (wins + 1) / (seen + 2).
+    """
+
     def __init__(self, keys):
         self.wins = dict.fromkeys(keys, 0.0)
         self.seen = dict.fromkeys(keys, 0)
+        self.games = Counter()  # {frozenset((x, y)): сколько раз были в паре}
+        self.strength = dict.fromkeys(keys, 1.0)
+        self.solved = True
 
     def add(self, x, y, choice):
         """x — слева (a), y — справа (b)."""
         self.seen[x] += 1
         self.seen[y] += 1
+        self.games[frozenset((x, y))] += 1
         if choice == A:
             self.wins[x] += 1
         elif choice == B:
@@ -127,12 +141,72 @@ class Tally:
         else:
             self.wins[x] += config.NONE_VALUE
             self.wins[y] += config.NONE_VALUE
+        self.solved = False
+
+    def solve(self):
+        """Силы с наибольшим правдоподобием: метод Ньютона по log s до сходимости (BT_TOLERANCE).
+
+        Старт — прошлые силы. Кто ни разу не был в паре, остаётся с силой 1 (score 0.5).
+        """
+        if self.solved:
+            return
+        keys = [k for k in self.wins if self.seen[k]]
+        index = {k: i for i, k in enumerate(keys)}
+        games = [(index[x], index[y], n) for x, y, n in ((*sorted(p), n) for p, n in self.games.items())]
+        wins = [self.wins[k] + 1 for k in keys]  # +1 — победа над средним соперником
+        theta = [math.log(self.strength[k]) for k in keys]
+        size = len(keys)
+        for _ in range(config.BT_MAX_ITER):
+            grad, hess = list(wins), [[0.0] * size for _ in range(size)]
+            for i, t in enumerate(theta):  # средний соперник: 1 победа и 1 поражение
+                p = 1 / (1 + math.exp(-t))
+                grad[i] -= 2 * p
+                hess[i][i] += 2 * p * (1 - p)
+            for i, j, n in games:
+                p = 1 / (1 + math.exp(theta[j] - theta[i]))
+                grad[i] -= n * p
+                grad[j] -= n * (1 - p)
+                w = n * p * (1 - p)
+                hess[i][i] += w
+                hess[j][j] += w
+                hess[i][j] -= w
+                hess[j][i] -= w
+            step = _solve_linear(hess, grad)
+            longest = max((abs(d) for d in step), default=0.0)
+            if longest > 2:  # большой шаг в начале — укорачиваем, чтобы не перескочить
+                step = [d * 2 / longest for d in step]
+            theta = [t + d for t, d in zip(theta, step)]
+            if longest < config.BT_TOLERANCE:
+                break
+        for k, t in zip(keys, theta):
+            self.strength[k] = math.exp(t)
+        self.solved = True
 
     def score(self, key):
-        return (self.wins[key] + 1) / (self.seen[key] + 2)
+        self.solve()
+        s = self.strength[key]
+        return s / (s + 1)
 
     def scores(self):
-        return {key: self.score(key) for key in self.wins}
+        self.solve()
+        return {key: s / (s + 1) for key, s in self.strength.items()}
+
+
+def _solve_linear(matrix, vector):
+    """Решает matrix · x = vector методом Гаусса. Матрица симметричная положительно определённая."""
+    n = len(vector)
+    a = [row[:] + [vector[i]] for i, row in enumerate(matrix)]
+    for col in range(n):
+        pivot = a[col][col]
+        for row in range(col + 1, n):
+            factor = a[row][col] / pivot
+            if factor:
+                for k in range(col, n + 1):
+                    a[row][k] -= factor * a[col][k]
+    x = [0.0] * n
+    for row in range(n - 1, -1, -1):
+        x[row] = (a[row][n] - sum(a[row][k] * x[k] for k in range(row + 1, n))) / a[row][row]
+    return x
 
 
 def percent(score):
@@ -323,8 +397,10 @@ class _Run:
         return self.make_pair(self.type_pool(pair[0]), self.type_pool(pair[1]), PAIR, rng)
 
     def check_pair(self, check):
-        """Повтор пары с выбором (этап 1 или 3), стороны меняются местами (5.7).
+        """Повтор самой решительной пары с выбором (этап 1 или 3), стороны меняются местами (5.7).
 
+        Решительная — с наибольшей разницей текущих счетов сторон: там честный ответ не меняется,
+        а случайный совпадает с прошлым лишь в половине случаев. При равенстве — выбор по seed.
         На этапе-источнике выбора не было (везде «Не могу выбрать») — любая прошлая пара с выбором,
         чтобы длина не стала меньше 20. Выбора не было вовсе — проверка пропускается.
         """
@@ -334,7 +410,15 @@ class _Run:
         if not eligible:
             self.checks[check] = "skipped"
             return None
-        s = self.rng().choice(eligible)
+        type_scores, area_scores = self.types.scores(), self.areas.scores()
+
+        def gap(s):
+            if s.stage == 3 and s.a.area_code and s.b.area_code:
+                return round(abs(area_scores[s.a.area_code] - area_scores[s.b.area_code]), 9)
+            return round(abs(type_scores[s.a.type_code] - type_scores[s.b.type_code]), 9)
+
+        widest = max(gap(s) for s in eligible)
+        s = self.rng().choice([s for s in eligible if gap(s) == widest])
         return Pair(a=s.b.id, b=s.a.id, kind=CHECK, prompt=self.prompt())
 
     # ----- этап 3 -----
