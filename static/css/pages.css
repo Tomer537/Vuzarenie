@@ -112,11 +112,6 @@
 /* «Не могу выбрать» — тихая текстовая кнопка по центру под плитками */
 .question__none { display: flex; width: fit-content; margin: var(--sp-5) auto 0; }
 
-/* Подсказка клавиатуры (2.6): только с JS и на устройствах с мышью */
-.quiz-keys { display: none; margin-top: var(--sp-3); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); text-align: center; }
-@media (hover: hover) and (pointer: fine) {
-  .js .quiz-keys { display: block; }
-}
 
 /* ----- Фигуры текущей пары (4): слой за блоком вопроса, места a1, a2 (левое занятие), b1, b2 (правое) -----
    До 1024 px — только a1 и b1 под карточкой, у краёв экрана, частично срезаны.
