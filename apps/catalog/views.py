@@ -125,11 +125,14 @@ def feed(request):
         "featured": featured,
         "featured_type_code": recs_scoring.featured_type_code(featured, profile),  # цвет карточки или None
         "figure_areas": recs_scoring.figure_areas(profile),
-        "lead_types": profile.lead_types,  # цвет полос «Ваш результат»
+        "lead_types": profile.lead_types,  # цвет полос «Ваши интересы»: все типы с отмеченными областями
         "lead_areas": profile.lead_areas,  # цвет меток областей: все отмеченные области
     }
     if scores:
-        context["types"] = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваш результат»
+        types = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваш результат»
+        context["types"] = types
+        # Заголовок «Ваши интересы»: все ведущие типы в порядке полос («Практик, исследователь и творец»)
+        context["lead_title"] = recs_scoring.lead_title(profile.lead_types, {t.code: t.name for t in types})
     return render(request, "catalog/feed.html", context)
 
 

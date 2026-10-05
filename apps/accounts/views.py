@@ -233,7 +233,7 @@ def profile(request):
         "promising_type_code": perspective["item"]["type_code"] if perspective["item"] else None,
         "promising_mode": perspective["mode"],
         "promising_reasons": perspective["reasons"],
-        "lead_types": profile.lead_types,  # цвет полос «Результат теста»
+        "lead_types": profile.lead_types,  # цвет полос «Результат теста»: все типы с отмеченными областями
         "lead_areas": profile.lead_areas,  # цвет меток областей: все отмеченные области
         # Есть только результат старого теста: «Тест обновился — пройдите заново» (план адаптивного теста, 7.3)
         "quiz_outdated": result is None and request.user.quiz_results.exists(),

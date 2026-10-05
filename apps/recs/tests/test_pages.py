@@ -125,7 +125,7 @@ class HomeTests(PagesTestCase):
 
 
 class LeadTypesTests(PagesTestCase):
-    """Ведущие типы профиля: один набор цветов для точек «Областей в базе» и меток вузов."""
+    """Ведущие типы профиля: все типы с отмеченными областями, без ограничения по количеству."""
 
     # Пять «Моих интересов» пяти разных типов, веса по убыванию
     FIVE = {
@@ -136,10 +136,21 @@ class LeadTypesTests(PagesTestCase):
         "design": ("off", "manual"),      # artistic — исключена, не считается
     }
 
-    def test_lead_types_by_weight_max_three(self):
+    def test_lead_types_all_checked_types_by_weight_then_site_order(self):
+        # Без теста: по весу (manual 1.0, quiz 0.7), при равенстве — порядок типов на сайте, не код
         p = self.profile(interests={**self.FIVE, "history": ("on", "quiz")})
-        self.assertEqual(p.lead_types, ["investigative", "realistic", "conventional"])
+        self.assertEqual(p.lead_types, ["realistic", "investigative", "social", "enterprising", "conventional"])
         self.assertEqual(self.profile().lead_types, [])
+
+    def test_lead_types_with_quiz_by_test_percent(self):
+        from apps.recs.tests.test_scoring import quiz_result
+
+        result = quiz_result(["conventional"], ["economics"])
+        result.scores = {"realistic": 40, "investigative": 70, "artistic": 10, "social": 90,
+                         "enterprising": 55, "conventional": 80}
+        p = self.profile(interests=self.FIVE, quiz=result)
+        # Социальный — 90%, но его областей не отмечено: не ведущий
+        self.assertEqual(p.lead_types, ["conventional", "investigative", "enterprising", "realistic"])
 
     def test_home_dots_and_card_tags_from_lead_types(self):
         for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
@@ -152,10 +163,10 @@ class LeadTypesTests(PagesTestCase):
 
         home = self.client.get(reverse("home"))
         areas = {a["code"]: a["lead"] for a in home.context["areas"]}
-        self.assertEqual(areas, {"physics": True, "it": True, "economics": True, "law": False, "design": False})
+        self.assertEqual(areas, {"physics": True, "it": True, "economics": True, "law": True, "design": False})
         html = home.content.decode()
         dots = set(re.findall(r'list__row[^"]* c--(\w+)', html))
-        self.assertEqual(dots, {"investigative", "realistic", "conventional"})  # точки — ведущие типы, до трёх
+        self.assertEqual(dots, {"investigative", "realistic", "conventional", "enterprising"})  # все отмеченные
 
     def test_tags_all_checked_areas_any_number_of_types(self):
         """Метки вузов — все отмеченные области, без ограничения «не больше трёх типов»."""
@@ -217,7 +228,7 @@ class ScreenColorsTests(PagesTestCase):
         self.assertIsNone(feed.context["featured_type_code"])
         self.assertNotIn("conventional", self.colors(feed.content.decode()))
 
-    def test_bars_only_lead_types_and_three_colors_max(self):
+    def test_bars_all_lead_types_and_figures_three_types_max(self):
         from apps.quiz.testing import make_quiz_result
 
         for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
@@ -225,11 +236,54 @@ class ScreenColorsTests(PagesTestCase):
             self.program(self.a, direction, name, SAFE)
         user = self.login(LeadTypesTests.FIVE)
         make_quiz_result(user, ["artistic"], ["design", "media", "philology"])  # тест — творец, а ведущие — из интересов
+        feed = self.client.get(reverse("feed")).content.decode()
+        bars = set(re.findall(r'class="bar c--(\w+)', feed))
+        self.assertEqual(bars, {"investigative", "realistic", "conventional", "enterprising"})
+        self.assertNotRegex(feed, r'class="bar c--artistic')  # творец не ведущий — полоса серая
         for url in [reverse("home"), reverse("feed")]:
             html = self.client.get(url).content.decode()
             with self.subTest(url=url):
-                self.assertLessEqual(self.colors(html), {"investigative", "realistic", "conventional"})
-                self.assertNotRegex(html, r'class="bar c--artistic')  # творец не ведущий — полоса серая
+                figures = set(re.findall(r'class="fig [^"]*c--(\w+)', html))
+                self.assertLessEqual(len(figures), 3)  # фигуры — не больше трёх цветов (визуальный план 1.3)
+
+    # Баг 05.10.2026: восемь областей пяти типов, всё вручную (веса равны), тест как у Глеба
+    EIGHT = {code: ("on", "manual") for code in
+             ["it", "physics", "math", "economics", "philology", "design", "management", "law"]}
+    SCORES = {"realistic": 79, "investigative": 67, "conventional": 60, "enterprising": 47,
+              "artistic": 23, "social": 23}
+
+    def test_five_manual_types_all_bars_colored_title_in_test_order(self):
+        from apps.quiz.testing import make_quiz_result
+
+        self.program(self.a, self.cs, "IT", SAFE)
+        user = self.login(self.EIGHT)
+        make_quiz_result(user, ["realistic", "investigative"], ["engineering", "medicine"], scores=self.SCORES)
+        feed = self.client.get(reverse("feed"))
+        html = feed.content.decode()
+        self.assertEqual(feed.context["lead_types"],
+                         ["realistic", "investigative", "conventional", "enterprising", "artistic"])
+        bars = set(re.findall(r'class="bar c--(\w+)', html))
+        self.assertEqual(bars, {"realistic", "investigative", "conventional", "enterprising", "artistic"})
+        self.assertNotRegex(html, r'class="bar c--social')  # социальный: областей не отмечено — серый
+        self.assertContains(feed, '<p class="feed-result__lead">'
+                                  "Практик, исследователь, организатор, предприниматель и творец</p>")
+        # Фигуры — первые три ведущих типа по порядку полос, а не по алфавиту кода
+        figures = set(re.findall(r'class="fig [^"]*c--(\w+)', html))
+        self.assertEqual(figures, {"realistic", "investigative", "conventional"})
+
+        profile = self.client.get(reverse("profile")).content.decode()
+        bars = set(re.findall(r'class="bar c--(\w+)', profile))
+        self.assertEqual(bars, {"realistic", "investigative", "conventional", "enterprising", "artistic"})
+
+    def test_high_test_percent_without_checked_area_stays_gray(self):
+        from apps.quiz.testing import make_quiz_result
+
+        user = self.login({"it": ("on", "manual")})
+        make_quiz_result(user, ["social"], ["psychology"], scores={**self.SCORES, "social": 95})
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(feed.context["lead_types"], ["realistic"])
+        self.assertContains(feed, '<p class="feed-result__lead">Практик</p>')
+        self.assertNotRegex(feed.content.decode(), r'class="bar c--social')
 
     def test_feed_lead_names_without_comment_text(self):
         from apps.quiz.testing import make_quiz_result

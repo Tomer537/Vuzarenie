@@ -57,7 +57,7 @@ class InterestProfile:
     excluded: set          # коды исключённых областей
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
     quiz_result: object       # последний результат теста (версия 2) или None
-    lead_types: list  # ведущие типы — цвет точек и меток областей на страницах (lead_types_of)
+    lead_types: list  # ведущие типы — все типы с отмеченными областями, в порядке полос (lead_types_of)
     lead_areas: list  # все «Мои интересы» (коды on) — только их метки областей цветные, без ограничения по типам
     strong_types: list
     saved_program_ids: set
@@ -91,19 +91,25 @@ def _combine(contributions):
     return 1 - rest
 
 
-def lead_types_of(areas, interests_on):
-    """Ведущие типы: до MAX_LEAD_TYPES типов «Моих интересов», тяжелее — первым.
+def lead_types_of(areas, interests_on, type_scores, type_order):
+    """Ведущие типы: все типы, у которых отмечена хотя бы одна область («Мои интересы», on).
 
-    Вес типа — наибольший вес его областей среди «Моих интересов» (исключённые не в счёт:
-    они не on). Цвет точек и меток берётся только из этого набора, поэтому цветов не больше трёх.
+    Без ограничения по количеству. Порядок — как у полос: по проценту теста (type_scores), а без
+    теста — по весу типа (наибольший вес его областей среди «Моих интересов»); при равенстве —
+    фиксированный порядок типов на сайте (type_order, InterestType.order). Код типа не решает.
     """
     type_weight = {}
     for code in interests_on:
         area = areas[code]
         if area.type_code:
             type_weight[area.type_code] = max(type_weight.get(area.type_code, 0.0), area.weight)
-    ranked = sorted(type_weight, key=lambda t: (-type_weight[t], t))
-    return ranked[:weights.MAX_LEAD_TYPES]
+
+    def position(t):
+        return type_order.index(t) if t in type_order else len(type_order)
+
+    if type_scores:
+        return sorted(type_weight, key=lambda t: (-type_scores.get(t, 0), position(t)))
+    return sorted(type_weight, key=lambda t: (-type_weight[t], position(t)))
 
 
 def build_profile(store, context):
@@ -165,7 +171,7 @@ def build_profile(store, context):
         saved_by_direction.setdefault(row["direction_id"], []).append((row["university_id"], row["university_name"]))
 
     interests_on = [code for code, a in areas.items() if a.state == ON]
-    lead_types = lead_types_of(areas, interests_on)
+    lead_types = lead_types_of(areas, interests_on, context.type_scores, list(context.type_names))
     has_exams = bool(context.exams["scores"])
     has_interest_signals = bool(interests or context.quiz_result or context.saved or context.liked)
     return InterestProfile(

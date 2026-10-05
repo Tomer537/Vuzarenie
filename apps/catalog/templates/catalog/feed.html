@@ -7,7 +7,8 @@
   Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
   featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
   has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
-  полосы «Ваши интересы»), types, liked_ids, lead_types (ведущие типы профиля: цвет полос),
+  полосы «Ваши интересы»), types, liked_ids, lead_types (ведущие типы: все типы с отмеченными областями — цвет полос),
+  lead_title (заголовок из всех ведущих типов в порядке полос),
   lead_areas (все отмеченные области: цвет меток областей), featured_type_code (цвет карточки витрины или пусто), figure_areas.
   Без теста вместо полос — карточка-приглашение пройти тест [допущение].
   Первый вуз — в выделенной карточке, в сетке он не повторяется.
@@ -76,12 +77,9 @@
             <article class="card span-m feed-result">
               {# «Ваши интересы», а не «Ваш результат»: полосы красятся по «Моим интересам», а не по тесту (план дизайна теста v2, 7.2) #}
               <h2 class="card__title">Ваши интересы</h2>
-              {% if lead_types %}
-                {% comment %}
-                  Названия ведущих типов — в порядке полос ниже (у lead_types при равных весах порядок по коду).
-                  cycle сдвигается, только когда условие выполнено: pos — номер типа среди ведущих (1, 2, 3).
-                {% endcomment %}
-                <p class="feed-result__lead">{% for t in types %}{% if t.code in lead_types %}{% cycle 1 2 3 as pos silent %}{% if pos == 1 %}{{ t.name }}{% elif pos == lead_types|length %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}</p>
+              {% if lead_title %}
+                {# Все ведущие типы в порядке полос ниже — строку собирает view (recs.scoring.lead_title) #}
+                <p class="feed-result__lead">{{ lead_title }}</p>
               {% endif %}
               <ul class="bars">
                 {% for t in types %}
