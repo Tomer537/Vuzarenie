@@ -101,13 +101,14 @@ class SaveViewTests(ViewsTestCase):
         self.save(["media", "philology"])             # 5: сняла физику, отмеченную вручную
         self.assertNotIn("physics", self.interests(self.user))
         self.save(["media", "philology", "physics"])
-        self.take_quiz("artistic")                    # повторный тест заменяет всё, что было
+        self.take_quiz("artistic")                    # повторный тест заменяет только свои отметки
         self.assertEqual(self.interests(self.user), {
-            "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+            "design": ("on", "quiz"),                 # снова в результате — «не моё» включается
+            "media": ("on", "quiz"), "philology": ("on", "quiz"),
+            "physics": ("on", "manual"),              # ручной выбор остался
         })
-        # В подборе чипы ровно как дал тест
         self.assertEqual(sorted(self.client.get(reverse("podbor")).context["selected_areas"]),
-                         ["design", "media", "philology"])
+                         ["design", "media", "philology", "physics"])
 
     def test_6_link_does_not_change_interests(self):
         self.save(["physics"], city="Казань")
@@ -266,11 +267,13 @@ class GuestTests(ViewsTestCase):
         UserStore(user).set("physics", "on", "manual")
         UserStore(user).set("law", "off", "manual")
         UserStore(user).set_prefs(city="Томск")
+        UserStore(user).set("it", "on", "quiz")  # отметка прошлого теста пользователя
         self.take_quiz("artistic")  # форму подбора гость не трогал
         self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
-        # Интересы — ровно как у гостя (тест), город пользователя не тронут
+        # Тест гостя заменяет отметки теста пользователя, ручные остаются; город не тронут
         self.assertEqual(self.interests(user), {
             "design": ("on", "quiz"), "media": ("on", "quiz"), "philology": ("on", "quiz"),
+            "physics": ("on", "manual"), "law": ("off", "manual"),
         })
         self.assertEqual(UserPrefs.objects.get(user=user).city, "Томск")
 
@@ -280,8 +283,23 @@ class GuestTests(ViewsTestCase):
         UserStore(user).set("law", "off", "manual")
         self.save(["physics", "medicine"])  # гость без теста отметил две области
         self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
-        self.assertEqual(self.interests(user), {"physics": ("on", "manual"), "medicine": ("on", "manual")})
+        self.assertEqual(self.interests(user), {
+            "physics": ("on", "manual"), "medicine": ("on", "manual"),
+            "law": ("off", "manual"),  # ручная запись пользователя осталась, отметка теста ушла
+        })
         self.assertFalse(UserPrefs.objects.get(user=user).all_areas)
+
+    def test_login_guest_quiz_keeps_manual_on_turns_off_on(self):
+        user = User.objects.create_user(email="a@a.ru", password=PASSWORD)
+        UserStore(user).set("design", "on", "manual")
+        UserStore(user).set("media", "off", "manual")
+        self.take_quiz("artistic")  # тест гостя: дизайн, медиа, филология — on / quiz
+        self.client.post(reverse("login"), {"username": "a@a.ru", "password": PASSWORD})
+        self.assertEqual(self.interests(user), {
+            "design": ("on", "manual"),  # ручная on — как есть
+            "media": ("on", "quiz"),     # ручная off у области из теста гостя — включается
+            "philology": ("on", "quiz"),
+        })
 
     def test_login_guest_touched_nothing(self):
         user = User.objects.create_user(email="a@a.ru", password=PASSWORD)

@@ -70,28 +70,60 @@ class QuizAreasTests(InterestsTestCase):
 
 
 class TakeQuizTests(InterestsTestCase):
-    """Тест заменяет интересы, а не добавляется поверх (план, 3.3)."""
+    """Тест заменяет только свои отметки, ручной выбор остаётся (план, 3.3; с 05.10.2026)."""
 
     def test_1_one_strong_type(self):
         take_quiz(self.store, ARTIST)
         self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
 
-    def test_2_no_strong_types_no_chips(self):
+    def test_2_no_strong_types_removes_only_quiz(self):
+        take_quiz(self.store, ARTIST)
         self.store.set("physics", "on", "manual")
         take_quiz(self.store, FLAT)
-        self.assertEqual(self.store.get_all(), {})  # чипов нет — интересы не учитываются
+        self.assertEqual(self.store.get_all(), {"physics": ON_MANUAL})  # отметки теста ушли, ручная осталась
 
-    def test_replaces_manual_on_and_off(self):
+    def test_manual_on_survives_retake_off_in_result_turns_on(self):
         take_quiz(self.store, ARTIST)
         save_selected(self.store, ["media", "philology", "physics"], ALL_AREAS)  # дизайн off, физика on
         self.assertEqual(self.store.get_all()["design"], OFF_MANUAL)
-        take_quiz(self.store, ARTIST)  # повторный тест
-        self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
+        take_quiz(self.store, ARTIST)  # повторный тест: дизайн снова в результате
+        self.assertEqual(self.store.get_all(), {
+            "design": ON_QUIZ,  # «не моё» у области из нового результата — включается
+            "media": ON_QUIZ, "philology": ON_QUIZ,
+            "physics": ON_MANUAL,  # ручная осталась
+        })
+
+    def test_manual_off_outside_result_stays_off(self):
+        self.store.set("law", "off", "manual")
+        take_quiz(self.store, ARTIST)
+        self.assertEqual(self.store.get_all()["law"], OFF_MANUAL)
+
+    def test_quiz_area_not_written_over_manual_on(self):
+        self.store.set("design", "on", "manual")
+        take_quiz(self.store, ARTIST)
+        self.assertEqual(self.store.get_all()["design"], ON_MANUAL)
+
+    def test_manual_survive_retake_for_guest(self):
+        from django.contrib.sessions.backends.db import SessionStore as DjangoSession
+
+        from apps.recs.store import SessionStore
+
+        guest = SessionStore(DjangoSession())
+        take_quiz(guest, ARTIST)
+        save_selected(guest, ["media", "philology", "physics"], ALL_AREAS)  # дизайн off, физика on
+        take_quiz(guest, SCIENTIST)
+        self.assertEqual(guest.get_all(), {
+            "design": OFF_MANUAL,  # не в новом результате — «не моё» остаётся
+            "physics": ON_MANUAL,  # ручная on в результате — как есть
+            "chemistry": ON_QUIZ, "biology": ON_QUIZ, "medicine": ON_QUIZ,
+        })
+        take_quiz(guest, ARTIST)
+        self.assertEqual(guest.get_all()["design"], ON_QUIZ)  # снова в результате — включается
 
     def test_retake_removes_previous_quiz_areas(self):
         take_quiz(self.store, ARTIST)
         take_quiz(self.store, SCIENTIST)
-        self.assertEqual(set(self.store.get_all()), {"physics", "chemistry", "biology", "medicine"})
+        self.assertEqual(self.store.get_all(), dict.fromkeys(["physics", "chemistry", "biology", "medicine"], ON_QUIZ))
 
     def test_turns_off_all_areas_keeps_city(self):
         self.store.set_prefs(city="Томск", place="budget")
@@ -179,6 +211,13 @@ class ResetToQuizTests(InterestsTestCase):
         reset_to_quiz(self.store, ARTIST)
         self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
         self.assertEqual(self.store.get_prefs(), {"city": "", "place": "any", "max_fee": None, "all_areas": False})
+        self.assertFalse(differs_from_quiz(self.store, ARTIST))
+
+    def test_reset_removes_manual_too(self):
+        take_quiz(self.store, ARTIST)
+        save_selected(self.store, ["media", "philology", "physics"], ALL_AREAS)  # дизайн off, физика on
+        reset_to_quiz(self.store, ARTIST)
+        self.assertEqual(self.store.get_all(), {"design": ON_QUIZ, "media": ON_QUIZ, "philology": ON_QUIZ})
         self.assertFalse(differs_from_quiz(self.store, ARTIST))
 
     def test_reset_turns_off_all_areas(self):
