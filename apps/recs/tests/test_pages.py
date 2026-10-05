@@ -231,6 +231,17 @@ class ScreenColorsTests(PagesTestCase):
                 self.assertLessEqual(self.colors(html), {"investigative", "realistic", "conventional"})
                 self.assertNotRegex(html, r'class="bar c--artistic')  # творец не ведущий — полоса серая
 
+    def test_feed_lead_names_without_comment_text(self):
+        from apps.quiz.testing import make_quiz_result
+
+        self.program(self.a, self.cs, "IT", SAFE)
+        user = self.login({"it": ("on", "manual")})
+        make_quiz_result(user, ["realistic"], ["it"])
+        response = self.client.get(reverse("feed"))
+        self.assertContains(response, '<p class="feed-result__lead">Практик</p>')
+        self.assertNotContains(response, "cycle сдвигается")  # комментарий шаблона не вылез на страницу
+        self.assertNotContains(response, "{#")
+
     def test_featured_neutral_when_area_not_checked_same_type(self):
         math = Direction.objects.create(code="01.03.01", name="Математика")
         self.program(self.a, math, "Математика")
