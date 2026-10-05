@@ -58,6 +58,7 @@ class InterestProfile:
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
     quiz_result: object       # последний результат теста (версия 2) или None
     lead_types: list  # ведущие типы — цвет точек и меток областей на страницах (lead_types_of)
+    lead_areas: list  # все «Мои интересы» (коды on) — только их метки областей цветные, без ограничения по типам
     strong_types: list
     saved_program_ids: set
     saved_direction_ids: set
@@ -164,6 +165,7 @@ def build_profile(store, context):
         saved_by_direction.setdefault(row["direction_id"], []).append((row["university_id"], row["university_name"]))
 
     interests_on = [code for code, a in areas.items() if a.state == ON]
+    lead_types = lead_types_of(areas, interests_on)
     has_exams = bool(context.exams["scores"])
     has_interest_signals = bool(interests or context.quiz_result or context.saved or context.liked)
     return InterestProfile(
@@ -172,7 +174,10 @@ def build_profile(store, context):
         excluded={code for code, a in areas.items() if a.excluded},
         type_scores=context.type_scores,
         quiz_result=context.quiz_result,
-        lead_types=lead_types_of(areas, interests_on),
+        lead_types=lead_types,
+        # Метка области цветная, только если отмечена сама область — любая, не только ведущих типов:
+        # неотмеченная область того же типа (Экономика при отмеченной Математике) остаётся серой
+        lead_areas=list(interests_on),
         strong_types=strong,
         saved_program_ids={row["program_id"] for row in context.saved},
         saved_direction_ids=set(saved_by_direction),
