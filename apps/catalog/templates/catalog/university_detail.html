@@ -9,13 +9,14 @@
       перекрашенный в цвета сайта (uni-map.js). Поверх — стекло: справа вверху группа кнопок-иконок +/−
       и «Открыть в OpenStreetMap» (ссылка, работает без JS), справа внизу подпись © в одну строку.
       Без JS — пустая плитка с одной кнопкой-ссылкой.
-    Вкладки (12): О вузе | Программы | Баллы | Новости | Фото (если есть) | Отзывы — без JS все разделы подряд (tabs.js).
-  Контекст: university, programs (у каждой .chart и .type_code), program_groups (факультеты или None), university_areas, featured,
-  liked_ids, comments, comment_form, figure_areas, news, photos.
-  Предметы ЕГЭ (12.18): program.subjects — без prefetch во view это запрос на программу,
-  см. сообщение Данилу в docs/План-фронтенда.md.
+    Вкладки (12): О вузе | Программы | Новости | Фото (если есть) | Отзывы — без JS все разделы подряд (tabs.js).
+      Вкладки «Баллы» больше нет: график, таблица и источник — в подробностях строки программы; старый #scores
+      tabs.js открывает как «Программы».
+  Контекст: university, programs (у каждой .item, .chart, .type_code), program_groups (факультеты или None),
+  has_scores, top_matches, saved_ids, university_areas, featured, liked_ids, comments, comment_form,
+  figure_areas, news, photos.
 {% endcomment %}
-{% load static %}
+{% load static recs_tags %}
 
 {% block title %}{{ university.short_name|default:university.name }} — Navigator{% endblock %}
 
@@ -58,17 +59,27 @@
         </article>
       {% endif %}
 
-      {# Баллов нет — плитка не ссылка: ни стрелки, ни наведения #}
+      {% comment %}
+        Баллов нет — плитка не ссылка: ни стрелки, ни наведения. Ссылка ведёт на строку программы (#program-<id>):
+        tabs.js откроет вкладку «Программы», папку факультета и саму строку.
+        С баллами число — тот тип мест, по которому посчитан шанс (featured.place), под ним шанс как в подборе
+      {% endcomment %}
       {% if featured and featured.chart.latest %}
         <article class="card card--link span-s uni-tile uni-key{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
           <dl class="stats">
             <div class="stat">
-              <dt><a href="#scores" class="uni-tile__link" data-tab-link>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</a></dt>
-              <dd class="num uni-key__score">{{ featured.chart.latest.score }}</dd>
+              {% if has_scores and featured.place.score %}
+                <dt><a href="#program-{{ featured.program.id }}" class="uni-tile__link" data-tab-link>Проходной, {{ featured.place.label }}, {{ featured.place.year }}</a></dt>
+                <dd class="num uni-key__score">{{ featured.place.score }}</dd>
+              {% else %}
+                <dt><a href="#program-{{ featured.program.id }}" class="uni-tile__link" data-tab-link>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</a></dt>
+                <dd class="num uni-key__score">{{ featured.chart.latest.score }}</dd>
+              {% endif %}
             </div>
           </dl>
+          {% if has_scores and featured.diff is not None %}<p class="uni-key__chance">{% include "components/_chance.html" with item=featured with_diff=True %}</p>{% endif %}
           <svg class="uni-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7h9v9"/></svg>
-          <p class="uni-key__program">{{ featured.program.name }}</p>
+          <p class="uni-key__program">{{ featured.program.name }}{% if featured.program.department_code %} · {{ featured.program.department_code }}{% endif %}</p>
           {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
         </article>
       {% else %}
@@ -177,7 +188,6 @@
     <nav class="tabs" aria-label="Разделы страницы" data-tabs>
       <a href="#about">О вузе</a>
       <a href="#programs">Программы</a>
-      <a href="#scores">Баллы</a>
       <a href="#news">Новости</a>
       {% if photos %}<a href="#photos">Фото <span class="num tabs__count">{{ photos|length }}</span></a>{% endif %}
       <a href="#reviews">Отзывы{% if university.comments_count %} <span class="num tabs__count">{{ university.comments_count }}</span>{% endif %}</a>
@@ -193,89 +203,70 @@
       {% endif %}
     </section>
 
-    {# ===== Программы: строки с цветными точками (12.9), под названием предметы ЕГЭ (12.18) ===== #}
+    {% comment %}
+      ===== Программы. Сверху «Вам здесь подходят» (top_matches) или одна тихая строка про баллы ЕГЭ.
+      Есть факультеты — папка <details class="faculty"> на факультет: код, название, «13 программ», точки типов интересов (подсказка — области типа),
+      с баллами «3 подходят». Открыта одна папка — с первой программой из «Вам здесь подходят» (или единственная).
+      Строки программ — catalog/_program_row.html, одна и та же в папках и в плоском списке (вуз без факультетов).
+      Под списком — оговорка о проходных прошлых лет (12.11) =====
+    {% endcomment %}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
       <h2 id="programs-title" class="uni-panel__title">Программы <span class="num uni-panel__count">{{ programs|length }}</span></h2>
-      {% if program_groups %}
-        {# Есть факультеты: раскрывающийся список на факультет, внутри — строки программ как раньше #}
-        <div class="card uni-programs uni-faculties">
-          {% for group in program_groups %}
-            <details class="faculty"{% if program_groups|length == 1 %} open{% endif %}>
-              <summary class="faculty__summary">
-                <span class="faculty__name">{% if group.faculty %}{% if group.faculty.short_name %}<span class="faculty__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</span>
-                <span class="faculty__count"><span class="num">{{ group.programs|length }}</span></span>
-                {# Tabler Icons (MIT): chevron-down #}
-                <svg class="faculty__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </summary>
-              <ul class="list faculty__programs">
-                {% for program in group.programs %}{% include "catalog/_program_row.html" %}{% endfor %}
-              </ul>
-            </details>
-          {% endfor %}
-        </div>
-      {% elif programs %}
-        <div class="card uni-programs">
-          <ul class="list">
-            {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
-          </ul>
-        </div>
+      {% if programs %}
+        {% if top_matches %}
+          <section class="card uni-top" aria-labelledby="top-title">
+            <h3 id="top-title" class="uni-top__title">Вам здесь подходят</h3>
+            <ul class="list">
+              {% for item in top_matches %}
+                <li class="list__row list__row--link uni-top__row{% if item.type_code %} c--{{ item.type_code }}{% endif %}">
+                  <span class="dot" aria-hidden="true"></span>
+                  <span class="list__name">
+                    <a href="#program-{{ item.program.id }}" class="uni-top__name">{{ item.program.name }}</a>
+                    {% if item.program.department_code %}<span class="uni-top__meta">{{ item.program.department_code }}</span>{% endif %}
+                  </span>
+                  {% if has_scores %}<span class="list__value uni-top__chance">{% include "components/_chance.html" with with_diff=True %}</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% elif has_scores %}
+          <p class="note uni-top__none">С вашими баллами здесь пока нет программ, куда вы проходите или почти проходите. Проходной и шанс — у каждой программы ниже.</p>
+        {% endif %}
+        {% if not has_scores %}
+          <p class="note uni-top__hint"><a href="{% url 'exams' %}?next={{ request.path|add:'#programs'|urlencode }}">Введите баллы ЕГЭ</a> — покажем шансы на каждую программу</p>
+        {% endif %}
+
+        {% if program_groups %}
+          <div class="card uni-programs uni-faculties">
+            {% for group in program_groups %}
+              <details class="faculty"{% if group.open %} open{% endif %}>
+                <summary class="faculty__summary">
+                  <span class="faculty__name">{% if group.faculty %}{% if group.faculty.short_name %}<span class="faculty__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</span>
+                  {% if group.type_codes %}
+                    <span class="faculty__areas">{% for t in group.type_codes %}<span class="dot c--{{ t.type_code }}" role="img" aria-label="{{ t.names }}" title="{{ t.names }}"></span>{% endfor %}</span>
+                  {% endif %}
+                  <span class="faculty__count"><span class="num">{{ group.count }}</span> {{ group.count|plural:"программа,программы,программ" }}</span>
+                  {% if group.fit_count %}<span class="faculty__fit"><span class="num">{{ group.fit_count }}</span> {{ group.fit_count|plural:"подходит,подходят,подходят" }}</span>{% endif %}
+                  {# Tabler Icons (MIT): chevron-down #}
+                  <svg class="faculty__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <ul class="list faculty__programs">
+                  {% for program in group.programs %}{% include "catalog/_program_row.html" %}{% endfor %}
+                </ul>
+              </details>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card uni-programs">
+            <ul class="list">
+              {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        <p class="note uni-programs__disclaimer">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
       {% else %}
         <p class="note">Программы пока не внесены.</p>
       {% endif %}
-    </section>
-
-    {# ===== Баллы (12.11): по программе — [ график XL (8) ][ таблица M (4) ], ниже источник и дата ===== #}
-    <section id="scores" class="uni-panel" aria-labelledby="scores-title">
-      <h2 id="scores-title" class="uni-panel__title">Проходные баллы</h2>
-      {# Строка «пока не внесены» видна через CSS, только если в списке нет ни одной программы с баллами #}
-      <div class="uni-scores">
-      {% for program in programs %}
-        {% if program.chart.latest %}
-          <article class="uni-score">
-            <h3 class="uni-score__program">{{ program.name }}</h3>
-            <div class="compose">
-              <div class="card card--primary span-xl uni-score__main{% if program.type_code %} c--{{ program.type_code }}{% endif %}">
-                <dl class="stats">
-                  <div class="stat">
-                    <dt>Проходной балл, {{ program.chart.latest.label }}, {{ program.chart.latest.year }}</dt>
-                    <dd class="num uni-score__number">{{ program.chart.latest.score }}</dd>
-                  </div>
-                </dl>
-                {% if program.chart.has_chart %}
-                  {% include "components/_chart_line.html" with chart=program.chart %}
-                {% else %}
-                  <p class="note">Данные только за один год, графика нет.</p>
-                {% endif %}
-              </div>
-              <div class="card span-m uni-score__table">
-                <div class="table-wrap">
-                  <table class="table">
-                    <thead>
-                      <tr><th scope="col">Год</th><th scope="col" class="num">Места</th><th scope="col" class="num">Бюджет</th><th scope="col" class="num">Платное</th></tr>
-                    </thead>
-                    <tbody>
-                      {% for row in program.chart.table %}
-                        <tr>
-                          <th scope="row" class="num">{{ row.year }}</th>
-                          <td class="num">{{ row.places|default:"—" }}</td>
-                          <td class="num">{{ row.budget|default:"—" }}</td>
-                          <td class="num">{{ row.paid|default:"—" }}</td>
-                        </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <p class="note uni-score__source">
-              {% if program.chart.source_url %}Источник: <a href="{{ program.chart.source_url }}" target="_blank" rel="noopener">сайт вуза</a>{% endif %}{% if program.chart.source_url and program.chart.checked_at %}, {% endif %}{% if program.chart.checked_at %}проверено <time datetime="{{ program.chart.checked_at|date:'Y-m-d' }}">{{ program.chart.checked_at|date:"d.m.Y" }}</time>{% endif %}
-            </p>
-          </article>
-        {% endif %}
-      {% endfor %}
-      </div>
-      <p class="note uni-scores__empty">Проходные баллы пока не внесены.</p>
-      <p class="note uni-score__disclaimer">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
     </section>
 
     {# ===== Новости: «газетная» сетка блоками по 7 (components/_news_grid.html) ===== #}
