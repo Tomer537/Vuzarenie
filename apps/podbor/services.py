@@ -315,7 +315,7 @@ def _reasons(item):
 def programs_queryset():
     return (
         Program.objects
-        .select_related("university", "direction")
+        .select_related("university", "direction", "faculty")
         .prefetch_related("scores", "subjects__subject")
     )
 

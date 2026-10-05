@@ -770,6 +770,35 @@
   .program-row__score { margin-left: calc(var(--dot) + var(--sp-3)); }
 }
 
+/* Факультеты: <details> на факультет, стрелка раскрывает строки программ (те же .program-row).
+   У вуза без факультетов (ЦУ) этого блока нет — плоский список выше */
+.faculty + .faculty { border-top: var(--border) solid var(--divider); }
+.faculty__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  padding: var(--sp-3) 0;
+  list-style: none;
+  cursor: pointer;
+}
+.faculty__summary::-webkit-details-marker { display: none; }
+.faculty__name { flex: 1; min-width: 0; }
+.faculty__code { font-weight: var(--fw-semibold); }
+.faculty__count { color: var(--text-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.faculty__chevron {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--text-2);
+  transition: transform var(--dur-base) var(--ease);
+}
+.faculty[open] .faculty__chevron { transform: rotate(180deg); }
+.faculty__summary:hover .faculty__chevron { color: var(--text); }
+/* Программы внутри факультета — с отступом, первая строка с разделителем под заголовком */
+.faculty__programs { padding-left: var(--sp-4); padding-bottom: var(--sp-2); }
+.faculty__programs .list__row:first-child { border-top: var(--border) solid var(--divider); }
+
 /* Предметы ЕГЭ (12.18): «Русский язык, математика, физика или информатика».
    Запятые и заглавная буква — в CSS, чтобы шаблон не собирал строку из кусков */
 .subjects {
