@@ -142,6 +142,10 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "profile"
 LOGOUT_REDIRECT_URL = "home"
 
+# В админке у вуза много inline-записей (факультеты, кафедры и т.п.), и форма
+# отправляет больше 1000 полей — стандартного лимита Django. Без этого падает TooManyFieldsSent.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
