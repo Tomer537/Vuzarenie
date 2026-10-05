@@ -291,9 +291,29 @@ class FacultyProgramsTests(TestCase):
         self.assertEqual([g["faculty"] for g in groups], [iu, mt, None])  # по position, «Другие» в конце
         self.assertContains(response, 'class="faculty"', count=3)
         self.assertContains(response, "Другие программы")
-        # Кафедра в заголовке с длинным тире; название = направлению — второй раз не выводим
-        self.assertContains(response, "ИУ7 — Программное обеспечение ЭВМ и ИТ")
+        # В строке код кафедры, полное название с длинным тире — в подсказке (строка без подробностей)
+        self.assertContains(response, 'title="ИУ7 — Программное обеспечение ЭВМ и ИТ">ИУ7<')
         self.assertNotContains(response, "ИУ7 - ")
+        # Без баллов и интересов открытой папки нет: открыта только та, где «Вам здесь подходят»
+        self.assertNotContains(response, 'class="faculty" open')
+
+    def test_program_row_id_and_count_plural(self):
+        bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
+        sizes = {"ИУ": 1, "МТ": 2, "СМ": 5}
+        for position, (short, n) in enumerate(sizes.items()):
+            faculty = Faculty.objects.create(university=bmstu, short_name=short, name=f"Факультет {short}", position=position)
+            for k in range(n):
+                Program.objects.create(university=bmstu, direction=self.direction, name=f"{short} {k}", faculty=faculty)
+        response = self.page(bmstu)
+        self.assertEqual([g["count"] for g in response.context["program_groups"]], [1, 2, 5])
+        self.assertContains(response, '<span class="num">1</span> программа<')
+        self.assertContains(response, '<span class="num">2</span> программы<')
+        self.assertContains(response, '<span class="num">5</span> программ<')
+        program = Program.objects.get(name="ИУ 0")
+        self.assertContains(response, f'id="program-{program.id}"')
+        # «Подходят» только с баллами: у гостя ни числа, ни слова
+        self.assertEqual({g["fit_count"] for g in response.context["program_groups"]}, {None})
+        self.assertNotContains(response, "подходят")
 
     def test_department_parts(self):
         program = Program(department="ИУ7 - Программное обеспечение ЭВМ и ИТ")
