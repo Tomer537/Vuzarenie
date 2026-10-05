@@ -517,3 +517,43 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         Program.objects.filter(pk=empty.pk).update(department="ФН7 - Физика")
         programs = {p.name: p for p in self.page().context["programs"]}
         self.assertTrue(programs["Совсем ничего"].has_details)  # появилась кафедра
+
+
+class ProgramsTabPhrasesTests(ProfilePagesTestCase):
+    """Фразы над списком программ не путаются: «С вашими баллами…» и «По вашим интересам…» не бывают вместе."""
+
+    SCORES = "С вашими баллами здесь пока нет программ"
+    INTERESTS = "По вашим интересам здесь пока ничего нет"
+
+    def page(self):
+        return self.client.get(reverse("university_detail", args=["a"]))
+
+    def assertPhrases(self, response, scores=False, interests=False):
+        self.assertEqual((self.SCORES in response.content.decode(), self.INTERESTS in response.content.decode()),
+                         (scores, interests))
+
+    def test_1_scores_no_interests_no_fit(self):
+        self.program(self.a, self.phys, "Физика", LOW)
+        self.login(exams=EXAMS)
+        self.assertPhrases(self.page(), scores=True)
+
+    def test_2_interests_without_such_areas(self):
+        self.program(self.a, self.econ, "Экономика", LOW)  # и с баллами не проходит, но область не та
+        self.login({"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertPhrases(self.page(), interests=True)
+        self.client.logout()
+        User.objects.all().delete()
+        self.login({"physics": ("on", "manual")})  # без баллов — то же
+        self.assertPhrases(self.page(), interests=True)
+
+    def test_3_interest_area_present_but_scores_too_low(self):
+        self.program(self.a, self.phys, "Физика", LOW)
+        self.login({"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertPhrases(self.page(), scores=True)
+
+    def test_4_scores_and_interests_match(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.login({"physics": ("on", "manual")}, exams=EXAMS)
+        response = self.page()
+        self.assertContains(response, "Вам здесь подходят")
+        self.assertPhrases(response)
