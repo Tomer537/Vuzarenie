@@ -153,6 +153,67 @@ class GroupTests(PodborTestCase):
         self.assertTrue(item["over_budget"])
 
 
+class DviTests(PodborTestCase):
+    """ДВИ: шанс не считаем, но пишем, на сколько нужно сдать испытание вуза."""
+
+    def law_with_dvi(self, min_score=None):
+        ProgramSubject.objects.create(program=self.law_prog, subject=self.s["creative"], min_score=min_score)
+        return self.program(self.law_prog)
+
+    def test_need_score(self):
+        # ЕГЭ 90+80+70 = 240, проходной бюджета 270 → за ДВИ нужно 30
+        item = services.evaluate(self.law_with_dvi(), exams(russian=90, social=80, history=70))
+        self.assertEqual(item["group"], "dvi")
+        self.assertEqual(item["dvi"]["need"], 30)
+        self.assertEqual(item["place"]["place_type"], "budget")
+        self.assertIn("минимум на 30 баллов", item["problem"])
+
+    def test_minimum_of_university(self):
+        # ЕГЭ 280 уже выше проходного 270 → хватает минимума вуза за ДВИ
+        item = services.evaluate(self.law_with_dvi(min_score=50), exams(russian=100, social=100, history=80))
+        self.assertTrue(item["dvi"]["enough"])
+        self.assertEqual(item["group"], "safe")  # одних ЕГЭ хватает → надёжно
+        self.assertEqual(item["diff"], 10)       # 280 − 270
+        self.assertEqual(item["dvi"]["need"], 50)
+        self.assertIn("на минимум вуза — 50", item["problem"])
+
+    def test_impossible(self):
+        # 40+40+40 = 120, до 270 не хватает 150 — больше 100 за одно ДВИ
+        item = services.evaluate(self.law_with_dvi(), exams(russian=40, social=40, history=40))
+        self.assertFalse(item["dvi"]["possible"])
+        self.assertEqual(item["group"], "low")  # в подборе не показываем, как «не хватает много»
+        self.assertIn("не хватит", item["problem"])
+
+    def test_no_passing_scores(self):
+        ProgramSubject.objects.create(program=self.prog, subject=self.s["creative"])
+        PassingScore.objects.filter(program=self.prog).delete()
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85))
+        self.assertIsNone(item["dvi"])
+        self.assertEqual(item["group"], "unknown")
+        self.assertIn("испытание вуза", item["problem"])
+
+
+class DviReserveTests(PodborTestCase):
+    """Запас на рост проходного: растёт каждый год — целимся выше, иначе — по прошлому году."""
+
+    def setUp(self):
+        ProgramSubject.objects.create(program=self.prog, subject=self.s["creative"])
+
+    def test_rising_adds_reserve(self):
+        # бюджет 250 → 255 → 262: растёт, средний рост (262−250)/2 = 6 → цель 268; ЕГЭ 90+80+85 = 255
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85), place="budget")
+        self.assertEqual(item["dvi"]["reserve"], 6)
+        self.assertEqual(item["dvi"]["need"], 13)
+        self.assertIn("запаса", item["problem"])
+
+    def test_falling_uses_last_year(self):
+        PassingScore.objects.filter(program=self.prog, year=2025, place_type="budget").update(score=240)
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=50, informatics=60), place="budget")
+        self.assertEqual(item["dvi"]["reserve"], 0)
+        self.assertEqual(item["dvi"]["need"], 40)  # 240 − 200
+        self.assertNotIn("запаса", item["problem"])
+
+
 class PodborTests(PodborTestCase):
     def test_groups_and_filters(self):
         # interest_match теперь из профиля: IT отмечено в «Моих интересах», право — нет
