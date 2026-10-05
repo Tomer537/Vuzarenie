@@ -8,6 +8,9 @@
 FULL = {"width": 320, "height": 120, "top": 10, "bottom": 100, "pad": 8}
 MINI = {"width": 160, "height": 48, "top": 4, "bottom": 44, "pad": 4}
 
+# Ось Y не уже этой доли максимального балла
+MIN_SPAN_SHARE = 0.12
+
 
 def score_chart(scores, size=FULL):
     """Данные графика по проходным баллам одной программы.
@@ -19,6 +22,11 @@ def score_chart(scores, size=FULL):
       paid_points   — то же для платного
       last_x, last_y — точка-маркер на последнем годе (бюджет, если есть, иначе платное)
       years         — [{"year": 2024, "x": 160.0}, …] для подписей под графиком
+      budget_values — [{"year", "score", "x", "y"}, …] точки бюджетной линии по годам (числа у точек графика);
+                      пусто, если графика нет или бюджетных точек меньше двух
+      year_count    — сколько лет с проходными (бюджет и платное вместе);
+      history       — [{"label": "бюджет", "values": [{"year", "score"}, …]}, …] по годам, для текста вместо
+                      графика при двух годах; платное — только если оно есть;
       latest        — {"year", "score", "place_type", "label"} — крупное число над графиком
       label         — текст для aria-label: «Проходной балл, бюджет: 2023 — 259, 2024 — 284…»
       table         — строки таблицы «Год, Места, Бюджет, Платное», свежие сверху
@@ -41,9 +49,9 @@ def score_chart(scores, size=FULL):
     years = sorted(set(budget) | set(paid))
     result = {
         "has_chart": False,
-        "budget_points": "", "paid_points": "",
+        "budget_points": "", "paid_points": "", "budget_values": [],
         "last_x": None, "last_y": None,
-        "years": [], "latest": None, "label": "",
+        "years": [], "year_count": len(years), "history": [], "latest": None, "label": "",
         "table": [
             {"year": y, "places": places.get(y), "budget": budget.get(y), "paid": paid.get(y)}
             for y in reversed(years)
@@ -65,6 +73,10 @@ def score_chart(scores, size=FULL):
         "label": "бюджет" if kind == "budget" else "платное",
     }
     result["label"] = _label(budget, paid)
+    result["history"] = [
+        {"label": label, "values": [{"year": y, "score": v} for y, v in sorted(data.items())]}
+        for label, data in (("бюджет", budget), ("платное", paid)) if data
+    ]
 
     if len(years) < 2:
         return result
@@ -72,8 +84,12 @@ def score_chart(scores, size=FULL):
     # Масштаб: X — годы равномерно, Y — от минимального до максимального балла
     values = list(budget.values()) + list(paid.values())
     low, high = min(values), max(values)
-    if low == high:  # линия по центру, если все баллы одинаковые
-        low, high = low - 1, high + 1
+    # Минимальный размах оси: иначе +2 за год растянется на всю высоту и выглядит как резкий рост.
+    # Шкала центрируется вокруг данных (одинаковые баллы — линия по центру)
+    min_span = max(high * MIN_SPAN_SHARE, 2)
+    if high - low < min_span:
+        centre = (low + high) / 2
+        low, high = centre - min_span / 2, centre + min_span / 2
     step = (size["width"] - 2 * size["pad"]) / (len(years) - 1)
     x_of = {year: round(size["pad"] + i * step, 1) for i, year in enumerate(years)}
 
@@ -90,6 +106,10 @@ def score_chart(scores, size=FULL):
         has_chart=True,
         budget_points=points(budget),
         paid_points=points(paid),
+        budget_values=(
+            [{"year": y, "score": v, "x": x_of[y], "y": y_of(v)} for y, v in sorted(budget.items())]
+            if len(budget) >= 2 else []
+        ),
         last_x=x_of[last_year],
         last_y=y_of(series[last_year]),
         years=[{"year": y, "x": x_of[y]} for y in years],

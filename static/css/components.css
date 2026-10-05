@@ -516,6 +516,22 @@ a.tag--area:hover { color: var(--c-ink); }
   transform: translate(-50%, -50%);
 }
 /* Базовая линия и подписи годов (--fs-caption, --text-3), без сетки */
+/* Числа у точек бюджетной линии (values=True): над точкой, последнее — --text, остальные — --text-2.
+   Место над линией — поле у .chart__plot (проценты у точки считаются от самого холста, поле их не сдвигает) */
+.chart--values .chart__plot { margin-top: var(--sp-5); }
+.chart__value {
+  position: absolute;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  transform: translate(-50%, calc(-100% - var(--sp-2)));
+  white-space: nowrap;
+}
+.chart__value:first-child { transform: translate(0, calc(-100% - var(--sp-2))); }
+.chart__value:last-child { color: var(--text); transform: translate(-100%, calc(-100% - var(--sp-2))); }
+@media (max-width: 599.98px) {
+  .chart--dense .chart__value:not(:first-child):not(:last-child) { display: none; }
+}
 .chart__years {
   position: relative;
   height: calc(var(--fs-caption) * var(--lh-caption) + var(--sp-2));
@@ -549,6 +565,11 @@ a.tag--area:hover { color: var(--c-ink); }
 .has-motion .chart.is-drawn .chart__line--paid { opacity: 1; }
 .has-motion .chart__dot { opacity: 0; transition: opacity var(--dur-base) var(--ease) var(--dur-draw); }
 .has-motion .chart.is-drawn .chart__dot { opacity: 1; }
+.has-motion .chart__value { opacity: 0; transition: opacity var(--dur-base) var(--ease) var(--dur-draw); }
+.has-motion .chart.is-drawn .chart__value { opacity: 1; }
+/* motion.js на время повторной разметки: пересчёт стилей без переходов (график в закрытом <details>) */
+.chart.is-settling,
+.chart.is-settling * { transition: none !important; }
 
 /* ===== Карточка вуза (12.10): includes/university_card.html и выделенная в ленте =====
    Город и лайк сверху (в разметке заголовок первым — так его читает программа экрана). */

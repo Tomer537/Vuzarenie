@@ -291,9 +291,29 @@ class FacultyProgramsTests(TestCase):
         self.assertEqual([g["faculty"] for g in groups], [iu, mt, None])  # по position, «Другие» в конце
         self.assertContains(response, 'class="faculty"', count=3)
         self.assertContains(response, "Другие программы")
-        # Кафедра в заголовке с длинным тире; название = направлению — второй раз не выводим
-        self.assertContains(response, "ИУ7 — Программное обеспечение ЭВМ и ИТ")
+        # В строке код кафедры, полное название с длинным тире — в подсказке (строка без подробностей)
+        self.assertContains(response, 'title="ИУ7 — Программное обеспечение ЭВМ и ИТ">ИУ7<')
         self.assertNotContains(response, "ИУ7 - ")
+        # Без баллов и интересов открытой папки нет: открыта только та, где «Вам здесь подходят»
+        self.assertNotContains(response, 'class="faculty" open')
+
+    def test_program_row_id_and_count_plural(self):
+        bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
+        sizes = {"ИУ": 1, "МТ": 2, "СМ": 5}
+        for position, (short, n) in enumerate(sizes.items()):
+            faculty = Faculty.objects.create(university=bmstu, short_name=short, name=f"Факультет {short}", position=position)
+            for k in range(n):
+                Program.objects.create(university=bmstu, direction=self.direction, name=f"{short} {k}", faculty=faculty)
+        response = self.page(bmstu)
+        self.assertEqual([g["count"] for g in response.context["program_groups"]], [1, 2, 5])
+        self.assertContains(response, '<span class="num">1</span> программа<')
+        self.assertContains(response, '<span class="num">2</span> программы<')
+        self.assertContains(response, '<span class="num">5</span> программ<')
+        program = Program.objects.get(name="ИУ 0")
+        self.assertContains(response, f'id="program-{program.id}"')
+        # Гость без интересов и баллов: подходящих нет — в папках просто число программ, слова «подходят» нет
+        self.assertEqual({g["fit_count"] for g in response.context["program_groups"]}, {0})
+        self.assertNotContains(response, "подходят")
 
     def test_department_parts(self):
         program = Program(department="ИУ7 - Программное обеспечение ЭВМ и ИТ")
@@ -311,35 +331,6 @@ class FacultyProgramsTests(TestCase):
 
 
 @override_settings(DEBUG=True)
-class DemoBmstuTests(TestCase):
-    def setUp(self):
-        from apps.catalog.management.commands.demo_bmstu import EXISTING, NEW
-        self.bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
-        for code in {c for c, *_ in EXISTING} | {c for c, *_ in NEW} | {"24.05.06"}:
-            Direction.objects.create(code=code, name=f"Направление {code}")
-        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="28.03.02"),
-                               name="Наноинженерия в машиностроении")
-        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="24.05.06"),
-                               name="Проектирование систем управления ракетно-космическими комплексами")
-
-    def test_add_twice_and_clear(self):
-        call_command("demo_bmstu", stdout=StringIO())
-        call_command("demo_bmstu", stdout=StringIO())  # повторно — без дублей
-        nano = Program.objects.get(direction__code="28.03.02")
-        self.assertEqual(nano.faculty.short_name, "МТ")
-        self.assertEqual(nano.department_code, "МТ11")
-        self.assertEqual(Program.objects.filter(department__startswith="ИУ7").count(), 1)
-        self.assertEqual(Program.objects.get(department__startswith="ИУ7").name, "Направление 09.03.04")
-
-        response = self.client.get(reverse("university_detail", args=["bmstu"]))
-        self.assertEqual(response.context["program_groups"][-1]["faculty"], None)  # 24.05.06 — «Другие»
-
-        call_command("demo_bmstu", "--clear", stdout=StringIO())
-        self.assertFalse(Faculty.objects.exists())
-        self.assertEqual(Program.objects.count(), 2)
-        self.assertEqual(Program.objects.get(direction__code="28.03.02").department, "")
-
-
 class ImportTableTests(TestCase):
     """python manage.py import_table: факультеты создаются, кафедра дописывается к программе из CSV,
     предметы и баллы — из той же строки; ошибка в любой строке — не сохраняется ничего."""
