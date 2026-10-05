@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 
 from .. import config
 from ..engine import (
-    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, Tally, assess, progress, replay, strong_of,
+    CHECK, CLEAR, MIXED, UNCLEAR, Bank, Item, Tally, _Run, assess, progress, replay, strong_of,
 )
 
 # Типы и области как на сайте: у исследователя 4 области, у практика и творца по 3, у остальных по 2
@@ -172,7 +172,7 @@ class DeterminismTests(SimpleTestCase):
 
     def test_prompts_alternate_by_step(self):
         _, _, shown = play(coin(3), seed=3)
-        self.assertEqual([p.prompt for _, p in shown[:3]], config.PROMPTS)
+        self.assertEqual([p.prompt for _, p in shown[:len(config.PROMPTS)]], config.PROMPTS)  # этап 1 — 9 вопросов
 
 
 class ItemsTests(SimpleTestCase):
@@ -318,6 +318,49 @@ class ConfidenceTests(SimpleTestCase):
         self.assertIn("chemistry", result.top_areas)
         self.assertTrue(2 <= len(result.top_areas) <= config.TOP_AREAS_MAX)
         self.assertTrue(all(s < 100 for s in result.type_scores.values()))  # 100% не бывает
+
+
+class TopAreasTests(SimpleTestCase):
+    """Подходящие области (6.1): лучшая область каждого сильного типа, потом добор с AREA_GAP."""
+
+    def top(self, strong, area_scores, candidates=None):
+        run = _Run(BANK, 1)
+        run.candidates = candidates or list(area_scores)
+        run.strong_raw = lambda: list(strong)
+        run.areas.scores = lambda: {a: area_scores.get(a, 0.5) for a in BANK.areas}
+        run.areas.seen = {a: int(a in area_scores) for a in BANK.areas}
+        return run.top_areas()
+
+    # Результат #59: сильные практик и исследователь, экономика пришла из контрольной пары
+    SCORES_59 = {"engineering": 0.79, "economics": 0.65, "medicine": 0.61, "architecture": 0.56,
+                 "chemistry": 0.45, "it": 0.44, "physics": 0.37, "biology": 0.32}
+
+    def test_each_strong_type_gets_its_best_area_first(self):
+        top = self.top(["realistic", "investigative"], self.SCORES_59)
+        self.assertEqual(top, ["engineering", "medicine"])  # экономика — несильный тип, архитектура 56 < 79 − 15
+
+    def test_foreign_area_never_in_top(self):
+        scores = {**self.SCORES_59, "economics": 0.90}  # чужая область из контрольной пары лучше всех
+        top = self.top(["realistic", "investigative"], scores)
+        self.assertEqual(top, ["engineering", "medicine"])
+        scores["architecture"] = 0.70  # своя область близко к лучшей — добирается
+        self.assertEqual(self.top(["realistic", "investigative"], scores), ["engineering", "medicine", "architecture"])  # сначала лучшая каждого типа, потом добор
+
+    def test_one_strong_type_second_area_of_same_type(self):
+        top = self.top(["realistic"], {"engineering": 0.8, "economics": 0.75, "it": 0.4})
+        self.assertEqual(top, ["engineering", "it"])  # вторая всегда, но только своего типа
+
+    def test_strong_type_without_shown_areas_gets_nothing(self):
+        top = self.top(["realistic", "social"], {"engineering": 0.8, "it": 0.7, "economics": 0.75})
+        self.assertEqual(top, ["engineering", "it"])  # у социального нет показанных областей
+
+    def test_no_strong_types_by_score(self):
+        top = self.top([], {"physics": 0.66, "it": 0.8, "law": 0.7, "media": 0.3})
+        self.assertEqual(top, ["it", "law", "physics"])  # первые две всегда, физика 0.66 ≥ 0.65
+
+    def test_never_more_than_max(self):
+        scores = {a: 0.7 for a in ["engineering", "it", "physics", "chemistry", "design", "media"]}
+        self.assertEqual(len(self.top(["realistic", "investigative", "artistic"], scores)), config.TOP_AREAS_MAX)
 
 
 class BankChangesTests(SimpleTestCase):

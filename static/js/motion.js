@@ -1,5 +1,6 @@
 // Движение (визуальный план v3, раздел 11): параллакс фигур, всплытие блоков,
-// прорисовка графиков и рост полос при появлении, автоскрытие уведомлений.
+// прорисовка графиков и рост полос при появлении, прорисовка гигантской фигуры результата теста,
+// автоскрытие уведомлений.
 // При «уменьшить движение» и без IntersectionObserver ничего не прячется и не двигается:
 // класс has-motion не ставится, и CSS показывает всё в конечном виде.
 // window.navMotion.refresh(root) — разметить блоки и графики, вставленные после загрузки
@@ -138,6 +139,42 @@
     });
   }, { threshold: 0.15 });
   const drawIn = (root) => root.querySelectorAll('.chart, .bars').forEach((box) => dataIO.observe(box));
+
+  // ----- Прорисовка гигантской фигуры (план дизайна теста v2, 6.3): один раз, линией -----
+  // Только слой .figures--draw (страница результата). У гигантской линии non-scaling-stroke, а с ним
+  // штрих считается в пикселях экрана: длину берём в единицах холста и умножаем на масштаб SVG.
+  // Начинается после всплытия первого экрана; после прорисовки штрих снимаем (смена ширины окна).
+  // Что-то не так — CSS через --fig-draw-wait сам проявит фигуру (layers.css).
+  const drawGiant = (fig) => {
+    const svg = fig.querySelector('svg');
+    const ctm = svg && svg.getScreenCTM();
+    if (!ctm) return;
+    const scale = Math.hypot(ctm.a, ctm.b);
+    const pad = token('--fig-giant-stroke', 1.5) * 2;  // скруглённый конец линии не торчит в начале
+    const parts = [...svg.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon')];
+    parts.forEach((part) => {
+      const len = Math.ceil(part.getTotalLength() * scale + pad);
+      part.style.strokeDasharray = `${len}px`;
+      part.style.strokeDashoffset = `${len}px`;
+    });
+    fig.classList.add('is-drawing');
+    svg.getBoundingClientRect();
+    const duration = token('--dur-draw', 800);
+    parts.forEach((part) => {
+      part.style.transition = `stroke-dashoffset ${duration}ms var(--ease)`;
+      part.style.strokeDashoffset = '0px';
+    });
+    setTimeout(() => parts.forEach((part) => {
+      part.style.transition = '';
+      part.style.strokeDasharray = '';
+      part.style.strokeDashoffset = '';
+    }), duration + 100);
+  };
+  document.querySelectorAll('.figures--draw .fig--giant').forEach((fig) => {
+    setTimeout(() => {
+      try { drawGiant(fig); } catch (error) { /* фигура проявится сама (layers.css) */ }
+    }, stagger * 4);
+  });
 
   revealIn(document);
   measureIn(document);

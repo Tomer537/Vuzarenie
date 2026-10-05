@@ -448,16 +448,39 @@ class _Run:
         return all(self.shows[a] >= need or not self.area_pool(a) for a in self.candidates)
 
     def top_areas(self):
-        """Подходящие области (6.1): кандидаты по счёту; первые две всегда, ещё две — если близко."""
+        """Подходящие области (6.1) — только области сильных типов.
+
+        Сначала лучшая показанная область каждого сильного типа (по убыванию счёта) — эти всегда.
+        Потом добор по счёту среди остальных областей сильных типов: пока областей меньше
+        TOP_AREAS_MIN — без условий, дальше — со счётом не ниже «лучшая − AREA_GAP». Всего не больше
+        TOP_AREAS_MAX. Области несильных типов (чужие из контрольных пар) сюда не попадают: контрольная
+        пара только проверяет, не ошиблись ли этапы 1–2. Сильных типов нет (или больше трёх) —
+        кандидаты по счёту: результат всё равно unclear, набор нужен только для остановки этапа 3.
+        """
         scores = self.areas.scores()
         shown = [a for a in self.candidates if self.areas.seen[a]]
         ranked = sorted(shown, key=lambda a: (-scores[a], self.candidates.index(a)))
+        strong = self.strong_raw()
+        if 1 <= len(strong) <= config.MAX_STRONG:
+            ranked = [a for a in ranked if self.bank.area_type[a] in strong]
+            top = []
+            for t in strong:
+                best_of_type = next((a for a in ranked if self.bank.area_type[a] == t), None)
+                if best_of_type:
+                    top.append(best_of_type)
+            top.sort(key=ranked.index)
+        else:
+            top = []
         if not ranked:
             return []
+        top = top[:config.TOP_AREAS_MAX]
         best = scores[ranked[0]]
-        top = ranked[:config.TOP_AREAS_MIN]
-        for a in ranked[config.TOP_AREAS_MIN:config.TOP_AREAS_MAX]:
-            if scores[a] >= best - config.AREA_GAP - EPS:
+        for a in ranked:
+            if len(top) >= config.TOP_AREAS_MAX:
+                break
+            if a in top:
+                continue
+            if len(top) < config.TOP_AREAS_MIN or scores[a] >= best - config.AREA_GAP - EPS:
                 top.append(a)
         return top
 

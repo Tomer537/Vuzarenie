@@ -29,18 +29,23 @@
 .not-found .lead { max-width: var(--measure); margin-top: var(--sp-4); }
 .not-found__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin-top: var(--sp-6); }
 
-/* ===== Тест (12.12, 13): блок вопроса — стекло по центру, до 640 px ===== */
+/* ===== Тест (план дизайна теста v2, 2–4; визуальный план v3, 12.12, 13): колонка до 640 px ===== */
 .quiz-page { display: flex; flex-direction: column; gap: var(--sp-5); }
-.quiz-page__head .lead { margin-top: var(--sp-3); }
 
-.quiz { display: flex; flex-direction: column; gap: var(--sp-5); }
+/* Строка заголовка (2.2): h1, справа «Начать заново»; на телефоне «Начать заново» — под абзацем */
+.quiz-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-4); align-items: baseline; }
+.quiz-head__title { grid-area: 1 / 1 / 2 / -1; }
+.quiz-head__lead { grid-area: 2 / 1 / 3 / -1; margin-top: var(--sp-3); }
+.quiz-head__restart { grid-area: 3 / 1 / 4 / -1; justify-self: end; margin-top: var(--sp-3); }
+@media (min-width: 600px) {
+  .quiz-head__title { grid-area: 1 / 1; }
+  .quiz-head__restart { grid-area: 1 / 2; margin-top: 0; }
+}
 
-/* Прогресс: трек 2 px, заполнение цветом текста, под ним «Вопрос 7 из 24» */
-.quiz__progress { display: flex; flex-direction: column; gap: var(--sp-2); }
-.quiz__bar { height: var(--progress-h); overflow: hidden; border-radius: var(--r-sm); background: var(--surface-3); }
-.quiz__bar-fill { width: 0; height: 100%; background: var(--text); transition: width var(--dur-slow) var(--ease); }
-.quiz__count { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+/* Счётчик (2.3): «Около 5 минут» / «Вопрос N» / «Ещё пара вопросов» */
+.quiz__count { margin-bottom: var(--sp-3); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
+/* Карточка вопроса (2.4): высота постоянная — у сцены и плиток фиксированная высота в строках (lh) */
 .question { margin: 0; padding: var(--sp-5); border: 0; }
 @media (min-width: 600px) {
   .question { padding: var(--sp-6); }
@@ -49,55 +54,227 @@
 .question__text {
   float: left;
   width: 100%;
-  padding: 0 0 var(--sp-5);
-  font-size: var(--fs-h3);
-  line-height: var(--lh-h3);
-  letter-spacing: var(--ls-h3);
+  height: calc(var(--quiz-scene-lines) * 1lh);
+  margin-bottom: var(--sp-5);
+  padding: 0;
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+  letter-spacing: var(--ls-h4);
   font-weight: var(--fw-semibold);
   text-wrap: balance;
 }
 .question__text + * { clear: both; }
 
-/* Ответы — два занятия-кнопки .btn: столбиком на телефоне, две равные колонки на десктопе.
-   Без переноса длинное занятие вылезает за блок. Остальной вид — задача дизайна страницы теста */
+/* Плитки-занятия — .btn .btn--lg: столбиком, от 768 px в ряд, между ними «или».
+   [допущение: в плане ряд от 600 px. Замер по всему банку: в ряд при карточке уже 640 px
+   (600–687 px) занятия занимают до 6 строк; столбиком до 768 px и с полями 16 px
+   любое занятие банка помещается в 3 строки на любой ширине]
+   Фон --raise нет (блок не .card), берутся запасные --surface-2 / --surface-3 — те же ступени */
 .question__choices { display: flex; flex-direction: column; gap: var(--sp-2); }
-.question__choices .btn { white-space: normal; text-align: center; }
-@media (min-width: 600px) {
-  .question__choices { flex-direction: row; }
-  .question__choices .btn { flex: 1; }
+.question__choice {
+  height: calc(var(--quiz-plate-lines) * 1lh + 2 * var(--btn-pad-y-lg));
+  padding-inline: var(--sp-4);
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+.question__or { align-self: center; color: var(--text-3); font-size: var(--fs-small); line-height: var(--lh-small); }
+@media (min-width: 768px) {
+  .question { --quiz-scene-lines: 1; }  /* сцены до 45 знаков в карточке 640 px — в одну строку */
+  .question__choices { flex-direction: row; align-items: center; gap: var(--sp-3); }
+  .question__choice { flex: 1 1 0; min-width: 0; }
 }
 
-.quiz__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+/* Отклик выбора и смена вопроса (план v2, 5). Классы ставит quiz.js; без JS ничего этого нет.
+   Пока идёт запрос, кнопки disabled — но выглядят как выбранная и погасшая, а не как недоступные. */
+.question__choice {
+  transition:
+    background-color var(--dur-pick) var(--ease),
+    color var(--dur-pick) var(--ease),
+    transform var(--dur-press) var(--ease),
+    opacity var(--dur-pick) var(--ease);
+}
+.question__choice:disabled,
+.question__none:disabled { color: var(--text-2); cursor: default; }
+.question__choice.is-picked { --btn-bg: var(--surface-4); }
+.question__choice.is-dimmed { opacity: var(--pick-dim); }
+.question__choice.is-half { opacity: var(--pick-half); }
 
-/* ===== Результат теста (12.13, 13) =====
-   [ Полосы по типам XL, главная ][ Области M ], ниже действия. */
+[data-quiz-slot] { transition: opacity var(--dur-step) var(--ease), transform var(--dur-step) var(--ease); }
+[data-quiz-slot].is-leaving { opacity: 0; transform: translateX(calc(-1 * var(--step-shift))); }
+[data-quiz-slot].is-entering { opacity: 0; transform: translateX(var(--step-shift)); transition: none; }
+[data-quiz-slot].is-entering .question__or + .question__choice { opacity: 0; transition: none; }
+[data-quiz-slot].is-arriving .question__or + .question__choice {
+  transition-duration: var(--dur-pick), var(--dur-pick), var(--dur-press), var(--dur-step);
+  transition-delay: 0s, 0s, 0s, var(--stagger-pair);
+}
+
+/* «Не могу выбрать» — тихая текстовая кнопка по центру под плитками */
+.question__none { display: flex; width: fit-content; margin: calc(var(--sp-5) - var(--sp-2)) auto calc(-1 * var(--sp-2)); }  /* компенсация полей .btn--text */
+
+
+/* ----- Фигуры текущей пары (4): слой за блоком вопроса, места a1, a2 (левое занятие), b1, b2 (правое) -----
+   До 1024 px — только a1 и b1 под карточкой, у краёв экрана, частично срезаны.
+   От 1024 px — по две в полях слева и справа от карточки, раскладка .qfigs--lN (номер с сервера).
+   Позиция места — свойство translate: при смене раскладки места переезжают (quiz.js, часть 3).
+   Расстояние до карточки: --k — доля свободного поля (не дальше --qfig-reach), --y — от верха блока.
+   Раскладки не зеркальны, но у левой и правой пары одни размеры и похожие расстояния. [допущение: координаты] */
+.quiz-stage { position: relative; }
+.qfigs { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.qfig {
+  position: absolute;
+  top: calc(100% + var(--sp-5));
+  width: var(--qfig-size);
+  height: var(--qfig-size);
+  opacity: var(--qfig-op);
+}
+.qfig--a1, .qfig--b1 { --qfig-size: var(--qfig-phone); --qfig-op: var(--fig-op-near); }
+.qfig--a2, .qfig--b2 { display: none; --qfig-size: var(--fig-mid); --qfig-op: var(--fig-op-mid); }
+.qfig--a1 { left: calc(50% - 50vw - var(--qfig-size) * (1 - var(--fig-giant-visible))); }
+.qfig--b1 { left: calc(50% + 50vw - var(--qfig-size) * var(--fig-giant-visible)); }
+.qfig__float {
+  width: 100%;
+  height: 100%;
+  animation: fig-float var(--float-dur, var(--float-near)) var(--ease-float) var(--float-delay, 0s) infinite alternate;
+}
+/* Старая и новая фигура места лежат друг на друге: при смене вопроса одна гаснет, другая проявляется */
+.qfig__float { position: relative; }
+.qfig__shape { position: absolute; inset: 0; color: var(--c, var(--text-2)); transition: opacity var(--dur-reveal) var(--ease); }
+.qfig__shape.is-new,
+.qfig__shape.is-old { opacity: 0; }
+[data-theme="light"] .qfig__shape { color: var(--c-ink, var(--text-2)); }
+.qfig__shape svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 1023.98px) {
+  .quiz-page { padding-bottom: calc(var(--qfig-phone) + var(--sp-5)); }  /* место под фигуры у краёв */
+}
+@media (min-width: 1024px) {
+  .qfigs { --field: calc((100vw - var(--quiz-width)) / 2); }        /* поле сбоку от карточки */
+  .qfig {
+    --free: min(var(--field) - var(--qfig-size) - var(--sp-4) - var(--sp-5), var(--qfig-reach));
+    --d: calc(var(--sp-4) + var(--free) * var(--k));
+    top: 0;
+    transition: translate var(--dur-fig-move) var(--ease);
+  }
+  .qfig--a1, .qfig--b1 { --qfig-size: var(--fig-near); }
+  .qfig--a2, .qfig--b2 { display: block; }
+  .qfig--a1, .qfig--a2 { left: auto; right: 100%; translate: calc(-1 * var(--d)) var(--y); }
+  .qfig--b1, .qfig--b2 { left: 100%; translate: var(--d) var(--y); }
+  .qfig--a1 { --k: var(--a1k); --y: var(--a1y); }
+  .qfig--a2 { --k: var(--a2k); --y: var(--a2y); }
+  .qfig--b1 { --k: var(--b1k); --y: var(--b1y); }
+  .qfig--b2 { --k: var(--b2k); --y: var(--b2y); }
+
+  .qfigs--l0 { --a1k: .55; --a1y: -24px; --a2k: .15; --a2y: 196px; --b1k: .25; --b1y: 150px; --b2k: .7;  --b2y: 8px; }
+  .qfigs--l1 { --a1k: .2;  --a1y: 120px; --a2k: .75; --a2y: -16px; --b1k: .6;  --b1y: 24px;  --b2k: .2;  --b2y: 210px; }
+  .qfigs--l2 { --a1k: .45; --a1y: 180px; --a2k: .3;  --a2y: 16px;  --b1k: .35; --b1y: -12px; --b2k: .55; --b2y: 200px; }
+  .qfigs--l3 { --a1k: .7;  --a1y: 64px;  --a2k: .1;  --a2y: 226px; --b1k: .15; --b1y: 96px;  --b2k: .65; --b2y: -30px; }
+  .qfigs--l4 { --a1k: .3;  --a1y: -30px; --a2k: .6;  --a2y: 176px; --b1k: .5;  --b1y: 170px; --b2k: .25; --b2y: -20px; }
+  .qfigs--l5 { --a1k: .1;  --a1y: 92px;  --a2k: .5;  --a2y: -36px; --b1k: .4;  --b1y: 60px;  --b2k: .1;  --b2y: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qfig__float { animation: none; }
+}
+
+/* ----- Маршрут прогресса (3): кривая, 4 остановки, ромб с кругом. Разметка — quiz/_route.html -----
+   До 1024 px — компактный над счётчиком (ширина колонки), от 1024 px — широкий во всю ширину окна.
+   Пройденная часть и путь впереди вырезаются масками по --progress (0–100). */
+.route { position: relative; display: flex; align-items: center; color: var(--c, var(--text-2)); pointer-events: none; transition: color var(--dur-slow) var(--ease); }
+[data-theme="light"] .route { color: var(--c-ink, var(--text-2)); }
+.route__track { position: relative; flex: 1; min-width: 0; }
+.route__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route__done,
+.route__ahead { fill: none; stroke: currentColor; stroke-width: var(--route-line); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.route__done { opacity: var(--route-op); }
+.route__ahead { stroke-dasharray: var(--route-dash); opacity: var(--route-op-ahead); }
+/* 100 — pathLength путей масок: маска пройденного открывает [0, progress], маска пути — [progress, 100] */
+.route__mask--done { stroke-dashoffset: calc((100 - var(--progress)) * 1px); }
+.route__mask--ahead { stroke-dashoffset: calc(var(--progress) * -1px); }
+.route__mask { transition: stroke-dashoffset var(--dur-route) var(--ease); }  /* дорисовка после ответа */
+.route__stop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--route-stop);
+  height: var(--route-stop);
+  translate: -50% -50%;
+  border: var(--route-stop-line) solid currentColor;
+  border-radius: var(--r-round);
+  opacity: var(--route-op-ahead);
+  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.route__stop.is-passed { background: currentColor; opacity: var(--route-op); }
+.route__finish {
+  flex: none;
+  width: var(--route-mark);
+  height: var(--route-mark);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--route-line);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: var(--route-op-ahead);
+  transition: opacity var(--dur-slow) var(--ease);
+}
+.route__finish * { vector-effect: non-scaling-stroke; }
+.route.is-finished .route__finish { opacity: 1; }  /* финал: линия дошла до ромба */
+.route--compact .route__track { height: var(--route-compact-h); }
+.route--compact .route__finish { width: var(--route-mark-compact); height: var(--route-mark-compact); }
+.route--wide { display: none; }
+@media (min-width: 1024px) {
+  .route--compact { display: none; }
+  .route--wide {
+    display: flex;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline-end: var(--gutter);
+  }
+  .route--wide .route__track { aspect-ratio: 1600 / 140; }  /* холст кривой в _route.html */
+}
+
+/* ===== Результат теста (план дизайна теста v2, 6; визуальный план v3, 12.13, 13) =====
+   Первый экран: заголовок, фраза, описания сильных типов, кнопки. Ниже [ Области XL, главная ][ Полосы M ]. */
 .result-head__lead { max-width: var(--measure); margin-top: var(--sp-4); }
 
-.result-types .bars { margin-top: var(--sp-2); }
-.result-types__top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-5);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-5);
-  border-top: var(--border) solid var(--divider);
+/* Описания сильных типов: 1–3 колонки на компьютере (--cols — число сильных типов), на телефоне столбиком */
+.result-desc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-6); }
+@media (min-width: 768px) {
+  .result-desc { grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); }
 }
-@media (min-width: 600px) {
-  .result-types__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.result-types__name { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-h4); line-height: var(--lh-h4); }
-.result-types__type p { margin-top: var(--sp-2); color: var(--text-2); }
-
-.result-areas__hint { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
-.result-areas .list__name { color: var(--text); }
+.result-desc__name { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+.result-desc__type p { max-width: var(--measure); margin-top: var(--sp-2); color: var(--text-2); }
+.result-desc__type p:first-child { margin-top: 0; }  /* один тип: только описание, без названия */
 
 .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-6); }
 .result-actions__note { margin-top: var(--sp-3); }
+
+/* Появление первого экрана (6.3): по очереди, шаг --stagger. Только с JS (класс js ставится в <head>
+   до отрисовки) и без «уменьшить движение»; это CSS-анимация — она доигрывает сама, даже если motion.js
+   не запустился, и ничего не остаётся скрытым. motion.js первый экран не трогает (показывает сразу). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .result-head > * { animation: result-rise var(--dur-reveal) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+}
+.result-head > :nth-child(2) { --i: 1; }
+.result-head > :nth-child(3) { --i: 2; }
+.result-head > :nth-child(4) { --i: 3; }
+.result-head > :nth-child(5) { --i: 4; }
+@keyframes result-rise {
+  from { opacity: 0; transform: translateY(var(--reveal-shift)); }
+}
+
+/* Области: строка — точка цвета типа, название, под ним 2–3 направления; вся строка — ссылка в подбор */
+.result-area { align-items: flex-start; }
+.result-area .dot { margin-top: calc((1lh - var(--dot)) / 2); }
+.result-area__text { flex: 1; min-width: 0; }
+.result-area__name { color: var(--text); }
+.result-area__dirs { margin-top: var(--sp-1); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+
+.result-types .bars { margin-top: var(--sp-2); }
 
 /* ===== Лента ===== */
 
 /* ===== Лента вузов (13) ===== */
 .feed-head .lead { max-width: var(--measure); margin-top: var(--sp-3); }
+.feed-result__lead { margin-top: var(--sp-1); color: var(--text-2); }  /* названия ведущих типов (план дизайна теста v2, 7.2) */
 .feed-result .bars { margin-top: var(--sp-1); }
 .feed-quiz > p:not([class]) { color: var(--text-2); }
 
@@ -798,6 +975,8 @@
 }
 .my-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
 .my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
+.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
 .my-promising__name { color: var(--text); }
 .my-promising__name .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
 .my-promising__code { color: var(--text-2); font-size: var(--fs-small); }

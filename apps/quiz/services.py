@@ -11,7 +11,7 @@ from django.db.models import Count
 
 from apps.catalog.models import Direction, Program
 
-from . import engine
+from . import config, engine, figures
 from .bank import load_bank
 from .models import InterestArea, InterestType, QuizItem, QuizResult
 
@@ -84,6 +84,7 @@ def question_context(request, run, snapshot):
         "number": answered + 1,
         "remaining": snapshot.remaining,
         "progress": round(run["progress_max"] * 100),
+        "figures": figures.pair_figures(texts[pair.a], texts[pair.b], answered + 1),  # план дизайна теста v2, 8.1
     }
 
 
@@ -179,13 +180,34 @@ def has_result(request):
     return current_result(request) is not None
 
 
-def result_context(result):
+def likely_types(result, types):
+    """«Похоже на: …» при too_fast: сильные типы по 5.3 из сохранённых процентов, если их 1–3.
+
+    Тест обнулил top_types (ответы слишком быстрые), но проценты сохранены — считаем по ним тем же
+    правилом engine.strong_of. Проценты округлены, поэтому на самой границе порога возможна разница
+    в один процент с тем, что видел тест. Это только подпись: чипы и области по ней не отмечаются.
+    """
+    if result.confidence != engine.UNCLEAR or result.reason != "too_fast":
+        return []
+    order = [t.code for t in sorted(types, key=lambda t: t.order)]
+    strong = engine.strong_of({t.code: t.score / 100 for t in types}, order)
+    if not 1 <= len(strong) <= config.MAX_STRONG:
+        return []
+    by_code = {t.code: t for t in types}
+    return [by_code[code] for code in strong]
+
+
+def result_context(result, interests_on=(), all_areas_mode=False):
     """Всё для показа результата (план адаптивного теста, 6.1, 6.3).
 
     types — все шесть типов с .score (процент), по убыванию; top — сильные типы (result.top_types,
     0–3, лучший первым) — те же, по которым тест отмечает чипы; areas — подходящие области
     (result.top_areas). confidence: clear / mixed / unclear, reason — причина unclear.
     При unclear top и areas пустые: страница пишет «Явного типа нет», чипы не отмечаются.
+    likely — при too_fast сильные типы по процентам (1–3) для строки «Похоже на: …», иначе пусто.
+    interests_on, all_areas_mode — «Мои интересы» сейчас (коды on и режим «все области»): при unclear
+    страница пишет, что на самом деле стоит в подборе. my_areas — эти области (InterestArea) по порядку
+    в базе; в режиме «все области» пусто — интересы не учитываются.
     """
     types = ranked_types(result.scores)
     by_code = {t.code: t for t in types}
@@ -194,9 +216,13 @@ def result_context(result):
         "types": types,
         "top": top,
         "top_codes": [t.code for t in top],
+        "likely": likely_types(result, types),
         "areas": areas_for(result),
         "confidence": result.confidence,
         "reason": result.reason,
+        "my_areas": [] if all_areas_mode else list(
+            InterestArea.objects.filter(code__in=list(interests_on)).order_by("pk")
+        ),
     }
 
 
