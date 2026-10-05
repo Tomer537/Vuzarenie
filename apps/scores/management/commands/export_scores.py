@@ -14,7 +14,7 @@ from django.conf import settings
 from django.core import serializers
 from django.core.management.base import BaseCommand
 
-from apps.catalog.models import Program, University
+from apps.catalog.models import Faculty, Program, University
 from apps.scores.models import PassingScore, ProgramSubject
 
 from .demo_scores import DEMO_SOURCE, demo_program_ids
@@ -43,15 +43,17 @@ class Command(BaseCommand):
         program_ids = {s.program_id for s in scores} | {s.program_id for s in subjects}
         programs = list(Program.objects.filter(id__in=program_ids).select_related("university", "direction"))
         universities = list(University.objects.filter(programs__id__in=program_ids).distinct())
+        faculties = list(Faculty.objects.filter(programs__id__in=program_ids).distinct().select_related("university"))
 
-        # Порядок важен: при загрузке вуз должен появиться раньше своих программ, программа — раньше баллов
-        objects = universities + programs + subjects + scores
+        # Порядок важен: вуз раньше факультетов, факультет раньше программ, программа — раньше баллов
+        objects = universities + faculties + programs + subjects + scores
         data = serializers.serialize(
             "json", objects, indent=2, ensure_ascii=False,
             use_natural_foreign_keys=True, use_natural_primary_keys=True,
         )
         Path(options["output"]).write_text(data + "\n", encoding="utf-8")
         self.stdout.write(self.style.SUCCESS(
-            f"Сохранено в {options['output']}: вузов {len(universities)}, программ {len(programs)}, "
+            f"Сохранено в {options['output']}: вузов {len(universities)}, факультетов {len(faculties)}, "
+            f"программ {len(programs)}, "
             f"предметов программ {len(subjects)}, баллов {len(scores)}"
         ))
