@@ -154,13 +154,38 @@ class LeadTypesTests(PagesTestCase):
         areas = {a["code"]: a["lead"] for a in home.context["areas"]}
         self.assertEqual(areas, {"physics": True, "it": True, "economics": True, "law": False, "design": False})
         html = home.content.decode()
-        colors = set(re.findall(r'(?:list__row[^"]*|tag tag--area) c--(\w+)', html))
-        self.assertEqual(colors, {"investigative", "realistic", "conventional"})
+        dots = set(re.findall(r'list__row[^"]* c--(\w+)', html))
+        self.assertEqual(dots, {"investigative", "realistic", "conventional"})  # точки — ведущие типы, до трёх
 
-        feed = self.client.get(reverse("feed")).content.decode()
-        tags = set(re.findall(r'tag tag--area c--(\w+)', feed))
-        self.assertLessEqual(tags, {"investigative", "realistic", "conventional"})
-        self.assertNotRegex(feed, r'tag tag--area c--(enterprising|artistic)')
+    def test_tags_all_checked_areas_any_number_of_types(self):
+        """Метки вузов — все отмеченные области, без ограничения «не больше трёх типов»."""
+        law = Direction.objects.create(code="40.03.01", name="Юриспруденция")
+        # В карточке до трёх областей: раскладываем по двум вузам
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.a, self.cs, "IT", SAFE)
+        self.program(self.a, self.design, "Дизайн")
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        self.program(self.b, law, "Право", SAFE)
+        self.login(self.FIVE)  # четыре отмеченные области четырёх типов, дизайн — «не моё»
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(sorted(feed.context["lead_areas"]), ["economics", "it", "law", "physics"])
+        tags = set(re.findall(r'tag tag--area c--(\w+)', feed.content.decode()))
+        self.assertEqual(tags, {"investigative", "realistic", "conventional", "enterprising"})
+        self.assertIn('<span class="tag">Дизайн и искусство</span>', feed.content.decode())
+
+    def test_unchecked_area_of_lead_type_stays_gray(self):
+        """Отмечена Математика (организатор) — метка «Экономика и финансы» того же типа серая."""
+        math = Direction.objects.create(code="01.03.01", name="Математика")
+        self.program(self.a, math, "Математика", SAFE)
+        self.program(self.a, self.econ, "Экономика")
+        self.login({"math": ("on", "manual")})
+        for url in [reverse("home"), reverse("feed")]:
+            response = self.client.get(url)
+            html = response.content.decode()
+            with self.subTest(url=url):
+                self.assertEqual(response.context["lead_areas"], ["math"])
+                self.assertIn('<span class="tag tag--area c--conventional">Математика и анализ данных</span>', html)
+                self.assertIn('<span class="tag">Экономика и финансы</span>', html)
 
     def test_guest_without_interests_neutral(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -206,8 +231,22 @@ class ScreenColorsTests(PagesTestCase):
                 self.assertLessEqual(self.colors(html), {"investigative", "realistic", "conventional"})
                 self.assertNotRegex(html, r'class="bar c--artistic')  # творец не ведущий — полоса серая
 
-    def test_guest_without_lead_types_as_before(self):
+    def test_featured_neutral_when_area_not_checked_same_type(self):
+        math = Direction.objects.create(code="01.03.01", name="Математика")
+        self.program(self.a, math, "Математика")
+        self.program(self.b, self.econ, "Экономика", SAFE)  # витрина — экономика, тип тот же, что у математики
+        self.login({"math": ("on", "manual")})
+        feed = self.client.get(reverse("feed"))
+        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
+        self.assertIsNone(feed.context["featured_type_code"])
+
+    def test_featured_colored_when_area_checked(self):
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        self.login({"economics": ("on", "manual")})
+        self.assertEqual(self.client.get(reverse("feed")).context["featured_type_code"], "conventional")
+
+    def test_guest_without_interests_featured_neutral(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["featured_type_code"], "investigative")  # как раньше
-        self.assertEqual(feed.context["figure_areas"], [])                    # смесь
+        self.assertIsNone(feed.context["featured_type_code"])  # область не отмечена — без цвета
+        self.assertEqual(feed.context["figure_areas"], [])     # смесь

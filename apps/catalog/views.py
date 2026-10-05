@@ -101,7 +101,8 @@ def feed(request):
         "featured": featured,
         "featured_type_code": recs_scoring.featured_type_code(featured, profile),  # цвет карточки или None
         "figure_areas": recs_scoring.figure_areas(profile),
-        "lead_types": profile.lead_types,  # цвет меток областей и полос «Ваш результат»
+        "lead_types": profile.lead_types,  # цвет полос «Ваш результат»
+        "lead_areas": profile.lead_areas,  # цвет меток областей: все отмеченные области
     }
     if scores:
         context["types"] = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваш результат»
@@ -127,5 +128,6 @@ def home(request):
         "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
         "has_quiz": bool(profile.type_scores),  # тест пройден → карточки «Пройти тест» нет
         "has_exams": profile.has_exams,  # баллы введены → кнопка «Открыть подбор»
-        "lead_types": profile.lead_types,  # цвет точек «Областей в базе» и меток вуза
+        "lead_types": profile.lead_types,  # ведущие типы профиля
+        "lead_areas": profile.lead_areas,  # цвет меток вуза: все отмеченные области
     })
