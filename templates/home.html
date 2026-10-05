@@ -10,7 +10,7 @@
     [ Вуз-фаворит XL (8) ][ Другие вузы: список M (4) ]
   Контекст: universities (до 6, у каждого .areas), featured, areas
   ([{code, name, type_code, programs_count, lead}]), questions_count, liked_ids, has_exams, figure_areas,
-  lead_types (ведущие типы профиля: цвет точек «Областей в базе» и меток вуза),
+  lead_types (ведущие типы профиля), lead_areas (все отмеченные области: цвет меток вуза),
   featured_type_code (цвет карточки витрины или пусто), has_quiz (тест пройден).
   Области без цветных точек: в списке все шесть типов, а на экране не больше трёх цветов (1.3).
 {% endcomment %}
@@ -149,7 +149,7 @@
             {% endif %}
             <div class="card__footer">
               {% if first.areas %}
-                <div class="card__tags">{% for a in first.areas %}<span class="tag{% if a.type_code in lead_types %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>{% endfor %}</div>
+                <div class="card__tags">{% for a in first.areas %}<span class="tag{% if a.code in lead_areas %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>{% endfor %}</div>
               {% endif %}
               <span class="uni-card__counts">Программ: <span class="num">{{ first.programs_count }}</span>, отзывов: <span class="num">{{ first.comments_count }}</span></span>
             </div>

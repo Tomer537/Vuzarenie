@@ -4,7 +4,7 @@ from django.urls import reverse
 from apps.accounts.models import User
 
 from .. import services
-from ..models import QuizResult
+from ..models import QuizItem, QuizResult
 from ..testing import make_quiz_result
 
 OLD_SCORES = {"realistic": 10, "investigative": 90}
@@ -130,7 +130,41 @@ class QuizFlowTests(QuizClientMixin, TestCase):
             data = self.answer(HTTP_ACCEPT="application/json").json()
             if "redirect" in data:
                 break
-        self.assertEqual(data, {"redirect": reverse("quiz_result")})
+        top_types = self.client.session[services.RESULT_KEY]["top_types"]
+        self.assertEqual(data, {"redirect": reverse("quiz_result"), "lead_type": top_types[0] if top_types else ""})
+
+    def finish_quiz_json(self, prefer_type):
+        """Проходит тест через JSON, выбирая занятие типа prefer_type, когда оно есть в паре.
+
+        Перед каждым ответом shown_at сдвигается на 3 с назад: иначе ответы в тесте приходят
+        за миллисекунды и результат всегда unclear (too_fast). Возвращает последний JSON."""
+        self.client.get(reverse("quiz"))
+        for _ in range(40):
+            session = self.client.session
+            run = session[services.RUN_KEY]
+            run["shown_at"] -= 3
+            session.save()
+            pair = services.engine.replay(services.load_bank(), run["seed"], run["answers"]).pending
+            choice = "b" if QuizItem.objects.get(pk=pair.b).type_code == prefer_type else "a"
+            data = self.answer(choice, HTTP_ACCEPT="application/json").json()
+            if "redirect" in data:
+                return data
+        self.fail("Тест не закончился за 40 ответов")
+
+    def test_final_json_gives_lead_type(self):
+        data = self.finish_quiz_json("artistic")
+        top_types = self.client.session[services.RESULT_KEY]["top_types"]
+        self.assertEqual(top_types[0], "artistic")
+        self.assertEqual(data, {"redirect": reverse("quiz_result"), "lead_type": "artistic"})
+
+    def test_final_json_lead_type_empty_when_unclear(self):
+        self.client.get(reverse("quiz"))
+        for _ in range(40):
+            data = self.answer("none", HTTP_ACCEPT="application/json").json()
+            if "redirect" in data:
+                break
+        self.assertEqual(self.client.session[services.RESULT_KEY]["confidence"], "unclear")
+        self.assertEqual(data["lead_type"], "")
 
     def test_15_guest_result_moves_to_profile_on_login(self):
         self.finish_quiz()
@@ -178,10 +212,10 @@ class ResultPageTests(TestCase):
         self.user = User.objects.create_user(email="r@a.ru", password="pass12345!")
         self.client.force_login(self.user)
 
-    def page(self, top_types, confidence, reason=""):
+    def page(self, top_types, confidence, reason="", **fields):
         areas = {"artistic": ["design", "media"], "social": ["psychology"], "realistic": ["it"]}
         top_areas = [a for t in top_types for a in areas[t]][:4]
-        make_quiz_result(self.user, top_types, top_areas, confidence, reason=reason)
+        make_quiz_result(self.user, top_types, top_areas, confidence, reason=reason, **fields)
         return self.client.get(reverse("quiz_result"))
 
     def test_clear(self):
@@ -206,7 +240,82 @@ class ResultPageTests(TestCase):
     def test_unclear_texts_by_reason(self):
         response = self.page([], "unclear", reason="too_fast")
         self.assertContains(response, "Явного типа нет</h1>")
+        self.assertContains(response, "Вы отвечали очень быстро")
+        self.assertNotContains(response, "Ответы получились противоречивыми")
+        self.assertNotContains(response, "Похоже на:")  # все типы 50% — сильных нет
+        response = self.page([], "unclear", reason="inconsistent")
         self.assertContains(response, "Ответы получились противоречивыми")
+        self.assertNotContains(response, "Вы отвечали очень быстро")
         response = self.page([], "unclear", reason="undecided")
         self.assertContains(response, "Тест не может выбрать за вас")
         self.assertEqual(response.context["areas"], [])
+
+    # Случай #55: Практик 78, Предприниматель 74, Организатор 56 — по 5.3 два сильных типа
+    SCORES_55 = {"realistic": 78, "enterprising": 74, "conventional": 56, "investigative": 36,
+                 "social": 35, "artistic": 21}
+
+    def test_too_fast_names_likely_types_without_marking(self):
+        response = self.page([], "unclear", reason="too_fast", scores=self.SCORES_55)
+        self.assertContains(response, "Похоже на: Практик, Предприниматель</p>")
+        self.assertEqual(response.context["top"], [])
+        self.assertEqual(response.context["areas"], [])
+        self.assertNotContains(response, "result-desc")      # без описаний типов
+        self.assertNotRegex(response.content.decode(), r'class="bar c--')  # полосы серые
+
+    def test_likely_only_for_too_fast(self):
+        response = self.page([], "unclear", reason="inconsistent", scores=self.SCORES_55)
+        self.assertNotContains(response, "Похоже на:")
+        self.assertEqual(response.context["likely"], [])
+
+    def test_too_fast_with_four_strong_types_names_none(self):
+        scores = {"realistic": 70, "enterprising": 68, "conventional": 66, "investigative": 64,
+                  "social": 30, "artistic": 20}
+        response = self.page([], "unclear", reason="too_fast", scores=scores)
+        self.assertNotContains(response, "Похоже на:")
+
+
+class UnclearInterestsTextTests(TestCase):
+    """При unclear текст про подбор — по тому, что там на самом деле отмечено (5)."""
+
+    fixtures = ["quiz"]
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="r@a.ru", password="pass12345!")
+        self.client.force_login(self.user)
+        make_quiz_result(self.user, [], [], "unclear")
+
+    def test_no_interests_shows_all(self):
+        response = self.client.get(reverse("quiz_result"))
+        self.assertContains(response, "Тест не выделил областей — в подборе показываем все.")
+
+    def test_manual_interests_named(self):
+        from apps.recs.store import UserStore
+
+        store = UserStore(self.user)
+        store.set("it", "on", "manual")
+        store.set("math", "on", "manual")
+        store.set("design", "off", "manual")  # «не моё» — не называем
+        response = self.client.get(reverse("quiz_result"))
+        self.assertContains(response, "Тест не выделил областей. В подборе отмечены ваши: "
+                                      "Программирование и IT, Математика и анализ данных.")
+        self.assertNotContains(response, "показываем все")
+
+    def test_all_areas_mode_shows_all(self):
+        from apps.recs.store import UserStore
+
+        UserStore(self.user).set_all_areas(True)
+        response = self.client.get(reverse("quiz_result"))
+        self.assertContains(response, "в подборе показываем все.")
+
+    def test_guest_after_unclear_quiz_keeps_manual(self):
+        from apps.quiz.testing import finish_quiz
+
+        from apps.recs.store import SessionStore
+
+        self.client.logout()
+        session = self.client.session
+        SessionStore(session).set("design", "on", "manual")  # гость отметил дизайн сам
+        session.save()
+        finish_quiz(self.client, [], [], "unclear")  # потом прошёл тест без явного типа
+        response = self.client.get(reverse("quiz_result"))
+        self.assertContains(response, "В подборе отмечены ваши: Дизайн и искусство.")

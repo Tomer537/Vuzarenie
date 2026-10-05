@@ -1,0 +1,21 @@
+{% comment %}
+  Фигуры текущей пары (план дизайна теста v2, 4). Четыре места: a1, a2 — левое занятие, b1, b2 — правое;
+  a1 и b1 — ближняя глубина, a2 и b2 — средняя. Используется в слое страницы (quiz.html) и в <template>
+  блока вопроса (_question.html), откуда quiz.js берёт фигуры следующей пары.
+  figures — question.figures: {"layout", "a": [ближняя, средняя], "b": [...]}, у фигуры svg и type_code.
+  Места есть всегда, даже без фигуры: позиции раскладки (pages.css) живут на местах, а не на фигурах.
+  Класс .fig здесь не используется: на него пишет параллакс из motion.js.
+  Цикл и задержка плавания свои у каждого места (визуальный план v3, 9.3: ближняя 14–16 с, средняя 16–19 с).
+{% endcomment %}
+<div class="qfig qfig--a1" data-place="a1" style="--float-dur: 15s; --float-delay: -3s;">
+  <div class="qfig__float">{% if figures.a.0 %}<div class="qfig__shape c--{{ figures.a.0.type_code }}">{{ figures.a.0.svg }}</div>{% endif %}</div>
+</div>
+<div class="qfig qfig--a2" data-place="a2" style="--float-dur: 17.5s; --float-delay: -11s;">
+  <div class="qfig__float">{% if figures.a.1 %}<div class="qfig__shape c--{{ figures.a.1.type_code }}">{{ figures.a.1.svg }}</div>{% endif %}</div>
+</div>
+<div class="qfig qfig--b1" data-place="b1" style="--float-dur: 14.6s; --float-delay: -8s;">
+  <div class="qfig__float">{% if figures.b.0 %}<div class="qfig__shape c--{{ figures.b.0.type_code }}">{{ figures.b.0.svg }}</div>{% endif %}</div>
+</div>
+<div class="qfig qfig--b2" data-place="b2" style="--float-dur: 18.2s; --float-delay: -5s;">
+  <div class="qfig__float">{% if figures.b.1 %}<div class="qfig__shape c--{{ figures.b.1.type_code }}">{{ figures.b.1.svg }}</div>{% endif %}</div>
+</div>

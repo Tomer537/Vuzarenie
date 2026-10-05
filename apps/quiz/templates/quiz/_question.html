@@ -1,27 +1,30 @@
 {% comment %}
-  Блок вопроса адаптивного теста (план адаптивного теста, 9). Отдаётся и в странице, и в JSON-ответе.
-  question: prompt, item_a, item_b, step (скрытое поле — защита от двойного клика),
-  number («Вопрос 7»), remaining («ещё примерно 15»), progress (0–100, не уменьшается).
+  Блок вопроса адаптивного теста (план дизайна теста v2, 2.3–2.5). Отдаётся и в странице, и в JSON-ответе
+  (render_to_string): внутри доступны только question и контекст-процессоры.
+  question: prompt (сцена), item_a, item_b, step (скрытое поле — защита от двойного клика),
+  number, remaining (примерно сколько осталось), progress (0–100, не уменьшается),
+  figures (фигуры пары, см. quiz/_pair_figures.html).
+  Счётчик: первый вопрос — «Около 5 минут», осталось два и меньше — «Ещё пара вопросов», иначе «Вопрос N».
   Клик по любой кнопке — это и есть ответ; «Назад» и «Дальше» нет.
+  Высота карточки постоянная: у сцены и плиток фиксированная высота (pages.css), длина текста её не меняет.
+  data-number, data-progress, data-remaining, data-status и <template data-quiz-figs> читает quiz.js после смены вопроса;
+  data-status — текст для региона aria-live в quiz.html (тот же текст, что сервер пишет туда при загрузке).
 {% endcomment %}
-<form method="post" action="{% url 'quiz_answer' %}" class="quiz" data-quiz>
+<p class="quiz__count" aria-hidden="true">{% if question.number == 1 %}Около 5 минут{% elif question.remaining <= 2 %}Ещё пара вопросов{% else %}Вопрос {{ question.number }}{% endif %}</p>
+
+<form method="post" action="{% url 'quiz_answer' %}" class="quiz" data-quiz data-number="{{ question.number }}" data-progress="{{ question.progress }}" data-remaining="{{ question.remaining }}" data-status="Вопрос {{ question.number }}, осталось примерно {{ question.remaining }}">
   {% csrf_token %}
   <input type="hidden" name="step" value="{{ question.step }}">
-
-  <div class="quiz__progress">
-    <div class="quiz__bar" aria-hidden="true"><div class="quiz__bar-fill" style="width: {{ question.progress }}%"></div></div>
-    <p class="quiz__count" aria-live="polite">Вопрос {{ question.number }} · ещё примерно {{ question.remaining }}</p>
-  </div>
 
   <fieldset class="question card--glass">
     <legend class="question__text">{{ question.prompt }}</legend>
     <div class="question__choices">
-      <button type="submit" name="choice" value="a" class="btn btn--lg">{{ question.item_a }}</button>
-      <button type="submit" name="choice" value="b" class="btn btn--lg">{{ question.item_b }}</button>
+      <button type="submit" name="choice" value="a" class="btn btn--lg question__choice">{{ question.item_a }}</button>
+      <span class="question__or">или</span>
+      <button type="submit" name="choice" value="b" class="btn btn--lg question__choice">{{ question.item_b }}</button>
     </div>
+    <button type="submit" name="choice" value="none" class="btn btn--text question__none">Не могу выбрать</button>
   </fieldset>
-
-  <div class="quiz__nav">
-    <button type="submit" name="choice" value="none" class="btn btn--text">Не могу выбрать</button>
-  </div>
 </form>
+
+<template data-quiz-figs data-layout="{{ question.figures.layout }}">{% include "quiz/_pair_figures.html" with figures=question.figures %}</template>

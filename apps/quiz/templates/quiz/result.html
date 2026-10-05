@@ -1,27 +1,34 @@
 {% extends "base.html" %}
 {% comment %}
-  Результат теста (визуальный план v3, 12.13 и 13; план адаптивного теста, 6.3).
+  Результат теста (план дизайна теста v2, 6; план адаптивного теста, 6.3; визуальный план v3, 12.13 и 13).
   Контекст: types (все типы по убыванию, у каждого .code, .name, .score, .description),
   top (сильные типы, 0–3 — те же, по которым тест отмечает чипы), top_codes,
-  areas (подходящие области: .code, .name, .type_code, .directions), figure_areas,
+  areas (подходящие области: .code, .name, .type_code, .directions — с .programs_count), figure_areas,
   confidence: clear — заголовок по типам; mixed — с тремя сильными типами «Широкие интересы», с одним-двумя
   заголовок по типам и подпись мягче; unclear — «Явного типа нет»,
-  текст по reason (flat, undecided — выбрать самому; inconsistent, too_fast — пройти ещё раз, не торопясь).
+  текст по reason (flat, undecided — выбрать самому; inconsistent — пройти ещё раз, не торопясь; too_fast — отвечали
+  слишком быстро, и если по процентам есть 1–3 сильных типа — строка «Похоже на: …» из likely, без цвета и описаний).
+  my_areas — «Мои интересы» сейчас (при unclear: «В подборе отмечены ваши: …» или «показываем все»).
   outdated — есть только результат старого теста: «Тест обновился», больше ничего.
-  [ Полосы по типам XL (8), главная ][ Области M (4) ], ниже действия.
-  Цветом типа красятся только сильные типы — полосы и точки их областей (не больше трёх цветов, 1.3).
-  Сильных типов нет — заголовок «Явного типа нет», полосы нейтральные, областей нет.
+  Первый экран: заголовок, фраза, описания сильных типов (1–3 колонки), кнопки, строка гостю —
+  всплывают по очереди (pages.css, .result-head). Ниже: [ Области и направления XL (8), главная ][ Полосы M (4) ].
+  Цветом типа красятся только сильные типы — точки описаний, полосы и точки их областей (не больше трёх цветов, 1.3).
+  Один сильный тип — только описание: название уже в заголовке.
+  Сильных типов нет — заголовок «Явного типа нет», описаний нет, полосы нейтральные, областей нет,
+  фигуры нейтральные (neutral=True) и без прорисовки — цвет не подсказывает тип. Так же при outdated.
   Главная кнопка ведёт в подбор: при первом заходе он сам отмечает области из теста.
+  Гигантская фигура (из лучшей подходящей области) прорисовывается линией один раз — figures--draw, motion.js.
 {% endcomment %}
 
 {% block title %}Результат теста — Navigator{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="result" %}{% endblock %}
+{# Сильные типы есть — фигуры подходящих областей, гигантская прорисовывается; нет (unclear, outdated) — нейтральные #}
+{% block figures %}{% if top %}{% include "components/_figures.html" with page="result" draw=True %}{% else %}{% include "components/_figures.html" with page="result" neutral=True %}{% endif %}{% endblock %}
 
 {% block content %}
   <section class="section">
     <div class="compose">
-      <div class="span-xl start-2">
+      <div class="span-xl start-2 result-head">
         {% if outdated %}
           <h1 class="display">Тест обновился</h1>
           <p class="lead result-head__lead">Тест обновился — пройдите заново. Теперь он сравнивает занятия парами и точнее находит ваши интересы, это около 5 минут.</p>
@@ -37,26 +44,75 @@
           {% endif %}
         {% else %}
           <h1 class="display">Явного типа нет</h1>
-          {% if reason == "inconsistent" or reason == "too_fast" %}
+          {% if reason == "too_fast" %}
+            <p class="lead result-head__lead">Вы отвечали очень быстро — так тест не может отличить выбор от случайного клика. Пройдите ещё раз, не торопясь.</p>
+            {% if likely %}<p class="note result-head__lead">Похоже на: {% for t in likely %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+          {% elif reason == "inconsistent" %}
             <p class="lead result-head__lead">Ответы получились противоречивыми. Попробуйте пройти ещё раз, не торопясь.</p>
           {% else %}
             <p class="lead result-head__lead">Тест не может выбрать за вас. Отметьте интересное в подборе сами или пройдите тест ещё раз.</p>
+          {% endif %}
+        {% endif %}
+
+        {% if top and not outdated %}
+          {% if top|length == 1 %}
+            {# Один тип: название уже в заголовке — только описание #}
+            {% if top.0.description %}<div class="result-desc"><div class="result-desc__type"><p>{{ top.0.description }}</p></div></div>{% endif %}
+          {% else %}
+            <div class="result-desc" style="--cols: {{ top|length }};">
+              {% for t in top %}
+                <div class="result-desc__type c--{{ t.code }}">
+                  <h2 class="result-desc__name"><span class="dot" aria-hidden="true"></span>{{ t.name }}</h2>
+                  {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {% if outdated %}
+          <div class="result-actions">
+            <a href="{% url 'quiz' %}?again=1" class="btn btn--primary btn--lg">Пройти тест</a>
+          </div>
+        {% else %}
+          <div class="result-actions">
+            <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
+            <a href="{% url 'quiz' %}?again=1" class="btn btn--lg">Пройти заново</a>
+            <a href="{% url 'feed' %}" class="btn btn--text">Смотреть подходящие вузы</a>
+          </div>
+          {% if not user.is_authenticated %}
+            <p class="note result-actions__note"><a href="{% url 'register' %}?next={% url 'quiz_result' %}">Зарегистрируйтесь</a>, чтобы сохранить результат в профиле.</p>
           {% endif %}
         {% endif %}
       </div>
     </div>
   </section>
 
-  {% if outdated %}
-    <section class="section">
-      <div class="result-actions">
-        <a href="{% url 'quiz' %}?again=1" class="btn btn--primary btn--lg">Пройти тест</a>
-      </div>
-    </section>
-  {% else %}
-  <section class="section" aria-label="Результат по типам и подходящие области">
+  {% if not outdated %}
+  <section class="section" aria-label="Подходящие области и результат по типам">
     <div class="compose">
-      <article class="card card--primary span-xl result-types">
+      <article class="card card--primary span-xl result-areas">
+        <h2 class="card__title">Подходящие области и направления</h2>
+        {% if areas %}
+          <ul class="list">
+            {% for area in areas %}
+              {% with dirs=area.directions|dictsortreversed:"programs_count" %}
+                <li class="list__row list__row--link result-area{% if area.type_code in top_codes %} c--{{ area.type_code }}{% endif %}">
+                  <span class="dot" aria-hidden="true"></span>
+                  <div class="result-area__text">
+                    <a href="{% url 'podbor' %}?areas={{ area.code }}&amp;only_areas=on" class="list__name result-area__name">{{ area.name }}</a>
+                    {% if dirs %}<p class="result-area__dirs">{% for d in dirs|slice:":3" %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if dirs|length > 3 %} и ещё {{ dirs|length|add:"-3" }}{% endif %}</p>{% endif %}
+                  </div>
+                </li>
+              {% endwith %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">{% if top %}Подходящих областей пока не нашлось.{% elif my_areas %}Тест не выделил областей. В подборе отмечены ваши: {% for a in my_areas %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}Тест не выделил областей — в подборе показываем все.{% endif %}</p>
+        {% endif %}
+      </article>
+
+      <article class="card span-m result-types">
         <h2 class="card__title">Все типы интересов</h2>
         <ul class="bars">
           {% for t in types %}
@@ -67,43 +123,8 @@
             </li>
           {% endfor %}
         </ul>
-        <div class="result-types__top">
-          {% for t in top %}
-            <div class="result-types__type c--{{ t.code }}">
-              <h3 class="result-types__name"><span class="dot" aria-hidden="true"></span>{{ t.name }}</h3>
-              {% if t.description %}<p>{{ t.description }}</p>{% endif %}
-            </div>
-          {% endfor %}
-        </div>
-      </article>
-
-      <article class="card span-m result-areas">
-        <h2 class="card__title">Подходящие области</h2>
-        {% if areas %}
-          <p class="result-areas__hint">Число — направлений в нашей базе</p>
-          <ul class="list">
-            {% for area in areas %}
-              <li class="list__row list__row--link{% if area.type_code in top_codes %} c--{{ area.type_code }}{% endif %}">
-                <span class="dot" aria-hidden="true"></span>
-                <a href="{% url 'podbor' %}?areas={{ area.code }}&amp;only_areas=on" class="list__name">{{ area.name }}</a>
-                <span class="list__value">{{ area.directions|length }}</span>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="empty">{% if top %}Подходящих областей пока не нашлось.{% else %}Тест не выделил подходящих областей — интересы в подборе не отмечены, показываем все области.{% endif %}</p>
-        {% endif %}
       </article>
     </div>
-
-    <div class="result-actions">
-      <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
-      <a href="{% url 'quiz' %}?again=1" class="btn btn--lg">Пройти заново</a>
-      <a href="{% url 'feed' %}" class="btn btn--text">Смотреть подходящие вузы</a>
-    </div>
-    {% if not user.is_authenticated %}
-      <p class="note result-actions__note"><a href="{% url 'register' %}?next={% url 'quiz_result' %}">Зарегистрируйтесь</a>, чтобы сохранить результат в профиле.</p>
-    {% endif %}
   </section>
   {% endif %}
 {% endblock %}
