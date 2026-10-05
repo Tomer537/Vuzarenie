@@ -12,6 +12,9 @@
   unknown — шансы не посчитать (нет проходных, не указаны предметы);
   unfit — не подходят предметы (нет нужного ЕГЭ или балл ниже минимума вуза).
 
+Тип мест при «любых местах»: бюджет первым, если он достижим (safe / real / dream); иначе лучшая группа
+из бюджета и платного, при равных — бюджет. place="budget" / "paid" и потолок цены это не меняют.
+
 Функции без request (кроме get_exams/save_exams) — их легко проверять тестами.
 """
 from apps.catalog.models import Program
@@ -32,6 +35,7 @@ GROUPS = [
     ("dream", "Мечта", "Немного не хватает. Стоит попробовать, если подтянете баллы."),
 ]
 GROUP_RANK = {"safe": 0, "real": 1, "dream": 2, "low": 3}
+BUDGET_FIRST_GROUPS = ("safe", "real", "dream")  # при «любых местах» бюджет берём, если у него одна из этих групп
 PLACE_LABELS = {"budget": "бюджет", "paid": "платное"}
 
 MAX_BONUS = 10
@@ -284,7 +288,8 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
 
     Только шансы и факты о программе. Совпадение с человеком (interest_match, причины
     «Отмечено вами» и т. п., порядок) дописывает apps.recs.scoring по профилю интересов.
-    place — "budget", "paid" или "any" (тогда берём тип мест, где шансы лучше; при равных — бюджет).
+    place — "budget", "paid" или "any". При "any" бюджет берём первым, если его группа safe / real / dream, даже когда
+    у платного лучше; иначе (бюджета нет или он недостижим) — тип мест с лучшей группой, при равных — бюджет.
     max_fee — потолок цены в год для платного (None — без ограничения).
     """
     scores = list(program.scores.all())
@@ -315,6 +320,11 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         known = [c for c in candidates if c["diff"] is not None]
         if known:
             chosen = min(known, key=lambda c: (GROUP_RANK[c["group"]], c["place_type"] != "budget"))
+            # «Любые места»: бюджет первым, если он достижим (надёжно / реально / мечта), даже когда у платного
+            # группа лучше: платное не должно подменять бюджетный проходной в строке
+            budget = places.get("budget")
+            if place == "any" and budget in known and budget["group"] in BUDGET_FIRST_GROUPS:
+                chosen = budget
             group = chosen["group"]
         else:
             chosen, group = (candidates[0] if candidates else None), "unknown"
