@@ -14,7 +14,7 @@
   <h3 class="card__title">
     <a href="{% url 'university_detail' item.university.slug %}#programs">{{ item.program.name }}</a>
   </h3>
-  <p class="card__meta">{{ item.university.short_name|default:item.university.name }}, {{ item.university.city }}</p>
+  <p class="card__meta">{{ item.university.short_name|default:item.university.name }}{% if item.program.department_code %} · {{ item.program.department_code }}{% endif %}, {{ item.university.city }}</p>
 
   {% if item.area or item.direction.code %}
     <p class="program-card__area">

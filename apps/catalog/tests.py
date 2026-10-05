@@ -10,7 +10,7 @@ from PIL import Image
 
 from apps.catalog import photos
 from apps.catalog import yandex_photos as yandex
-from apps.catalog.models import University, UniversityPhoto
+from apps.catalog.models import Direction, Faculty, Program, University, UniversityPhoto
 from apps.catalog.photos import to_webp
 
 
@@ -258,3 +258,168 @@ class UniversityPhotosViewTests(TestCase):
         self.assertContains(response, 'data-photo-count>1<')
         self.assertContains(response, 'width="1280" height="960"', count=2)  # плитка и вкладка
         self.assertNotContains(response, "https://x/b")
+
+
+class FacultyProgramsTests(TestCase):
+    """Вкладка «Программы»: факультеты есть — раскрывающиеся списки, нет — плоский список как раньше."""
+
+    def setUp(self):
+        self.direction = Direction.objects.create(code="09.03.04", name="Программная инженерия")
+
+    def page(self, university):
+        return self.client.get(reverse("university_detail", args=[university.slug]))
+
+    def test_no_faculties_flat_list(self):
+        cu = University.objects.create(name="Центральный университет", slug="cu", city="Москва")
+        Program.objects.create(university=cu, direction=self.direction, name="Разработка")
+        response = self.page(cu)
+        self.assertIsNone(response.context["program_groups"])
+        self.assertContains(response, "Разработка")
+        self.assertNotContains(response, 'class="faculty"')
+
+    def test_faculties_grouped(self):
+        bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
+        mt = Faculty.objects.create(university=bmstu, short_name="МТ", name="Машиностроительные технологии", position=2)
+        iu = Faculty.objects.create(university=bmstu, short_name="ИУ", name="Информатика и системы управления", position=1)
+        Program.objects.create(university=bmstu, direction=self.direction, name="Программная инженерия",
+                               faculty=iu, department="ИУ7 - Программное обеспечение ЭВМ и ИТ")
+        Program.objects.create(university=bmstu, direction=self.direction, name="Технологии в машиностроении", faculty=mt)
+        Program.objects.create(university=bmstu, direction=self.direction, name="Без факультета")
+
+        response = self.page(bmstu)
+        groups = response.context["program_groups"]
+        self.assertEqual([g["faculty"] for g in groups], [iu, mt, None])  # по position, «Другие» в конце
+        self.assertContains(response, 'class="faculty"', count=3)
+        self.assertContains(response, "Другие программы")
+        # Кафедра в заголовке с длинным тире; название = направлению — второй раз не выводим
+        self.assertContains(response, "ИУ7 — Программное обеспечение ЭВМ и ИТ")
+        self.assertNotContains(response, "ИУ7 - ")
+
+    def test_department_parts(self):
+        program = Program(department="ИУ7 - Программное обеспечение ЭВМ и ИТ")
+        self.assertEqual(program.department_code, "ИУ7")
+        self.assertEqual(program.department_display, "ИУ7 — Программное обеспечение ЭВМ и ИТ")
+        self.assertEqual(Program(department="ИУ7 — ПО").department_display, "ИУ7 — ПО")  # старый формат тоже
+        self.assertEqual(Program(department="Кафедра физики").department_code, "Кафедра физики")
+        self.assertEqual(Program(department="").department_code, "")
+
+    def test_empty_name_from_direction(self):
+        bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
+        program = Program.objects.create(university=bmstu, direction=self.direction, name="",
+                                         department="ИУ7 - Программное обеспечение ЭВМ и ИТ")
+        self.assertEqual(program.name, "Программная инженерия")
+
+
+@override_settings(DEBUG=True)
+class DemoBmstuTests(TestCase):
+    def setUp(self):
+        from apps.catalog.management.commands.demo_bmstu import EXISTING, NEW
+        self.bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
+        for code in {c for c, *_ in EXISTING} | {c for c, *_ in NEW} | {"24.05.06"}:
+            Direction.objects.create(code=code, name=f"Направление {code}")
+        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="28.03.02"),
+                               name="Наноинженерия в машиностроении")
+        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="24.05.06"),
+                               name="Проектирование систем управления ракетно-космическими комплексами")
+
+    def test_add_twice_and_clear(self):
+        call_command("demo_bmstu", stdout=StringIO())
+        call_command("demo_bmstu", stdout=StringIO())  # повторно — без дублей
+        nano = Program.objects.get(direction__code="28.03.02")
+        self.assertEqual(nano.faculty.short_name, "МТ")
+        self.assertEqual(nano.department_code, "МТ11")
+        self.assertEqual(Program.objects.filter(department__startswith="ИУ7").count(), 1)
+        self.assertEqual(Program.objects.get(department__startswith="ИУ7").name, "Направление 09.03.04")
+
+        response = self.client.get(reverse("university_detail", args=["bmstu"]))
+        self.assertEqual(response.context["program_groups"][-1]["faculty"], None)  # 24.05.06 — «Другие»
+
+        call_command("demo_bmstu", "--clear", stdout=StringIO())
+        self.assertFalse(Faculty.objects.exists())
+        self.assertEqual(Program.objects.count(), 2)
+        self.assertEqual(Program.objects.get(direction__code="28.03.02").department, "")
+
+
+class ImportTableTests(TestCase):
+    """python manage.py import_table: факультеты создаются, кафедра дописывается к программе из CSV,
+    предметы и баллы — из той же строки; ошибка в любой строке — не сохраняется ничего."""
+
+    HEADER = ("university,faculty_short,faculty,department,direction,name,study_form,duration_years,"
+              "tuition_fee,exams,budget_2025,budget_places_2025,paid_2025,url,scores_url,checked_at,description\n")
+
+    def setUp(self):
+        from apps.scores.models import Subject
+        for i, (code, name) in enumerate([("russian", "Русский язык"), ("math", "Математика (профильная)"),
+                                          ("physics", "Физика"), ("informatics", "Информатика")]):
+            Subject.objects.create(code=code, name=name, order=i)
+        self.bmstu = University.objects.create(name="МГТУ им. Баумана", short_name="МГТУ", slug="bmstu", city="Москва")
+        self.cu = University.objects.create(name="Центральный университет", slug="cu", city="Москва")
+        for code, name in [("09.03.01", "Информатика и вычислительная техника"),
+                           ("09.03.04", "Программная инженерия"), ("02.03.01", "Математика и компьютерные науки")]:
+            Direction.objects.create(code=code, name=name)
+        # Как будто из data/programs.csv: без кафедры
+        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="09.03.04"),
+                               name="Программная инженерия")
+
+    def run_table(self, rows, *args):
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as f:
+            f.write(self.HEADER + rows)
+        out = StringIO()
+        call_command("import_table", f.name, *args, stdout=out)
+        return out.getvalue()
+
+    ROWS = (
+        'bmstu,ИУ,Информатика и системы управления,ИУ7 - Программное обеспечение ЭВМ и ИТ,09.03.04,,очная,4,529000,'
+        '"russian:40; math:39; physics:39 | informatics:44",281,30,210,https://bmstu.ru/p7,https://bmstu.ru/s,2026-10-05,\n'
+        'bmstu,ИУ,,ИУ6 - Компьютерные системы и сети,09.03.01,,full,4,529000,,,,,https://bmstu.ru/p6,,,\n'
+        'cu,,,,02.03.01,Разработка,,4,870000,,,,200,https://cu.ru/dev,,,Учат делать продукты\n'
+    )
+
+    def test_import(self):
+        from apps.scores.models import PassingScore
+        self.run_table(self.ROWS)
+        iu = Faculty.objects.get(university=self.bmstu)
+        self.assertEqual((iu.short_name, iu.name), ("ИУ", "Информатика и системы управления"))
+
+        # Кафедра дописана к существующей программе — дубля нет
+        iu7 = Program.objects.get(university=self.bmstu, direction__code="09.03.04")
+        self.assertEqual(iu7.department_code, "ИУ7")
+        self.assertEqual(iu7.faculty, iu)
+        self.assertEqual(
+            [(s.subject.code, s.min_score, s.choice_group) for s in iu7.subjects.order_by("subject__order")],
+            [("russian", 40, None), ("math", 39, None), ("physics", 39, 1), ("informatics", 44, 1)],
+        )
+        budget = PassingScore.objects.get(program=iu7, year=2025, place_type="budget")
+        self.assertEqual((budget.score, budget.places, budget.source_url), (281, 30, "https://bmstu.ru/s"))
+
+        # Вторая строка: только сокращение факультета; пустое название → направление
+        iu6 = Program.objects.get(direction__code="09.03.01")
+        self.assertEqual((iu6.faculty, iu6.name), (iu, "Информатика и вычислительная техника"))
+
+        # ЦУ: без факультета и кафедры, источник баллов — url
+        dev = Program.objects.get(university=self.cu)
+        self.assertIsNone(dev.faculty)
+        self.assertEqual(dev.description, "Учат делать продукты")
+        self.assertEqual(PassingScore.objects.get(program=dev).source_url, "https://cu.ru/dev")
+
+        # Повторный импорт — без дублей
+        self.run_table(self.ROWS)
+        self.assertEqual(Program.objects.count(), 3)
+        self.assertEqual(Faculty.objects.count(), 1)
+        self.assertEqual(PassingScore.objects.count(), 3)
+
+    def test_dry_run_saves_nothing(self):
+        out = self.run_table(self.ROWS, "--dry-run")
+        self.assertIn("ничего не сохранено", out)
+        self.assertFalse(Faculty.objects.exists())
+        self.assertEqual(Program.objects.count(), 1)
+
+    def test_errors_all_or_nothing(self):
+        from django.core.management.base import CommandError
+        rows = self.ROWS + "bmstu,,,,99.99.99,,,,,,,,,,,,\nmsu,,,,09.03.01,,,,,химия:40,,,,,,,\n"
+        with self.assertRaises(CommandError) as ctx:
+            self.run_table(rows)
+        message = str(ctx.exception)
+        self.assertIn("строка 5", message)   # нет направления
+        self.assertIn("строка 6", message)   # нет вуза
+        self.assertFalse(Faculty.objects.exists())  # первые строки тоже не сохранились
