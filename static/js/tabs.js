@@ -5,6 +5,12 @@
 // Клик по вкладке пишет адрес через replaceState (без записи в истории) и страницу не прокручивает.
 // Ссылки-плитки [data-tab-link] (верх страницы вуза) открывают вкладку через pushState и плавно
 // прокручивают к ряду вкладок; «назад» возвращает прежнюю вкладку (popstate / hashchange).
+//
+// Строка программы (#program-<id>: ссылки из подбора, «Моего списка», плитки «Проходной»,
+// блока «Вам здесь подходят»): открывается вкладка «Программы», папка факультета и сама строка,
+// строка встаёт под шапку (scroll-margin-top в pages.css) и на 2 с подсвечивается (.is-target).
+// Адрес остаётся #program-<id>. Такой программы на странице нет — просто вкладка «Программы».
+// Старый #scores (вкладки «Баллы» больше нет) открывает «Программы».
 (() => {
   const list = document.querySelector('[data-tabs]');
   if (!list) return;
@@ -12,6 +18,12 @@
   const tabs = [...list.querySelectorAll('a[href^="#"]')];
   const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1)));
   if (panels.some((panel) => !panel)) return;
+
+  const PROGRAMS = 'programs';
+  const ALIASES = { scores: PROGRAMS };  // вкладки, которых больше нет: старые ссылки
+  const PROGRAM_HASH = /^#program-\d+$/;
+  const FLASH_MS = 2000;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   list.setAttribute('role', 'tablist');
   tabs.forEach((tab, i) => {
@@ -23,26 +35,50 @@
     panels[i].tabIndex = 0;
   });
 
-  // history: 'replace' — клик по вкладке, 'push' — переход с плитки, false — адрес уже нужный
-  function select(index, { focus = false, history: mode = 'replace' } = {}) {
+  // history: 'replace' — клик по вкладке, 'push' — переход с плитки, false — адрес уже нужный.
+  // hash — что записать в адрес (по умолчанию id панели; для строки программы — #program-<id>)
+  function select(index, { focus = false, history: mode = 'replace', hash = `#${panels[index].id}` } = {}) {
     tabs.forEach((tab, i) => {
       const active = i === index;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
       panels[i].hidden = !active;
     });
-    const hash = `#${panels[index].id}`;
     if (mode === 'push' && location.hash !== hash) history.pushState(null, '', hash);
     else if (mode) history.replaceState(null, '', hash);
     if (focus) tabs[index].focus();
   }
 
-  // Вкладка по адресу: #programs или якорь внутри панели (#comment-12, #reviews).
-  // Без хеша или с неизвестным хешем — первая вкладка
-  function fromHash() {
-    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  // Хеш → { index, target, alias }: вкладка, якорь внутри панели (#comment-12, #program-5) или null,
+  // alias — хеш старой вкладки, его стоит заменить в адресе. Без хеша или с неизвестным — первая вкладка
+  function resolve(hash) {
+    let id = '';
+    try { id = decodeURIComponent(hash.slice(1)); } catch (error) { /* битый хеш — первая вкладка */ }
+    const alias = Object.hasOwn(ALIASES, id);
+    if (alias) id = ALIASES[id];
+    const target = id ? document.getElementById(id) : null;
     const index = target ? panels.findIndex((panel) => panel.contains(target)) : -1;
-    return { index: index === -1 ? 0 : index, target: index === -1 ? null : target };
+    if (index !== -1) return { index, target: target === panels[index] ? null : target, alias };
+    // Программы с таким id на странице нет (удалили, другой вуз) — хотя бы вкладка «Программы»
+    const programs = panels.findIndex((panel) => panel.id === PROGRAMS);
+    if (PROGRAM_HASH.test(hash) && programs !== -1) return { index: programs, target: null, alias: false };
+    return { index: 0, target: null, alias: false };
+  }
+
+  // Якорь внутри панели: раскрыть всех предков-<details> и сам якорь, если это <details>,
+  // докрутить к нему; строку программы — подсветить
+  let flashTimer;
+  let flashed;
+  function reveal(target, { smooth = false } = {}) {
+    for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
+    const row = target.matches('.program-row') ? target.closest('.program') : null;
+    if (!row) return;
+    clearTimeout(flashTimer);
+    flashed?.classList.remove('is-target');
+    flashed = row;
+    row.classList.add('is-target');
+    flashTimer = setTimeout(() => row.classList.remove('is-target'), FLASH_MS);
   }
 
   tabs.forEach((tab, i) => {
@@ -67,33 +103,42 @@
     select(next, { focus: true });
   });
 
-  // Плитки-ссылки: та же вкладка, запись в историю, плавная прокрутка к ряду вкладок.
+  // Плитки-ссылки и ссылки на строку программы внутри страницы: та же вкладка, запись в историю,
+  // плавная прокрутка — к ряду вкладок или к самой строке.
   // Ctrl/⌘/Shift-клик и средняя кнопка — как у обычной ссылки
   const bar = list.closest('.uni-tabs') || list;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[data-tab-link]');
+    const link = event.target.closest('a[data-tab-link], a[href^="#program-"]');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const index = panels.findIndex((panel) => `#${panel.id}` === link.hash);
-    if (index === -1) return;
+    const { index, target } = resolve(link.hash);
+    if (!target && !panels.some((panel) => `#${panel.id}` === link.hash) && !PROGRAM_HASH.test(link.hash)) return;
     event.preventDefault();
-    select(index, { history: 'push' });
-    bar.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    select(index, { history: 'push', hash: target ? link.hash : `#${panels[index].id}` });
+    if (target) reveal(target, { smooth: true });
+    else bar.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
   });
 
   // «Назад» / «вперёд» и ручная смена хеша: только выбрать вкладку. Прокрутку при «назад»
-  // браузер восстанавливает сам; якорь внутри панели (#comment-12) — докручиваем к нему
+  // браузер восстанавливает сам; якорь внутри панели (#comment-12, #program-5) — докручиваем к нему
   function syncWithUrl() {
-    const { index, target } = fromHash();
-    if (tabs[index].getAttribute('aria-selected') === 'true' && !target) return;
-    select(index, { history: false });
-    if (target && target !== panels[index]) target.scrollIntoView();
+    const { index, target, alias } = resolve(location.hash);
+    if (tabs[index].getAttribute('aria-selected') === 'true' && !target && !alias) return;
+    select(index, { history: alias ? 'replace' : false });
+    if (target) reveal(target);
   }
   window.addEventListener('popstate', syncWithUrl);
   window.addEventListener('hashchange', syncWithUrl);
 
+  // График в подробностях строки программы рисуется, когда строку раскрыли: длину линии motion.js
+  // меряет по экрану, а в закрытой строке линии не видно — меряем заново (без движения — ничего не делает).
+  // toggle не всплывает — ловим на погружении
+  document.addEventListener('toggle', (event) => {
+    const row = event.target;
+    if (row.open && row.matches?.('.program-row')) window.navMotion?.refresh(row);
+  }, true);
+
   // Начальная вкладка — из адреса
-  const initial = fromHash();
-  select(initial.index, { history: false });
-  if (initial.target && initial.target !== panels[initial.index]) initial.target.scrollIntoView();
+  const initial = resolve(location.hash);
+  select(initial.index, { history: initial.alias ? 'replace' : false });
+  if (initial.target) reveal(initial.target);
 })();
