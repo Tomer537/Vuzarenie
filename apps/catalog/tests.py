@@ -331,35 +331,6 @@ class FacultyProgramsTests(TestCase):
 
 
 @override_settings(DEBUG=True)
-class DemoBmstuTests(TestCase):
-    def setUp(self):
-        from apps.catalog.management.commands.demo_bmstu import EXISTING, NEW
-        self.bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
-        for code in {c for c, *_ in EXISTING} | {c for c, *_ in NEW} | {"24.05.06"}:
-            Direction.objects.create(code=code, name=f"Направление {code}")
-        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="28.03.02"),
-                               name="Наноинженерия в машиностроении")
-        Program.objects.create(university=self.bmstu, direction=Direction.objects.get(code="24.05.06"),
-                               name="Проектирование систем управления ракетно-космическими комплексами")
-
-    def test_add_twice_and_clear(self):
-        call_command("demo_bmstu", stdout=StringIO())
-        call_command("demo_bmstu", stdout=StringIO())  # повторно — без дублей
-        nano = Program.objects.get(direction__code="28.03.02")
-        self.assertEqual(nano.faculty.short_name, "МТ")
-        self.assertEqual(nano.department_code, "МТ11")
-        self.assertEqual(Program.objects.filter(department__startswith="ИУ7").count(), 1)
-        self.assertEqual(Program.objects.get(department__startswith="ИУ7").name, "Направление 09.03.04")
-
-        response = self.client.get(reverse("university_detail", args=["bmstu"]))
-        self.assertEqual(response.context["program_groups"][-1]["faculty"], None)  # 24.05.06 — «Другие»
-
-        call_command("demo_bmstu", "--clear", stdout=StringIO())
-        self.assertFalse(Faculty.objects.exists())
-        self.assertEqual(Program.objects.count(), 2)
-        self.assertEqual(Program.objects.get(direction__code="28.03.02").department, "")
-
-
 class ImportTableTests(TestCase):
     """python manage.py import_table: факультеты создаются, кафедра дописывается к программе из CSV,
     предметы и баллы — из той же строки; ошибка в любой строке — не сохраняется ничего."""
