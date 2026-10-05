@@ -6,7 +6,10 @@
   real  — реально: около проходного;
   dream — мечта: немного не хватает;
   low   — не хватает много (в подборе не показываем, только считаем);
-  unknown — шансы не посчитать (нет проходных, не указаны предметы, нужно испытание вуза);
+  dvi   — с ДВИ: ЕГЭ хватает, чтобы дойти до проходного с испытанием вуза — пишем, на сколько
+          его нужно сдать (item["dvi"]); если не хватит даже 100 за ДВИ — low;
+          если одних ЕГЭ уже хватает до проходного — safe (ДВИ достаточно сдать на минимум);
+  unknown — шансы не посчитать (нет проходных, не указаны предметы);
   unfit — не подходят предметы (нет нужного ЕГЭ или балл ниже минимума вуза).
 
 Функции без request (кроме get_exams/save_exams) — их легко проверять тестами.
@@ -20,10 +23,12 @@ from apps.scores.services import MINI, score_chart
 SAFE_MARGIN = 10    # от +10 и выше — надёжно
 REAL_MARGIN = -5    # от −5 до +9 — реально
 DREAM_MARGIN = -20  # от −20 до −6 — мечта; ниже — не показываем
+DVI_MAX = 100       # максимум за одно испытание вуза (ДВИ)
 
 GROUPS = [
     ("safe", "Надёжно", "Ваши баллы заметно выше проходного прошлого года."),
     ("real", "Реально", "Баллы около проходного: шанс хороший, но не гарантированный."),
+    ("dvi", "С ДВИ", "Нужно сдать испытание вуза. Показываем, на сколько баллов — по проходному прошлого года."),
     ("dream", "Мечта", "Немного не хватает. Стоит попробовать, если подтянете баллы."),
 ]
 GROUP_RANK = {"safe": 0, "real": 1, "dream": 2, "low": 3}
@@ -104,10 +109,12 @@ def exam_total(program_subjects, exams):
       status "ok"      — всё есть, total посчитан;
       status "unfit"   — нет нужного предмета или балл ниже минимума (problem — почему);
       status "unknown" — посчитать нельзя: предметы не указаны или нужно испытание вуза;
-      used — [{"name", "score"}, …] — какие предметы вошли в сумму.
+      used — [{"name", "score"}, …] — какие предметы вошли в сумму;
+      dvi  — испытания вуза (ДВИ): [{"name", "min_score"}, …]; сумма ЕГЭ при этом посчитана,
+             а сколько нужно за ДВИ — считает evaluate() по проходному (dvi_need).
     """
     user = exams["scores"]
-    result = {"total": None, "used": [], "problem": None, "status": "unknown"}
+    result = {"total": None, "used": [], "problem": None, "status": "unknown", "dvi": []}
     if not user:
         result["problem"] = "Введите баллы ЕГЭ, чтобы посчитать шансы"
         return result
@@ -118,7 +125,7 @@ def exam_total(program_subjects, exams):
     required, groups, extra = [], {}, []
     for ps in program_subjects:
         if not ps.subject.is_ege:
-            extra.append(ps.subject.name.lower())
+            extra.append({"code": ps.subject.code, "name": ps.subject.name.lower(), "min_score": ps.min_score})
         elif ps.choice_group is None:
             required.append(ps)
         else:
@@ -147,10 +154,65 @@ def exam_total(program_subjects, exams):
 
     total = sum(u["score"] for u in used) + exams.get("bonus", 0)
     if extra:
-        # Сумму ЕГЭ показываем, но с проходным не сравниваем: в нём есть баллы за испытание вуза
-        return {"total": total, "used": used, "status": "unknown",
-                "problem": f"Нужно ещё испытание вуза ({', '.join(extra)}) — шансы точно не посчитать"}
-    return {"total": total, "used": used, "problem": None, "status": "ok"}
+        # С проходным напрямую не сравниваем: в нём есть баллы за ДВИ. Вместо шанса evaluate()
+        # посчитает, на сколько нужно сдать ДВИ.
+        names = ", ".join(e["name"] for e in extra)
+        return {"total": total, "used": used, "status": "unknown", "dvi": extra,
+                "problem": f"Нужно ещё испытание вуза ({names}) — проходных баллов нет, сколько за него нужно — не посчитать"}
+    return {"total": total, "used": used, "problem": None, "status": "ok", "dvi": []}
+
+
+def dvi_need(total, dvi, info):
+    """Сколько нужно набрать за ДВИ, чтобы вместе с ЕГЭ дойти до проходного одного типа мест.
+
+    total — сумма ЕГЭ с достижениями; dvi — [{"name", "min_score"}, …] из exam_total;
+    info — place_info() с проходным. Возвращает словарь или None, если проходного нет:
+      need     — сколько баллов за ДВИ (в сумме, если испытаний несколько), не меньше минимума вуза;
+      minimum  — минимум вуза за ДВИ (сумма min_score, 0 если не указан);
+      max      — максимум за все ДВИ (DVI_MAX на каждое);
+      enough   — ЕГЭ уже хватает: ДВИ достаточно сдать на минимум;
+      possible — можно ли дойти до проходного даже со 100 за ДВИ;
+      reserve  — запас на рост проходного (0, если проходной не растёт каждый год);
+      ege_gap  — сколько ЕГЭ не хватает до цели без ДВИ (≤ 0 — одних ЕГЭ уже хватает).
+
+    Если проходной рос каждый год — целимся выше прошлогоднего на средний рост за год
+    (округляем вверх). Если снижался или скакал — по проходному прошлого года.
+    """
+    if not info or info["score"] is None or total is None:
+        return None
+    minimum = sum(d["min_score"] or 0 for d in dvi)
+    reserve = 0
+    if info.get("rising") and info["trend_years"]:
+        reserve = -(-info["trend"] // info["trend_years"])  # деление с округлением вверх
+    gap = info["score"] + reserve - total
+    need = max(gap, minimum, 0)
+    top = DVI_MAX * len(dvi)
+    return {
+        "place_type": info["place_type"], "label": info["label"], "year": info["year"],
+        "score": info["score"], "need": need, "minimum": minimum, "max": top,
+        "enough": gap <= minimum, "possible": need <= top, "reserve": reserve,
+        "ege_gap": gap,
+    }
+
+
+def dvi_text(dvi, need):
+    """Надпись для карточки: «Нужно сдать ДВИ (творческое) минимум на 64 балла — бюджет, проходной 2025»."""
+    # «Дополнительное испытание вуза» (код dvi) — это и есть «ДВИ», в скобках не повторяем
+    names = ", ".join(d["name"] for d in dvi if d.get("code") != "dvi")
+    what = f"ДВИ ({names})" if names else "ДВИ"
+    if len(dvi) > 1:
+        what += " в сумме"
+    where = f"{need['label']}, проходной {need['score']} в {need['year']}"
+    if need["reserve"]:
+        where += f" + {need['reserve']} запаса: проходной растёт каждый год"
+    if not need["possible"]:
+        return f"Даже {need['max']} за {what} не хватит до проходного ({where})"
+    if need["enough"]:
+        if need["minimum"]:
+            return f"ЕГЭ уже хватает: {what} достаточно сдать на минимум вуза — {need['minimum']} ({where})"
+        return f"ЕГЭ уже хватает: {what} достаточно сдать ({where})"
+    n = need["need"]
+    return f"Нужно сдать {what} минимум на {n} {plural(n, 'балл', 'балла', 'баллов')} ({where})"
 
 
 def group_for(diff):
@@ -184,11 +246,13 @@ def place_info(scores, place_type):
         "places": rows[-1].places,
         "trend": None,
         "trend_years": None,
+        "rising": False,  # проходной рос каждый год (из трёх последних лет с баллом)
     }
     recent = with_score[-3:]
     if len(recent) >= 2:
         info["trend"] = recent[-1].score - recent[0].score
         info["trend_years"] = recent[-1].year - recent[0].year
+        info["rising"] = all(b.score > a.score for a, b in zip(recent, recent[1:]))
     return info
 
 
@@ -248,6 +312,23 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
             if exam["status"] == "ok":
                 exam = {**exam, "problem": "Нет проходных баллов прошлых лет — шансы не посчитать"}
 
+    # ДВИ: шанс не считаем (результат испытания неизвестен), но говорим, на сколько его сдать.
+    # Тип мест — где нужно меньше всего (при равных — бюджет); недостижимые — в конце.
+    dvi = None
+    if exam["dvi"] and group == "unknown":
+        needs = [n for n in (dvi_need(exam["total"], exam["dvi"], c) for c in candidates) if n]
+        if needs:
+            dvi = min(needs, key=lambda n: (not n["possible"], n["need"], n["ege_gap"], n["place_type"] != "budget"))
+            dvi["names"] = [d["name"] for d in exam["dvi"]]
+            chosen = places[dvi["place_type"]]
+            group = "dvi" if dvi["possible"] else "low"
+            if dvi["ege_gap"] <= 0:
+                # Одних ЕГЭ уже хватает до проходного: надёжно, запас — без баллов за ДВИ
+                group = "safe"
+                # (решение — с учётом запаса на рост, а показываем разницу с проходным как у всех)
+                chosen = {**chosen, "diff": exam["total"] - chosen["score"], "group": "safe"}
+            exam = {**exam, "problem": dvi_text(exam["dvi"], dvi)}
+
     item = {
         "program": program,
         "university": program.university,
@@ -263,6 +344,7 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         "exam_parts": [{"name": u["name"].lower(), "score": u["score"]} for u in exam["used"]],
         "bonus": exams.get("bonus", 0) if exam["total"] is not None else 0,
         "problem": exam["problem"],
+        "dvi": dvi,  # None или dvi_need() + names — сколько нужно за ДВИ (шаблон: item.dvi.need)
         "group": group,
         "place": chosen,               # по какому типу мест считали группу
         "budget": places.get("budget"),
@@ -404,7 +486,7 @@ def list_summary(items):
 
     Возвращает {"counts": {"safe": 1, …}, "universities": 3, "hints": ["…", …]}.
     """
-    counts = {code: 0 for code in ("safe", "real", "dream", "low", "unknown", "unfit")}
+    counts = {code: 0 for code in ("safe", "real", "dream", "dvi", "low", "unknown", "unfit")}
     for i in items:
         counts[i["group"]] += 1
     universities = len({i["university"].id for i in items})

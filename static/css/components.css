@@ -363,7 +363,7 @@
 .chip:active { transform: scale(var(--press-scale)); }
 
 /* Значок группы шансов: форма, а не цвет (1.2.4, 1.2.5).
-   Надёжно — круг, реально — половина, мечта — контур, не посчитать — пунктирный контур. */
+   Надёжно — круг, реально — половина, с ДВИ — контур с точкой, мечта — контур, не посчитать — пунктирный контур. */
 .chance {
   flex: none;
   display: inline-block;
@@ -375,6 +375,8 @@
 .chance--safe { background: var(--text); }
 .chance--real { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
 .chance--unknown { border-style: dashed; border-color: var(--text-3); }
+/* С ДВИ — контур с точкой в центре: «ещё одно испытание» (не путать с мечтой — пустым контуром) */
+.chance--dvi { background: radial-gradient(circle closest-side, var(--text) 55%, transparent 62%); }
 
 /* ===== Метки (12.8) ===== */
 .tag {

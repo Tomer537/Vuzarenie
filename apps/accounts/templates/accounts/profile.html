@@ -39,6 +39,9 @@
           <ul class="list my-list__counts">
             <li class="list__row"><span class="chance chance--safe" aria-hidden="true"></span><span class="list__name">Надёжно</span><span class="list__value">{{ saved_summary.counts.safe }}</span></li>
             <li class="list__row"><span class="chance chance--real" aria-hidden="true"></span><span class="list__name">Реально</span><span class="list__value">{{ saved_summary.counts.real }}</span></li>
+            {% if saved_summary.counts.dvi %}
+              <li class="list__row"><span class="chance chance--dvi" aria-hidden="true"></span><span class="list__name">С ДВИ</span><span class="list__value">{{ saved_summary.counts.dvi }}</span></li>
+            {% endif %}
             <li class="list__row"><span class="chance chance--dream" aria-hidden="true"></span><span class="list__name">Мечта</span><span class="list__value">{{ saved_summary.counts.dream }}</span></li>
             {% if saved_summary.counts.unknown or saved_summary.counts.low or saved_summary.counts.unfit %}
               <li class="list__row"><span class="chance chance--unknown" aria-hidden="true"></span><span class="list__name">Без оценки или не подходят</span><span class="list__value">{{ saved_summary.counts.unknown|add:saved_summary.counts.low|add:saved_summary.counts.unfit }}</span></li>

@@ -22,7 +22,7 @@
     </p>
   {% endif %}
 
-  {% if item.place.score or item.diff is not None %}
+  {% if item.place.score or item.diff is not None or item.dvi %}
     <dl class="stats program-card__nums">
       {% if item.place.score %}
         <div class="stat">
@@ -36,10 +36,17 @@
           <dd class="num">{% if item.diff > 0 %}+{{ item.diff }}{% elif item.diff < 0 %}&minus;{{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}0{% endif %}</dd>
         </div>
       {% endif %}
+      {% if item.dvi and item.diff is None %}
+        {# С ДВИ: вместо запаса — сколько нужно набрать за испытание вуза #}
+        <div class="stat">
+          <dt>Нужно за ДВИ, у вас по ЕГЭ <span class="num">{{ item.total }}</span></dt>
+          <dd class="num">{% if item.dvi.possible %}{{ item.dvi.need }}+{% else %}&gt;{{ item.dvi.max }}{% endif %}</dd>
+        </div>
+      {% endif %}
     </dl>
   {% endif %}
 
-  {% if item.exam_parts and item.diff is not None %}
+  {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi %}
     {# «Чек»: из чего сложилась сумма — предмет слева, балл справа, итог под чертой #}
     <dl class="program-card__sum" aria-label="Из чего сложилась сумма">
       {% for part in item.exam_parts %}
@@ -65,7 +72,7 @@
   <div class="card__footer">
     {% if show_group %}
       <span class="tag">
-        {% if item.group == "safe" %}Надёжно{% elif item.group == "real" %}Реально{% elif item.group == "dream" %}Мечта{% elif item.group == "unfit" %}Не подходят предметы{% elif item.group == "low" %}Не хватает больше 20 баллов{% else %}Шансы не посчитать{% endif %}
+        {% if item.group == "safe" %}Надёжно{% elif item.group == "real" %}Реально{% elif item.group == "dream" %}Мечта{% elif item.group == "unfit" %}Не подходят предметы{% elif item.group == "low" %}{% if item.dvi %}Не хватит даже с ДВИ{% else %}Не хватает больше 20 баллов{% endif %}{% elif item.group == "dvi" %}С ДВИ{% else %}Шансы не посчитать{% endif %}
       </span>
     {% endif %}
     <div class="card__actions program-card__actions">
