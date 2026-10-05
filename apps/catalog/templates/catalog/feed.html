@@ -77,8 +77,10 @@
               {# «Ваши интересы», а не «Ваш результат»: полосы красятся по «Моим интересам», а не по тесту (план дизайна теста v2, 7.2) #}
               <h2 class="card__title">Ваши интересы</h2>
               {% if lead_types %}
-                {# Названия ведущих типов — в порядке полос ниже (у lead_types при равных весах порядок по коду).
-                   cycle сдвигается, только когда условие выполнено: pos — номер типа среди ведущих (1, 2, 3) #}
+                {% comment %}
+                  Названия ведущих типов — в порядке полос ниже (у lead_types при равных весах порядок по коду).
+                  cycle сдвигается, только когда условие выполнено: pos — номер типа среди ведущих (1, 2, 3).
+                {% endcomment %}
                 <p class="feed-result__lead">{% for t in types %}{% if t.code in lead_types %}{% cycle 1 2 3 as pos silent %}{% if pos == 1 %}{{ t.name }}{% elif pos == lead_types|length %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}</p>
               {% endif %}
               <ul class="bars">
