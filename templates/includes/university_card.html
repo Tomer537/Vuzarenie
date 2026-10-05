@@ -6,11 +6,11 @@
     Программ: 10, отзывов: 4
   Нужны: university (.city, .slug, .name, .short_name, .programs_count, .comments_count,
   .areas — до трёх областей), liked_ids.
-  Из контекста страницы: lead_types — ведущие типы профиля (apps.recs).
+  Из контекста страницы: lead_areas — все «Мои интересы» (коды on, apps.recs).
   Необязательно: card_class — классы размера, например "span-m";
   university.recs_stats — {"in_list", "suitable"} (только в профиле): строка «В списке: N программ · подходящих: M».
-  Метка в цвете типа, только если её тип среди ведущих типов профиля (не больше трёх, 1.3) —
-  тот же набор, что у точек «Областей в базе». Без интересов метки нейтральные.
+  Метка в цвете типа, только если сама область отмечена (любого типа, без ограничения «не больше трёх»).
+  Неотмеченная область того же типа и метки без интересов нейтральные.
   Вся карточка кликабельна (ссылка на заголовке), лайк — отдельная кнопка поверх.
 {% endcomment %}
 {% load recs_tags %}
@@ -25,7 +25,7 @@
   {% if university.areas %}
     <div class="card__tags">
       {% for a in university.areas %}
-        <span class="tag{% if a.type_code in lead_types %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
+        <span class="tag{% if a.code in lead_areas %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
       {% endfor %}
     </div>
   {% endif %}
