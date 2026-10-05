@@ -45,6 +45,25 @@ def _comments_for(university):
     return [c for c in comments if c.status == "published" or c.visible_replies]
 
 
+def group_by_faculty(programs):
+    """Программы по факультетам: факультеты по порядку (position, сокращение), внутри — как пришли
+    (по счёту профиля). Программы без факультета — последней группой с faculty=None.
+    Ни у одной программы нет факультета → None: шаблон покажет плоский список."""
+    if not any(p.faculty_id for p in programs):
+        return None
+    groups = {}
+    for program in programs:
+        groups.setdefault(program.faculty, []).append(program)
+    order = sorted(
+        (f for f in groups if f is not None),
+        key=lambda f: (f.position, f.short_name or f.name, f.name),
+    )
+    result = [{"faculty": f, "programs": groups[f]} for f in order]
+    if None in groups:
+        result.append({"faculty": None, "programs": groups[None]})
+    return result
+
+
 def university_detail(request, slug):
     university = get_object_or_404(_with_counts(University.objects.all()), slug=slug)
     profile = get_profile(request)
@@ -61,9 +80,14 @@ def university_detail(request, slug):
         programs.append(program)
 
     university_areas = quiz_services.top_areas([p.direction.code for p in programs], profile.all_areas, n=2)
+    # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся списки, нет — плоский список
+    program_groups = group_by_faculty(programs)
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
+        # [{"faculty": Faculty или None («Другие программы»), "programs": [...]}];
+        # None — ни одна программа не привязана к факультету, вкладка как раньше
+        "program_groups": program_groups,
         "university_areas": university_areas,  # [{"code", "name", "type_code", "programs_count"}]
         "figure_areas": [a["code"] for a in university_areas],
         "liked_ids": profile.liked_university_ids,
