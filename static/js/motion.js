@@ -181,9 +181,20 @@
   drawIn(document);
   // Новые узлы размечаются так же, как при загрузке (только после вставки в документ:
   // длину линии меряем по экранным точкам)
+  // Графики в закрытом <details> (строка программы): пока блок скрыт, браузер не пересчитывает стили, и при
+  // раскрытии линия, точка и числа «доезжали» бы переходом от устаревшего состояния (линия на ~70 мс видна целиком,
+  // уезжает и только потом рисуется). Поэтому на время разметки .is-settling гасит переходы графика,
+  // стили пересчитываются сразу, и прорисовка стартует с чистого листа
+  const settle = (root, mark) => {
+    const charts = [...root.querySelectorAll('.chart:not(.is-drawn)')];
+    charts.forEach((chart) => chart.classList.add('is-settling'));
+    mark();
+    charts.forEach((chart) => getComputedStyle(chart).opacity);  // пересчёт стилей без переходов
+    charts.forEach((chart) => chart.classList.remove('is-settling'));
+  };
   window.navMotion.refresh = (root) => {
     revealIn(root);
-    measureIn(root);
+    settle(root, () => measureIn(root));
     drawIn(root);
   };
 })();
