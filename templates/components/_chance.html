@@ -6,11 +6,12 @@
     with_diff=True — после слова запас или нехватка: «Реально · +6»;
     with_total=True — то же с суммой человека: «Реально · у вас 296 (+6)».
   Шанс посчитан по платным местам (item.place — платное) — «Надёжно на платное»; бюджет без пометки.
-  Значок только у трёх групп подбора; у «не хватает больше 20», «не подходят предметы» и «не посчитать» — одно слово.
+  С ДВИ (item.group == "dvi", Данил) — значок .chance--dvi и «С ДВИ»; «Не хватит даже с ДВИ» — одно слово.
+  Значок только у групп подбора (надёжно, реально, с ДВИ, мечта); у «не хватает больше 20», «не подходят предметы» и «не посчитать» — одно слово.
 {% endcomment %}
 {% spaceless %}
 <span class="chance-label">
-  {% if item.group == "safe" or item.group == "real" or item.group == "dream" %}<span class="chance chance--{{ item.group }}" aria-hidden="true"></span>{% endif %}
-  <span>{% if item.group == "safe" %}Надёжно{% elif item.group == "real" %}Реально{% elif item.group == "dream" %}Мечта{% elif item.group == "unfit" %}Не подходят предметы{% elif item.group == "low" %}Не хватает больше 20 баллов{% else %}Шансы не посчитать{% endif %}{% if item.diff is not None and item.place.place_type == "paid" %} на платное{% endif %}{% if item.diff is not None and with_total %} · у вас <span class="num">{{ item.total }}</span> (<span class="num">{% if item.diff > 0 %}+{{ item.diff }}{% elif item.diff < 0 %}&minus;{{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}0{% endif %}</span>){% elif item.diff is not None and with_diff %} · <span class="num">{% if item.diff > 0 %}+{{ item.diff }}{% elif item.diff < 0 %}&minus;{{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}0{% endif %}</span>{% endif %}</span>
+  {% if item.group == "safe" or item.group == "real" or item.group == "dream" or item.group == "dvi" %}<span class="chance chance--{{ item.group }}" aria-hidden="true"></span>{% endif %}
+  <span>{% if item.group == "safe" %}Надёжно{% elif item.group == "real" %}Реально{% elif item.group == "dream" %}Мечта{% elif item.group == "unfit" %}Не подходят предметы{% elif item.group == "low" %}{% if item.dvi %}Не хватит даже с ДВИ{% else %}Не хватает больше 20 баллов{% endif %}{% elif item.group == "dvi" %}С ДВИ{% else %}Шансы не посчитать{% endif %}{% if item.diff is not None and item.place.place_type == "paid" %} на платное{% endif %}{% if item.diff is not None and with_total %} · у вас <span class="num">{{ item.total }}</span> (<span class="num">{% if item.diff > 0 %}+{{ item.diff }}{% elif item.diff < 0 %}&minus;{{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}0{% endif %}</span>){% elif item.diff is not None and with_diff %} · <span class="num">{% if item.diff > 0 %}+{{ item.diff }}{% elif item.diff < 0 %}&minus;{{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}0{% endif %}</span>{% endif %}</span>
 </span>
 {% endspaceless %}
