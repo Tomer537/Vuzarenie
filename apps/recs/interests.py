@@ -43,21 +43,26 @@ def quiz_areas(result):
 
 
 def replace_with_quiz(store, result):
-    """Интересы — ровно как дал тест: все записи (on и off, quiz и manual) удаляются,
-    подходящие области теста — on / quiz, режим «все области» выключается. Город, места, цена — как были.
+    """Тест заменяет только свои отметки: записи quiz удаляются, ручные остаются.
 
-    Явного типа нет (или теста нет) — чипов нет, интересы не учитываются.
-    Общая часть take_quiz и reset_to_quiz.
+    Подходящие области теста — on / quiz. Ручная on такой области остаётся как есть; ручная off
+    («не моё») включается снова: тест прошли заново, и область опять в результате. Ручные off
+    у других областей остаются. Режим «все области» выключается. Город, места, цена — как были.
+    Явного типа нет (или теста нет) — удаляются только записи quiz, новых нет.
     """
-    for code in store.get_all():
-        store.delete(code)
+    current = store.get_all()
+    for code, record in current.items():
+        if record["source"] == QUIZ:
+            store.delete(code)
     for area in quiz_areas(result):
-        store.set(area.code, ON, QUIZ)
+        if current.get(area.code) != {"state": ON, "source": MANUAL}:
+            store.set(area.code, ON, QUIZ)
     store.set_all_areas(False)
 
 
 def take_quiz(store, result):
-    """Человек прошёл тест (сама страница теста): тест заменяет интересы, а не добавляется поверх."""
+    """Человек прошёл тест (сама страница теста): отметки прошлого теста заменяются новыми,
+    ручной выбор остаётся (план, 3.3)."""
     replace_with_quiz(store, result)
 
 
@@ -89,7 +94,7 @@ def save_selected(store, selected, offered_codes):
       было          чип        стало
       нет записи    отмечен    on / manual
       on / quiz     отмечен    без изменений
-      on / quiz     снят       off / manual  (тест больше не вернёт)
+      on / quiz     снят       off / manual  (тест вернёт, только если при перепрохождении она снова в результате)
       on / manual   снят       запись удаляется
       off / manual  отмечен    on / manual
       off / manual  снят       без изменений
@@ -133,9 +138,12 @@ def differs_from_quiz(store, result):
 
 
 def reset_to_quiz(store, result):
-    """«Сбросить фильтры» — интересы как после теста (replace_with_quiz) и город, места, цена
-    по умолчанию. result — последний результат или None (тогда чипов нет).
+    """«Сбросить фильтры» — интересы ровно как дал тест: все записи, и ручные тоже, удаляются,
+    дальше replace_with_quiz; город, места, цена по умолчанию. result — последний результат
+    или None (тогда чипов нет). В отличие от теста, сброс ручной выбор не бережёт: это и есть его смысл.
     """
+    for code in store.get_all():
+        store.delete(code)
     replace_with_quiz(store, result)
     store.set_prefs()
 
@@ -145,22 +153,30 @@ def reset_to_quiz(store, result):
 def merge_session_into_user(request, user):
     """Гость вошёл или зарегистрировался — перенос в базу (план, 3.5).
 
-    Гость в этой сессии трогал интересы (прошёл тест, менял чипы, снял всё, сбросил) —
-    у пользователя интересы становятся ровно такими же, как у гостя: записи пользователя
-    удаляются, записи гостя копируются, режим «все области» — как у гостя. Гость видел именно
-    этот набор и с ним работал. Не трогал — у пользователя ничего не меняется.
-    Признак «трогал»: каждое такое действие записывает режим в recs_prefs (ключ all_areas).
-    Город, места, цена — только если гость их сам задавал. После переноса ключи сессии удаляются.
+    Гость в этой сессии трогал интересы (прошёл тест, менял чипы, снял всё, сбросил) — его выбор
+    переносится по тому же правилу, что тест (replace_with_quiz): записи quiz пользователя удаляются,
+    ручные остаются; ручные записи гостя ложатся поверх (они свежее); записи quiz гостя (области
+    его теста) — везде, кроме ручной on пользователя: ручная off пользователя включается. Режим «все области» — как у гостя; если гость снял все чипы
+    (режим включён), записи пользователя удаляются все — это его явный выбор. Не трогал — у
+    пользователя ничего не меняется. Признак «трогал»: каждое такое действие записывает режим
+    в recs_prefs (ключ all_areas). Город, места, цена — только если гость их сам задавал.
+    После переноса ключи сессии удаляются.
     """
     guest = SessionStore(request.session)
     target = UserStore(user)
     saved_prefs = request.session.get(PREFS_SESSION_KEY, {})  # только то, что гость задавал
 
     if "all_areas" in saved_prefs:
-        for code in target.get_all():
-            target.delete(code)
+        current = target.get_all()
+        for code, record in list(current.items()):
+            if saved_prefs["all_areas"] or record["source"] == QUIZ:
+                target.delete(code)
+                current.pop(code)
+        known = set(InterestArea.objects.values_list("code", flat=True))
         for code, record in guest.get_all().items():
-            if InterestArea.objects.filter(code=code).exists():
+            if code not in known:
+                continue
+            if record["source"] == MANUAL or current.get(code) != {"state": ON, "source": MANUAL}:
                 target.set(code, record["state"], record["source"])
         target.set_all_areas(saved_prefs["all_areas"])
 
