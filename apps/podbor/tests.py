@@ -146,12 +146,27 @@ class GroupTests(PodborTestCase):
         info = services.place_info(list(self.prog.scores.all()), "budget")
         self.assertEqual((info["year"], info["score"], info["trend"], info["trend_years"]), (2025, 262, 12, 2))
 
-    def test_any_place_picks_better_chance(self):
-        # 255: бюджет 262 → −7 (мечта), платное 200 → +55 (надёжно)
-        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85))
-        self.assertEqual(item["group"], "safe")
-        self.assertEqual(item["place"]["place_type"], "paid")
-        self.assertEqual(item["budget"]["group"], "dream")
+    EXAM = dict(russian=90, math=80, informatics=85)  # сумма 255
+
+    def test_any_place_budget_first_when_reachable(self):
+        # 255: бюджет 262 → −7 (мечта), платное 200 → +55 (надёжно): бюджет достижим — он и выбран
+        item = services.evaluate(self.program(self.prog), exams(**self.EXAM))
+        self.assertEqual((item["group"], item["place"]["place_type"], item["diff"]), ("dream", "budget", -7))
+        self.assertEqual(item["place"]["score"], 262)
+
+    def test_any_place_paid_when_budget_unreachable(self):
+        PassingScore.objects.filter(program=self.prog, place_type="budget").update(score=300)  # 255 − 300: low
+        item = services.evaluate(self.program(self.prog), exams(**self.EXAM))
+        self.assertEqual((item["group"], item["place"]["place_type"]), ("safe", "paid"))
+
+    def test_any_place_paid_without_budget(self):
+        PassingScore.objects.filter(program=self.prog, place_type="budget").delete()
+        item = services.evaluate(self.program(self.prog), exams(**self.EXAM))
+        self.assertEqual((item["group"], item["place"]["place_type"]), ("safe", "paid"))
+
+    def test_paid_place_is_paid(self):
+        item = services.evaluate(self.program(self.prog), exams(**self.EXAM), place="paid")
+        self.assertEqual((item["group"], item["place"]["place_type"]), ("safe", "paid"))
 
     def test_budget_only(self):
         item = services.evaluate(self.program(self.prog), exams(russian=90, math=80, informatics=85), place="budget")
