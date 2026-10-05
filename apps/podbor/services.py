@@ -12,6 +12,9 @@
   unknown — шансы не посчитать (нет проходных, не указаны предметы);
   unfit — не подходят предметы (нет нужного ЕГЭ или балл ниже минимума вуза).
 
+Тип мест при «любых местах»: бюджет первым, если он достижим (safe / real / dream); иначе лучшая группа
+из бюджета и платного, при равных — бюджет. place="budget" / "paid" и потолок цены это не меняют.
+
 Функции без request (кроме get_exams/save_exams) — их легко проверять тестами.
 """
 from apps.catalog.models import Program
@@ -32,6 +35,7 @@ GROUPS = [
     ("dream", "Мечта", "Немного не хватает. Стоит попробовать, если подтянете баллы."),
 ]
 GROUP_RANK = {"safe": 0, "real": 1, "dream": 2, "low": 3}
+BUDGET_FIRST_GROUPS = ("safe", "real", "dream")  # при «любых местах» бюджет берём, если у него одна из этих групп
 PLACE_LABELS = {"budget": "бюджет", "paid": "платное"}
 
 MAX_BONUS = 10
@@ -105,21 +109,25 @@ def exam_total(program_subjects, exams):
     """Сумма баллов пользователя для программы.
 
     program_subjects — ProgramSubject программы (с select_related("subject")).
-    Возвращает {"total", "used", "problem", "status"}:
+    Возвращает {"total", "used", "problem", "short", "status"}:
       status "ok"      — всё есть, total посчитан;
       status "unfit"   — нет нужного предмета или балл ниже минимума (problem — почему);
       status "unknown" — посчитать нельзя: предметы не указаны или нужно испытание вуза;
       used — [{"name", "score"}, …] — какие предметы вошли в сумму;
       dvi  — испытания вуза (ДВИ): [{"name", "min_score"}, …]; сумма ЕГЭ при этом посчитана,
-             а сколько нужно за ДВИ — считает evaluate() по проходному (dvi_need).
+             а сколько нужно за ДВИ — считает evaluate() по проходному (dvi_need);
+      short — та же причина в одну короткую строку для списка («Нужен ЕГЭ: Физика»), собранная из данных
+              предметов, а не обрезкой problem; None, если причины нет (status "ok").
     """
     user = exams["scores"]
-    result = {"total": None, "used": [], "problem": None, "status": "unknown", "dvi": []}
+    result = {"total": None, "used": [], "problem": None, "short": None, "status": "unknown", "dvi": []}
     if not user:
         result["problem"] = "Введите баллы ЕГЭ, чтобы посчитать шансы"
+        result["short"] = "Введите баллы ЕГЭ"
         return result
     if not program_subjects:
         result["problem"] = "Вуз ещё не указал предметы для поступления"
+        result["short"] = "Предметы не указаны"
         return result
 
     required, groups, extra = [], {}, []
@@ -135,10 +143,12 @@ def exam_total(program_subjects, exams):
     for ps in required:
         score = user.get(ps.subject.code)
         if score is None:
-            return {**result, "status": "unfit", "problem": f"Нужен ЕГЭ: {ps.subject.name}"}
+            return {**result, "status": "unfit", "problem": f"Нужен ЕГЭ: {ps.subject.name}",
+                    "short": f"Нужен ЕГЭ: {ps.subject.name}"}
         if ps.min_score and score < ps.min_score:
             return {**result, "status": "unfit",
-                    "problem": f"{ps.subject.name}: {score} — ниже минимума вуза ({ps.min_score})"}
+                    "problem": f"{ps.subject.name}: {score} — ниже минимума вуза ({ps.min_score})",
+                    "short": f"{ps.subject.name}: ниже минимума {ps.min_score}"}
         used.append({"name": ps.subject.name, "score": score})
 
     for options in groups.values():
@@ -148,7 +158,10 @@ def exam_total(program_subjects, exams):
         ]
         if not fitting:
             names = ", ".join(ps.subject.name for ps in options)
-            return {**result, "status": "unfit", "problem": f"Нужен один из ЕГЭ: {names}"}
+            # Два предмета — называем («Нужен ЕГЭ: Физика или информатика»), больше — просто «один из»
+            short = ("Нужен ЕГЭ: " + " или ".join([options[0].subject.name] + [o.subject.name.lower() for o in options[1:]])
+                     if len(options) <= 2 else "Нужен один из ЕГЭ")
+            return {**result, "status": "unfit", "problem": f"Нужен один из ЕГЭ: {names}", "short": short}
         score, best = max(fitting, key=lambda item: item[0])
         used.append({"name": best.subject.name, "score": score})
 
@@ -157,9 +170,9 @@ def exam_total(program_subjects, exams):
         # С проходным напрямую не сравниваем: в нём есть баллы за ДВИ. Вместо шанса evaluate()
         # посчитает, на сколько нужно сдать ДВИ.
         names = ", ".join(e["name"] for e in extra)
-        return {"total": total, "used": used, "status": "unknown", "dvi": extra,
+        return {"total": total, "used": used, "status": "unknown", "dvi": extra, "short": "Нужно ДВИ",
                 "problem": f"Нужно ещё испытание вуза ({names}) — проходных баллов нет, сколько за него нужно — не посчитать"}
-    return {"total": total, "used": used, "problem": None, "status": "ok", "dvi": []}
+    return {"total": total, "used": used, "problem": None, "short": None, "status": "ok", "dvi": []}
 
 
 def dvi_need(total, dvi, info):
@@ -275,7 +288,8 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
 
     Только шансы и факты о программе. Совпадение с человеком (interest_match, причины
     «Отмечено вами» и т. п., порядок) дописывает apps.recs.scoring по профилю интересов.
-    place — "budget", "paid" или "any" (тогда берём тип мест, где шансы лучше; при равных — бюджет).
+    place — "budget", "paid" или "any". При "any" бюджет берём первым, если его группа safe / real / dream, даже когда
+    у платного лучше; иначе (бюджета нет или он недостижим) — тип мест с лучшей группой, при равных — бюджет.
     max_fee — потолок цены в год для платного (None — без ограничения).
     """
     scores = list(program.scores.all())
@@ -306,11 +320,17 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         known = [c for c in candidates if c["diff"] is not None]
         if known:
             chosen = min(known, key=lambda c: (GROUP_RANK[c["group"]], c["place_type"] != "budget"))
+            # «Любые места»: бюджет первым, если он достижим (надёжно / реально / мечта), даже когда у платного
+            # группа лучше: платное не должно подменять бюджетный проходной в строке
+            budget = places.get("budget")
+            if place == "any" and budget in known and budget["group"] in BUDGET_FIRST_GROUPS:
+                chosen = budget
             group = chosen["group"]
         else:
             chosen, group = (candidates[0] if candidates else None), "unknown"
             if exam["status"] == "ok":
-                exam = {**exam, "problem": "Нет проходных баллов прошлых лет — шансы не посчитать"}
+                exam = {**exam, "problem": "Нет проходных баллов прошлых лет — шансы не посчитать",
+                        "short": "Нет проходных"}
 
     # ДВИ: шанс не считаем (результат испытания неизвестен), но говорим, на сколько его сдать.
     # Тип мест — где нужно меньше всего (при равных — бюджет); недостижимые — в конце.
@@ -327,7 +347,10 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
                 group = "safe"
                 # (решение — с учётом запаса на рост, а показываем разницу с проходным как у всех)
                 chosen = {**chosen, "diff": exam["total"] - chosen["score"], "group": "safe"}
-            exam = {**exam, "problem": dvi_text(exam["dvi"], dvi)}
+            # Короткой причины нет: в списке вместо неё «С ДВИ · от N» или «Не хватит даже с ДВИ» (item["dvi"])
+            exam = {**exam, "problem": dvi_text(exam["dvi"], dvi), "short": None}
+        else:
+            exam = {**exam, "short": "Нет проходных"}  # ДВИ есть, а считать не от чего
 
     item = {
         "program": program,
@@ -344,6 +367,8 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         "exam_parts": [{"name": u["name"].lower(), "score": u["score"]} for u in exam["used"]],
         "bonus": exams.get("bonus", 0) if exam["total"] is not None else 0,
         "problem": exam["problem"],
+        # Причина одной короткой строкой («Нужен ЕГЭ: Физика», «Нет проходных») для списков; None — причины нет
+        "short": exam["short"],
         "dvi": dvi,  # None или dvi_need() + names — сколько нужно за ДВИ (шаблон: item.dvi.need)
         "group": group,
         "place": chosen,               # по какому типу мест считали группу
