@@ -1,3 +1,5 @@
+from itertools import islice
+
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
@@ -45,10 +47,57 @@ def _comments_for(university):
     return [c for c in comments if c.status == "published" or c.visible_replies]
 
 
-def group_by_faculty(programs):
+# Группы шансов, которые считаем «подходит»: как три группы карточек в подборе
+FIT_GROUPS = ("safe", "real", "dream")
+TOP_MATCHES = 3
+FACULTY_TYPES = 4
+
+
+def top_matches(items, has_scores, n=TOP_MATCHES):
+    """Блок «Вам здесь подходят»: до n программ вуза в порядке счёта (items уже из rank_items).
+
+    Баллы введены — только надёжно / реально / мечта; нет баллов — совпадение с интересами
+    (item["interest_match"]: отмеченная область или тест). Программы исключённых областей
+    (счёт 0) не берём, как и витрина. Нет ни баллов, ни совпадений — пусто.
+    """
+    if has_scores:
+        fits = (i for i in items if i["group"] in FIT_GROUPS and i["score"] > 0)
+    else:
+        fits = (i for i in items if i["interest_match"] and i["score"] > 0)
+    return list(islice(fits, n))
+
+
+def _types_of(programs):
+    """Точки в заголовке факультета: типы интересов программ группы, самые частые первыми, не больше четырёх.
+    Две области одного типа — одна точка (цвет у них всё равно один).
+    [{"type_code", "names"}]: names — области этого типа через запятую для подсказки, частые первыми.
+    Программы без области не считаются."""
+    by_type, by_area = {}, {}
+    for program in programs:
+        area, type_code = program.item["area"], program.item["type_code"]
+        if area is None or type_code is None:
+            continue
+        by_type[type_code] = by_type.get(type_code, 0) + 1
+        counts = by_area.setdefault(type_code, {})
+        counts[area["name"]] = counts.get(area["name"], 0) + 1
+    order = sorted(by_type, key=lambda code: -by_type[code])  # sorted устойчивый: при равенстве — как в списке
+    return [
+        {"type_code": code, "names": ", ".join(sorted(by_area[code], key=lambda name: -by_area[code][name]))}
+        for code in order[:FACULTY_TYPES]
+    ]
+
+
+def group_by_faculty(programs, has_scores=False, top=()):
     """Программы по факультетам: факультеты по порядку (position, сокращение), внутри — как пришли
     (по счёту профиля). Программы без факультета — последней группой с faculty=None.
-    Ни у одной программы нет факультета → None: шаблон покажет плоский список."""
+    Ни у одной программы нет факультета → None: шаблон покажет плоский список.
+
+    У каждой программы должен быть .item (evaluate_programs). К группе дописываются:
+      count      — число программ;
+      type_codes — типы интересов программ для точек в заголовке (_types_of);
+      fit_count  — сколько программ надёжно / реально / мечта (только с баллами, иначе None);
+      open       — папка открыта: в ней первая программа «Вам здесь подходят» (top) или группа одна.
+    """
     if not any(p.faculty_id for p in programs):
         return None
     groups = {}
@@ -58,10 +107,20 @@ def group_by_faculty(programs):
         (f for f in groups if f is not None),
         key=lambda f: (f.position, f.short_name or f.name, f.name),
     )
-    result = [{"faculty": f, "programs": groups[f]} for f in order]
     if None in groups:
-        result.append({"faculty": None, "programs": groups[None]})
-    return result
+        order.append(None)
+    first_top = top[0]["program"].faculty if top else False  # False: ни одна группа не совпадёт
+    return [
+        {
+            "faculty": f,
+            "programs": groups[f],
+            "count": len(groups[f]),
+            "type_codes": _types_of(groups[f]),
+            "fit_count": sum(p.item["group"] in FIT_GROUPS for p in groups[f]) if has_scores else None,
+            "open": len(order) == 1 or f == first_top,
+        }
+        for f in order
+    ]
 
 
 def university_detail(request, slug):
@@ -71,23 +130,38 @@ def university_detail(request, slug):
     items = recs_scoring.evaluate_programs(
         profile, podbor_services.programs_queryset().filter(university=university),
     )
+    has_scores = profile.has_exams  # баллы ЕГЭ введены (как в подборе): строка показывает шанс, а не предметы
     programs = []
     for item in items:
         program = item["program"]
-        # Данные графика и таблицы баллов (визуальный план v3, 10 и 12.11)
+        # Шанс, проходной по выбранному типу мест, problem — для строки программы (как в карточке подбора)
+        program.item = item
+        # Полный график и таблица по годам — в подробностях строки программы (визуальный план v3, 10 и 12.11)
         program.chart = score_chart(program.scores.all())
         program.type_code = item["type_code"]  # цветная точка в списке программ
+        # Что есть для подробностей строки (всё из prefetch, без запросов). Нечего раскрыть — строка без стрелки
+        subjects = program.subjects.all()
+        program.has_min_scores = any(ps.min_score for ps in subjects)
+        program.has_places = any(row["places"] for row in program.chart["table"])  # таблица по годам — ради мест
+        program.has_details = bool(
+            program.chart["latest"] or program.description or program.duration_years or program.tuition_fee
+            or program.has_min_scores or (has_scores and subjects)  # с баллами предметы уходят в подробности
+        )
         programs.append(program)
 
+    top = top_matches(items, has_scores)
     university_areas = quiz_services.top_areas([p.direction.code for p in programs], profile.all_areas, n=2)
-    # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся списки, нет — плоский список
-    program_groups = group_by_faculty(programs)
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
-        # [{"faculty": Faculty или None («Другие программы»), "programs": [...]}];
-        # None — ни одна программа не привязана к факультету, вкладка как раньше
-        "program_groups": program_groups,
+        # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся папки, нет — плоский список.
+        # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "type_codes", "fit_count", "open"}];
+        # None — ни одна программа не привязана к факультету
+        "program_groups": group_by_faculty(programs, has_scores, top),
+        "has_scores": has_scores,
+        # «Вам здесь подходят»: [item] — 2–3 программы вуза для этого человека; пусто — блока нет
+        "top_matches": top,
+        "saved_ids": profile.saved_program_ids,  # «В мой список» / «В списке» (для гостя пусто)
         "university_areas": university_areas,  # [{"code", "name", "type_code", "programs_count"}]
         "figure_areas": [a["code"] for a in university_areas],
         "liked_ids": profile.liked_university_ids,
