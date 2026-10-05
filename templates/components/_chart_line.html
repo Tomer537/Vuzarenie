@@ -1,7 +1,9 @@
 {% comment %}
   Линейный график проходного балла (визуальный план v3, 10.2–10.3).
   Нужны: chart — словарь из apps/scores/services.score_chart (has_chart, budget_points, paid_points,
-  last_x, last_y, years, label, width, height). Необязательно: mini=True — мини-график без подписей годов.
+  last_x, last_y, years, label, width, height). Необязательно: mini=True — мини-график без подписей годов;
+  values=True — числа у точек бюджетной линии (chart.budget_values; платное — пунктир без чисел), последнее
+  --text, остальные --text-2; больше шести точек — на телефоне только первая и последняя (.chart--dense).
   Цвет — тип области: обёртка или родитель с классом c--<тип>, без него линия цвета текста.
 
   Как устроено [допущение]:
@@ -23,13 +25,14 @@
       <span class="chart__dot" style="left: calc({% widthratio chart.last_x chart.width 1000 %} * 0.1%); top: calc({% widthratio chart.last_y vb_h 1000 %} * 0.1%)"></span>
     </div>
   {% endwith %}{% else %}{% with vb_h=110 %}
-    <div class="chart" role="img" aria-label="{{ chart.label }}">
+    <div class="chart{% if values and chart.budget_values %} chart--values{% if chart.budget_values|length > 6 %} chart--dense{% endif %}{% endif %}" role="img" aria-label="{{ chart.label }}">
       <div class="chart__plot">
         <svg class="chart__svg" viewBox="0 0 {{ chart.width }} {{ vb_h }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           {% if chart.paid_points %}<polyline class="chart__line chart__line--paid js-draw" points="{{ chart.paid_points }}"/>{% endif %}
           {% if chart.budget_points %}<polyline class="chart__line js-draw" points="{{ chart.budget_points }}"/>{% endif %}
         </svg>
         <span class="chart__dot" style="left: calc({% widthratio chart.last_x chart.width 1000 %} * 0.1%); top: calc({% widthratio chart.last_y vb_h 1000 %} * 0.1%)"></span>
+        {% if values and chart.budget_values %}<span class="chart__values" aria-hidden="true">{% for v in chart.budget_values %}<span class="chart__value num" style="left: calc({% widthratio v.x chart.width 1000 %} * 0.1%); top: calc({% widthratio v.y vb_h 1000 %} * 0.1%)">{{ v.score }}</span>{% endfor %}</span>{% endif %}
       </div>
       <div class="chart__years" aria-hidden="true">
         {% for y in chart.years %}<span class="chart__year num" style="left: calc({% widthratio y.x chart.width 1000 %} * 0.1%)">{{ y.year }}</span>{% endfor %}
