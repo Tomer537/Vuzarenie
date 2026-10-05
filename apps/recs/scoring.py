@@ -154,23 +154,33 @@ def order_areas(areas, profile):
     """«Области в базе» на главной: сначала «Мои интересы» по весу, потом остальные как были.
 
     areas — [{"code", …}, …] в исходном порядке (больше программ — выше).
-    Каждой дописывается "lead": True у «Моих интересов» ведущих типов — их точка цветная
-    (видимая причина, почему строка выше: план, 7), у остальных точка серая.
+    Каждой дописывается "lead": True у «Моих интересов» — их точка цветная (видимая причина,
+    почему строка выше: план, 7), у остальных точка серая. Тип отмеченной области всегда ведущий.
     """
-    areas = [
-        {**a, "lead": a["code"] in profile.interests_on and a["type_code"] in profile.lead_types}
-        for a in areas
-    ]
+    areas = [{**a, "lead": a["code"] in profile.interests_on} for a in areas]
     mine = [a for a in areas if a["code"] in profile.interests_on]
     mine.sort(key=lambda a: -profile.areas[a["code"]].weight)
     return mine + [a for a in areas if a["code"] not in profile.interests_on]
 
 
+def lead_title(lead_types, type_names):
+    """Заголовок «Ваши интересы»: все ведущие типы в порядке полос — «Практик, исследователь и творец»."""
+    names = [type_names[t] for t in lead_types if t in type_names]
+    if not names:
+        return ""
+    names = [names[0]] + [n.lower() for n in names[1:]]
+    if len(names) == 1:
+        return names[0]
+    return ", ".join(names[:-1]) + " и " + names[-1]
+
+
 # ---------- Цвет на экране: один набор — ведущие типы профиля ----------
 
 def figure_areas(profile):
-    """Коды областей для фоновых фигур: «Мои интересы» ведущих типов (тип тяжелее — первым).
+    """Коды областей для фоновых фигур: «Мои интересы» в порядке ведущих типов, внутри типа — тяжелее первой.
 
+    figures_for берёт области по порядку и останавливается на трёх типах (не больше трёх цветов,
+    визуальный план 1.3) — значит, на фигурах первые три ведущих типа по порядку полос.
     Ведущих типов нет — как раньше: по результату теста, а без теста — пусто (смесь).
     """
     if not profile.lead_types:
