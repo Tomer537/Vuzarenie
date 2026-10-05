@@ -216,7 +216,7 @@
               <li class="list__row list__row--link unknown-row{% if item.type_code %} c--{{ item.type_code }}{% endif %}">
                 <span class="dot" aria-hidden="true"></span>
                 <span class="list__name">
-                  <a href="{% url 'university_detail' item.university.slug %}#programs" class="unknown-row__name">{{ item.program.name }}</a>
+                  <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="unknown-row__name">{{ item.program.name }}</a>
                   <span class="unknown-row__meta">{{ item.university.short_name|default:item.university.name }}{% if item.program.department_code %} · {{ item.program.department_code }}{% endif %}, {{ item.university.city }}{% if item.area %}, {{ item.area.name }}{% endif %}</span>
                 </span>
                 {% if item.place.score %}
