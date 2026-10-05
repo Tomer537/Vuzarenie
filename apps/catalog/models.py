@@ -1,3 +1,5 @@
+import re
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.signals import post_delete
@@ -18,10 +20,19 @@ class DirectionManager(models.Manager):
         return self.get(code=code)
 
 
+class FacultyManager(models.Manager):
+    def get_by_natural_key(self, university_slug, name):
+        return self.get(university__slug=university_slug, name=name)
+
+
 class ProgramManager(models.Manager):
-    def get_by_natural_key(self, university_slug, direction_code, name):
-        # Та же тройка, по которой программу ищет import_csv
-        return self.get(university__slug=university_slug, direction__code=direction_code, name=name)
+    def get_by_natural_key(self, university_slug, direction_code, name, department=""):
+        # Вуз + направление + название (+ кафедра: у ИУ6 и ИУ5 направление и название могут совпасть).
+        # Старые фикстуры с ключом из трёх частей тоже грузятся — кафедра в них пустая
+        return self.get(
+            university__slug=university_slug, direction__code=direction_code, name=name, department=department,
+        )
+
 
 
 def parse_map_point(value):
@@ -112,6 +123,35 @@ class Direction(models.Model):
         return (self.code,)
 
 
+class Faculty(models.Model):
+    """Факультет (или институт) вуза. Нужен, только если программы вуза делятся по факультетам
+    (Бауманка: ИУ, МТ…). У вуза без факультетов (ЦУ) их просто нет — вкладка «Программы» плоская."""
+    university = models.ForeignKey(
+        University, on_delete=models.CASCADE, related_name="faculties", verbose_name="Вуз",
+    )
+    short_name = models.CharField("Сокращение", max_length=30, blank=True, help_text="Например, ИУ")
+    name = models.CharField("Название", max_length=255, help_text="Например, Информатика и системы управления")
+    position = models.PositiveSmallIntegerField("Порядок", default=0, help_text="Меньше — выше в списке")
+
+    objects = FacultyManager()
+
+    class Meta:
+        verbose_name = "факультет"
+        verbose_name_plural = "факультеты"
+        ordering = ["university", "position", "short_name", "name"]
+        constraints = [
+            models.UniqueConstraint(fields=["university", "name"], name="faculty_unique_name"),
+        ]
+
+    def __str__(self):
+        return f"{self.short_name} — {self.name}" if self.short_name else self.name
+
+    def natural_key(self):
+        return (self.university.slug, self.name)
+
+    natural_key.dependencies = ["catalog.university"]
+
+
 class Program(models.Model):
     class StudyForm(models.TextChoices):
         FULL_TIME = "full", "Очная"
@@ -130,7 +170,24 @@ class Program(models.Model):
         related_name="programs",
         verbose_name="Направление",
     )
-    name = models.CharField("Название программы", max_length=255)
+    name = models.CharField(
+        "Название программы", max_length=255, blank=True,
+        help_text="Только если у вуза своё название профиля, например «Наноинженерия в машиностроении». "
+                  "Пусто — подставится название направления",
+    )
+    faculty = models.ForeignKey(
+        Faculty, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="programs", verbose_name="Факультет",
+        help_text="Пусто — программа без факультета (или у вуза их нет)",
+    )
+    department = models.CharField(
+        "Кафедра", max_length=255, blank=True,
+        help_text="Код и название через дефис с пробелами: «ИУ7 - Программное обеспечение ЭВМ и ИТ». На сайте дефис станет длинным тире. Пусто — не показываем",
+    )
+    description = models.TextField(
+        "Описание", blank=True,
+        help_text="1–3 предложения своими словами: чему учат, кем работают. Не копировать с сайта вуза",
+    )
     study_form = models.CharField(
         "Форма обучения", max_length=10,
         choices=StudyForm.choices, default=StudyForm.FULL_TIME,
@@ -150,10 +207,48 @@ class Program(models.Model):
     def __str__(self):
         return f"{self.name} ({self.university.short_name or self.university.name})"
 
-    def natural_key(self):
-        return (self.university.slug, self.direction.code, self.name)
+    @property
+    def department_parts(self):
+        """«ИУ7 - Программное обеспечение ЭВМ и ИТ» → ("ИУ7", "Программное обеспечение ЭВМ и ИТ").
+        Разделитель — первый « - » (в админке пишем дефис; длинное и среднее тире тоже понимаем).
+        Без разделителя — ("", весь текст); пусто — ("", "")."""
+        parts = re.split(r"\s+[-–—]\s+", self.department.strip(), maxsplit=1)
+        return (parts[0], parts[1]) if len(parts) == 2 else ("", parts[0])
 
-    natural_key.dependencies = ["catalog.university", "catalog.direction"]
+    @property
+    def department_code(self):
+        """«ИУ7» для подписей карточек; кода нет — название кафедры целиком; пусто — ""."""
+        code, title = self.department_parts
+        return code or title
+
+    @property
+    def department_display(self):
+        """Для вкладки «Программы»: «ИУ7 — Программное обеспечение ЭВМ и ИТ» (с длинным тире)."""
+        code, title = self.department_parts
+        return f"{code} — {title}" if code else title
+
+    @property
+    def name_differs(self):
+        """Название программы не повторяет название направления — его стоит показать отдельно."""
+        return self.name.strip().lower() != self.direction.name.strip().lower()
+
+    def save(self, *args, **kwargs):
+        # Пустое название = название направления (у Бауманки профиль часто так и называется)
+        if not self.name.strip() and self.direction_id:
+            self.name = self.direction.name
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        # Факультет чужого вуза — опечатка в админке, не сохраняем
+        if self.faculty_id and self.university_id and self.faculty.university_id != self.university_id:
+            raise ValidationError({"faculty": "Этот факультет относится к другому вузу"})
+
+    def natural_key(self):
+        key = (self.university.slug, self.direction.code, self.name)
+        # Кафедра в ключе только если есть: старые ключи из трёх частей остаются прежними
+        return key + (self.department,) if self.department else key
+
+    natural_key.dependencies = ["catalog.university", "catalog.direction", "catalog.faculty"]
 
 
 def photo_upload_to(photo, filename):

@@ -4,8 +4,10 @@ from apps.catalog.models import Program
 
 
 class PassingScoreManager(models.Manager):
-    def get_by_natural_key(self, university_slug, direction_code, name, year, place_type):
-        program = Program.objects.get_by_natural_key(university_slug, direction_code, name)
+    def get_by_natural_key(self, *key):
+        # Ключ = ключ программы (3 или 4 части, см. Program.natural_key) + год + тип места
+        *program_key, year, place_type = key
+        program = Program.objects.get_by_natural_key(*program_key)
         return self.get(program=program, year=year, place_type=place_type)
 
 
@@ -15,8 +17,10 @@ class SubjectManager(models.Manager):
 
 
 class ProgramSubjectManager(models.Manager):
-    def get_by_natural_key(self, university_slug, direction_code, name, subject_code):
-        program = Program.objects.get_by_natural_key(university_slug, direction_code, name)
+    def get_by_natural_key(self, *key):
+        # Ключ = ключ программы (3 или 4 части) + код предмета
+        *program_key, subject_code = key
+        program = Program.objects.get_by_natural_key(*program_key)
         return self.get(program=program, subject__code=subject_code)
 
 
