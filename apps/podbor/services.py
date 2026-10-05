@@ -105,21 +105,25 @@ def exam_total(program_subjects, exams):
     """Сумма баллов пользователя для программы.
 
     program_subjects — ProgramSubject программы (с select_related("subject")).
-    Возвращает {"total", "used", "problem", "status"}:
+    Возвращает {"total", "used", "problem", "short", "status"}:
       status "ok"      — всё есть, total посчитан;
       status "unfit"   — нет нужного предмета или балл ниже минимума (problem — почему);
       status "unknown" — посчитать нельзя: предметы не указаны или нужно испытание вуза;
       used — [{"name", "score"}, …] — какие предметы вошли в сумму;
       dvi  — испытания вуза (ДВИ): [{"name", "min_score"}, …]; сумма ЕГЭ при этом посчитана,
-             а сколько нужно за ДВИ — считает evaluate() по проходному (dvi_need).
+             а сколько нужно за ДВИ — считает evaluate() по проходному (dvi_need);
+      short — та же причина в одну короткую строку для списка («Нужен ЕГЭ: Физика»), собранная из данных
+              предметов, а не обрезкой problem; None, если причины нет (status "ok").
     """
     user = exams["scores"]
-    result = {"total": None, "used": [], "problem": None, "status": "unknown", "dvi": []}
+    result = {"total": None, "used": [], "problem": None, "short": None, "status": "unknown", "dvi": []}
     if not user:
         result["problem"] = "Введите баллы ЕГЭ, чтобы посчитать шансы"
+        result["short"] = "Введите баллы ЕГЭ"
         return result
     if not program_subjects:
         result["problem"] = "Вуз ещё не указал предметы для поступления"
+        result["short"] = "Предметы не указаны"
         return result
 
     required, groups, extra = [], {}, []
@@ -135,10 +139,12 @@ def exam_total(program_subjects, exams):
     for ps in required:
         score = user.get(ps.subject.code)
         if score is None:
-            return {**result, "status": "unfit", "problem": f"Нужен ЕГЭ: {ps.subject.name}"}
+            return {**result, "status": "unfit", "problem": f"Нужен ЕГЭ: {ps.subject.name}",
+                    "short": f"Нужен ЕГЭ: {ps.subject.name}"}
         if ps.min_score and score < ps.min_score:
             return {**result, "status": "unfit",
-                    "problem": f"{ps.subject.name}: {score} — ниже минимума вуза ({ps.min_score})"}
+                    "problem": f"{ps.subject.name}: {score} — ниже минимума вуза ({ps.min_score})",
+                    "short": f"{ps.subject.name}: ниже минимума {ps.min_score}"}
         used.append({"name": ps.subject.name, "score": score})
 
     for options in groups.values():
@@ -148,7 +154,10 @@ def exam_total(program_subjects, exams):
         ]
         if not fitting:
             names = ", ".join(ps.subject.name for ps in options)
-            return {**result, "status": "unfit", "problem": f"Нужен один из ЕГЭ: {names}"}
+            # Два предмета — называем («Нужен ЕГЭ: Физика или информатика»), больше — просто «один из»
+            short = ("Нужен ЕГЭ: " + " или ".join([options[0].subject.name] + [o.subject.name.lower() for o in options[1:]])
+                     if len(options) <= 2 else "Нужен один из ЕГЭ")
+            return {**result, "status": "unfit", "problem": f"Нужен один из ЕГЭ: {names}", "short": short}
         score, best = max(fitting, key=lambda item: item[0])
         used.append({"name": best.subject.name, "score": score})
 
@@ -157,9 +166,9 @@ def exam_total(program_subjects, exams):
         # С проходным напрямую не сравниваем: в нём есть баллы за ДВИ. Вместо шанса evaluate()
         # посчитает, на сколько нужно сдать ДВИ.
         names = ", ".join(e["name"] for e in extra)
-        return {"total": total, "used": used, "status": "unknown", "dvi": extra,
+        return {"total": total, "used": used, "status": "unknown", "dvi": extra, "short": "Нужно ДВИ",
                 "problem": f"Нужно ещё испытание вуза ({names}) — проходных баллов нет, сколько за него нужно — не посчитать"}
-    return {"total": total, "used": used, "problem": None, "status": "ok", "dvi": []}
+    return {"total": total, "used": used, "problem": None, "short": None, "status": "ok", "dvi": []}
 
 
 def dvi_need(total, dvi, info):
@@ -310,7 +319,8 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         else:
             chosen, group = (candidates[0] if candidates else None), "unknown"
             if exam["status"] == "ok":
-                exam = {**exam, "problem": "Нет проходных баллов прошлых лет — шансы не посчитать"}
+                exam = {**exam, "problem": "Нет проходных баллов прошлых лет — шансы не посчитать",
+                        "short": "Нет проходных"}
 
     # ДВИ: шанс не считаем (результат испытания неизвестен), но говорим, на сколько его сдать.
     # Тип мест — где нужно меньше всего (при равных — бюджет); недостижимые — в конце.
@@ -327,7 +337,10 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
                 group = "safe"
                 # (решение — с учётом запаса на рост, а показываем разницу с проходным как у всех)
                 chosen = {**chosen, "diff": exam["total"] - chosen["score"], "group": "safe"}
-            exam = {**exam, "problem": dvi_text(exam["dvi"], dvi)}
+            # Короткой причины нет: в списке вместо неё «С ДВИ · от N» или «Не хватит даже с ДВИ» (item["dvi"])
+            exam = {**exam, "problem": dvi_text(exam["dvi"], dvi), "short": None}
+        else:
+            exam = {**exam, "short": "Нет проходных"}  # ДВИ есть, а считать не от чего
 
     item = {
         "program": program,
@@ -344,6 +357,8 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         "exam_parts": [{"name": u["name"].lower(), "score": u["score"]} for u in exam["used"]],
         "bonus": exams.get("bonus", 0) if exam["total"] is not None else 0,
         "problem": exam["problem"],
+        # Причина одной короткой строкой («Нужен ЕГЭ: Физика», «Нет проходных») для списков; None — причины нет
+        "short": exam["short"],
         "dvi": dvi,  # None или dvi_need() + names — сколько нужно за ДВИ (шаблон: item.dvi.need)
         "group": group,
         "place": chosen,               # по какому типу мест считали группу

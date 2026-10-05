@@ -759,36 +759,69 @@
 .uni-panel__title { margin-bottom: var(--sp-5); }
 .uni-panel__count { color: var(--text-2); font-weight: var(--fw-regular); }
 
-/* ===== Программы: «Вам здесь подходят», папки факультетов, строки программ ===== */
+/* ===== Программы: «Вам здесь подходят», папки факультетов, строки программ (12.19) =====
+   Размеры текста: --fs-body (названия, число проходного), --fs-small (адрес, шанс, подписи),
+   --fs-caption — только маленькие заголовки блоков в подробностях (как .stat dt) и источник */
 /* «Вам здесь подходят» — 2–3 строки-ссылки на строку программы ниже (#program-<id>) */
 .uni-top { margin-bottom: var(--sp-5); padding-block: var(--sp-4) var(--sp-2); }
 .uni-top__title { margin-bottom: var(--sp-2); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
 .uni-top__name { color: var(--text); }
 .uni-top__meta { margin-left: var(--sp-2); color: var(--text-2); font-size: var(--fs-small); }
 .uni-top__chance { font-size: var(--fs-small); color: var(--text); white-space: nowrap; }
+.uni-top__chance { flex: 0 0 auto; }
+/* Телефон: шанс не отнимает ширину у названия, а встаёт под ним (с отступом под точку) */
+@media (max-width: 599.98px) {
+  .uni-top__row { flex-wrap: wrap; row-gap: var(--sp-1); }
+  .uni-top__chance { flex: 1 0 100%; padding-left: var(--sp-5); white-space: normal; }
+}
 .uni-top__none,
 .uni-top__hint { margin-bottom: var(--sp-5); }
 .uni-programs { padding-block: var(--sp-2); }
+.uni-programs__year,
+.uni-programs__legend { margin-bottom: var(--sp-3); }
+.uni-programs__year:has(+ .uni-programs__legend) { margin-bottom: var(--sp-1); }
 .uni-programs__disclaimer { margin-top: var(--sp-5); }
 
 /* Шанс словами (components/_chance.html): значок-форма и подпись, нейтрально */
-.chance-label { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.chance-label { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+
+/* Раскрытие папок и строк плавное (static/js/disclosure.js): высота содержимого, проявление, стрелка и заливка идут
+   одной длительностью --disclosure-dur [допущение: псевдоним --dur-slow, как у меню телефона]. JS на время закрытия
+   вешает на <details> класс .is-closing: стили «открыто» снимаются сразу, содержимое сворачивается, потом
+   снимается атрибут open. Без JS и при «уменьшить движение» — мгновенно, как у обычного <details>.
+   Исключение из 11.1 [допущение]: здесь анимируется высота — иначе список не раскрыть плавно */
+.faculty, .program { --disclosure-dur: var(--dur-slow); }
 
 /* Факультеты: <details> на факультет. Закрытые — строки через разделитель; открытая — заливка на ступень
-   (--raise карточки), скругление 10, поля внутрь: summary и программы одним блоком.
+   (--raise карточки), скругление 10: summary и программы одним блоком. Поля внутрь есть у всех папок (минус margin
+   и плюс padding гасят друг друга), поэтому раскрытие ничего не двигает — только проявляется заливка.
    У вуза без факультетов (ЦУ) этого блока нет — плоский список */
-.faculty + .faculty { border-top: var(--border) solid var(--divider); }
-.faculty[open] {
+.faculty {
+  position: relative;
+  margin-inline: calc(-1 * var(--sp-4));
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-md);
+  transition: background-color var(--disclosure-dur) var(--ease);
+}
+.faculty[open]:not(.is-closing) {
   --raise: var(--surface-3);
   --raise-hover: var(--surface-4);
-  margin-inline: calc(-1 * var(--sp-4));
-  padding: 0 var(--sp-4) var(--sp-2);
-  border-radius: var(--r-md);
   background: var(--surface-2);
 }
-/* Разделитель не виден у залитой папки и у следующей за ней */
-.faculty[open] + .faculty,
-.faculty + .faculty[open] { border-top-color: transparent; }
+/* Разделитель между папками — линия на поле внутри, её скрывает залитая соседка (проявляется вместе с заливкой) */
+.faculty + .faculty::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: var(--sp-4);
+  height: var(--border);
+  background: var(--divider);
+  transition: opacity var(--disclosure-dur) var(--ease);
+}
+.faculty[open]:not(.is-closing) + .faculty::before,
+.faculty + .faculty[open]:not(.is-closing)::before { opacity: 0; }
+/* Код и название — --fs-body; справа точки типов и одна подпись --fs-small (колонка фиксированной ширины:
+   точки во всех папках стоят друг под другом), стрелка — крайняя */
 .faculty__summary {
   display: flex;
   flex-wrap: wrap;
@@ -803,27 +836,31 @@
 .faculty__name { flex: 1 1 16em; min-width: 0; }
 .faculty__code { font-weight: var(--fw-semibold); }
 .faculty__areas { display: inline-flex; gap: var(--sp-1); }
-.faculty__count,
-.faculty__fit { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); white-space: nowrap; }
+.faculty__count {
+  min-width: 17ch;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-align: right;
+  white-space: nowrap;
+}
 .faculty__chevron {
   flex-shrink: 0;
   width: var(--icon-size);
   height: var(--icon-size);
   color: var(--text-2);
-  transition: transform var(--dur-base) var(--ease);
+  transition: transform var(--disclosure-dur) var(--ease);
 }
-.faculty[open] .faculty__chevron { transform: rotate(180deg); }
+.faculty[open]:not(.is-closing) .faculty__chevron { transform: rotate(180deg); }
 .faculty__summary:hover .faculty__chevron { color: var(--text); }
 .faculty__programs { padding-bottom: var(--sp-2); }
 
-/* Строка программы (catalog/_program_row.html). <li class="program"> — сетка из одной строки:
-   <details class="program-row"> на всю ширину и поверх него, в правой колонке, форма «В мой список».
-   Место под форму в summary держит невидимая копия кнопки (.program-row__spacer), поэтому
-   кнопка не внутри summary (не раскрывает строку), а текст под неё не заезжает.
-   Наведение и раскрытая строка — подложка --raise, --r-md (12.9); поля внутрь, текст не прыгает */
+/* Строка программы (catalog/_program_row.html): <li class="program"> → <details class="program-row">.
+   Наведение и раскрытая строка — подложка --raise, --r-md (12.9); поля внутрь, текст не прыгает.
+   --row-bg — заливка строки, --row-up и --row-up2 — на одну и две ступени дальше: кнопка в залитой строке берёт
+   --raise от строки, а не от карточки, иначе её фон совпал бы с заливкой */
 .program {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  --row-bg: var(--surface-2); --row-up: var(--surface-3); --row-up2: var(--surface-4);
   margin-inline: calc(-1 * var(--sp-3));
   padding-inline: var(--sp-3);
   border-top: var(--border) solid var(--divider);
@@ -831,35 +868,63 @@
   transition: background-color var(--dur-fast) var(--ease);
 }
 .program:first-child { border-top: 0; }
-.program-row { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
-.program__save { grid-column: 2; grid-row: 1; align-self: start; margin-top: var(--sp-3); }
-/* Ступени (4.1): --row-bg — заливка строки (наведение, раскрыта), --row-up и --row-up2 — на одну и две дальше.
-   Кнопка в залитой строке берёт --raise от строки, а не от карточки: иначе её фон совпал бы с заливкой */
-.program { --row-bg: var(--surface-2); --row-up: var(--surface-3); --row-up2: var(--surface-4); }
-.faculty[open] .program { --row-bg: var(--surface-3); --row-up: var(--surface-4); --row-up2: var(--surface-5); }
+.faculty[open]:not(.is-closing) .program { --row-bg: var(--surface-3); --row-up: var(--surface-4); --row-up2: var(--surface-5); }
 .program:has(> details.program-row > summary:hover),
-.program:has(> .program-row[open]) { --raise: var(--row-up); --raise-hover: var(--row-up2); background: var(--row-bg); }
+.program:has(> .program-row[open]:not(.is-closing)) { --raise: var(--row-up); --raise-hover: var(--row-up2); background: var(--row-bg); }
+/* Заливка раскрытой строки проявляется и гаснет той же длительностью, что и высота; наведение — быстрее */
+.program:has(> .program-row[open]:not(.is-closing)),
+.program:has(> .program-row.is-closing) { transition-duration: var(--disclosure-dur); }
 .program:has(> details.program-row > summary:hover) + .program,
-.program:has(> .program-row[open]) + .program,
+.program:has(> .program-row[open]:not(.is-closing)) + .program,
 .program.is-target + .program { border-top-color: transparent; }
+/* «Коробка в коробке»: раскрытая строка внутри залитой папки — без второй заливки: отделена разделителями
+   сверху и снизу (нижний — линия-псевдоэлемент, проявляется прозрачностью, поэтому высоту не меняет);
+   наведение по-прежнему подсвечивает */
+.program { position: relative; }
+.program::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: var(--sp-3);
+  height: var(--border);
+  background: var(--divider);
+  opacity: 0;
+  transition: opacity var(--disclosure-dur) var(--ease);
+}
+.faculty[open]:not(.is-closing) .program:has(> .program-row[open]:not(.is-closing)):not(:hover):not(.is-target) { background: none; }
+.faculty[open]:not(.is-closing) .program:has(> .program-row[open]:not(.is-closing))::after { opacity: 1; }
 /* Переход по ссылке #program-<id> (tabs.js): строка встаёт под шапку и на 2 с подсвечивается на ступень сильнее */
 .program-row { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
 .program.is-target { --raise: var(--row-up2); --raise-hover: var(--row-up2); background: var(--row-up); }
 
+/* Свёрнутая строка — сетка 2×2 и колонки действий. Колонки чисел и кнопки фиксированной ширины (ch, без px):
+   числа и шанс во всех строках стоят ровно друг под другом по правому краю, кнопка и стрелка — по центру двух строк */
 .program-row__summary {
+  --program-nums: 28ch;
+  --program-save: 15ch;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto var(--icon-size) auto;
-  grid-template-areas: "main side chev save";
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) var(--program-nums) var(--program-save) var(--icon-size);
+  grid-template-areas:
+    "name score save chev"
+    "meta aside save chev"
+    "subj subj .    .";
+  align-items: baseline;
   column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
   padding-block: var(--sp-3);
   list-style: none;
 }
 summary.program-row__summary { cursor: pointer; }
 .program-row__summary::-webkit-details-marker { display: none; }
-.program-row__main { grid-area: main; display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
-.program-row__name { color: var(--text); }
+.program-row__name { grid-area: name; color: var(--text); }
+.program-row__score {
+  grid-area: score;
+  justify-self: end;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
 .program-row__meta {
+  grid-area: meta;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -868,67 +933,132 @@ summary.program-row__summary { cursor: pointer; }
   line-height: var(--lh-small);
 }
 .program-row__meta .dot { margin-right: var(--sp-2); }
-/* «ИУ7 · бакалавриат · очная»: точки между фактами — в CSS, шаблон не собирает строку из кусков */
-.program-row__fact + .program-row__fact::before { content: "·"; margin-inline: var(--sp-2); }
-.program-row__side {
-  grid-area: side;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--sp-1);
+.program-row__subjects { grid-area: subj; }
+.program-row__aside {
+  grid-area: aside;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
   text-align: right;
 }
-.program-row__score { font-size: var(--fs-h4); line-height: 1; font-weight: var(--fw-semibold); }
-.program-row__caption { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; }
-.program-row__chance { font-size: var(--fs-small); line-height: var(--lh-small); white-space: nowrap; }
-.program-row__problem { max-width: 18em; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.program-row__aside .chance-label { color: var(--text); vertical-align: top; white-space: normal; text-align: left; }
+/* «ИУ7 · бакалавриат», «платное · 2024 · Надёжно +105»: точки между фактами — в CSS, шаблон не собирает строку из кусков */
+.program-row__fact + .program-row__fact::before { content: "·"; margin-inline: var(--sp-2); }
+.program-row__save { grid-area: save; align-self: center; width: 100%; }
+.program-row__save.btn--text { margin: 0; }
 .program-row__chevron {
   grid-area: chev;
+  align-self: center;
   width: var(--icon-size);
   height: var(--icon-size);
-  margin-top: var(--sp-1);
   color: var(--text-2);
-  transition: transform var(--dur-base) var(--ease);
+  transition: transform var(--disclosure-dur) var(--ease);
 }
-.program-row[open] .program-row__chevron { transform: rotate(180deg); }
+.program-row[open]:not(.is-closing) .program-row__chevron { transform: rotate(180deg); }
 summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
-.program-row__spacer { grid-area: save; visibility: hidden; pointer-events: none; }
 
-/* Подробности: только заполненное, по --measure. График — цвет области строки (c--<тип> на <li>) */
+/* Подробности: только заполненное, одинаковый шаг --sp-4 между блоками; левый край — по названию.
+   Текст --fs-small, заголовки блоков и подписи пар — как .stat dt (--fs-caption, --text-2) */
 .program-row__body {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  max-width: var(--measure);
+  gap: var(--sp-4);
   padding-bottom: var(--sp-4);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
 }
-.program-row__line { color: var(--text-2); }
-.program-row__line + .program-row__line { margin-top: calc(-1 * var(--sp-2)); }
-.program-row__text { color: var(--text); }
-.program-row__chart { margin-block: var(--sp-2); }
-.program-row__table .table th:first-child { padding-left: 0; text-align: left; }
-.program-row__label { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.program-row__pairs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-5);
+}
+.program-row__pairs > div { display: contents; }
+.program-row__pairs dd { margin: 0; }
+.program-row__pairs dt,
+.program-row__label {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  font-weight: var(--fw-regular);
+}
+.program-row__text { max-width: var(--measure); }
+.program-row__cols { display: grid; gap: var(--sp-4) var(--sp-6); grid-template-columns: minmax(0, 1fr); }
+/* Всегда две равные колонки: если «Что сдавать» нет, график остаётся половинной ширины, а не растягивается */
+@media (min-width: 768px) {
+  .program-row__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.program-row__col { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+/* График вдвое ниже полного; цвет — область строки (c--<тип> на <li>) */
+.program-row__chart .chart__svg { height: calc(var(--chart-h) / 2); }
+.program-row__you { color: var(--text-2); }
+/* Два года — словами вместо графика: «2024 — 253 · 2025 — 255»; платное второй строкой */
+.program-row__history { display: flex; flex-direction: column; gap: var(--sp-1); }
+.program-row__history-kind { margin-right: var(--sp-2); color: var(--text-2); }
 .program-row__exam-list { list-style: none; }
 .program-row__or { color: var(--text-2); font-weight: var(--fw-semibold); }
-.program-row__facts { display: flex; flex-wrap: wrap; color: var(--text-2); }
-.program-row__source { font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.program-row__problem { color: var(--text-2); }
+.program-row__source { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.program-row__source a { text-decoration: underline; text-underline-offset: 0.2em; }
 
-/* Телефон: блок справа уходит под текст в одну строку, кнопка — справа от названия */
+/* Телефон: заголовок папки — название и точки в первой строке, подпись под ними слева, стрелка в углу */
+@media (max-width: 599.98px) {
+  .faculty__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto var(--icon-size);
+    grid-template-areas: "name areas chev" "count count count";
+    align-items: center;
+  }
+  .faculty__name { grid-area: name; }
+  .faculty__areas { grid-area: areas; }
+  .faculty__count { grid-area: count; min-width: 0; text-align: left; }
+  .faculty__chevron { grid-area: chev; }
+}
+
+/* Телефон: название на всю ширину (стрелка в углу поверх, а не в колонке кнопки); мета слева и кнопка справа
+   в одной строке; ниже «число · шанс» на всю ширину — длинная подпись («платное · 2024 · Надёжно +105 · и ДВИ»)
+   помещается, а если нет — переносится, а не обрезается. Высота строки от кнопки не растёт */
 @media (max-width: 599.98px) {
   .program-row__summary {
-    grid-template-columns: minmax(0, 1fr) var(--icon-size) auto;
-    grid-template-areas: "main chev save" "side side side";
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name  name  name"
+      "meta  meta  save"
+      "subj  subj  subj"
+      "score aside aside";
+    align-items: start;
+    column-gap: var(--sp-3);
     row-gap: var(--sp-2);
   }
-  .program-row__side { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); text-align: left; }
-  .program-row__problem { max-width: none; }
+  .program-row__name { padding-inline-end: calc(var(--icon-size) + var(--sp-2)); }
+  .program-row__chevron { position: absolute; top: var(--sp-3); right: 0; }
+  .program-row__score { justify-self: start; align-self: baseline; }
+  .program-row__meta { align-self: center; }
+  .program-row__save { width: auto; align-self: center; }
+  .program-row__aside { align-self: baseline; text-align: left; }
+  .program-row__aside .program-row__fact { display: inline; }
+  /* Нет числа проходного — шанс начинается от левого края, без пустой колонки */
+  .program-row__summary:not(:has(.program-row__score)) {
+    grid-template-areas:
+      "name  name  name"
+      "meta  meta  save"
+      "subj  subj  subj"
+      "aside aside aside";
+  }
+  /* Узкая мета переносится по словам, а не рвёт «·» на начало строки: точки заменяет промежуток */
+  .program-row__meta { column-gap: var(--sp-3); }
+  .program-row__meta .program-row__fact + .program-row__fact::before { content: none; }
 }
 
 /* «Уменьшить движение»: подсветка и стрелки без перехода */
 @media (prefers-reduced-motion: reduce) {
+  .faculty,
+  .faculty::before,
   .program,
+  .program::after,
   .program-row__chevron,
   .faculty__chevron { transition: none; }
 }

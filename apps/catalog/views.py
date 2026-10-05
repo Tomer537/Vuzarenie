@@ -11,6 +11,8 @@ from apps.podbor import services as podbor_services
 from apps.quiz import config as quiz_config
 from apps.recs import scoring as recs_scoring
 from apps.recs.profile import get_profile
+from apps.recs import weights
+from apps.recs.weights import SUITABLE_GROUPS
 from apps.scores.services import score_chart
 
 from .models import Program, University
@@ -47,24 +49,44 @@ def _comments_for(university):
     return [c for c in comments if c.status == "published" or c.visible_replies]
 
 
-# Группы шансов, которые считаем «подходит»: как три группы карточек в подборе
-FIT_GROUPS = ("safe", "real", "dream")
+# Группы шансов, которые считаем «подходит»: те же, что «подходящая программа» в профиле (надёжно, реально,
+# с ДВИ, мечта). Берём прямо из weights, чтобы определения в профиле и на странице вуза не расходились
+FIT_GROUPS = SUITABLE_GROUPS
 TOP_MATCHES = 3
 FACULTY_TYPES = 4
+# Начала полных причин, которые в подробностях ничего не добавляют к короткой подписи строки
+NOTHING_TO_SAY = ("Нет проходных баллов", "Вуз ещё не указал предметы")
 
 
-def top_matches(items, has_scores, n=TOP_MATCHES):
-    """Блок «Вам здесь подходят»: до n программ вуза в порядке счёта (items уже из rank_items).
+def has_interest_weights(profile):
+    """Есть ли у человека интересы, по которым программа может стать «подходящей» (область с весом не меньше
+    порога профиля — отмеченная вручную или по тесту): тогда «подходит» решают и они. Одна сохранённая программа
+    (вес 0.3) или лайк вуза — слишком слабый сигнал, область по ним не отбирает."""
+    return any(area.weight >= weights.MATCH_THRESHOLD for area in profile.areas.values())
 
-    Баллы введены — только надёжно / реально / мечта; нет баллов — совпадение с интересами
-    (item["interest_match"]: отмеченная область или тест). Программы исключённых областей
-    (счёт 0) не берём, как и витрина. Нет ни баллов, ни совпадений — пусто.
+
+def is_fit(item, profile):
+    """«Подходит ли программа этому человеку» — единое определение для папок, блока «Вам здесь подходят»
+    и фразы про баллы.
+
+    Есть интересы — ровно как в профиле (recs.scoring.is_suitable): совпадение с интересами не меньше порога,
+    а с баллами ещё и группа шанса не хуже «Мечты» (надёжно / реально / с ДВИ / мечта).
+    Интересов нет — с баллами только группа шанса, без баллов только совпадение (бонусы города, списка).
+    Программа исключённой области (счёт 0) не подходит никогда.
     """
-    if has_scores:
-        fits = (i for i in items if i["group"] in FIT_GROUPS and i["score"] > 0)
-    else:
-        fits = (i for i in items if i["interest_match"] and i["score"] > 0)
-    return list(islice(fits, n))
+    if item["score"] <= 0:
+        return False
+    if has_interest_weights(profile):
+        return recs_scoring.is_suitable(item, profile)
+    if profile.has_exams:
+        return item["group"] in FIT_GROUPS
+    return item["interest_match"]
+
+
+def top_matches(items, profile, n=TOP_MATCHES):
+    """Блок «Вам здесь подходят»: до n программ вуза в порядке счёта (items уже из rank_items), только is_fit.
+    Нет подходящих — пусто."""
+    return list(islice((i for i in items if is_fit(i, profile)), n))
 
 
 def _types_of(programs):
@@ -87,7 +109,7 @@ def _types_of(programs):
     ]
 
 
-def group_by_faculty(programs, has_scores=False, top=()):
+def group_by_faculty(programs, profile, top=()):
     """Программы по факультетам: факультеты по порядку (position, сокращение), внутри — как пришли
     (по счёту профиля). Программы без факультета — последней группой с faculty=None.
     Ни у одной программы нет факультета → None: шаблон покажет плоский список.
@@ -95,7 +117,7 @@ def group_by_faculty(programs, has_scores=False, top=()):
     У каждой программы должен быть .item (evaluate_programs). К группе дописываются:
       count      — число программ;
       type_codes — типы интересов программ для точек в заголовке (_types_of);
-      fit_count  — сколько программ надёжно / реально / мечта (только с баллами, иначе None);
+      fit_count  — сколько программ подходит этому человеку (is_fit);
       open       — папка открыта: в ней первая программа «Вам здесь подходят» (top) или группа одна.
     """
     if not any(p.faculty_id for p in programs):
@@ -116,11 +138,55 @@ def group_by_faculty(programs, has_scores=False, top=()):
             "programs": groups[f],
             "count": len(groups[f]),
             "type_codes": _types_of(groups[f]),
-            "fit_count": sum(p.item["group"] in FIT_GROUPS for p in groups[f]) if has_scores else None,
+            "fit_count": sum(is_fit(p.item, profile) for p in groups[f]),
             "open": len(order) == 1 or f == first_top,
         }
         for f in order
     ]
+
+
+def _prepare_row(program, has_scores, scores_year):
+    """Что строке программы нужно сверх item и chart. Всё из уже загруженного (prefetch), без запросов.
+
+      score      — число справа: с баллами проходной того типа мест, по которому посчитан шанс (item["place"]),
+                   без них — последний год (бюджет важнее платного) из chart; None — проходных нет;
+      score_kind, score_year — отклонения от «бюджет, {scores_year}» для подписи рядом с шансом: «платное», год (иначе None);
+      form_note  — форма обучения строчными, только если не очная (иначе None);
+      you        — «Ваша сумма ЕГЭ» в парах подробностей: сумма баллов человека (только с баллами);
+      places     — {"year", "places"} бюджетные места последнего года, где они известны, или None;
+      show_exams — в подробностях «Что сдавать»: с баллами предметы уходят из строки в подробности, без баллов
+                   там только предметы с минимальными баллами (в строке они уже написаны);
+      show_problem — полный текст причины (item["problem"]), если в строке её короткая версия или вывод про ДВИ;
+      has_details — есть что раскрыть кроме направления и повторов короткой причины: нет — строка без стрелки.
+    """
+    item, chart = program.item, program.chart
+    info = item["place"] if has_scores and item["place"] and item["place"]["score"] else chart["latest"]
+    program.score = info
+    # Отклонения от «бюджет, {scores_year}»: тип мест (если не бюджет) и год (если не последний)
+    program.score_kind = info["label"] if info and info["place_type"] != "budget" else None
+    program.score_year = info["year"] if info and info["year"] != scores_year else None
+    program.form_note = (
+        program.get_study_form_display().lower() if program.study_form != Program.StudyForm.FULL_TIME else None
+    )
+    program.you = item["total"] if has_scores and item["total"] is not None else None
+    program.places = next(
+        ({"year": row["year"], "places": row["places"]} for row in chart["table"] if row["places"]), None,
+    )
+    subjects = program.subjects.all()
+    program.has_min_scores = any(ps.min_score for ps in subjects)
+    # Полный текст причины — только если он говорит больше короткой подписи; «нет проходных» и «предметы не указаны»
+    # строка уже сказала сама
+    program.show_problem = bool(
+        has_scores and item["problem"] and item["problem"] != item["short"]
+        and not item["problem"].startswith(NOTHING_TO_SAY)
+    )
+    program.show_exams = bool((has_scores or program.has_min_scores) and subjects) or program.show_problem
+    program.has_left = bool(chart["has_chart"] or program.places)
+    # Раскрываем, только если есть что-то кроме направления, повтора короткой причины и «нет проходных / предметы не указаны»
+    program.has_details = bool(
+        program.has_left or program.show_exams or chart["latest"] or program.description
+        or program.duration_years or program.tuition_fee or program.department or program.you is not None
+    )
 
 
 def university_detail(request, slug):
@@ -134,22 +200,22 @@ def university_detail(request, slug):
     programs = []
     for item in items:
         program = item["program"]
-        # Шанс, проходной по выбранному типу мест, problem — для строки программы (как в карточке подбора)
+        # Шанс, проходной по выбранному типу мест, problem, short, dvi — для строки программы (как в карточке подбора)
         program.item = item
-        # Полный график и таблица по годам — в подробностях строки программы (визуальный план v3, 10 и 12.11)
+        # Полный график (с числами у точек) — в подробностях строки программы (визуальный план v3, 10 и 12.11)
         program.chart = score_chart(program.scores.all())
         program.type_code = item["type_code"]  # цветная точка в списке программ
-        # Что есть для подробностей строки (всё из prefetch, без запросов). Нечего раскрыть — строка без стрелки
-        subjects = program.subjects.all()
-        program.has_min_scores = any(ps.min_score for ps in subjects)
-        program.has_places = any(row["places"] for row in program.chart["table"])  # таблица по годам — ради мест
-        program.has_details = bool(
-            program.chart["latest"] or program.description or program.duration_years or program.tuition_fee
-            or program.has_min_scores or (has_scores and subjects)  # с баллами предметы уходят в подробности
-        )
         programs.append(program)
 
-    top = top_matches(items, has_scores)
+    # Последний год с проходными у программ вуза: в строке пишем только отклонения от «бюджет, этот год»
+    years = [p.chart["latest"]["year"] for p in programs if p.chart["latest"]]
+    scores_year = max(years) if years else None
+    for program in programs:
+        _prepare_row(program, has_scores, scores_year)
+
+    top = top_matches(items, profile)
+    # Интересы отмечены, а программ нужных областей в вузе нет: вместо блока «Вам здесь подходят» — одна фраза
+    interests_empty = has_interest_weights(profile) and not any(i["interest_match"] and i["score"] > 0 for i in items)
     university_areas = quiz_services.top_areas([p.direction.code for p in programs], profile.all_areas, n=2)
     return render(request, "catalog/university_detail.html", {
         "university": university,
@@ -157,8 +223,12 @@ def university_detail(request, slug):
         # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся папки, нет — плоский список.
         # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "type_codes", "fit_count", "open"}];
         # None — ни одна программа не привязана к факультету
-        "program_groups": group_by_faculty(programs, has_scores, top),
+        "program_groups": group_by_faculty(programs, profile, top),
         "has_scores": has_scores,
+        "scores_year": scores_year,  # «Проходной — бюджет, 2025, если не указано другое»; None — проходных нет
+        # Есть хоть одна подходящая программа (is_fit): нет таких и баллы введены — фраза «здесь нет программ, куда вы проходите»
+        "any_fit": any(is_fit(i, profile) for i in items),
+        "interests_empty": interests_empty,  # «По вашим интересам здесь пока ничего нет»
         # «Вам здесь подходят»: [item] — 2–3 программы вуза для этого человека; пусто — блока нет
         "top_matches": top,
         "saved_ids": profile.saved_program_ids,  # «В мой список» / «В списке» (для гостя пусто)
