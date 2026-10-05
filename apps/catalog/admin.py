@@ -17,7 +17,7 @@ from django.utils.html import format_html
 
 from apps.scores.models import PassingScore, ProgramSubject
 
-from .models import Direction, Program, University, UniversityPhoto
+from .models import Direction, Faculty, Program, University, UniversityPhoto
 
 
 # ---------- фильтры «заполнено / не заполнено» ----------
@@ -101,9 +101,25 @@ class TodayCheckedMixin:
 class ProgramInline(TodayCheckedMixin, admin.TabularInline):
     model = Program
     extra = 0
-    fields = ("direction", "name", "study_form", "duration_years", "tuition_fee", "url", "checked_at")
+    fields = (
+        "direction", "name", "faculty", "department",
+        "study_form", "duration_years", "tuition_fee", "url", "checked_at",
+    )
     autocomplete_fields = ("direction",)
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # В списке факультетов — только факультеты этого вуза
+        if db_field.name == "faculty":
+            university_id = request.resolver_match.kwargs.get("object_id")
+            kwargs["queryset"] = Faculty.objects.filter(university_id=university_id)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
     show_change_link = True  # карандаш → страница программы с предметами и баллами
+
+
+class FacultyInline(admin.TabularInline):
+    model = Faculty
+    extra = 0
+    fields = ("short_name", "name", "position")
 
 
 class ProgramSubjectInline(admin.TabularInline):
@@ -151,7 +167,7 @@ class UniversityAdmin(admin.ModelAdmin):
     list_filter = (HasProgramsFilter, "city")
     search_fields = ("name", "short_name", "city")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = [ProgramInline, UniversityPhotoInline]
+    inlines = [FacultyInline, ProgramInline, UniversityPhotoInline]
     save_on_top = True
     fieldsets = (
         (None, {"fields": ("name", "short_name", "slug", "city")}),
@@ -197,7 +213,10 @@ class ProgramAdmin(TodayCheckedMixin, admin.ModelAdmin):
     )
     list_filter = (HasSubjectsFilter, HasScoresFilter, HasFeeFilter, "study_form", "university__city")
     list_select_related = ("university", "direction")
-    search_fields = ("name", "university__name", "university__short_name", "direction__code", "direction__name")
+    search_fields = (
+        "name", "department", "faculty__short_name", "faculty__name",
+        "university__name", "university__short_name", "direction__code", "direction__name",
+    )
     autocomplete_fields = ("university", "direction")
     inlines = [ProgramSubjectInline, PassingScoreInline]
     save_as = True        # «Сохранить как новый объект» — копия программы
@@ -205,9 +224,21 @@ class ProgramAdmin(TodayCheckedMixin, admin.ModelAdmin):
     list_per_page = 50
     fieldsets = (
         (None, {"fields": ("university", "direction", "name")}),
+        ("Факультет и кафедра", {"fields": ("faculty", "department")}),
+        ("Описание", {"fields": ("description",)}),
         ("Обучение", {"fields": (("study_form", "duration_years"), "tuition_fee")}),
         ("Источник", {"fields": ("url", "checked_at")}),
     )
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "faculty":
+            object_id = request.resolver_match.kwargs.get("object_id")
+            program = Program.objects.filter(pk=object_id).first() if object_id else None
+            kwargs["queryset"] = (
+                Faculty.objects.filter(university=program.university) if program
+                else Faculty.objects.select_related("university")
+            )
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(

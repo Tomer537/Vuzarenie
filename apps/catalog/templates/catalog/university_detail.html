@@ -10,7 +10,7 @@
       и «Открыть в OpenStreetMap» (ссылка, работает без JS), справа внизу подпись © в одну строку.
       Без JS — пустая плитка с одной кнопкой-ссылкой.
     Вкладки (12): О вузе | Программы | Баллы | Новости | Фото (если есть) | Отзывы — без JS все разделы подряд (tabs.js).
-  Контекст: university, programs (у каждой .chart и .type_code), university_areas, featured,
+  Контекст: university, programs (у каждой .chart и .type_code), program_groups (факультеты или None), university_areas, featured,
   liked_ids, comments, comment_form, figure_areas, news, photos.
   Предметы ЕГЭ (12.18): program.subjects — без prefetch во view это запрос на программу,
   см. сообщение Данилу в docs/План-фронтенда.md.
@@ -196,30 +196,27 @@
     {# ===== Программы: строки с цветными точками (12.9), под названием предметы ЕГЭ (12.18) ===== #}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
       <h2 id="programs-title" class="uni-panel__title">Программы <span class="num uni-panel__count">{{ programs|length }}</span></h2>
-      {% if programs %}
+      {% if program_groups %}
+        {# Есть факультеты: раскрывающийся список на факультет, внутри — строки программ как раньше #}
+        <div class="card uni-programs uni-faculties">
+          {% for group in program_groups %}
+            <details class="faculty"{% if program_groups|length == 1 %} open{% endif %}>
+              <summary class="faculty__summary">
+                <span class="faculty__name">{% if group.faculty %}{% if group.faculty.short_name %}<span class="faculty__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</span>
+                <span class="faculty__count"><span class="num">{{ group.programs|length }}</span></span>
+                {# Tabler Icons (MIT): chevron-down #}
+                <svg class="faculty__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <ul class="list faculty__programs">
+                {% for program in group.programs %}{% include "catalog/_program_row.html" %}{% endfor %}
+              </ul>
+            </details>
+          {% endfor %}
+        </div>
+      {% elif programs %}
         <div class="card uni-programs">
           <ul class="list">
-            {% for program in programs %}
-              <li class="list__row program-row{% if program.type_code %} c--{{ program.type_code }}{% endif %}">
-                <span class="dot" aria-hidden="true"></span>
-                <div class="list__name">
-                  <p class="program-row__name">{{ program.name }}</p>
-                  <p class="program-row__meta">
-                    <span class="num">{{ program.direction.code }}</span> {{ program.direction.name }}, {{ program.get_study_form_display|lower }}{% if program.duration_years %}, <span class="num">{{ program.duration_years }}</span> г.{% endif %}{% if program.tuition_fee %}, платное <span class="num">{{ program.tuition_fee|floatformat:"0g" }}</span> ₽ в год{% endif %}
-                  </p>
-                  {% regroup program.subjects.all by choice_group as subject_groups %}
-                  {% if subject_groups %}
-                    <ul class="subjects" aria-label="Вступительные испытания">
-                      {% for g in subject_groups %}{% if g.grouper is None %}{% for ps in g.list %}<li>{{ ps.subject.name|lower }}</li>{% endfor %}{% endif %}{% endfor %}
-                      {% for g in subject_groups %}{% if g.grouper is not None %}<li>{% for ps in g.list %}{{ ps.subject.name|lower }}{% if not forloop.last %} или {% endif %}{% endfor %}</li>{% endif %}{% endfor %}
-                    </ul>
-                  {% endif %}
-                </div>
-                {% if program.chart.latest %}
-                  <span class="list__value program-row__score">проходной <span class="num">{{ program.chart.latest.score }}</span></span>
-                {% endif %}
-              </li>
-            {% endfor %}
+            {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
           </ul>
         </div>
       {% else %}
