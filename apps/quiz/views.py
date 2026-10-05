@@ -67,7 +67,11 @@ def result(request):
             return render(request, "quiz/result.html", {"outdated": True})
         return redirect("quiz")  # теста ещё не было
 
-    context = services.result_context(result)
+    from apps.recs.store import get_store  # здесь, чтобы не было циклического импорта
+
+    store = get_store(request)  # «Мои интересы» сейчас — для текста при unclear
+    interests_on = [code for code, r in store.get_all().items() if r["state"] == "on"]
+    context = services.result_context(result, interests_on, store.get_prefs()["all_areas"])
     context["figure_areas"] = services.result_area_codes(result)
     return render(request, "quiz/result.html", context)
 

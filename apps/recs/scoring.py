@@ -181,13 +181,13 @@ def figure_areas(profile):
 
 
 def featured_type_code(item, profile):
-    """Цвет выделенной карточки витрины: тип её программы, только если он среди ведущих.
-
-    Ведущих типов нет — как раньше, цвет типа программы. Иначе карточка нейтральная (None).
+    """Цвет выделенной карточки витрины: тип её программы, только если область программы отмечена
+    («Мои интересы», profile.lead_areas). Иначе карточка нейтральная (None).
     """
     if item is None or not item["type_code"]:
         return None
-    if profile.lead_types and item["type_code"] not in profile.lead_types:
+    area = profile.area_for(item["program"].direction.code)
+    if area is None or area.code not in profile.lead_areas:
         return None
     return item["type_code"]
 
