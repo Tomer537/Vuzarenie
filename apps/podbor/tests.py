@@ -108,6 +108,21 @@ class ExamTotalTests(PodborTestCase):
     def test_no_subjects_known(self):
         r = services.exam_total([], exams(russian=90))
         self.assertEqual(r["status"], "unknown")
+        self.assertEqual(r["short"], "Предметы не указаны")
+
+    def test_short_reason_from_data(self):
+        """item["short"] — причина одной короткой строкой, собранная из предметов, а не обрезкой problem."""
+        subjects = list(self.program(self.prog).subjects.all())
+        missing = services.exam_total(subjects, exams(russian=90, physics=70))
+        self.assertEqual(missing["short"], "Нужен ЕГЭ: Математика (профильная)")
+        below = services.exam_total(subjects, exams(russian=90, math=30, physics=70))
+        self.assertRegex(below["short"], r"^Математика \(профильная\): ниже минимума \d+$")
+        self.assertLess(len(below["short"]), len(below["problem"]))
+        choice = services.exam_total(subjects, exams(russian=90, math=80))
+        self.assertEqual(choice["short"], "Нужен ЕГЭ: Физика или информатика")
+        self.assertIsNone(services.exam_total(subjects, exams(russian=90, math=80, physics=70))["short"])
+        item = services.evaluate(self.program(self.prog), exams(russian=90, math=80))
+        self.assertEqual((item["group"], item["short"]), ("unfit", "Нужен ЕГЭ: Физика или информатика"))
 
     def test_university_exam_makes_unknown(self):
         ProgramSubject.objects.create(program=self.law_prog, subject=self.s["creative"])
@@ -167,6 +182,7 @@ class DviTests(PodborTestCase):
         self.assertEqual(item["dvi"]["need"], 30)
         self.assertEqual(item["place"]["place_type"], "budget")
         self.assertIn("минимум на 30 баллов", item["problem"])
+        self.assertIsNone(item["short"])  # в списке вместо причины «С ДВИ · от 30» (item["dvi"])
 
     def test_minimum_of_university(self):
         # ЕГЭ 280 уже выше проходного 270 → хватает минимума вуза за ДВИ
@@ -191,6 +207,7 @@ class DviTests(PodborTestCase):
         self.assertIsNone(item["dvi"])
         self.assertEqual(item["group"], "unknown")
         self.assertIn("испытание вуза", item["problem"])
+        self.assertEqual(item["short"], "Нет проходных")
 
 
 class DviReserveTests(PodborTestCase):

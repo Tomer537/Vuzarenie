@@ -311,8 +311,8 @@ class FacultyProgramsTests(TestCase):
         self.assertContains(response, '<span class="num">5</span> программ<')
         program = Program.objects.get(name="ИУ 0")
         self.assertContains(response, f'id="program-{program.id}"')
-        # «Подходят» только с баллами: у гостя ни числа, ни слова
-        self.assertEqual({g["fit_count"] for g in response.context["program_groups"]}, {None})
+        # Гость без интересов и баллов: подходящих нет — в папках просто число программ, слова «подходят» нет
+        self.assertEqual({g["fit_count"] for g in response.context["program_groups"]}, {0})
         self.assertNotContains(response, "подходят")
 
     def test_department_parts(self):
