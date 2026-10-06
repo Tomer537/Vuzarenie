@@ -1310,48 +1310,27 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 @keyframes ticker-run { to { transform: translateX(-100%); } }
 
-/* Экскурсия: слева липкая шкала глав (от 1024 px), справа главы. Глава = текст + сцена */
-.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-.story-rail { display: none; }
-@media (min-width: 1024px) {
-  .story { grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-7); }
-  .story-rail { display: block; position: sticky; top: calc(var(--header-h) + var(--header-offset) + var(--sp-7)); align-self: start; }
+/* Экскурсия: главы друг за другом, за ними маршрут на фоне (от 1024 px, рисует js/story.js, как маршрут теста).
+   Глава = текст + сцена. Слева от глав полоса под остановки маршрута */
+.story { position: relative; }
+.story__chapters { position: relative; z-index: 1; }
+@media (min-width: 1024px) { .story__chapters { padding-left: 72px; } }
+.story-route { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--text-2); }
+[data-theme="light"] .story-route { color: var(--text); }
+@media (min-width: 1024px) { .story-route { display: block; } }
+.story-route__ahead,
+.story-route__done { fill: none; stroke: currentColor; stroke-width: var(--route-line); stroke-linecap: round; }
+.story-route__ahead { stroke-dasharray: var(--route-dash); opacity: var(--route-op-ahead); }
+.story-route__done { opacity: var(--route-op); stroke-dasharray: 100; }
+.story-route__stop { fill: var(--bg); stroke: currentColor; stroke-width: var(--route-stop-line); opacity: var(--route-op-ahead); transition: opacity var(--dur-fast) var(--ease); }
+.story-route__stop.is-passed { fill: currentColor; opacity: var(--route-op); }
+.story-route__ring { fill: none; stroke: currentColor; stroke-width: var(--route-stop-line); opacity: 0; transition: opacity var(--dur-base) var(--ease); }
+.story-route__ring.is-current { opacity: var(--route-op); }
+.story-route__finish { fill: none; stroke: currentColor; stroke-width: var(--route-line); stroke-linejoin: round; opacity: var(--route-op-ahead); transition: opacity var(--dur-slow) var(--ease); }
+.story-route__finish.is-finished { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .story-route__done { transition: stroke-dashoffset 120ms linear; }
 }
-.story-rail__list { display: flex; flex-direction: column; gap: var(--sp-5); list-style: none; }
-.story-rail__link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  color: var(--text-3);
-  transition: color var(--dur-base) var(--ease);
-}
-.story-rail__link:hover { color: var(--text); }
-.story-rail__link[aria-current="step"] { color: var(--text); font-weight: var(--fw-semibold); }
-/* Линия между метками */
-.story-rail__list li:not(:last-child) .story-rail__link::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--avatar) / 2 - 1px);
-  top: calc(100% + var(--sp-1));
-  height: calc(var(--sp-5) - var(--sp-2));
-  width: 2px;
-  background: var(--surface-3);
-}
-.story-rail__mark {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--avatar);
-  height: var(--avatar);
-  border-radius: var(--r-round);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-semibold);
-  transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
-}
-.story-rail__link[aria-current="step"] .story-rail__mark { background: var(--surface-4); color: var(--text); }
 
 .chapter {
   display: grid;
@@ -1370,17 +1349,137 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .chapter__text .lead { margin-top: var(--sp-3); }
 .chapter__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 .chapter__scene > .card { height: 100%; }
+.chapter__note { max-width: var(--measure); margin-top: var(--sp-4); color: var(--text-2); }
 .chapter__extra { min-width: 0; }
 @media (min-width: 1024px) { .chapter__extra { grid-column: 1 / -1; } }
 
-/* Глава «Подбор» для гостя: группы шансов и подсказки словами подбора */
-.home-group { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
-.home-group__hint { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-/* Глава «Мой список»: значок и пояснение */
-.home-mark { align-items: flex-start; gap: var(--sp-4); }
-.home-mark__icon { flex: none; width: var(--icon-size); height: var(--icon-size); margin-top: 2px; }
-.home-mark__title { font-weight: var(--fw-semibold); }
-.home-mark__text { color: var(--text-2); }
+/* Глава «Баллы»: предметы ЕГЭ крутятся тремя лентами, средняя — в обратную сторону. Края мягко гаснут.
+   Каждая лента — четыре одинаковые группы, сдвиг на четверть = бесшовный круг; без движения копии скрыты */
+.reel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  height: 320px;
+  padding-inline: var(--sp-2);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+.reel__col { overflow: hidden; }
+.reel__group { display: flex; flex-direction: column; gap: var(--sp-3); padding-bottom: var(--sp-3); list-style: none; }
+.reel__chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-align: center;
+}
+.reel__col--2 .reel__chip { background: var(--surface-3); }
+.reel__group[aria-hidden="true"] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .reel__group[aria-hidden="true"] { display: flex; }
+  .reel__track { animation: reel-up 28s linear infinite; }
+  .reel__col--2 .reel__track { animation-name: reel-down; animation-duration: 34s; }
+  .reel__col--3 .reel__track { animation-duration: 40s; }
+  .reel:hover .reel__track { animation-play-state: paused; }
+}
+@keyframes reel-up { to { transform: translateY(-25%); } }
+@keyframes reel-down { from { transform: translateY(-25%); } to { transform: translateY(0); } }
+@media (max-width: 599px) { .reel { height: 260px; } .reel__chip { font-size: var(--fs-caption); } }
+
+/* Глава «Подбор» для гостя: бегунок «ваш балл» идёт по трём зонам, строка зоны подсвечивается в такт (один цикл 12 с) */
+.scale { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--card-pad); border-radius: var(--r-lg); background: var(--surface-2); }
+.scale__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.scale__bar { position: relative; height: 10px; border-radius: var(--r-round); background: linear-gradient(90deg, var(--surface-3) 0 33.33%, var(--surface-4) 33.33% 66.66%, var(--surface-5) 66.66% 100%); }
+.scale__dot {
+  position: absolute;
+  top: 50%;
+  left: 16.66%;
+  width: 22px;
+  height: 22px;
+  translate: -50% -50%;
+  border-radius: var(--r-round);
+  background: var(--accent);
+}
+.scale__zones { display: flex; flex-direction: column; list-style: none; }
+.scale__zone { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) 0; border-top: var(--border) solid var(--divider); }
+.scale__zone:first-child { border-top: 0; }
+.scale__hint { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+@media (prefers-reduced-motion: no-preference) {
+  .scale__dot { animation: scale-dot 12s var(--ease) infinite; }
+  .scale__zone { animation: scale-zone 12s var(--ease) infinite; opacity: .55; }
+  .scale__zone--2 { animation-delay: 4s; }
+  .scale__zone--3 { animation-delay: 8s; }
+  .scale:hover .scale__dot, .scale:hover .scale__zone { animation-play-state: paused; }
+}
+@keyframes scale-dot {
+  0%, 26% { left: 16.66%; }
+  33%, 59% { left: 50%; }
+  66%, 93% { left: 83.33%; }
+  100% { left: 16.66%; }
+}
+@keyframes scale-zone {
+  0%, 26% { opacity: 1; }
+  33%, 100% { opacity: .55; }
+}
+
+/* Глава «Вузы»: колода — у каждой карточки видна шапка, наведение поднимает карточку */
+.deck { position: relative; height: 340px; list-style: none; }
+.deck__item {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--i) * 92px);
+  z-index: var(--i);
+  transition: transform var(--dur-base) var(--ease);
+}
+.deck__item:hover, .deck__item:focus-within { transform: translateY(calc(-1 * var(--sp-2))); }
+.deck__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  height: 150px;
+  padding: var(--card-pad);
+  border-radius: var(--r-lg);
+  color: var(--text);
+  background: var(--surface-1);
+  transition: background-color var(--dur-base) var(--ease);
+}
+.deck__item:nth-child(2) .deck__card { background: var(--surface-2); }
+.deck__item:nth-child(3) .deck__card { background: var(--surface-3); }
+.deck__card:hover { color: var(--text); }
+.deck__name { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-weight: var(--fw-semibold); }
+.deck__meta { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+
+/* Глава «Мой список»: закладка и сердечко, каждая тихо «оживает» по очереди */
+.keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-tight); }
+@media (max-width: 599px) { .keep { grid-template-columns: minmax(0, 1fr); } }
+.keep__item { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--card-pad); border-radius: var(--r-lg); background: var(--surface-1); }
+.keep__item--heart { background: var(--surface-2); }
+.keep__icon { width: 64px; height: 64px; margin-bottom: var(--sp-3); color: var(--text); fill: transparent; }
+.keep__title { font-weight: var(--fw-semibold); }
+.keep__text { color: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .keep__item--mark .keep__icon { animation: keep-mark 5s var(--ease) infinite; }
+  .keep__item--heart .keep__icon { animation: keep-heart 5s var(--ease) infinite; animation-delay: 2.5s; }
+}
+@keyframes keep-mark {
+  0%, 60%, 100% { transform: none; fill: transparent; }
+  15% { transform: translateY(-6px); }
+  30% { transform: none; fill: var(--surface-4); }
+}
+@keyframes keep-heart {
+  0%, 60%, 100% { transform: none; fill: transparent; }
+  15% { transform: scale(1.14); fill: var(--surface-4); }
+  30% { transform: scale(1); fill: var(--surface-4); }
+}
 
 /* Глава «Интересы»: шесть типов. Плитка нейтральная, цвет у точки и фигуры; наведение — ступень заливки;
    «ваш тип» (.is-chosen) — тот же градиент от точки, что у выбранных строк и чипов (--pick-grad, components.css) */

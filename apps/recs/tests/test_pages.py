@@ -600,7 +600,7 @@ class WordingTests(PagesTestCase):
 
     def test_home_texts(self):
         html = self.client.get(reverse("home")).content.decode()
-        self.assertIn('<span class="story-rail__title">Интересы', html)
+        self.assertIn('id="step-interests-title">Выберите, что вам по душе', html)
         self.assertNotIn('Мои области', html)
         self.assertNotIn("Мои интересы", html)
 
