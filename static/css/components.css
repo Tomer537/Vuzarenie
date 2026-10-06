@@ -768,18 +768,37 @@ a.tag:hover { color: var(--text); }
 .program-card__reasons { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .program-card__reasons .list__row { padding-block: var(--sp-2); }
 
-/* Главная карточка группы (первая, span-xl): мини-график проходного слева, числа справа — как карточка вуза в «Вузах» */
-.program-card--lead .program-card__nums { grid-template-columns: auto; text-align: right; margin-top: 0; }
-.program-card--lead .stat:first-child dd { font-size: var(--fs-score); line-height: 1; }
-.program-card__score:has(.chart) {
+/* Голова карточки: вуз, название, область — один блок (в широкой строке он слева, числа справа) */
+.program-card__head { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+
+/* Широкая строка подбора (wide): две колонки — голова и числа справа; раскрытие и подвал на всю ширину.
+   Проходной — крупно, запас под ним мельче, оба справа. На телефоне одна колонка, числа в две колонки под головой.
+   Расположение в сетке (зигзаг) — в pages.css, у .results */
+.program-card--wide {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--sp-5);
-  margin-top: var(--sp-2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
 }
-.program-card__score:has(.chart) .program-card__nums { margin-top: 0; }
-/* Только запас, проходного нет — график не рисуем (нет данных), числа слева */
+.program-card--wide > * { min-width: 0; }
+.program-card--wide .program-card__head .card__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.program-card--wide .program-card__problem,
+.program-card--wide .program-card__how,
+.program-card--wide .card__footer { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .program-card--wide { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-6); align-items: start; }
+  .program-card--wide .program-card__score { align-self: end; text-align: right; }
+  .program-card--wide .program-card__nums { grid-template-columns: auto; margin-top: 0; }
+  .program-card--wide .stat:first-child dd { font-size: var(--fs-score); line-height: 1; }
+}
+
+/* График проходного по годам в раскрытии: мини-график и подпись */
+.program-card__chart { display: flex; flex-direction: column; gap: var(--sp-2); }
+.program-card__chart-label {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+}
 
 /* «Как посчитали»: строка со стрелкой, раскрывается как строки программ (disclosure.js). Поверх растянутой ссылки названия */
 .program-card__how { --disclosure-dur: var(--dur-slow); position: relative; z-index: 1; }
@@ -806,7 +825,7 @@ a.tag:hover { color: var(--text); }
   transition: transform var(--disclosure-dur) var(--ease);
 }
 .program-card__how[open]:not(.is-closing) .program-card__how-chevron { transform: rotate(180deg); }
-.program-card__how-body { display: flex; flex-direction: column; gap: var(--sp-3); padding-bottom: var(--sp-2); }
+.program-card__how-body { display: flex; flex-direction: column; gap: var(--sp-3); padding-block: var(--sp-2); }
 
 .program-card .card__footer { flex-wrap: wrap; }
 .program-card__actions { margin-left: auto; }

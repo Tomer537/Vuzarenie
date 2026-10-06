@@ -359,6 +359,16 @@
 .results__group > * + * { margin-top: var(--sp-5); }
 /* Карточки раскрываются по отдельности («Как посчитали»): соседи по ряду не растягиваются вслед за ней */
 .results .compose { align-items: start; }
+/* Зигзаг: строки подбора идут по одной в ряду, нечётные прижаты влево, чётные сдвинуты вправо (как заголовок
+   страницы со сдвигом, 7.1.3). Телефон — одна колонка без сдвига, планшет — 5 из 6 колонок, десктоп — 9 из 12 */
+@media (min-width: 600px) {
+  .program-card--wide { grid-column: 1 / span 5; }
+  .program-card--wide:nth-child(even) { grid-column: 2 / span 5; }
+}
+@media (min-width: 1024px) {
+  .program-card--wide { grid-column: 1 / span 9; }
+  .program-card--wide:nth-child(even) { grid-column: 4 / span 9; }
+}
 
 .group-head { display: flex; flex-direction: column; gap: var(--sp-2); }
 .group-head__title { display: flex; align-items: center; gap: var(--sp-3); }

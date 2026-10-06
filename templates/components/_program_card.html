@@ -11,12 +11,12 @@
   Причины — item.notes: без сравнения с проходным, item.problem и города, их карточка показывает отдельно.
   «Как посчитали» — раскрывающаяся строка со стрелкой (как строки программ на странице вуза, disclosure.js):
   из чего сложилась сумма (item.exam_parts и item.bonus, только когда сумма посчитана) и причины item.notes.
-  Главная карточка группы (primary) — крупная: сверху мини-график проходного (item.chart) и числа справа, как у
-  карточки вуза в «Вузах». У остальных карточек графика нет. Подложки .is-chosen у карточек нет: в подборе
-  почти все области отмечены, выделять было бы нечего. Выбор области показывают чипы фильтра.
+  wide=True — широкая строка подбора (зигзаг, podbor.html): слева вуз, название и область, справа проходной и запас;
+  график проходного по годам — внутри раскрытия «Как посчитали». Без wide — обычная карточка M («Мой список»).
   index — номер карточки в группе подбора: с девятой ставим data-extra (скрывает и открывает «Показать ещё», podbor-more.js).
 {% endcomment %}
-<article class="card program-card{% if primary %} card--primary program-card--lead{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}"{% if index > 8 %} data-extra{% endif %}>
+<article class="card program-card{% if wide %} program-card--wide{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}"{% if index > 8 %} data-extra{% endif %}>
+  <div class="program-card__head">
   <h3 class="card__title">
     <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a>
   </h3>
@@ -28,10 +28,10 @@
       {% if item.area %}<span class="dot" aria-hidden="true"></span>{{ item.area.name }}{% if item.direction.code %}, {% endif %}{% endif %}{% if item.direction.code %}<span class="num">{{ item.direction.code }}</span>{% endif %}
     </p>
   {% endif %}
+  </div>
 
   {% if item.place.score or item.diff is not None or item.dvi %}
     <div class="program-card__score">
-      {% if primary and item.chart.has_chart %}{% include "components/_chart_line.html" with chart=item.chart mini=True %}{% endif %}
     <dl class="stats program-card__nums">
       {% if item.place.score %}
         <div class="stat">
@@ -60,7 +60,7 @@
     <p class="program-card__problem">{{ item.problem }}</p>
   {% endif %}
 
-  {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi or item.notes %}
+  {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi or item.notes or item.chart.has_chart %}
   <details class="program-card__how">
     <summary class="program-card__how-summary">
       <span>{% if item.exam_parts %}Как посчитали{% else %}Подробнее{% endif %}</span>
@@ -68,6 +68,14 @@
       <svg class="program-card__how-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="program-card__how-body">
+  {% if item.chart.has_chart %}
+    {% with last_year=item.chart.years|last %}
+    <div class="program-card__chart">
+      <p class="program-card__chart-label">Проходной по годам, {{ item.chart.years.0.year }}–{{ last_year.year }}</p>
+      {% include "components/_chart_line.html" with chart=item.chart mini=True %}
+    </div>
+    {% endwith %}
+  {% endif %}
   {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi %}
     {# «Чек»: из чего сложилась сумма — предмет слева, балл справа, итог под чертой #}
     <dl class="program-card__sum" aria-label="Из чего сложилась сумма">

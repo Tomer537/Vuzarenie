@@ -7,7 +7,9 @@
        (на телефоне свёрнуты, без JS открыты);
     3) результаты: группы «Надёжно / Реально / Мечта» — карточки M, первая в группе главная;
     «Шансы пока не посчитать» — тихий список строк, а не карточки.
-  Показать ещё: в группе сразу видны первые 8 карточек (главная span-xl + 7), остальные помечены data-extra,
+  Карточки группы — широкие строки зигзагом (чётные сдвинуты вправо, pages.css), по одной в ряду: раскрытие одной
+  не двигает соседей по ряду.
+  Показать ещё: в группе сразу видны первые 8 карточек, остальные помечены data-extra,
   а у группы стоит data-more. С JS (static/js/podbor-more.js) лишние скрываются, кнопка «Показать ещё» открывает
   по 12; без JS видны все, кнопка скрыта (hidden). Живой подбор подменяет results целиком — счётчик начинается заново.
   Группы шансов нейтральные: подпись и форма значка (круг, половина, контур), без цвета типа (1.2.4).
@@ -194,11 +196,7 @@
           </div>
           <div class="compose">
             {% for item in group.items %}
-              {% if forloop.first %}
-                {% include "components/_program_card.html" with primary=True card_class="span-xl" index=1 %}
-              {% else %}
-                {% include "components/_program_card.html" with card_class="span-m" index=forloop.counter %}
-              {% endif %}
+              {% include "components/_program_card.html" with wide=True index=forloop.counter %}
             {% endfor %}
           </div>
           {% include "podbor/_more.html" with total=group.items|length %}
