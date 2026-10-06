@@ -385,9 +385,9 @@ CONTACT_EMAIL = "575thomas575@gmail.com"
 TEAM = [
     {"name": "Макаров Глеб Сергеевич", "initials": "ГМ", "role": "Fullstack-разработчик",
      "email": "575thomas575@gmail.com", "color": "investigative"},
-    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Создатель",
+    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Fullstack-разработчик",
      "email": "daada22030@gmail.com", "color": "artistic"},
-    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Разработчик баз данных",
+    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Оператор баз данных",
      "email": "algolg76@gmail.com", "color": "conventional"},
 ]
 
