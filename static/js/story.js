@@ -22,6 +22,7 @@
     return node;
   };
 
+  let ticks = [];
   let keys = [];        // опорные точки прокрутки → доля пути: {y, p}; у остановки две точки с одной долей (площадка)
   let pcts = [];        // доля длины кривой в каждой точке, 0–100
   let done = null;
@@ -99,16 +100,28 @@
     pcts = [0, ...stopAt.map(at), 100];
     probe.remove();
 
-    // Остановки: пока глава в фокусе (±D вокруг «Шаг N»), точка стоит на своей остановке, между главами едет.
-    // D — доля высоты главы с потолком, чтобы площадки соседних глав не наезжали друг на друга
-    const dwell = chapters.map((c) => Math.min(c.offsetHeight * 0.22, 220));
+    // Остановки: большие у «Шаг N» и малые засечки на третях пути между ними. У каждой короткая площадка
+    // (±D по прокрутке), между ними точка едет с разгоном и торможением (smoothstep) — путь распределён по всей
+    // прокрутке, без рывков. Малая засечка стоит на кривой там, где точка оказывается на трети расстояния
+    const BIG = 55;
+    const SMALL = 14;
     const lastMark = marks.length - 1;
     keys = [{ y: start.y, p: 0 }];
+    ticks = [];
     marks.forEach((m, i) => {
-      keys.push({ y: m.y - dwell[i], p: pcts[i + 1] });
-      keys.push({ y: m.y + dwell[i], p: pcts[i + 1] });
+      keys.push({ y: m.y - BIG, p: pcts[i + 1] });
+      keys.push({ y: m.y + BIG, p: pcts[i + 1] });
+      if (i === lastMark) return;
+      [1 / 3, 2 / 3].forEach((k) => {
+        const y = m.y + (marks[i + 1].y - m.y) * k;
+        const pct = pcts[i + 1] + (pcts[i + 2] - pcts[i + 1]) * k;
+        keys.push({ y: y - SMALL, p: pct });
+        keys.push({ y: y + SMALL, p: pct });
+        const point = ahead.getPointAtLength((total * pct) / 100);
+        ticks.push({ pct, el: el('circle', { class: 'story-route__tick', cx: point.x, cy: point.y, r: 3 }) });
+      });
     });
-    keys.push({ y: Math.max(end.y, marks[lastMark].y + dwell[lastMark] + 80), p: 100 });
+    keys.push({ y: Math.max(end.y, marks[lastMark].y + BIG + 80), p: 100 });
     keys.forEach((k, i) => { if (i && k.y <= keys[i - 1].y) k.y = keys[i - 1].y + 1; });
 
     stops = [];
@@ -133,7 +146,8 @@
     if (y <= keys[0].y) return 0;
     for (let i = 1; i < keys.length; i++) {
       if (y <= keys[i].y) {
-        return keys[i - 1].p + ((y - keys[i - 1].y) / (keys[i].y - keys[i - 1].y)) * (keys[i].p - keys[i - 1].p);
+        const t = (y - keys[i - 1].y) / (keys[i].y - keys[i - 1].y);
+        return keys[i - 1].p + (keys[i].p - keys[i - 1].p) * t * t * (3 - 2 * t);  // разгон и торможение
       }
     }
     return 100;
@@ -155,6 +169,7 @@
       if (passed) current = i;
     });
     rings.forEach((ring, i) => ring.classList.toggle('is-current', i === current));
+    ticks.forEach((tick) => tick.el.classList.toggle('is-passed', p >= tick.pct - 0.01));
     finish.classList.toggle('is-finished', p >= 99.5);
   }
 
