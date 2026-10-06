@@ -355,10 +355,8 @@ def home(request):
             "universities": University.objects.count(),
             "areas": len(areas),
         },
-        "has_areas": bool(profile.interests_on),  # глава «Интересы» пройдена: что-то отмечено вручную или тестом
         "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
         "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
         "has_quiz": bool(profile.type_scores),  # тест пройден
         "has_exams": profile.has_exams,  # баллы введены
-        "lead_types": profile.lead_types,  # ведущие типы профиля
     })
