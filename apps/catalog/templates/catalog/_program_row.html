@@ -7,7 +7,7 @@
   Свёрнутая (summary) — сетка 2×2 и колонки действий, в строке всего два размера текста (--fs-body, --fs-small):
     название .......................................... число проходного (--fs-body, 600, .num)
     ● ИУ7 · специалитет [· заочная] ............. [платное · 2024 ·] ● Надёжно +64
-    [предметы ЕГЭ — только без баллов]                              [В мой список] [⌄]
+    [предметы ЕГЭ — только без баллов]                              [закладка] [⌄]
   Повторов нет: «проходной, бюджет, 2025» написано один раз над списком (scores_year), здесь — только отклонения
   (платное, другой год). «У вас 300» — в подробностях. Баллов нет — на месте шанса отклонения, если они есть.
   Шанс и короткая причина («Нужен ЕГЭ: Физика», «Нет проходных», «С ДВИ · от 75») — components/_chance.html.
@@ -56,12 +56,12 @@
 
       {% if user.is_authenticated %}
         {% if program.id in saved_ids %}
-          <button type="submit" form="save-{{ pid }}" class="btn btn--saved program-row__save" aria-label="В списке, убрать из списка">В списке</button>
+          <button type="submit" form="save-{{ pid }}" class="like program-row__save" aria-pressed="true" title="Убрать из списка"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">Убрать из списка</span></button>
         {% else %}
-          <button type="submit" form="save-{{ pid }}" class="btn program-row__save">В мой список</button>
+          <button type="submit" form="save-{{ pid }}" class="like program-row__save" aria-pressed="false" title="В мой список"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">В мой список</span></button>
         {% endif %}
       {% else %}
-        <a href="{% url 'login' %}?next={{ request.path|add:'#program-'|add:pid|urlencode }}" class="btn program-row__save">В мой список</a>
+        <a href="{% url 'login' %}?next={{ request.path|add:'#program-'|add:pid|urlencode }}" class="like program-row__save" title="Войдите, чтобы сохранить"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">В мой список</span></a>
       {% endif %}
       {% if program.has_details %}
         {# Tabler Icons (MIT): chevron-down #}
