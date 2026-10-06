@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.views import _safe_next
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
+from apps.recs import flow
 from apps.recs.interests import differs_from_quiz
 from apps.recs.profile import get_profile
 from apps.recs.store import get_store
@@ -31,6 +32,7 @@ def exams(request):
     {"ok": true} или {"ok": false, "errors": {поле: [текст]}, "message": текст} и не уводит со страницы.
     """
     current = services.get_exams(request)
+    after = flow.next_step(get_profile(request), "exams") if not current["scores"] else flow.podbor_step()
     if request.method == "POST":
         form = ExamsForm(request.POST)
         fetched = request.headers.get("X-Requested-With") == "fetch"
@@ -39,7 +41,9 @@ def exams(request):
             services.save_exams(request, data["scores"], data["bonus"])
             if fetched:
                 return JsonResponse({"ok": True})
-            return redirect(_safe_next(request, reverse("podbor")))
+            # Без ?next=: впервые введённые баллы ведут к следующему шагу пути (тест, если интересов ещё нет),
+            # правка уже введённых — в подбор
+            return redirect(_safe_next(request, after["url"]))
         if fetched:
             return JsonResponse({
                 "ok": False,
@@ -53,6 +57,7 @@ def exams(request):
         "next": request.GET.get("next", ""),
         "back_url": _safe_next(request, reverse("podbor")),
         "has_exams": bool(current["scores"]),
+        "after": after,  # следующий шаг без ?next=: подпись кнопки и адрес
     })
 
 

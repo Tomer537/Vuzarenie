@@ -67,7 +67,7 @@
           <div class="exams-actions">
             {# «Сохранено» / «Сохраняем…» / ошибка — пишет exams-autosave.js #}
             <p class="note" role="status" aria-live="polite" data-autosave-status></p>
-            <button type="submit" class="btn btn--primary btn--lg">{% if has_exams %}Готово{% else %}Подобрать программы{% endif %}</button>
+            <button type="submit" class="btn btn--primary btn--lg">{% if next %}{% if has_exams %}Готово{% else %}Подобрать программы{% endif %}{% else %}{{ after.label }}{% endif %}</button>
             {% if not user.is_authenticated %}
               <p class="note">Баллы сохранятся в этом браузере. <a href="{% url 'register' %}">Зарегистрируйтесь</a>, чтобы они остались в профиле.</p>
             {% endif %}
