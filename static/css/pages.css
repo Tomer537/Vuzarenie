@@ -1229,6 +1229,15 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
 .profile-head__actions form { margin: 0; }
 
+/* Настройки: форма «Основное» в две колонки, справа стопка карточек (как .my-top) */
+.settings-message { margin-top: var(--sp-4); }
+.settings-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+@media (min-width: 700px) {
+  .settings-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); align-items: start; }
+}
+.settings-main { align-self: start; }
+.settings-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
+
 .my-top { display: flex; flex-direction: column; gap: var(--gap-tight); }
 .my-list__counts { max-width: var(--measure); }
 .my-list__hints { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); list-style: none; }
