@@ -359,6 +359,7 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         "area": {"code": area.code, "name": area.name} if area else None,
         "type_code": area.type_code if area else None,  # цвет (класс c--<код>)
         "interest_match": False,  # recs.scoring: match не меньше порога из weights.py
+        "marked": False,  # recs.scoring.annotate: область программы отмечена («Мои области»); нужен шаблонам всегда
         "total": exam["total"],
         "used": exam["used"],
         # Из чего сложилась сумма (только показ, расчёт тот же): предметы, вошедшие в total
