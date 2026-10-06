@@ -22,7 +22,7 @@
     return node;
   };
 
-  let ys = [];          // y точек маршрута: старт, остановки, финиш
+  let keys = [];        // опорные точки прокрутки → доля пути: {y, p}; у остановки две точки с одной долей (площадка)
   let pcts = [];        // доля длины кривой в каждой точке, 0–100
   let done = null;
   let ahead = null;
@@ -85,8 +85,6 @@
     }
     lane(marks[marks.length - 1].y, end.y);
     const d = parts.join(' ');
-    ys = [start.y, ...marks.map((m) => m.y), end.y];
-
     ahead = el('path', { class: 'story-route__ahead', d });
     done = el('path', { class: 'story-route__done', d, pathLength: 100, 'stroke-dashoffset': 100 });
 
@@ -100,6 +98,18 @@
     };
     pcts = [0, ...stopAt.map(at), 100];
     probe.remove();
+
+    // Остановки: пока глава в фокусе (±D вокруг «Шаг N»), точка стоит на своей остановке, между главами едет.
+    // D — доля высоты главы с потолком, чтобы площадки соседних глав не наезжали друг на друга
+    const dwell = chapters.map((c) => Math.min(c.offsetHeight * 0.22, 220));
+    const lastMark = marks.length - 1;
+    keys = [{ y: start.y, p: 0 }];
+    marks.forEach((m, i) => {
+      keys.push({ y: m.y - dwell[i], p: pcts[i + 1] });
+      keys.push({ y: m.y + dwell[i], p: pcts[i + 1] });
+    });
+    keys.push({ y: Math.max(end.y, marks[lastMark].y + dwell[lastMark] + 80), p: 100 });
+    keys.forEach((k, i) => { if (i && k.y <= keys[i - 1].y) k.y = keys[i - 1].y + 1; });
 
     stops = [];
     rings = [];
@@ -116,13 +126,15 @@
     update(true);  // после построения сразу на месте, без «доезда»
   }
 
-  // Целевое положение по прокрутке: «фокус» — линия на 55% высоты окна; по ней находим положение на кривой
-  // между соседними точками (0–100)
+  // Целевое положение по прокрутке: «фокус» — линия на 55% высоты окна; по опорным точкам keys находим положение
+  // на кривой (0–100), на остановках — площадка
   function targetFromScroll() {
     const y = innerHeight * 0.55 - story.getBoundingClientRect().top;
-    if (y <= ys[0]) return 0;
-    for (let i = 1; i < ys.length; i++) {
-      if (y <= ys[i]) return pcts[i - 1] + ((y - ys[i - 1]) / (ys[i] - ys[i - 1])) * (pcts[i] - pcts[i - 1]);
+    if (y <= keys[0].y) return 0;
+    for (let i = 1; i < keys.length; i++) {
+      if (y <= keys[i].y) {
+        return keys[i - 1].p + ((y - keys[i - 1].y) / (keys[i].y - keys[i - 1].y)) * (keys[i].p - keys[i - 1].p);
+      }
     }
     return 100;
   }
@@ -146,9 +158,9 @@
     finish.classList.toggle('is-finished', p >= 99.5);
   }
 
-  // Плавность: линия и точка не прыгают за прокруткой, а догоняют целевое положение (постоянная времени TAU мс,
+  // Плавность: линия и точка не прыгают за прокруткой, а догоняют целевое положение (постоянная времени TAU мс, небольшая: отзывчиво, но без рывков;
   // не зависит от частоты кадров). При «уменьшить движение» — сразу на месте
-  const TAU = 180;
+  const TAU = 80;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let target = 0;
   let shown = 0;
