@@ -8,16 +8,15 @@
 
   Группа шансов нейтральная: значок-форма и подпись словами (components/_chance.html), без цвета типа (1.2.4).
   Цвет типа — только у точки области (у всех программ); подложки у карточек подбора нет. Название ведёт на строку программы на странице вуза (#program-<id>).
-  Мини-графика здесь нет: на экране не больше одного графика (1.3, 10.1) [допущение].
   Причины — item.notes: без сравнения с проходным, item.problem и города, их карточка показывает отдельно.
   «Как посчитали» — раскрывающаяся строка со стрелкой (как строки программ на странице вуза, disclosure.js):
   из чего сложилась сумма (item.exam_parts и item.bonus, только когда сумма посчитана) и причины item.notes.
   Главная карточка группы (primary) — крупная: сверху мини-график проходного (item.chart) и числа справа, как у
-  карточки вуза в «Вузах»; если область отмечена («Мои области», item.marked), у неё подложка .is-chosen, остальные
-  карточки нейтральные, у них только точка области.
+  карточки вуза в «Вузах». У остальных карточек графика нет. Подложки .is-chosen у карточек нет: в подборе
+  почти все области отмечены, выделять было бы нечего. Выбор области показывают чипы фильтра.
   index — номер карточки в группе подбора: с девятой ставим data-extra (скрывает и открывает «Показать ещё», podbor-more.js).
 {% endcomment %}
-<article class="card program-card{% if primary %} card--primary program-card--lead{% if item.marked %} is-chosen{% endif %}{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}"{% if index > 8 %} data-extra{% endif %}>
+<article class="card program-card{% if primary %} card--primary program-card--lead{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}"{% if index > 8 %} data-extra{% endif %}>
   <h3 class="card__title">
     <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a>
   </h3>

@@ -110,8 +110,7 @@
             {% for a in area_choices %}
               <label class="chip{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
                 <input type="checkbox" name="{{ form.areas.html_name }}" value="{{ a.code }}" class="chip__input"{% if a.code in selected_areas %} checked{% endif %}>
-                {# Tabler Icons (MIT): check — второй признак выбора, кроме цвета #}
-                <svg class="chip__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+                <span class="dot" aria-hidden="true"></span>
                 <span>{{ a.name }}</span>
               </label>
             {% endfor %}
