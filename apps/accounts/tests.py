@@ -229,3 +229,9 @@ class ProfileSettingsTests(TestCase):
         self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class LegalPagesTests(TestCase):
+    def test_legal_pages_open(self):
+        for name in ("privacy", "terms", "consent", "about"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
