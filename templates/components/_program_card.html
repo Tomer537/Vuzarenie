@@ -13,6 +13,8 @@
   «Как посчитали» — раскрывающаяся строка со стрелкой (как строки программ на странице вуза, disclosure.js):
   из чего сложилась сумма (item.exam_parts и item.bonus, только когда сумма посчитана), причины item.notes и
   мини-график проходного по годам (item.chart). На карточке остаются название, вуз, область и два числа.
+  В подборе (podbor-detail.js) содержимое раскрытия показывается не внутри карточки, а широкой панелью под рядом
+  карточек; без JS и в «Моём списке» это обычное раскрытие <details> внутри карточки.
   Выбранная область («Мои области» или чип фильтра подбора): строка области с градиентом от точки и светящейся
   точкой — тот же приём .is-chosen, что в списках и на странице вуза. Невыбранная — просто цветная точка.
   index — номер карточки в группе подбора: с десятой ставим data-extra (скрывает и открывает «Показать ещё», podbor-more.js).
@@ -75,6 +77,8 @@
     {% endwith %}
   {% endif %}
   {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi %}
+    <div class="program-card__part">
+    <p class="program-card__chart-label">Из чего сложилась сумма</p>
     {# «Чек»: из чего сложилась сумма — предмет слева, балл справа, итог под чертой #}
     <dl class="program-card__sum" aria-label="Из чего сложилась сумма">
       {% for part in item.exam_parts %}
@@ -85,12 +89,16 @@
       {% endif %}
       <div class="program-card__sum-row program-card__sum-total"><dt>сумма</dt><dd class="num">{{ item.total }}</dd></div>
     </dl>
+    </div>
   {% endif %}
 
   {% if item.notes %}
+    <div class="program-card__part">
+    <p class="program-card__chart-label">Почему в подборе</p>
     <ul class="list program-card__reasons">
       {% for note in item.notes %}<li class="list__row">{{ note }}</li>{% endfor %}
     </ul>
+    </div>
   {% endif %}
     </div>
   </details>
