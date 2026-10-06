@@ -127,7 +127,7 @@
 
     <div id="my-programs" class="my-panel">
       {% if saved %}
-        <div class="compose">
+        <div class="compose" data-detail-panel>
           {% for item in saved %}
             {% include "components/_program_card.html" with card_class="span-m" show_group=True %}
           {% endfor %}
@@ -177,5 +177,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/podbor-detail.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
