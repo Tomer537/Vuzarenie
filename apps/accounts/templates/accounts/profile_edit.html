@@ -31,21 +31,27 @@
 
       <div class="field">
         <label for="id_city" class="field__label">{{ form.city.label }}</label>
-        <select name="city" id="id_city" class="input">
-          {% for value, label in form.fields.city.choices %}
-            <option value="{{ value }}"{% if form.city.value == value %} selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
+        <span class="select">
+          <select name="city" id="id_city" class="input">
+            {% for value, label in form.fields.city.choices %}
+              <option value="{{ value }}"{% if form.city.value == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
         <p class="field__hint">Подбор и лента вузов покажут сначала этот город.</p>
       </div>
 
       <div class="field">
         <label for="id_place" class="field__label">{{ form.place.label }}</label>
-        <select name="place" id="id_place" class="input">
-          {% for value, label in form.fields.place.choices %}
-            <option value="{{ value }}"{% if form.place.value == value %} selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
+        <span class="select">
+          <select name="place" id="id_place" class="input">
+            {% for value, label in form.fields.place.choices %}
+              <option value="{{ value }}"{% if form.place.value == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
       </div>
 
       <div class="field">

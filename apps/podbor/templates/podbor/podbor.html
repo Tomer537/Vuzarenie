@@ -3,7 +3,7 @@
   Подбор программ (промт подбора 4.2). Контекст — docs/Подбор-контекст.md.
   Композиция [допущение, раздела в v3 нет — добавлен в 13]:
     1) заголовок слева сверху (XL); карточки «Шансы» нет: сколько программ в группе, видно в заголовках групп;
-    2) [ Ваши баллы ЕГЭ M, главная ][ Фильтры XL ] (на телефоне фильтры свёрнуты, без JS открыты);
+    2) [ Ваши баллы ЕГЭ M, главная ][ Фильтры XL ] ;
     3) результаты: группы «Надёжно / Реально / Мечта» — карточки M, первая в группе главная;
     «Шансы пока не посчитать» — тихий список строк, а не карточки.
   Показать ещё: в группе сразу видны первые 9 карточек, остальные помечены data-extra,
@@ -67,15 +67,13 @@
       {% endif %}
 
 
-      <details class="card span-xl filters" open data-collapse-phone>
-      <summary class="filters__summary">
+      <section class="card span-xl filters" aria-labelledby="filters-title">
+      <div class="filters__head">
         <h2 class="filters__title" id="filters-title">Фильтры</h2>
         <span class="filters__state" data-live="summary">
           {% if selected_areas %}Области: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}
         </span>
-        {# Tabler Icons (MIT): chevron-down #}
-        <svg class="filters__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
+      </div>
 
       <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll data-live-form>
         {% csrf_token %}
@@ -142,7 +140,7 @@
           <p class="note" role="status" aria-live="polite" data-live-status></p>
         </div>
       </form>
-      </details>
+      </section>
     </div>
   </section>
 
@@ -223,7 +221,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
-  <script src="{% static 'js/collapse.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/live-podbor.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
