@@ -1244,8 +1244,10 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 
 /* ===== Профиль (13, промт подбора 4.5) [допущение: композиция в 13] ===== */
 .profile-head .lead { margin-top: var(--sp-3); }
-.profile-head__edit { margin-top: var(--sp-2); }
+.profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
+.profile-head__actions form { margin: 0; }
 
+.my-top { display: flex; flex-direction: column; gap: var(--gap-tight); }
 .my-list__counts { max-width: var(--measure); }
 .my-list__hints { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); list-style: none; }
 .my-list__hints li { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--surface-3); }
@@ -1253,23 +1255,20 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .my-exams__stats { --stat-min: 100px; }
 .my-exams__stats .stat dd { font-size: var(--fs-h3); line-height: var(--lh-h3); }
 
-/* Вузы — сетка карточек внутри колонки XL; справа стопка карточек M */
-.my-unis { display: flex; flex-direction: column; gap: var(--sp-4); }
-.my-unis__count { color: var(--text-2); font-weight: var(--fw-regular); }
+.my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
+.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
+
+/* Вкладки «Программы | Вузы»: панель — обёртка, сетка внутри (display у панели перебил бы hidden) */
+.my-panel { padding-top: var(--sp-5); }
 .my-unis__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
 @media (min-width: 600px) {
   .my-unis__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.my-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
-.my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
-.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
-.my-promising__name { color: var(--text); }
-.my-promising__name .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
-.my-promising__code { color: var(--text-2); font-size: var(--fs-small); }
-.my-promising .list__name { color: var(--text); }
-
-.profile-actions { display: flex; gap: var(--sp-4); }
+@media (min-width: 1000px) {
+  .my-unis__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.my-news .list__name { color: var(--text); }
 
 /* ===== Главная (13, промт подбора 4.4) [допущение: первый экран вокруг подбора] ===== */
 .home-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
