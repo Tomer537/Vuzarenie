@@ -26,7 +26,7 @@
   const root = getComputedStyle(document.documentElement);
   const token = (name, fallback) => parseFloat(root.getPropertyValue(name)) || fallback;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const SELECTOR = 'details.faculty, details.program-row';
+  const SELECTOR = 'details.faculty, details.program-row, details.program-card__how';
 
   const running = new WeakMap(); // <details> → { animation, opening, stopScroll }
   const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
@@ -92,7 +92,8 @@
   }
 
   const contentOf = (details) => details.querySelector(
-    details.matches('.faculty') ? ':scope > .faculty__programs' : ':scope > .program-row__body',
+    details.matches('.faculty') ? ':scope > .faculty__programs'
+      : details.matches('.program-card__how') ? ':scope > .program-card__how-body' : ':scope > .program-row__body',
   );
 
   function settle(details, content) {
