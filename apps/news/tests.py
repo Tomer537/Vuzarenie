@@ -196,6 +196,9 @@ class LatestMixedTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertContains(response, "ticker__track")
         self.assertContains(response, "Новость 0-0")
+        # Новость ведёт не на сайт вуза, а на вкладку «Новости» его страницы у нас
+        self.assertContains(response, reverse("university_detail", args=["u0"]) + "#news")
+        self.assertNotContains(response, "https://u0.ru/0")
 
     def test_home_without_news_has_no_ticker(self):
         NewsItem.objects.all().delete()

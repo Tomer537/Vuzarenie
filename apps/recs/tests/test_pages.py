@@ -115,7 +115,8 @@ class HomeTests(PagesTestCase):
         self.program(self.b, self.phys, "Физика Б", SAFE)
         user = self.login({"physics": ("on", "manual")})
         save_user_exams(user, EXAMS["scores"], EXAMS.get("bonus", 0))
-        context = self.client.get(reverse("home")).context
+        context_response = self.client.get(reverse("home"))
+        context = context_response.context
         summary = context["summary"]
         self.assertIsNotNone(summary)
         self.assertGreaterEqual(summary["counts"]["total"], 1)
@@ -123,6 +124,10 @@ class HomeTests(PagesTestCase):
         universities = [i["university"].id for i in summary["top"]]
         self.assertEqual(len(universities), len(set(universities)))  # три лучших — из разных вузов
         self.assertLessEqual(len(summary["top"]), 3)
+        # Программа ведёт на свою строку во вкладке «Программы», а не просто на страницу вуза
+        html = context_response.content.decode()
+        for item in summary["top"]:
+            self.assertIn(f'{reverse("university_detail", args=[item["university"].slug])}#program-{item["program"].id}', html)
 
     def test_type_tiles_count_programs_and_link_to_podbor(self):
         for n in range(3):

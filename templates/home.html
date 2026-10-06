@@ -116,7 +116,7 @@
               <ul class="list home-result__top">
                 {% for item in summary.top %}
                   <li class="list__row list__row--link">
-                    <a href="{% url 'university_detail' item.university.slug %}" class="list__name">
+                    <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="list__name">
                       <span class="home-result__program">{{ item.program.title }}</span>
                       <span class="home-result__uni">{{ item.university.short_name|default:item.university.name }}</span>
                     </a>
@@ -175,7 +175,7 @@
           <ul class="ticker__track" style="--n: {{ news|length }}">
             {% for item in news %}
               <li class="ticker__item">
-                <a href="{{ item.url }}" target="_blank" rel="noopener" class="ticker__link">
+                <a href="{% url 'university_detail' item.university.slug %}#news" class="ticker__link">
                   <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
                   <span class="ticker__text">{{ item.title }}</span>
                 </a>
@@ -186,7 +186,7 @@
           <ul class="ticker__track ticker__track--copy" style="--n: {{ news|length }}" aria-hidden="true">
             {% for item in news %}
               <li class="ticker__item">
-                <a href="{{ item.url }}" target="_blank" rel="noopener" class="ticker__link" tabindex="-1">
+                <a href="{% url 'university_detail' item.university.slug %}#news" class="ticker__link" tabindex="-1">
                   <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
                   <span class="ticker__text">{{ item.title }}</span>
                 </a>

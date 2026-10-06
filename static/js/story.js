@@ -49,7 +49,7 @@
       return { x: X, y: topIn(label) + label.offsetHeight / 2 };
     });
     const start = { x: X + 70, y: Math.max(marks[0].y - 150, 0) };
-    const end = { x: X + 90, y: marks[marks.length - 1].y + 170 };
+    const end = { x: X, y: marks[marks.length - 1].y + 120 };  // финиш в той же полосе: не лежит на тексте главы
 
     // Кривая идёт по левой полосе, а в зазорах между главами выходит плавной петлёй вправо:
     // поля глав (padding) свободны от текста, поэтому текст кривая не пересекает
@@ -71,7 +71,7 @@
       parts.push(`L${X} ${marks[i + 1].y}`);
       stopAt.push(parts.length - 1);
     }
-    parts.push(`C${X} ${marks[marks.length - 1].y + 70} ${end.x} ${end.y - 80} ${end.x} ${end.y}`);
+    parts.push(`L${X} ${end.y}`);
     const last = parts.length - 1;
     const d = parts.join(' ');
     ys = [start.y, ...marks.map((m) => m.y), end.y];
