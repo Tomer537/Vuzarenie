@@ -16,6 +16,7 @@ from apps.recs import scoring as recs_scoring
 from apps.recs.profile import get_profile
 from apps.recs import weights
 from apps.recs.weights import SUITABLE_GROUPS
+from apps.scores.models import Subject
 from apps.scores.services import score_chart
 
 from .models import Program, University
@@ -333,10 +334,14 @@ def home(request):
     summary = None
     if profile.has_exams:
         summary = _result_summary(recs_scoring.evaluate_programs(profile))
+    # Три вуза для главы «Вузы»: больше программ — выше
+    samples = list(_with_counts(University.objects.all()).order_by("-programs_count", "name")[:3])
 
     return render(request, "home.html", {
         "summary": summary,  # None, пока баллы не введены
-        "exam_fields": podbor_services.home_subjects(),  # поля быстрого ввода на первом экране
+        "subjects": list(Subject.objects.filter(is_ege=True).values_list("name", flat=True)),  # глава «Баллы»
+        "groups": [g for g in podbor_services.GROUPS if g[0] != "dvi"],  # глава «Подбор» для гостя: (код, название, подсказка)
+        "samples": samples,
         "type_tiles": _type_tiles(areas, types, profile.lead_types),
         "news": news_services.latest_mixed(),
         "stats": {
@@ -344,7 +349,7 @@ def home(request):
             "universities": University.objects.count(),
             "areas": len(areas),
         },
-        "has_areas": bool(profile.interests_on),  # шаг «Области» пройден: что-то отмечено вручную или тестом
+        "has_areas": bool(profile.interests_on),  # глава «Интересы» пройдена: что-то отмечено вручную или тестом
         "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
         "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
         "has_quiz": bool(profile.type_scores),  # тест пройден

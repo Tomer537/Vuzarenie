@@ -293,20 +293,6 @@ class ViewTests(PodborTestCase):
         user.refresh_from_db()
         self.assertEqual(user.bonus_points, 3)
 
-    def test_exams_preview_counts_and_saves_nothing(self):
-        # Баллы (русский 90, математика 80, информатика 85 = 255) против проходного 262 у «Разработки ПО»: мечта; право не подходит
-        response = self.client.get(reverse("exams_preview"), {"subject_russian": 90, "subject_math": 80, "subject_informatics": 85})
-        data = response.json()
-        self.assertTrue(data["ok"])
-        self.assertEqual(data["total"], data["safe"] + data["real"] + data["dream"])
-        self.assertGreaterEqual(data["total"], 1)
-        self.assertNotIn(services.EXAMS_SESSION_KEY, self.client.session)  # ничего не сохранено
-
-    def test_exams_preview_bad_scores(self):
-        for params in ({}, {"subject_math": 120}):
-            with self.subTest(params=params):
-                self.assertEqual(self.client.get(reverse("exams_preview"), params).json(), {"ok": False})
-
     def test_home_summary_after_exams(self):
         self.assertIsNone(self.client.get(reverse("home")).context["summary"])
         self.post_exams()
@@ -314,13 +300,8 @@ class ViewTests(PodborTestCase):
         summary = response.context["summary"]
         self.assertGreaterEqual(summary["counts"]["total"], 1)
         self.assertContains(response, "Ваш результат")
-        self.assertNotContains(response, "data-home-try")  # форма быстрого ввода заменена результатом
-
-    def test_home_try_form_fields(self):
-        response = self.client.get(reverse("home"))
-        self.assertContains(response, 'name="subject_russian"')
-        self.assertContains(response, "data-home-try")
-        self.assertEqual([f["code"] for f in response.context["exam_fields"]], ["russian", "math", "physics", "informatics", "social"])
+        self.assertContains(response, "Ваш результат")  # в главе «Подбор» вместо описания групп
+        self.assertNotContains(response, "<input")  # баллы на главной не вводятся
 
     def test_card_shows_sum_line(self):
         self.post_exams()  # русский 90, математика 80, информатика 85, достижения 3
