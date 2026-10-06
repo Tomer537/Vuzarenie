@@ -372,19 +372,10 @@
   .unknown-row__save { margin-left: calc(var(--dot) + var(--sp-3)); }
 }
 
-/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3) [допущение: композиция в 13] =====
-   Стеклянная карточка по центру, как вход, но шире. Предмет — строка «название — узкое поле». */
-.exams {
-  max-width: var(--exams-width);
-  margin-inline: auto;
-  padding: var(--sp-5);
-}
-@media (min-width: 600px) {
-  .exams { padding: var(--sp-6); }
-}
-.exams__head { margin-bottom: var(--sp-5); }
-.exams__head h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
-.exams__lead { margin-top: var(--sp-2); color: var(--text-2); }
+/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3): карточки в .compose, как профиль и настройки =====
+   Предмет — строка «название — узкое поле». Баллы сохраняются сами (exams-autosave.js). */
+.exams-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+.exams-actions [data-autosave-status]:empty { display: none; }
 
 .exams__subjects {
   display: grid;
