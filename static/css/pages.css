@@ -313,6 +313,13 @@
 /* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
    Три раздела: заголовок; баллы + шансы + фильтры; результаты по группам. */
 .podbor-head__lead { margin-top: var(--sp-3); }
+/* Шапка: заголовок слева и «Шансы» справа стоят по общему низу; ниже баллы слева и фильтры справа (планшет — друг под другом) */
+@media (min-width: 1024px) {
+  .podbor-head .compose { align-items: end; }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .podbor-exams { grid-column: 1 / -1; }
+}
 .podbor-head__quiz { margin-top: var(--sp-4); }
 
 .podbor-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
@@ -357,18 +364,6 @@
 .results > * + * { margin-top: var(--sp-8); }
 .results__group { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
 .results__group > * + * { margin-top: var(--sp-5); }
-/* Карточки раскрываются по отдельности («Как посчитали»): соседи по ряду не растягиваются вслед за ней */
-.results .compose { align-items: start; }
-/* Зигзаг: строки подбора идут по одной в ряду, нечётные прижаты влево, чётные сдвинуты вправо (как заголовок
-   страницы со сдвигом, 7.1.3). Телефон — одна колонка без сдвига, планшет — 5 из 6 колонок, десктоп — 9 из 12 */
-@media (min-width: 600px) {
-  .program-card--wide { grid-column: 1 / span 5; }
-  .program-card--wide:nth-child(even) { grid-column: 2 / span 5; }
-}
-@media (min-width: 1024px) {
-  .program-card--wide { grid-column: 1 / span 9; }
-  .program-card--wide:nth-child(even) { grid-column: 4 / span 9; }
-}
 
 .group-head { display: flex; flex-direction: column; gap: var(--sp-2); }
 .group-head__title { display: flex; align-items: center; gap: var(--sp-3); }
