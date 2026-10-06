@@ -1268,7 +1268,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .home-result__uni { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .home-result__top .list__value { font-size: var(--fs-small); text-align: right; }
 
-/* Лента новостей разных вузов: две одинаковые дорожки едут по кругу. Наведение и фокус — пауза.
+/* Лента новостей разных вузов: две одинаковые дорожки едут по кругу и на наведении не останавливаются; фокус с клавиатуры — пауза.
    При «уменьшить движение» вторая копия скрыта, ленту листают вбок. Без движения и без JS ссылки работают */
 .home-news__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: normal; margin-bottom: var(--sp-4); }
 .ticker {
@@ -1305,8 +1305,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .ticker { overflow: hidden; }
   .ticker__track--copy { display: flex; }
   .ticker__track { animation: ticker-run calc(var(--n, 12) * 7s) linear infinite; }
-  .ticker:hover .ticker__track,
-  .ticker:focus-within .ticker__track { animation-play-state: paused; }
+  .ticker:focus-within .ticker__track { animation-play-state: paused; }  /* только для клавиатуры: на наведении лента едет */
 }
 @keyframes ticker-run { to { transform: translateX(-100%); } }
 
@@ -1389,7 +1388,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .reel__track { animation: reel-up 28s linear infinite; }
   .reel__col--2 .reel__track { animation-name: reel-down; animation-duration: 34s; }
   .reel__col--3 .reel__track { animation-duration: 40s; }
-  .reel:hover .reel__track { animation-play-state: paused; }
 }
 @keyframes reel-up { to { transform: translateY(-25%); } }
 @keyframes reel-down { from { transform: translateY(-25%); } to { transform: translateY(0); } }
@@ -1418,7 +1416,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .scale__zone { animation: scale-zone 12s var(--ease) infinite; opacity: .55; }
   .scale__zone--2 { animation-delay: 4s; }
   .scale__zone--3 { animation-delay: 8s; }
-  .scale:hover .scale__dot, .scale:hover .scale__zone { animation-play-state: paused; }
 }
 @keyframes scale-dot {
   0%, 26% { left: 16.66%; }
