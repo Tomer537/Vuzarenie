@@ -8,7 +8,7 @@ from apps.accounts.models import User
 
 from .test_scoring import SAFE, ScoringTestCase
 
-LIVE_REGIONS = ["exams", "chances", "summary", "reset", "fee-errors", "results"]
+LIVE_REGIONS = ["exams", "summary", "reset", "fee-errors", "results"]
 # Заголовки, которые Firefox ставит у fetch(): не переход по странице, а фоновый запрос
 FETCH_HEADERS = {
     "HTTP_ACCEPT": "*/*",

@@ -2,7 +2,7 @@
 {% comment %}
   Подбор программ (промт подбора 4.2). Контекст — docs/Подбор-контекст.md.
   Композиция [допущение, раздела в v3 нет — добавлен в 13]:
-    1) заголовок слева (XL), справа по низу заголовка «Шансы» (M: группы со счётчиками);
+    1) заголовок слева сверху (XL); карточки «Шансы» нет: сколько программ в группе, видно в заголовках групп;
     2) [ Ваши баллы ЕГЭ M, главная ][ Фильтры XL ] (на телефоне фильтры свёрнуты, без JS открыты);
     3) результаты: группы «Надёжно / Реально / Мечта» — карточки M, первая в группе главная;
     «Шансы пока не посчитать» — тихий список строк, а не карточки.
@@ -12,7 +12,7 @@
   Группы шансов нейтральные: подпись и форма значка (круг, половина, контур), без цвета типа (1.2.4).
   Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
   Живой подбор (static/js/live-podbor.js): с JS форма применяется сама, ответ подменяет только
-  области data-live="…" — exams, chances, summary, reset, fee-errors, results (у results data-total).
+  области data-live="…" — exams, summary, reset, fee-errors, results (у results data-total).
   Без JS всё как раньше: кнопка «Показать программы».
 {% endcomment %}
 {% load static recs_tags %}
@@ -31,29 +31,6 @@
           <p class="podbor-head__quiz"><a href="{% url 'quiz' %}" class="btn btn--text">Пройти тест, чтобы подобрать области</a></p>
         {% endif %}
       </div>
-      <article class="card span-m podbor-chances" data-live="chances">
-        <h2 class="card__title">Шансы</h2>
-        <ul class="list">
-          {% for group in result.groups %}
-            <li class="list__row{% if group.items %} list__row--link{% endif %}">
-              <span class="chance chance--{{ group.code }}" aria-hidden="true"></span>
-              <span class="list__name">{% if group.items %}<a href="#{{ group.code }}">{{ group.title }}</a>{% else %}{{ group.title }}{% endif %}</span>
-              <span class="list__value">{{ group.items|length }}</span>
-            </li>
-          {% endfor %}
-          <li class="list__row{% if result.unknown %} list__row--link{% endif %}">
-            <span class="chance chance--unknown" aria-hidden="true"></span>
-            <span class="list__name">{% if result.unknown %}<a href="#unknown">Не посчитать</a>{% else %}Не посчитать{% endif %}</span>
-            <span class="list__value">{{ result.unknown_count }}</span>
-          </li>
-        </ul>
-        {% if result.unfit_count or result.low_count %}
-          <div class="card__footer podbor-chances__rest">
-            {% if result.unfit_count %}<p>Не подходят по предметам ЕГЭ: <span class="num">{{ result.unfit_count }}</span></p>{% endif %}
-            {% if result.low_count %}<p>Не хватает больше 20 баллов: <span class="num">{{ result.low_count }}</span></p>{% endif %}
-          </div>
-        {% endif %}
-      </article>
     </div>
   </section>
 
