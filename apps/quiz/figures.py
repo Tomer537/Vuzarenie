@@ -23,7 +23,7 @@ DENSITY = {
     "profile":    (0, 3, 1, "quiet"),
     "auth":       (1, 3, 1, "medium"),
     "service":    (0, 3, 1, "quiet"),
-    "404":        (1, 4, 2, "live"),
+    "404":        (0, 4, 2, "live"),  # без гигантской
 }
 # Чередование глубин обычных фигур: «тихие» страницы без ближней глубины
 DEPTHS = {
@@ -34,8 +34,7 @@ DEPTHS = {
 # Цикл плавания в секундах (раздел 9.3), на тихих страницах ×1.3
 FLOAT = {"giant": (26, 32), "near": (14, 16), "mid": (16, 19), "far": (19, 22)}
 MAX_TYPES = 3  # не больше трёх цветов на экран (раздел 1.3)
-# Фигуры 404 (раздел 9.5): (область, имя) — гигантская по порядку предпочтения и обычные «про дорогу»
-GIANT_404 = [("design", "compass"), ("history", "map")]
+# Фигуры 404 (раздел 9.5): (область, имя) — обычные «про дорогу», без гигантской
 FIGURES_404 = [("history", "map"), ("history", "globe"), ("history", "flag"),
                ("management", "target"), ("history", "hourglass"), ("management", "stairs")]
 
@@ -90,11 +89,10 @@ def figures_for(page, area_codes=None, rng=None):
     type_of = dict(InterestArea.objects.values_list("code", "main_type__code"))
 
     if page == "404":
-        # Гигантский компас (или карта, если компаса нет), вокруг — «дорожные» фигуры, всё нейтральное
-        pool = _named(GIANT_404)
-        others = [p for p in _named(FIGURES_404) if p not in pool[:1]]
+        # Только «дорожные» фигуры, все нейтральные
+        others = _named(FIGURES_404)
         rng.shuffle(others)
-        return _place(pool[:1], others[:count], giant_count, mobile_count, mood, rng, neutral=True)
+        return _place([], others[:count], giant_count, mobile_count, mood, rng, neutral=True)
 
     # Области, по которым есть файлы фигур
     codes = [c for c in (area_codes or []) if area_figures(c)]
