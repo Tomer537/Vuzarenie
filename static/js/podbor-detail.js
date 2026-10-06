@@ -43,6 +43,9 @@
     panel.querySelector('.program-detail__title strong').textContent = link?.textContent.trim() ?? '';
     panel.querySelector('.program-detail__title span').textContent = meta?.textContent.trim() ?? '';
     panel.setAttribute('aria-label', `Как посчитали: ${link?.textContent.trim() ?? ''}`);
+    // Цвет области карточки (c--<тип>): им рисуются график, указатель и верхняя линия панели
+    [...panel.classList].filter((name) => name.startsWith('c--')).forEach((name) => panel.classList.remove(name));
+    [...card.classList].filter((name) => name.startsWith('c--')).forEach((name) => panel.classList.add(name));
     const body = panel.querySelector('.program-detail__body');
     body.replaceChildren(...[...card.querySelector('.program-card__how-body').children].map((el) => el.cloneNode(true)));
     window.navMotion?.refresh(panel); // график рисуется заново

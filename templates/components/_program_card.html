@@ -12,7 +12,7 @@
   Причины — item.notes: без сравнения с проходным, item.problem и города, их карточка показывает отдельно.
   «Как посчитали» — раскрывающаяся строка со стрелкой (как строки программ на странице вуза, disclosure.js):
   из чего сложилась сумма (item.exam_parts и item.bonus, только когда сумма посчитана), причины item.notes и
-  мини-график проходного по годам (item.chart). На карточке остаются название, вуз, область и два числа.
+  график проходного по годам с числами (item.chart_full). На карточке остаются название, вуз, область и два числа.
   В подборе (podbor-detail.js) содержимое раскрытия показывается не внутри карточки, а широкой панелью под рядом
   карточек; без JS и в «Моём списке» это обычное раскрытие <details> внутри карточки.
   Выбранная область («Мои области» или чип фильтра подбора): строка области с градиентом от точки и светящейся
@@ -60,7 +60,7 @@
     <p class="program-card__problem">{{ item.problem }}</p>
   {% endif %}
 
-  {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi or item.notes or item.chart.has_chart %}
+  {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi or item.notes or item.chart_full.has_chart %}
   <details class="program-card__how">
     <summary class="program-card__how-summary">
       <span>{% if item.exam_parts %}Как посчитали{% else %}Подробнее{% endif %}</span>
@@ -68,11 +68,11 @@
       <svg class="program-card__how-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="program-card__how-body">
-  {% if item.chart.has_chart %}
-    {% with last_year=item.chart.years|last %}
+  {% if item.chart_full.has_chart %}
+    {% with last_year=item.chart_full.years|last %}
     <div class="program-card__chart">
-      <p class="program-card__chart-label">Проходной по годам, {{ item.chart.years.0.year }}–{{ last_year.year }}</p>
-      {% include "components/_chart_line.html" with chart=item.chart mini=True %}
+      <p class="program-card__chart-label">Проходной по годам, {{ item.chart_full.years.0.year }}–{{ last_year.year }}</p>
+      {% include "components/_chart_line.html" with chart=item.chart_full values=True %}
     </div>
     {% endwith %}
   {% endif %}
