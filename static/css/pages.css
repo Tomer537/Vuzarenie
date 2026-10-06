@@ -914,30 +914,13 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--program-head-h), transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0, #000 var(--program-head-h), transparent 100%);
 }
-/* Кнопка «В мой список» на строке выбранной области — оттенок цвета типа чуть насыщеннее подложки строки;
-   при наведении ещё насыщеннее (не серая). На невыбранных строках кнопка нейтральная. «Уже в списке» — .btn--saved */
-.program.is-chosen .program-row__save {
-  --btn-bg: var(--c-tint);                              /* запасной вид без color-mix in oklch */
-  --btn-bg-hover: var(--c-tint);
-}
-@supports (background: color-mix(in oklch, red, blue)) {
-  .program.is-chosen .program-row__save {
-    /* oklab, а не oklch: серый фон кнопки имеет «оттенок» синего, и интерполяция по кругу оттенков уводила оранжевый в сиреневый */
-    --btn-bg: color-mix(in oklab, var(--c) 24%, var(--raise, var(--surface-2)));
-    --btn-bg-hover: color-mix(in oklab, var(--c) 34%, var(--raise, var(--surface-2)));
-  }
-  .program.is-chosen .program-row__save.btn--saved {
-    --btn-bg: color-mix(in oklch, var(--c) 38%, transparent);
-    --btn-bg-hover: color-mix(in oklch, var(--c) 48%, transparent);
-  }
-}
 .program.is-target:not(.is-chosen) { --raise: var(--row-up2); --raise-hover: var(--row-up2); background: var(--row-up); }
 
 /* Свёрнутая строка — сетка 2×2 и колонки действий. Колонки чисел и кнопки фиксированной ширины (ch, без px):
    числа и шанс во всех строках стоят ровно друг под другом по правому краю, кнопка и стрелка — по центру двух строк */
 .program-row__summary {
   --program-nums: 28ch;
-  --program-save: 15ch;
+  --program-save: var(--icon-btn);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--program-nums) var(--program-save) var(--icon-size);
   grid-template-areas:
@@ -981,7 +964,7 @@ summary.program-row__summary { cursor: pointer; }
 .program-row__aside .chance-label { color: var(--text); vertical-align: top; white-space: normal; text-align: left; }
 /* «ИУ7 · бакалавриат», «платное · 2024 · Надёжно +105»: точки между фактами — в CSS, шаблон не собирает строку из кусков */
 .program-row__fact + .program-row__fact::before { content: "·"; margin-inline: var(--sp-2); }
-.program-row__save { grid-area: save; align-self: center; width: 100%; }
+.program-row__save { grid-area: save; align-self: center; justify-self: center; }
 .program-row__chevron {
   grid-area: chev;
   align-self: center;
@@ -1072,7 +1055,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .program-row__chevron { position: absolute; top: var(--sp-3); right: 0; }
   .program-row__score { justify-self: start; align-self: baseline; }
   .program-row__meta { align-self: center; }
-  .program-row__save { width: auto; align-self: center; }
   .program-row__aside { align-self: baseline; text-align: left; }
   .program-row__aside .program-row__fact { display: inline; }
   /* Нет числа проходного — шанс начинается от левого края, без пустой колонки */
