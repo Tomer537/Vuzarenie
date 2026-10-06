@@ -38,10 +38,13 @@ urlpatterns = [
 
 # Служебные страницы для разработки: только при DEBUG=True
 if settings.DEBUG:
+    from django.views.defaults import page_not_found
     from apps.quiz.views import dev_figures
 
     urlpatterns += [
         path("dev/figures/", dev_figures, name="dev_figures"),
+        # Страница 404 как на сервере: при DEBUG Django вместо неё показывает отладочную
+        path("dev/404/", page_not_found, {"exception": None}, name="dev_404"),
     ]
     # Фото вузов из media/ (на сервере их отдаёт Caddy)
     from django.conf.urls.static import static
