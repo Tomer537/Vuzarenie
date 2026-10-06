@@ -1254,7 +1254,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 
 /* ===== Главная (13): знакомство с сайтом — первый экран, лента новостей, экскурсия по главам ===== */
 .home-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
-.home-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-6); }
 
 /* «Ваш результат» (глава «Подбор», баллы введены): три числа и три лучших варианта из разных вузов */
 .home-result__counts {
@@ -1374,6 +1373,8 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .chapter__text .lead { margin-top: var(--sp-3); }
 .chapter__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 .chapter__scene > .card { height: 100%; }
+.chapter__extra { min-width: 0; }
+@media (min-width: 1024px) { .chapter__extra { grid-column: 1 / -1; } }
 
 /* Глава «Подбор» для гостя: группы шансов и подсказки словами подбора */
 .home-group { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }

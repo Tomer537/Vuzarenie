@@ -2,10 +2,9 @@
 {% load static recs_tags %}
 {% comment %}
   Главная (визуальный план v3, 13): знакомство с сайтом. Не витрина других вкладок, а экскурсия: по мере прокрутки
-  сайт рассказывает, что в нём есть и что делать дальше. Ввода на главной нет: все действия — кнопки на нужные вкладки.
-    Заголовок --fs-display (колонки 3–10), фраза --fs-lead, кнопки
-    Новости вузов: бегущая лента сразу под первым экраном (без движения — прокрутка вбок)
-    [ шкала глав (липкая, от 1024 px) ][ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы · 5 Мой список ]
+  сайт рассказывает, что в нём есть и что делать дальше. Ввода на главной нет: все действия — кнопки на нужные вкладки. Ссылка на «Баллы» без ?next=: баллы введены впервые — дальше следующий шаг пути (apps.recs.flow), правка — в подбор.
+    Заголовок --fs-display (колонки 3–10), фраза --fs-lead (кнопок нет: они в главах)
+    [ шкала глав (липкая, от 1024 px) ][ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы (+ бегущая лента новостей) · 5 Мой список ]
     Три числа базы
     «Дальше по кругу» — вернуться к баллам
   Главы: текст слева, сцена справа (глава «Интересы» — текст сверху, сцена шире). Шкала подсвечивает текущую главу
@@ -25,47 +24,9 @@
       <div class="span-xl start-3">
         <h1 class="display">У ваших баллов уже есть адрес</h1>
         <p class="lead">Введите баллы ЕГЭ, и мы покажем, куда они ведут: программы по областям и городу, разложенные на надёжно, реально и мечту.</p>
-        <div class="home-head__actions">
-          {% if has_exams %}
-            <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Открыть подбор</a>
-            <a href="{% url 'exams' %}?next={% url 'home' %}" class="btn btn--text">Изменить баллы</a>
-          {% else %}
-            <a href="{% url 'exams' %}?next={% url 'podbor' %}" class="btn btn--primary btn--lg">Ввести баллы</a>
-            <a href="#story" class="btn btn--text">Что здесь есть</a>
-          {% endif %}
-        </div>
       </div>
     </div>
   </section>
-
-  {% if news %}
-    <section class="section home-news" aria-labelledby="home-news-title">
-      <h2 class="home-news__title" id="home-news-title">Новости вузов</h2>
-      <div class="ticker">
-        <ul class="ticker__track" style="--n: {{ news|length }}">
-          {% for item in news %}
-            <li class="ticker__item">
-              <a href="{{ item.url }}" target="_blank" rel="noopener" class="ticker__link">
-                <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
-                <span class="ticker__text">{{ item.title }}</span>
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-        {# Вторая копия для бесшовной петли: скрыта от чтения и клавиатуры, при «уменьшить движение» не показывается #}
-        <ul class="ticker__track ticker__track--copy" style="--n: {{ news|length }}" aria-hidden="true">
-          {% for item in news %}
-            <li class="ticker__item">
-              <a href="{{ item.url }}" target="_blank" rel="noopener" class="ticker__link" tabindex="-1">
-                <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
-                <span class="ticker__text">{{ item.title }}</span>
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </section>
-  {% endif %}
 
   <div class="section story" id="story" data-story>
     <nav class="story-rail" aria-label="Что есть на сайте">
@@ -87,9 +48,9 @@
           <p class="lead">Можно примерные, потом поправите. Пустое поле значит, что предмет вы не сдаёте. Баллы сохранятся в этом браузере, а после регистрации останутся в профиле.</p>
           <div class="chapter__actions">
             {% if has_exams %}
-              <a href="{% url 'exams' %}?next={% url 'home' %}" class="btn btn--lg">Изменить баллы</a>
+              <a href="{% url 'exams' %}" class="btn btn--lg">Изменить баллы</a>
             {% else %}
-              <a href="{% url 'exams' %}?next={% url 'podbor' %}" class="btn btn--primary btn--lg">Ввести баллы</a>
+              <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">Ввести баллы</a>
             {% endif %}
           </div>
         </div>
@@ -142,7 +103,7 @@
             {% if has_exams %}
               <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Открыть подбор</a>
             {% else %}
-              <a href="{% url 'exams' %}?next={% url 'podbor' %}" class="btn btn--lg">Сначала введите баллы</a>
+              <a href="{% url 'exams' %}" class="btn btn--lg">Сначала введите баллы</a>
             {% endif %}
           </div>
         </div>
@@ -188,7 +149,7 @@
         <div class="chapter__text reveal">
           <p class="chapter__step">Шаг <span class="num">4</span></p>
           <h2 id="step-unis-title">Узнайте вуз изнутри</h2>
-          <p class="lead">У каждого вуза своя страница: о вузе, программы по факультетам, проходные баллы с источником и датой проверки, новости, фото и отзывы студентов. Вузы, которые подходят вам, в ленте идут выше.</p>
+          <p class="lead">У каждого вуза своя страница: о вузе, программы по факультетам, проходные баллы с источником и датой проверки, новости, фото и отзывы студентов. Вузы, которые подходят вам, в ленте идут выше, а свежие новости разных вузов бегут ниже.</p>
           <div class="chapter__actions">
             <a href="{% url 'feed' %}" class="btn btn--lg">Смотреть вузы</a>
           </div>
@@ -208,6 +169,34 @@
             </div>
           {% endif %}
         </div>
+        {% if news %}
+          <div class="chapter__extra home-news reveal" role="group" aria-labelledby="home-news-title">
+        <h3 class="home-news__title" id="home-news-title">Новости вузов</h3>
+        <div class="ticker">
+          <ul class="ticker__track" style="--n: {{ news|length }}">
+            {% for item in news %}
+              <li class="ticker__item">
+                <a href="{{ item.url }}" target="_blank" rel="noopener" class="ticker__link">
+                  <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
+                  <span class="ticker__text">{{ item.title }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+          {# Вторая копия для бесшовной петли: скрыта от чтения и клавиатуры, при «уменьшить движение» не показывается #}
+          <ul class="ticker__track ticker__track--copy" style="--n: {{ news|length }}" aria-hidden="true">
+            {% for item in news %}
+              <li class="ticker__item">
+                <a href="{{ item.url }}" target="_blank" rel="noopener" class="ticker__link" tabindex="-1">
+                  <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
+                  <span class="ticker__text">{{ item.title }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+          </div>
+        {% endif %}
       </section>
 
       {# 5. Мой список #}
@@ -260,7 +249,7 @@
         <p>Баллы изменились или в списке появился новый вуз? Обновите баллы, и подбор пересчитается: весь маршрут можно проходить снова.</p>
         <div class="card__footer">
           <span></span>
-          <a href="{% url 'exams' %}?next={% url 'podbor' %}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
+          <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
         </div>
       </article>
     </div>
