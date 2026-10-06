@@ -1,10 +1,15 @@
+from urllib.parse import urlencode
+
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.news import services as news_services
+from apps.quiz import figures as quiz_figures
 from apps.quiz import services as quiz_services
+from apps.quiz.models import InterestType
 from apps.podbor import services as podbor_services
 from apps.quiz import config as quiz_config
 from apps.recs import scoring as recs_scoring
@@ -278,22 +283,71 @@ def feed(request):
     return render(request, "catalog/feed.html", context)
 
 
+def _type_tiles(areas, types, lead_types):
+    """«Компас интересов»: шесть типов с областями, числом программ и ссылкой в подбор.
+
+    areas — top_areas (только области с программами); у типа без таких областей плитки нет.
+    Фигура плитки — первая фигура первой области типа (apps.quiz.figures)."""
+    by_type = {}
+    for a in areas:
+        by_type.setdefault(a["type_code"], []).append(a)
+    tiles = []
+    for t in types:
+        mine = by_type.get(t.code)
+        if not mine:
+            continue
+        svg = next((f["svg"] for a in mine for f in quiz_figures.area_figures(a["code"])[:1]), "")
+        tiles.append({
+            "code": t.code,
+            "name": t.name,
+            "areas": mine,
+            "programs_count": sum(a["programs_count"] for a in mine),
+            "marked": t.code in lead_types,
+            "svg": svg,
+            "url": f"{reverse('podbor')}?{urlencode([('areas', a['code']) for a in mine] + [('only_areas', 'on')])}",
+        })
+    return tiles
+
+
+def _result_summary(items):
+    """Итог для главной тем, кто ввёл баллы: сколько программ надёжно / реально / мечта и три лучших варианта
+    (из разных вузов). items — evaluate_programs, уже по счёту."""
+    counts = {code: 0 for code in ("safe", "real", "dream")}
+    top, used = [], set()
+    for item in items:
+        if item["group"] in counts:
+            counts[item["group"]] += 1
+            if len(top) < 3 and item["university"].id not in used:
+                top.append(item)
+                used.add(item["university"].id)
+    counts["total"] = sum(counts.values())
+    return {"counts": counts, "top": top}
+
+
 def home(request):
     profile = get_profile(request)
-    # Первая карточка — вуз витрины, «Ещё вузы» — следующие пять по счёту
-    universities, featured = _showcase(profile)
-    universities = quiz_services.attach_areas(universities[:6], areas=profile.all_areas, marked=profile.interests_on)
-    # Блок «Области в базе»: тот же порядок, что в плитках и чипах — выбранные первыми, потом по числу программ
     direction_codes = list(Program.objects.values_list("direction__code", flat=True))
     areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None, marked=profile.interests_on)
+    types = list(InterestType.objects.all())
+
+    summary = None
+    if profile.has_exams:
+        summary = _result_summary(recs_scoring.evaluate_programs(profile))
+
     return render(request, "home.html", {
-        "universities": universities,
-        "featured": featured,
-        "areas": areas,  # [{"code", "name", "type_code", "programs_count", "marked"}]
+        "summary": summary,  # None, пока баллы не введены
+        "exam_fields": podbor_services.home_subjects(),  # поля быстрого ввода на первом экране
+        "type_tiles": _type_tiles(areas, types, profile.lead_types),
+        "news": news_services.latest_mixed(),
+        "stats": {
+            "programs": len(direction_codes),
+            "universities": University.objects.count(),
+            "areas": len(areas),
+        },
+        "has_areas": bool(profile.interests_on),  # шаг «Области» пройден: что-то отмечено вручную или тестом
         "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
-        "liked_ids": profile.liked_university_ids,
         "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
-        "has_quiz": bool(profile.type_scores),  # тест пройден → карточки «Пройти тест» нет
-        "has_exams": profile.has_exams,  # баллы введены → кнопка «Открыть подбор»
+        "has_quiz": bool(profile.type_scores),  # тест пройден
+        "has_exams": profile.has_exams,  # баллы введены
         "lead_types": profile.lead_types,  # ведущие типы профиля
     })

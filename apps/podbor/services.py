@@ -103,6 +103,33 @@ def exams_list(exams):
     return rows
 
 
+HOME_SUBJECTS = ("russian", "math", "physics", "informatics", "social")  # поля быстрого ввода на главной
+
+
+def home_subjects():
+    """Предметы для быстрого ввода на главной: самые частые, остальные — на странице «Баллы ЕГЭ».
+    [{"code", "name", "field"}, …] — field — имя поля ExamsForm (subject_<код>)."""
+    by_code = {s.code: s for s in Subject.objects.filter(code__in=HOME_SUBJECTS, is_ege=True)}
+    return [
+        {"code": c, "name": by_code[c].name, "field": f"subject_{c}"}
+        for c in HOME_SUBJECTS if c in by_code
+    ]
+
+
+def preview_counts(exams):
+    """Сколько программ надёжно / реально / мечта при таких баллах, без сохранения: для живой строки на главной.
+    Те же evaluate, что у подбора, без интересов и фильтров (места «любые»)."""
+    counts = {"safe": 0, "real": 0, "dream": 0}
+    for program in programs_queryset():
+        item = evaluate(program, exams)
+        if item["excluded"]:
+            continue
+        if item["group"] in counts:
+            counts[item["group"]] += 1
+    counts["total"] = sum(counts.values())
+    return counts
+
+
 # ---------- Расчёт по одной программе ----------
 
 def exam_total(program_subjects, exams):
