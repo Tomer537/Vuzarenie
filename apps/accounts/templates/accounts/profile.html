@@ -146,7 +146,7 @@
             <ul class="list">
               {% for program in promising_programs %}
                 <li class="list__row list__row--link">
-                  <a href="{% url 'university_detail' program.university.slug %}#program-{{ program.id }}" class="list__name">{{ program.name }}</a>
+                  <a href="{% url 'university_detail' program.university.slug %}#program-{{ program.id }}" class="list__name">{{ program.title }}</a>
                   <span class="list__value">{{ program.university.short_name|default:program.university.name }}</span>
                 </li>
               {% endfor %}
