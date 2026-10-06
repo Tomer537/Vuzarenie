@@ -1,0 +1,11 @@
+{% comment %}
+  Блок «Показать ещё» под группой подбора. Нужен total — сколько всего в группе.
+  Видимо только если total больше 8 (столько показываем сразу) и работает podbor-more.js: без JS скрыт,
+  потому что без JS все карточки уже на странице. Подпись «Показано N из M» и число на кнопке пишет скрипт.
+{% endcomment %}
+{% if total > 8 %}
+  <div class="results__more" data-more-box data-total="{{ total }}" hidden>
+    <button type="button" class="btn" data-more-btn></button>
+    <p class="note" role="status" aria-live="polite" data-more-note></p>
+  </div>
+{% endif %}

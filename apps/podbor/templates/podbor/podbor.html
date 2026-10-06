@@ -7,6 +7,9 @@
        (на телефоне свёрнуты, без JS открыты);
     3) результаты: группы «Надёжно / Реально / Мечта» — карточки M, первая в группе главная;
     «Шансы пока не посчитать» — тихий список строк, а не карточки.
+  Показать ещё: в группе сразу видны первые 8 карточек (главная span-xl + 7), остальные помечены data-extra,
+  а у группы стоит data-more. С JS (static/js/podbor-more.js) лишние скрываются, кнопка «Показать ещё» открывает
+  по 12; без JS видны все, кнопка скрыта (hidden). Живой подбор подменяет results целиком — счётчик начинается заново.
   Группы шансов нейтральные: подпись и форма значка (круг, половина, контур), без цвета типа (1.2.4).
   Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
   Живой подбор (static/js/live-podbor.js): с JS форма применяется сама, ответ подменяет только
@@ -182,7 +185,7 @@
 
     {% for group in result.groups %}
       {% if group.items %}
-        <section class="results__group" id="{{ group.code }}" aria-labelledby="group-{{ group.code }}">
+        <section class="results__group" id="{{ group.code }}" aria-labelledby="group-{{ group.code }}" data-more>
           <div class="group-head">
             <h2 id="group-{{ group.code }}" class="group-head__title">
               <span class="chance chance--{{ group.code }}" aria-hidden="true"></span>
@@ -192,15 +195,20 @@
           </div>
           <div class="compose">
             {% for item in group.items %}
-              {% include "components/_program_card.html" with primary=forloop.first card_class="span-m" %}
+              {% if forloop.first %}
+                {% include "components/_program_card.html" with primary=True card_class="span-xl" index=1 %}
+              {% else %}
+                {% include "components/_program_card.html" with card_class="span-m" index=forloop.counter %}
+              {% endif %}
             {% endfor %}
           </div>
+          {% include "podbor/_more.html" with total=group.items|length %}
         </section>
       {% endif %}
     {% endfor %}
 
     {% if result.unknown %}
-      <section class="results__group" id="unknown" aria-labelledby="group-unknown">
+      <section class="results__group" id="unknown" aria-labelledby="group-unknown" data-more>
         <div class="group-head">
           <h2 id="group-unknown" class="group-head__title">
             <span class="chance chance--unknown" aria-hidden="true"></span>
@@ -213,7 +221,7 @@
         <div class="card unknown-list">
           <ul class="list">
             {% for item in result.unknown %}
-              <li class="list__row list__row--link unknown-row{{ item.type_code|type_class }}">
+              <li class="list__row list__row--link unknown-row{{ item.type_code|type_class }}"{% if forloop.counter > 8 %} data-extra{% endif %}>
                 <span class="dot" aria-hidden="true"></span>
                 <span class="list__name">
                   <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="unknown-row__name">{{ item.program.title }}</a>
@@ -233,6 +241,7 @@
             {% endfor %}
           </ul>
         </div>
+        {% include "podbor/_more.html" with total=result.unknown|length %}
         {% if result.unknown_count > result.unknown|length %}
           <p class="note">Показаны первые <span class="num">{{ result.unknown|length }}</span> из <span class="num">{{ result.unknown_count }}</span>. Отметьте нужные области или выберите город, чтобы сузить список.</p>
         {% endif %}
@@ -242,6 +251,8 @@
 {% endblock %}
 
 {% block scripts %}
+  <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/collapse.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/live-podbor.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

@@ -10,9 +10,14 @@
   Цвет типа — только у точки области (у всех программ); подложки у карточек подбора нет. Название ведёт на строку программы на странице вуза (#program-<id>).
   Мини-графика здесь нет: на экране не больше одного графика (1.3, 10.1) [допущение].
   Причины — item.notes: без сравнения с проходным, item.problem и города, их карточка показывает отдельно.
-  Под «у вас N» — из чего сложилась сумма: item.exam_parts и item.bonus (только когда сумма посчитана).
+  «Как посчитали» — раскрывающаяся строка со стрелкой (как строки программ на странице вуза, disclosure.js):
+  из чего сложилась сумма (item.exam_parts и item.bonus, только когда сумма посчитана) и причины item.notes.
+  Главная карточка группы (primary) — крупная: сверху мини-график проходного (item.chart) и числа справа, как у
+  карточки вуза в «Вузах»; если область отмечена («Мои области», item.marked), у неё подложка .is-chosen, остальные
+  карточки нейтральные, у них только точка области.
+  index — номер карточки в группе подбора: с девятой ставим data-extra (скрывает и открывает «Показать ещё», podbor-more.js).
 {% endcomment %}
-<article class="card program-card{% if primary %} card--primary{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}">
+<article class="card program-card{% if primary %} card--primary program-card--lead{% if item.marked %} is-chosen{% endif %}{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}"{% if index > 8 %} data-extra{% endif %}>
   <h3 class="card__title">
     <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a>
   </h3>
@@ -26,6 +31,8 @@
   {% endif %}
 
   {% if item.place.score or item.diff is not None or item.dvi %}
+    <div class="program-card__score">
+      {% if primary and item.chart.has_chart %}{% include "components/_chart_line.html" with chart=item.chart mini=True %}{% endif %}
     <dl class="stats program-card__nums">
       {% if item.place.score %}
         <div class="stat">
@@ -47,8 +54,21 @@
         </div>
       {% endif %}
     </dl>
+    </div>
   {% endif %}
 
+  {% if item.problem %}
+    <p class="program-card__problem">{{ item.problem }}</p>
+  {% endif %}
+
+  {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi or item.notes %}
+  <details class="program-card__how">
+    <summary class="program-card__how-summary">
+      <span>{% if item.exam_parts %}Как посчитали{% else %}Подробнее{% endif %}</span>
+      {# Tabler Icons (MIT): chevron-down #}
+      <svg class="program-card__how-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="program-card__how-body">
   {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi %}
     {# «Чек»: из чего сложилась сумма — предмет слева, балл справа, итог под чертой #}
     <dl class="program-card__sum" aria-label="Из чего сложилась сумма">
@@ -62,14 +82,13 @@
     </dl>
   {% endif %}
 
-  {% if item.problem %}
-    <p class="program-card__problem">{{ item.problem }}</p>
-  {% endif %}
-
   {% if item.notes %}
     <ul class="list program-card__reasons">
       {% for note in item.notes %}<li class="list__row">{{ note }}</li>{% endfor %}
     </ul>
+  {% endif %}
+    </div>
+  </details>
   {% endif %}
 
   <div class="card__footer">
