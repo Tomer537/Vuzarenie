@@ -79,6 +79,9 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+if DEBUG:
+    # Наша 404 и локально (Django при DEBUG показывает свою отладочную; она — по ?debug)
+    MIDDLEWARE.append("config.middleware.DebugNotFoundMiddleware")
 
 ROOT_URLCONF = 'config.urls'
 

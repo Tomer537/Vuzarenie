@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% comment %}
-  404 (визуальный план v3, 13): «Такой страницы нет», фраза, кнопка «На главную».
-  Гигантский компас у края, нейтральный цвет (9.5): get_figures "404".
-  Django показывает этот шаблон сам, когда DEBUG=False.
+  404 (визуальный план v3, 13): код ошибки, «Такой страницы нет», фраза, кнопка «На главную».
+  По центру — можно только коротким пустым состояниям и 404 (5).
+  «Дорожные» фигуры (карта, глобус, флаг…) без гигантской, всё нейтральное (9.4, 9.5): get_figures "404".
+  Django показывает этот шаблон сам, когда DEBUG=False; при DEBUG — config/middleware.py.
 {% endcomment %}
 
 {% block title %}Страница не найдена — Navigator{% endblock %}
@@ -12,7 +13,8 @@
 {% block content %}
   <section class="section">
     <div class="compose">
-      <div class="span-xl start-2 not-found">
+      <div class="span-xl start-3 not-found">
+        <p class="not-found__code num" aria-hidden="true">404</p>
         <h1 class="display">Такой страницы нет</h1>
         <p class="lead">Возможно, ссылка устарела или в адресе опечатка. Начните с главной или с подбора программ.</p>
         <div class="not-found__actions">

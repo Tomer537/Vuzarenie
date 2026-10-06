@@ -24,10 +24,12 @@
 .policy__text h2 + p { margin-top: var(--sp-3); }
 .policy__text p + h2 { margin-top: var(--sp-6); }
 
-/* ===== 404 (13) ===== */
-.not-found { padding-block: var(--sp-8); }
-.not-found .lead { max-width: var(--measure); margin-top: var(--sp-4); }
-.not-found__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin-top: var(--sp-6); }
+/* ===== 404 (13): короткое состояние по центру (5) ===== */
+.not-found { padding-block: var(--sp-8); text-align: center; }
+.not-found .display { text-wrap: balance; }
+.not-found .lead { max-width: var(--measure); margin: var(--sp-4) auto 0; text-wrap: pretty; }
+.not-found__code { font-size: var(--fs-score); line-height: 1; font-weight: 600; color: var(--text-2); margin-bottom: var(--sp-4); }
+.not-found__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-4); margin-top: var(--sp-6); }
 
 /* ===== Тест (план дизайна теста v2, 2–4; визуальный план v3, 12.12, 13): колонка до 640 px ===== */
 .quiz-page { display: flex; flex-direction: column; gap: var(--sp-5); }
