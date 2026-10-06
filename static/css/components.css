@@ -656,13 +656,18 @@ a.tag--area:hover { color: var(--c-ink); }
 .program-card .card__footer { flex-wrap: wrap; }
 .program-card__actions { margin-left: auto; }
 
-/* ===== Вкладки (12.7) ===== */
+/* ===== Вкладки (12.7) =====
+   Ряд не прокручивается: ни overflow, ни полосы прокрутки. Раньше стояло overflow-x: auto — из-за отрицательного
+   margin-bottom у вкладок (подчёркивание ложится на линию ряда) содержимое выше ряда на 1 px, и ряд прокручивался
+   по вертикали колесом, а в браузерах без scrollbar-width (Safari до 18.2) у правого края ряда появлялась тонкая
+   вертикальная полоса прокрутки. На узких экранах все вкладки помещаются в одну строку: зазор и кегль уменьшаются
+   через clamp (на 360 px кегль 13 px и зазор 8 px, от ~420 px — 15 px и растущий зазор до 24 px); если названия длиннее и всё равно не помещаются — вкладки
+   переносятся на вторую строку, а не уходят за край. */
 .tabs {
   display: flex;
-  gap: var(--sp-5);
-  overflow-x: auto;
+  flex-wrap: wrap;
+  column-gap: clamp(var(--sp-2), calc(4.5vw - 8px), var(--sp-5));
   border-bottom: var(--border) solid var(--divider);
-  scrollbar-width: none;
 }
 .tabs a,
 .tabs [role="tab"] {
