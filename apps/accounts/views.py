@@ -383,9 +383,12 @@ def consent(request):
 CONTACT_EMAIL = "575thomas575@gmail.com"
 
 TEAM = [
-    {"name": "Макаров Глеб Сергеевич", "initials": "ГМ", "role": "Владелец проекта", "color": "investigative"},
-    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Создатель", "color": "artistic"},
-    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Создатель", "color": "conventional"},
+    {"name": "Макаров Глеб Сергеевич", "initials": "ГМ", "role": "Fullstack-разработчик",
+     "email": "575thomas575@gmail.com", "color": "investigative"},
+    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Создатель",
+     "email": "daada22030@gmail.com", "color": "artistic"},
+    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Разработчик баз данных",
+     "email": "algolg76@gmail.com", "color": "conventional"},
 ]
 
 
