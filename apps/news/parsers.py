@@ -293,16 +293,25 @@ def parse_html(content, base_url, item_selector, title_selector="", link_selecto
 
     item_selector — блок одной новости, например «.news-list .news-item».
     Остальные селекторы ищутся ВНУТРИ этого блока; пустые — берётся разумное
-    значение по умолчанию: заголовок и ссылка — первая ссылка <a> в блоке.
+    значение по умолчанию: ссылка — сам блок, если он <a>, иначе первая <a> в блоке;
+    заголовок — атрибут title у ссылки или её текст.
     """
     soup = BeautifulSoup(content, "html.parser")
     items = []
     for block in soup.select(item_selector):
-        link = block.select_one(link_selector or "a[href]")
+        if not link_selector and block.name == "a" and block.get("href"):
+            link = block  # весь блок — это и есть ссылка (mirea.ru: <a class="…__item" href=…>)
+        else:
+            link = block.select_one(link_selector or "a[href]")
         if link is None or not link.get("href"):
             continue
-        title_el = block.select_one(title_selector) if title_selector else link
-        title = title_el.get_text(" ") if title_el else ""
+        if title_selector:
+            title_el = block.select_one(title_selector)
+            title = title_el.get_text(" ") if title_el else ""
+        else:
+            # У ссылки часто есть title="…" с полным заголовком: на странице его
+            # могут обрезать «…», а в атрибуте он целиком. Нет атрибута — текст ссылки.
+            title = link.get("title") or link.get_text(" ")
 
         date = None
         date_el = block.select_one(date_selector) if date_selector else block.find("time")
