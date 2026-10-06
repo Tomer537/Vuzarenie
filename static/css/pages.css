@@ -372,19 +372,10 @@
   .unknown-row__save { margin-left: calc(var(--dot) + var(--sp-3)); }
 }
 
-/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3) [допущение: композиция в 13] =====
-   Стеклянная карточка по центру, как вход, но шире. Предмет — строка «название — узкое поле». */
-.exams {
-  max-width: var(--exams-width);
-  margin-inline: auto;
-  padding: var(--sp-5);
-}
-@media (min-width: 600px) {
-  .exams { padding: var(--sp-6); }
-}
-.exams__head { margin-bottom: var(--sp-5); }
-.exams__head h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
-.exams__lead { margin-top: var(--sp-2); color: var(--text-2); }
+/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3): карточки в .compose, как профиль и настройки =====
+   Предмет — строка «название — узкое поле». Баллы сохраняются сами (exams-autosave.js). */
+.exams-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+.exams-actions [data-autosave-status]:empty { display: none; }
 
 .exams__subjects {
   display: grid;
@@ -914,30 +905,13 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--program-head-h), transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0, #000 var(--program-head-h), transparent 100%);
 }
-/* Кнопка «В мой список» на строке выбранной области — оттенок цвета типа чуть насыщеннее подложки строки;
-   при наведении ещё насыщеннее (не серая). На невыбранных строках кнопка нейтральная. «Уже в списке» — .btn--saved */
-.program.is-chosen .program-row__save {
-  --btn-bg: var(--c-tint);                              /* запасной вид без color-mix in oklch */
-  --btn-bg-hover: var(--c-tint);
-}
-@supports (background: color-mix(in oklch, red, blue)) {
-  .program.is-chosen .program-row__save {
-    /* oklab, а не oklch: серый фон кнопки имеет «оттенок» синего, и интерполяция по кругу оттенков уводила оранжевый в сиреневый */
-    --btn-bg: color-mix(in oklab, var(--c) 24%, var(--raise, var(--surface-2)));
-    --btn-bg-hover: color-mix(in oklab, var(--c) 34%, var(--raise, var(--surface-2)));
-  }
-  .program.is-chosen .program-row__save.btn--saved {
-    --btn-bg: color-mix(in oklch, var(--c) 38%, transparent);
-    --btn-bg-hover: color-mix(in oklch, var(--c) 48%, transparent);
-  }
-}
 .program.is-target:not(.is-chosen) { --raise: var(--row-up2); --raise-hover: var(--row-up2); background: var(--row-up); }
 
 /* Свёрнутая строка — сетка 2×2 и колонки действий. Колонки чисел и кнопки фиксированной ширины (ch, без px):
    числа и шанс во всех строках стоят ровно друг под другом по правому краю, кнопка и стрелка — по центру двух строк */
 .program-row__summary {
   --program-nums: 28ch;
-  --program-save: 15ch;
+  --program-save: var(--icon-btn);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--program-nums) var(--program-save) var(--icon-size);
   grid-template-areas:
@@ -981,7 +955,7 @@ summary.program-row__summary { cursor: pointer; }
 .program-row__aside .chance-label { color: var(--text); vertical-align: top; white-space: normal; text-align: left; }
 /* «ИУ7 · бакалавриат», «платное · 2024 · Надёжно +105»: точки между фактами — в CSS, шаблон не собирает строку из кусков */
 .program-row__fact + .program-row__fact::before { content: "·"; margin-inline: var(--sp-2); }
-.program-row__save { grid-area: save; align-self: center; width: 100%; }
+.program-row__save { grid-area: save; align-self: center; justify-self: center; }
 .program-row__chevron {
   grid-area: chev;
   align-self: center;
@@ -1072,7 +1046,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .program-row__chevron { position: absolute; top: var(--sp-3); right: 0; }
   .program-row__score { justify-self: start; align-self: baseline; }
   .program-row__meta { align-self: center; }
-  .program-row__save { width: auto; align-self: center; }
   .program-row__aside { align-self: baseline; text-align: left; }
   .program-row__aside .program-row__fact { display: inline; }
   /* Нет числа проходного — шанс начинается от левого края, без пустой колонки */
@@ -1244,8 +1217,19 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 
 /* ===== Профиль (13, промт подбора 4.5) [допущение: композиция в 13] ===== */
 .profile-head .lead { margin-top: var(--sp-3); }
-.profile-head__edit { margin-top: var(--sp-2); }
+.profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
+.profile-head__actions form { margin: 0; }
 
+/* Настройки: форма «Основное» в две колонки, справа стопка карточек (как .my-top) */
+.settings-message { margin-top: var(--sp-4); }
+.settings-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+@media (min-width: 700px) {
+  .settings-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); align-items: start; }
+}
+.settings-main { align-self: start; }
+.settings-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
+
+.my-top { display: flex; flex-direction: column; gap: var(--gap-tight); }
 .my-list__counts { max-width: var(--measure); }
 .my-list__hints { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); list-style: none; }
 .my-list__hints li { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--surface-3); }
@@ -1253,23 +1237,20 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .my-exams__stats { --stat-min: 100px; }
 .my-exams__stats .stat dd { font-size: var(--fs-h3); line-height: var(--lh-h3); }
 
-/* Вузы — сетка карточек внутри колонки XL; справа стопка карточек M */
-.my-unis { display: flex; flex-direction: column; gap: var(--sp-4); }
-.my-unis__count { color: var(--text-2); font-weight: var(--fw-regular); }
+.my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
+.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
+
+/* Вкладки «Программы | Вузы»: панель — обёртка, сетка внутри (display у панели перебил бы hidden) */
+.my-panel { padding-top: var(--sp-5); }
 .my-unis__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
 @media (min-width: 600px) {
   .my-unis__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.my-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
-.my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
-.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
-.my-promising__name { color: var(--text); }
-.my-promising__name .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
-.my-promising__code { color: var(--text-2); font-size: var(--fs-small); }
-.my-promising .list__name { color: var(--text); }
-
-.profile-actions { display: flex; gap: var(--sp-4); }
+@media (min-width: 1000px) {
+  .my-unis__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.my-news .list__name { color: var(--text); }
 
 /* ===== Главная (13, промт подбора 4.4) [допущение: первый экран вокруг подбора] ===== */
 .home-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }

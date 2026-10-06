@@ -155,23 +155,6 @@
    левую компенсацию не делаем: иначе подложка при наведении встаёт вплотную к соседней кнопке */
 .btn + .btn--text { margin-inline-start: 0; }
 
-/* «Уже в списке» (строка программы, карточка подбора и «Моего списка»): залитая кнопка с галочкой — в отличие от
-   «В мой список» (без заливки цвета и без галочки). Тексты и поведение кнопок не меняются */
-.btn--saved {
-  --btn-bg: color-mix(in srgb, var(--text) 14%, transparent);
-  --btn-bg-hover: color-mix(in srgb, var(--text) 22%, transparent);
-  color: var(--text);
-}
-.btn--saved::before {
-  content: "";
-  flex: none;
-  width: 1.1em;
-  height: 1.1em;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
 .btn--lg {
   min-height: var(--control-h-lg);
   padding: var(--btn-pad-y-lg) var(--btn-pad-x-lg);
@@ -989,7 +972,8 @@ a.tag:hover { color: var(--text); }
 .tabs a:focus-visible,
 .tabs [role="tab"]:focus-visible { outline-offset: calc(-1 * var(--border-strong)); }
 
-/* ===== Лайк (12.5): кнопка-иконка, контур → заливка цветом текста ===== */
+/* ===== Лайк (12.5): кнопка-иконка, контур → заливка цветом текста =====
+   Тот же приём у закладки программы («В мой список»): сердечко — вуз, закладка — программа */
 .like-form { display: inline-flex; margin: 0; }
 .like {
   display: inline-grid;

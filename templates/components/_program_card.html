@@ -110,17 +110,17 @@
     {% endif %}
     <div class="card__actions program-card__actions">
       {% if user.is_authenticated %}
-        <form method="post" action="{% url 'toggle_saved' item.program.id %}" data-keep-scroll>
+        <form method="post" action="{% url 'toggle_saved' item.program.id %}" class="like-form" data-keep-scroll>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           {% if item.program.id in saved_ids %}
-            <button type="submit" class="btn btn--saved">Убрать из списка</button>
+            <button type="submit" class="like" aria-pressed="true" title="Убрать из списка"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">Убрать из списка</span></button>
           {% else %}
-            <button type="submit" class="btn">В мой список</button>
+            <button type="submit" class="like" aria-pressed="false" title="В мой список"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">В мой список</span></button>
           {% endif %}
         </form>
       {% else %}
-        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--text">Войдите, чтобы сохранить</a>
+        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="like" title="Войдите, чтобы сохранить"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">В мой список</span></a>
       {% endif %}
     </div>
   </div>
