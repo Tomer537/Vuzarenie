@@ -4,12 +4,12 @@
   Главная (визуальный план v3, 13): знакомство с сайтом. Не витрина других вкладок, а экскурсия: по мере прокрутки
   сайт рассказывает, что в нём есть и что делать дальше. Ввода на главной нет: все действия — кнопки на нужные вкладки.
     Заголовок --fs-display (колонки 3–10), фраза --fs-lead (кнопок нет: они в главах)
-    [ шкала глав (липкая, от 1024 px) ][ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы (+ бегущая лента новостей) · 5 Мой список ]
+    Маршрут на фоне (js/story.js, от 1024 px) + [ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы (+ бегущая лента новостей) · 5 Мой список ]
     Три числа базы
     «Дальше по кругу» — вернуться к баллам
-  Главы: текст слева, сцена справа (глава «Интересы» — текст сверху, сцена шире). Шкала подсвечивает текущую главу
-  (js/story.js, aria-current="step"); без JS и при «уменьшить движение» страница читается сверху вниз.
-  Контекст: summary (None или counts + top), subjects, groups, samples, type_tiles, news, stats, has_exams, has_quiz,
+  Главы: текст слева, сцена справа (глава «Интересы» — текст сверху, сцена шире). Маршрут — декоративная кривая на фоне
+  с остановкой у каждой главы, дорисовывается при прокрутке (js/story.js); без JS его нет, страница читается сверху вниз.
+  Контекст: summary (None или counts + top), subject_cols, groups, samples, type_tiles, news, stats, has_exams, has_quiz,
   has_areas, questions_count, figure_areas, lead_types.
 {% endcomment %}
 
@@ -28,16 +28,6 @@
   </section>
 
   <div class="section story" id="story" data-story>
-    <nav class="story-rail" aria-label="Что есть на сайте">
-      <ol class="story-rail__list">
-        <li><a href="#step-points" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">1</span><span class="story-rail__title">Баллы</span></a></li>
-        <li><a href="#step-interests" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">2</span><span class="story-rail__title">Интересы</span></a></li>
-        <li><a href="#step-list" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">3</span><span class="story-rail__title">Подбор</span></a></li>
-        <li><a href="#step-unis" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">4</span><span class="story-rail__title">Вузы</span></a></li>
-        <li><a href="#step-saved" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">5</span><span class="story-rail__title">Мой список</span></a></li>
-      </ol>
-    </nav>
-
     <div class="story__chapters">
       {# 1. Баллы #}
       <section class="chapter" id="step-points" aria-labelledby="step-points-title" data-chapter>
@@ -54,13 +44,21 @@
           </div>
         </div>
         <div class="chapter__scene reveal">
-          <div class="card card--primary">
-            <h3 class="card__title">Какие предметы можно указать</h3>
-            <div class="card__tags">
-              {% for name in subjects %}<span class="tag">{{ name }}</span>{% endfor %}
-            </div>
-            <p>По каждому предмету от 0 до 100, плюс баллы за достижения (до 10). Хватит и одного предмета: подбор покажет то, что по нему можно посчитать.</p>
+          {# Предметы ЕГЭ крутятся тремя лентами в разные стороны. Читаемая копия — первая, остальные скрыты от чтения #}
+          <div class="reel" role="group" aria-label="Предметы ЕГЭ">
+            {% for col in subject_cols %}
+              <div class="reel__col reel__col--{{ forloop.counter }}">
+                <div class="reel__track">
+                  {% for copy in "1234" %}
+                    <ul class="reel__group"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+                      {% for name in col %}<li class="reel__chip">{{ name }}</li>{% endfor %}
+                    </ul>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
           </div>
+          <p class="chapter__note">По каждому предмету от 0 до 100, плюс баллы за достижения (до 10). Хватит и одного предмета: подбор покажет то, что по нему можно посчитать.</p>
         </div>
       </section>
 
@@ -128,13 +126,15 @@
               </ul>
             </div>
           {% else %}
-            <div class="card card--primary">
-              <h3 class="card__title">{% if summary %}С такими баллами пока ничего не нашлось{% else %}Как программы раскладываются{% endif %}</h3>
-              <ul class="list">
-                {% for code, title, hint in groups %}
-                  <li class="list__row home-group">
+            {# Бегунок «ваш балл» проходит три зоны, строка зоны подсвечивается в такт (чистый CSS) #}
+            <div class="scale">
+              <h3 class="scale__title">{% if summary %}С такими баллами пока ничего не нашлось{% else %}Как программы раскладываются{% endif %}</h3>
+              <div class="scale__bar" aria-hidden="true"><span class="scale__dot"></span></div>
+              <ul class="scale__zones">
+                {% for code, title, hint in groups reversed %}
+                  <li class="scale__zone scale__zone--{{ forloop.counter }}">
                     <span class="chance-label"><span class="chance chance--{{ code }}" aria-hidden="true"></span><span>{{ title }}</span></span>
-                    <span class="home-group__hint">{{ hint }}</span>
+                    <span class="scale__hint">{{ hint }}</span>
                   </li>
                 {% endfor %}
               </ul>
@@ -155,17 +155,17 @@
         </div>
         <div class="chapter__scene reveal">
           {% if samples %}
-            <div class="card card--primary">
-              <h3 class="card__title">Например</h3>
-              <ul class="list">
-                {% for u in samples %}
-                  <li class="list__row list__row--link">
-                    <a href="{% url 'university_detail' u.slug %}" class="list__name">{{ u.short_name|default:u.name }}</a>
-                    <span class="list__value">{{ u.city }}, <span class="num">{{ u.programs_count }}</span> {{ u.programs_count|plural:"программа,программы,программ" }}</span>
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
+            {# Колода карточек: у каждой видна шапка, при наведении поднимается #}
+            <ul class="deck">
+              {% for u in samples %}
+                <li class="deck__item" style="--i: {{ forloop.counter0 }}">
+                  <a href="{% url 'university_detail' u.slug %}" class="deck__card">
+                    <span class="deck__name">{{ u.short_name|default:u.name }}</span>
+                    <span class="deck__meta">{{ u.city }}, <span class="num">{{ u.programs_count }}</span> {{ u.programs_count|plural:"программа,программы,программ" }}</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
           {% endif %}
         </div>
         {% if news %}
@@ -213,18 +213,17 @@
           </div>
         </div>
         <div class="chapter__scene reveal">
-          <div class="card card--primary">
-            <ul class="list">
-              <li class="list__row home-mark">
-                {# Tabler-подобная закладка, как у программ #}
-                <svg class="home-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg>
-                <div><p class="home-mark__title">Закладка</p><p class="home-mark__text">У программы: попадает в «Мой список» с шансом и причиной.</p></div>
-              </li>
-              <li class="list__row home-mark">
-                <svg class="home-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/></svg>
-                <div><p class="home-mark__title">Сердечко</p><p class="home-mark__text">У вуза: его новости появятся в профиле, а лента поднимет похожие вузы.</p></div>
-              </li>
-            </ul>
+          <div class="keep">
+            <div class="keep__item keep__item--mark">
+              <svg class="keep__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg>
+              <p class="keep__title">Закладка</p>
+              <p class="keep__text">У программы: попадает в «Мой список» с шансом и причиной.</p>
+            </div>
+            <div class="keep__item keep__item--heart">
+              <svg class="keep__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/></svg>
+              <p class="keep__title">Сердечко</p>
+              <p class="keep__text">У вуза: его новости появятся в профиле, а лента поднимет похожие вузы.</p>
+            </div>
           </div>
         </div>
       </section>

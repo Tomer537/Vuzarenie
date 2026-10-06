@@ -310,6 +310,12 @@ def _type_tiles(areas, types, lead_types):
     return tiles
 
 
+def _subject_columns(n=3):
+    """Предметы ЕГЭ короткими названиями («Математика (профильная)» → «Математика»), разложенные по n колонкам."""
+    names = [name.split(" (")[0] for name in Subject.objects.filter(is_ege=True).values_list("name", flat=True)]
+    return [names[i::n] for i in range(n)]
+
+
 def _result_summary(items):
     """Итог для главной тем, кто ввёл баллы: сколько программ надёжно / реально / мечта и три лучших варианта
     (из разных вузов). items — evaluate_programs, уже по счёту."""
@@ -339,7 +345,7 @@ def home(request):
 
     return render(request, "home.html", {
         "summary": summary,  # None, пока баллы не введены
-        "subjects": list(Subject.objects.filter(is_ege=True).values_list("name", flat=True)),  # глава «Баллы»
+        "subject_cols": _subject_columns(),  # глава «Баллы»: три колонки названий для вращающихся лент
         "groups": [g for g in podbor_services.GROUPS if g[0] != "dvi"],  # глава «Подбор» для гостя: (код, название, подсказка)
         "samples": samples,
         "type_tiles": _type_tiles(areas, types, profile.lead_types),
