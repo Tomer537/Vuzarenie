@@ -136,7 +136,7 @@ class QuizResult(models.Model):
 
     class Confidence(models.TextChoices):
         CLEAR = "clear", "Ясный результат"
-        MIXED = "mixed", "Широкие интересы"
+        MIXED = "mixed", "Широкие типы интересов"
         UNCLEAR = "unclear", "Явного типа нет"
 
     user = models.ForeignKey(

@@ -64,7 +64,7 @@ class PodborForm(forms.Form):
 
     PLACE_CHOICES = [("any", "Бюджет и платное"), ("budget", "Только бюджет"), ("paid", "Только платное")]
 
-    areas = forms.MultipleChoiceField(label="Интересы", required=False, widget=forms.CheckboxSelectMultiple)
+    areas = forms.MultipleChoiceField(label="Области", required=False, widget=forms.CheckboxSelectMultiple)
     only_areas = forms.BooleanField(label="Только выбранные области", required=False)
     city = forms.ChoiceField(label="Город", required=False)
     place = forms.ChoiceField(label="Места", choices=PLACE_CHOICES, required=False, initial="any")
