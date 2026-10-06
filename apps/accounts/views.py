@@ -378,3 +378,16 @@ def terms(request):
 
 def consent(request):
     return render(request, "accounts/consent.html")
+
+
+CONTACT_EMAIL = "575thomas575@gmail.com"
+
+TEAM = [
+    {"name": "Макаров Глеб Сергеевич", "initials": "ГМ", "role": "Владелец проекта", "color": "investigative"},
+    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Создатель", "color": "artistic"},
+    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Создатель", "color": "conventional"},
+]
+
+
+def about(request):
+    return render(request, "about.html", {"team": TEAM, "contact_email": CONTACT_EMAIL})

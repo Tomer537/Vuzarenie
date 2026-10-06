@@ -233,5 +233,5 @@ class ProfileSettingsTests(TestCase):
 
 class LegalPagesTests(TestCase):
     def test_legal_pages_open(self):
-        for name in ("privacy", "terms", "consent"):
+        for name in ("privacy", "terms", "consent", "about"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
