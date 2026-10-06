@@ -132,7 +132,7 @@
               <div class="card__actions">{% include "components/like_button.html" with university=first modifier="like--compact" %}</div>
             </div>
             {% if featured %}
-              <p class="uni-card__program"><span class="uni-card__label">Программа</span>{{ featured.program.name }}</p>
+              <p class="uni-card__program"><span class="uni-card__label">Программа</span>{{ featured.program.title }}</p>
               {% if featured.chart.latest %}
                 <div class="uni-card__score">
                   {% include "components/_chart_line.html" with chart=featured.chart mini=True %}

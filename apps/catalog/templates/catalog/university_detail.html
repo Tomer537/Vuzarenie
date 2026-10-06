@@ -72,7 +72,7 @@
           </dl>
           {% if has_scores and featured.diff is not None or has_scores and featured.dvi or has_scores and featured.short %}<p class="uni-key__chance">{% include "components/_chance.html" with item=featured compact=True no_place=True %}</p>{% endif %}
           <svg class="uni-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7l-10 10"/><path d="M8 7h9v9"/></svg>
-          <p class="uni-key__program">{{ featured.program.name }}{% if featured.program.department_code %} · {{ featured.program.department_code }}{% endif %}</p>
+          <p class="uni-key__program">{{ featured.program.title }}</p>
           {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
         </article>
       {% else %}
@@ -216,8 +216,7 @@
                 <li class="list__row list__row--link uni-top__row{% if item.type_code %} c--{{ item.type_code }}{% endif %}">
                   <span class="dot" aria-hidden="true"></span>
                   <span class="list__name">
-                    <a href="#program-{{ item.program.id }}" class="uni-top__name">{{ item.program.name }}</a>
-                    {% if item.program.department_code %}<span class="uni-top__meta">{{ item.program.department_code }}</span>{% endif %}
+                    <a href="#program-{{ item.program.id }}" class="uni-top__name">{{ item.program.title }}</a>
                     {% if item.program.form_note %}<span class="uni-top__meta">{{ item.program.form_note }}</span>{% endif %}
                   </span>
                   {% if has_scores %}<span class="list__value uni-top__chance">{% include "components/_chance.html" with compact=True %}</span>{% endif %}

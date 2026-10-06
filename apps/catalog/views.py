@@ -185,7 +185,7 @@ def _prepare_row(program, has_scores, scores_year):
     # Раскрываем, только если есть что-то кроме направления, повтора короткой причины и «нет проходных / предметы не указаны»
     program.has_details = bool(
         program.has_left or program.show_exams or chart["latest"] or program.description
-        or program.duration_years or program.tuition_fee or program.department or program.you is not None
+        or program.duration_years or program.tuition_fee or program.you is not None
     )
 
 
