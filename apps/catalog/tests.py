@@ -294,7 +294,7 @@ class FacultyProgramsTests(TestCase):
         # В строке код кафедры, полное название с длинным тире — в подсказке (строка без подробностей)
         self.assertContains(response, 'title="ИУ7 — Программное обеспечение ЭВМ и ИТ">ИУ7<')
         self.assertNotContains(response, "ИУ7 - ")
-        # Без баллов и интересов открытой папки нет: открыта только та, где «Вам здесь подходят»
+        # Без баллов и областей папки закрыты (открывает только клик или #program-<id>)
         self.assertNotContains(response, 'class="faculty" open')
 
     def test_program_row_id_and_count_plural(self):

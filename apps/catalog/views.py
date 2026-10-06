@@ -1,5 +1,3 @@
-from itertools import islice
-
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
@@ -52,8 +50,8 @@ def _comments_for(university):
 # Группы шансов, которые считаем «подходит»: те же, что «подходящая программа» в профиле (надёжно, реально,
 # с ДВИ, мечта). Берём прямо из weights, чтобы определения в профиле и на странице вуза не расходились
 FIT_GROUPS = SUITABLE_GROUPS
-TOP_MATCHES = 3
 FACULTY_TYPES = 4
+AREA_ROWS = 3  # строк в плитке «Области» страницы вуза
 # Начала полных причин, которые в подробностях ничего не добавляют к короткой подписи строки
 NOTHING_TO_SAY = ("Нет проходных баллов", "Вуз ещё не указал предметы")
 
@@ -66,8 +64,8 @@ def has_interest_weights(profile):
 
 
 def is_fit(item, profile):
-    """«Подходит ли программа этому человеку» — единое определение для папок, блока «Вам здесь подходят»
-    и фразы про баллы.
+    """«Подходит ли программа этому человеку» — единое определение для счётчиков в папках («9 из 13 подходят»)
+    и фраз над списком программ.
 
     Есть интересы — ровно как в профиле (recs.scoring.is_suitable): совпадение с интересами не меньше порога,
     а с баллами ещё и группа шанса не хуже «Мечты» (надёжно / реально / с ДВИ / мечта).
@@ -83,15 +81,9 @@ def is_fit(item, profile):
     return item["interest_match"]
 
 
-def top_matches(items, profile, n=TOP_MATCHES):
-    """Блок «Вам здесь подходят»: до n программ вуза в порядке счёта (items уже из rank_items), только is_fit.
-    Нет подходящих — пусто."""
-    return list(islice((i for i in items if is_fit(i, profile)), n))
-
-
 def _types_of(programs):
     """Точки в заголовке факультета: типы интересов программ группы, самые частые первыми, не больше четырёх.
-    Две области одного типа — одна точка (цвет у них всё равно один).
+    Две области одного типа — одна точка (цвет у них всё равно один). На странице вуза все точки цветные.
     [{"type_code", "names"}]: names — области этого типа через запятую для подсказки, частые первыми.
     Программы без области не считаются."""
     by_type, by_area = {}, {}
@@ -109,7 +101,7 @@ def _types_of(programs):
     ]
 
 
-def group_by_faculty(programs, profile, top=()):
+def group_by_faculty(programs, profile):
     """Программы по факультетам: факультеты по порядку (position, сокращение), внутри — как пришли
     (по счёту профиля). Программы без факультета — последней группой с faculty=None.
     Ни у одной программы нет факультета → None: шаблон покажет плоский список.
@@ -117,8 +109,8 @@ def group_by_faculty(programs, profile, top=()):
     У каждой программы должен быть .item (evaluate_programs). К группе дописываются:
       count      — число программ;
       type_codes — типы интересов программ для точек в заголовке (_types_of);
-      fit_count  — сколько программ подходит этому человеку (is_fit);
-      open       — папка открыта: в ней первая программа «Вам здесь подходят» (top) или группа одна.
+      fit_count  — сколько программ подходит этому человеку (is_fit).
+    Папки всегда закрыты: открывает их только клик или якорь #program-<id> (tabs.js).
     """
     if not any(p.faculty_id for p in programs):
         return None
@@ -131,7 +123,6 @@ def group_by_faculty(programs, profile, top=()):
     )
     if None in groups:
         order.append(None)
-    first_top = top[0]["program"].faculty if top else False  # False: ни одна группа не совпадёт
     return [
         {
             "faculty": f,
@@ -139,7 +130,6 @@ def group_by_faculty(programs, profile, top=()):
             "count": len(groups[f]),
             "type_codes": _types_of(groups[f]),
             "fit_count": sum(is_fit(p.item, profile) for p in groups[f]),
-            "open": len(order) == 1 or f == first_top,
         }
         for f in order
     ]
@@ -213,33 +203,38 @@ def university_detail(request, slug):
     for program in programs:
         _prepare_row(program, has_scores, scores_year)
 
-    top = top_matches(items, profile)
-    # Интересы отмечены, а программ нужных областей в вузе нет: вместо блока «Вам здесь подходят» — одна фраза
+    featured = recs_scoring.featured(items, profile)
+    # Области выбраны, а программ нужных областей в вузе нет: над списком одна фраза
     interests_empty = has_interest_weights(profile) and not any(i["interest_match"] and i["score"] > 0 for i in items)
-    university_areas = quiz_services.top_areas([p.direction.code for p in programs], profile.all_areas, n=2)
+    codes = [p.direction.code for p in programs]
+    # Плитка «Области»: отмеченные первыми, потом по числу программ; на этой странице все цветные (type_class)
+    every_area = quiz_services.top_areas(codes, profile.all_areas, n=None, marked=profile.interests_on)
+    university_areas = every_area[:AREA_ROWS]
+    # Фигуры фона — как раньше, по двум областям с наибольшим числом программ (без учёта выбранных): срез того же списка
+    by_count = sorted(every_area, key=lambda a: (-a["programs_count"], a["name"]))
+    figure_areas = [a["code"] for a in by_count[:2]]
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
         # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся папки, нет — плоский список.
-        # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "type_codes", "fit_count", "open"}];
+        # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "type_codes", "fit_count"}];
         # None — ни одна программа не привязана к факультету
-        "program_groups": group_by_faculty(programs, profile, top),
+        "program_groups": group_by_faculty(programs, profile),
         "has_scores": has_scores,
         "scores_year": scores_year,  # «Проходной — бюджет, 2025, если не указано другое»; None — проходных нет
         # Есть хоть одна подходящая программа (is_fit): нет таких и баллы введены — фраза «здесь нет программ, куда вы проходите»
         "any_fit": any(is_fit(i, profile) for i in items),
         "interests_empty": interests_empty,  # «По вашим интересам здесь пока ничего нет»
-        # «Вам здесь подходят»: [item] — 2–3 программы вуза для этого человека; пусто — блока нет
-        "top_matches": top,
         "saved_ids": profile.saved_program_ids,  # «В мой список» / «В списке» (для гостя пусто)
-        "university_areas": university_areas,  # [{"code", "name", "type_code", "programs_count"}]
-        "figure_areas": [a["code"] for a in university_areas],
+        "university_areas": university_areas,  # до AREA_ROWS строк [{"code", "name", "type_code", "programs_count", "marked"}]
+        "university_areas_more": max(len(every_area) - AREA_ROWS, 0),  # «ещё N»
+        "figure_areas": figure_areas,
         "liked_ids": profile.liked_university_ids,
         "comments": _comments_for(university),
         "comment_form": CommentForm(),
         # Крупное число с мини-графиком в шапке вуза (визуальный план v3, 13):
         # программа вуза с лучшим счётом среди тех, у кого есть проходные (карта кода, Р7)
-        "featured": recs_scoring.featured(items),
+        "featured": featured,  # цвет плитки — featured.type_code (на странице вуза все цветные)
         # Вкладка «Новости»: опубликованные новости вуза, новые сверху. 49 = 7 блоков по 7:
         # видны первые 7, остальные открывает «Показать ещё» (components/_news_grid.html)
         # [NewsItem(id, title, url, published_at, summary)]
@@ -252,53 +247,53 @@ def university_detail(request, slug):
     })
 
 
+def _showcase(profile):
+    """Вузы для ленты и главной и витрина: вуз с лучшей программой (recs.scoring.featured) первым, остальные по счёту
+    вуза (план, 4.6). Та же функция featured выбирает плитку «Проходной» на странице вуза. [(вузы, витрина или None)]"""
+    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом по профилю
+    return recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
+
+
 def feed(request):
     profile = get_profile(request)
-    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом по профилю
-    # Вуз витрины первым, остальные по счёту вуза (план, 4.6)
-    universities, featured = recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
+    universities, featured = _showcase(profile)
 
     scores = profile.type_scores  # последний результат теста или None
     context = {
         "liked_ids": profile.liked_university_ids,
-        "personalized": bool(scores),  # тест пройден: карточка «Ваш результат» с полосами
+        "personalized": bool(scores),  # тест пройден: карточка «Ваши типы интересов» с полосами
         "has_signals": profile.has_signals,  # есть интересы, тест, список, лайки или баллы: своя подпись
         # метки областей в карточках
-        "universities": quiz_services.attach_areas(universities, areas=profile.all_areas),
+        "universities": quiz_services.attach_areas(universities, areas=profile.all_areas, marked=profile.interests_on),
         # Первая карточка выделена: программа с лучшим счётом среди тех, у кого есть проходные
         "featured": featured,
-        "featured_type_code": recs_scoring.featured_type_code(featured, profile),  # цвет карточки или None
         "figure_areas": recs_scoring.figure_areas(profile),
-        "lead_types": profile.lead_types,  # цвет полос «Ваши интересы»: все типы с отмеченными областями
-        "lead_areas": profile.lead_areas,  # цвет меток областей: все отмеченные области
+        "lead_types": profile.lead_types,  # главные полосы «Ваши типы интересов»: все типы с выбранными областями; остальные приглушены
     }
     if scores:
-        types = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваш результат»
+        types = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваши типы интересов»
         context["types"] = types
-        # Заголовок «Ваши интересы»: все ведущие типы в порядке полос («Практик, исследователь и творец»)
+        # Заголовок карточки: все главные типы в порядке полос («Практик, исследователь и творец»)
         context["lead_title"] = recs_scoring.lead_title(profile.lead_types, {t.code: t.name for t in types})
     return render(request, "catalog/feed.html", context)
 
 
 def home(request):
     profile = get_profile(request)
-    items = recs_scoring.evaluate_programs(profile)
     # Первая карточка — вуз витрины, «Ещё вузы» — следующие пять по счёту
-    universities, featured = recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
-    universities = quiz_services.attach_areas(universities[:6], areas=profile.all_areas)
-    # Блок «Области в базе»: сначала «Мои интересы» по весу, потом остальные (больше программ — выше)
+    universities, featured = _showcase(profile)
+    universities = quiz_services.attach_areas(universities[:6], areas=profile.all_areas, marked=profile.interests_on)
+    # Блок «Области в базе»: тот же порядок, что в плитках и чипах — выбранные первыми, потом по числу программ
     direction_codes = list(Program.objects.values_list("direction__code", flat=True))
-    areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None)
+    areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None, marked=profile.interests_on)
     return render(request, "home.html", {
         "universities": universities,
         "featured": featured,
-        "featured_type_code": recs_scoring.featured_type_code(featured, profile),  # цвет карточки или None
-        "areas": recs_scoring.order_areas(areas, profile),
+        "areas": areas,  # [{"code", "name", "type_code", "programs_count", "marked"}]
         "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
         "liked_ids": profile.liked_university_ids,
         "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
         "has_quiz": bool(profile.type_scores),  # тест пройден → карточки «Пройти тест» нет
         "has_exams": profile.has_exams,  # баллы введены → кнопка «Открыть подбор»
         "lead_types": profile.lead_types,  # ведущие типы профиля
-        "lead_areas": profile.lead_areas,  # цвет меток вуза: все отмеченные области
     })

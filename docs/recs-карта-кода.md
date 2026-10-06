@@ -83,7 +83,7 @@
 | Лента: подпись | `feed.html`, `{% if personalized %}` | `personalized` = тест пройден | «Подобрано по вашим интересам и баллам»; см. риск Р6 |
 | Главная: витрина | `catalog/views.py: home()` → `featured_program(universities[0], scores)` | первый вуз по числу программ | `featured`, вуз витрины — первый |
 | Главная: «Ещё вузы» | `home()`: топ-6 по `programs_count`, в шаблоне `universities|slice:"1:"` | число программ | следующие по `rank_universities` без вуза витрины |
-| Главная: «Области в базе» | `home()` → `top_areas(..., n=None)` | число программ | сначала «Мои интересы» по весу, потом остальные |
+| Главная: «Области в базе» | `home()` → `top_areas(..., n=None)` | число программ | сначала «Мои области» по весу, потом остальные |
 | Страница вуза: программы | `catalog/views.py: university_detail()` | `direction__code`, `name` | по `score` |
 | Страница вуза: карточка «проходной» в шапке (`featured`) | `university_detail()` → `featured_program(university, scores)` | области топ-2 | **в плане нет**, см. риск Р7 |
 | Профиль: «Избранные вузы» | `accounts/views.py: profile()` | порядок лайков (`-favorites__created_at`) | `rank_universities` + `university_stats` |

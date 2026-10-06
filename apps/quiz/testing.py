@@ -24,12 +24,12 @@ def quiz_result_data(top_types, top_areas, confidence="clear", **fields):
 
 
 def make_quiz_result(user, top_types, top_areas, confidence="clear", **fields):
-    """Результат нового теста (версия 2) сразу в базе — без прохождения и без «Моих интересов»."""
+    """Результат нового теста (версия 2) сразу в базе — без прохождения и без «Моих областей»."""
     return QuizResult.objects.create(user=user, **quiz_result_data(top_types, top_areas, confidence, **fields))
 
 
 def finish_quiz(client, top_types, top_areas, confidence="clear", user=None):
-    """Как будто человек прошёл тест на сайте (services.finish): результат и «Мои интересы» по нему.
+    """Как будто человек прошёл тест на сайте (services.finish): результат и «Мои области» по нему.
 
     user — вошедший пользователь (результат в базу); None — гость (результат в сессию клиента).
     """

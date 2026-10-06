@@ -202,7 +202,7 @@ def profile(request):
     universities = recs_scoring.rank_universities(list(universities), items, profile)
     for university in universities:
         university.recs_stats = recs_scoring.university_stats(university, items, profile)
-    universities = quiz_services.attach_areas(universities, areas=profile.all_areas)  # цветные метки областей
+    universities = quiz_services.attach_areas(universities, areas=profile.all_areas, marked=profile.interests_on)  # метки областей: выбранные первыми и с подложкой
     result = quiz_services.latest_result(request.user)  # последний результат нового теста или None
     exams = profile.exams
     # «Мой список»: группа шанса, потом совпадение с интересами
@@ -234,7 +234,6 @@ def profile(request):
         "promising_mode": perspective["mode"],
         "promising_reasons": perspective["reasons"],
         "lead_types": profile.lead_types,  # цвет полос «Результат теста»: все типы с отмеченными областями
-        "lead_areas": profile.lead_areas,  # цвет меток областей: все отмеченные области
         # Есть только результат старого теста: «Тест обновился — пройдите заново» (план адаптивного теста, 7.3)
         "quiz_outdated": result is None and request.user.quiz_results.exists(),
         "figure_areas": recs_scoring.figure_areas(profile),
