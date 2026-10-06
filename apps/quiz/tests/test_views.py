@@ -1,3 +1,5 @@
+import re
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -225,14 +227,14 @@ class ResultPageTests(TestCase):
 
     def test_mixed_with_three_types_is_broad(self):
         response = self.page(["artistic", "social", "realistic"], "mixed")
-        self.assertContains(response, "Широкие интересы</h1>")
+        self.assertContains(response, "Широкие типы интересов</h1>")
         self.assertContains(response, "Сильнее всего: творец, социальный и практик")
 
     def test_mixed_with_one_or_two_types_names_them_softly(self):
         response = self.page(["artistic"], "mixed")
         self.assertContains(response, "Творец</h1>")
         self.assertContains(response, "Похоже, это ваш ведущий тип, но ответы не во всём однозначны")
-        self.assertNotContains(response, "Широкие интересы")
+        self.assertNotContains(response, "Широкие типы интересов")
         response = self.page(["artistic", "social"], "mixed")
         self.assertContains(response, "Творец и социальный</h1>")
         self.assertContains(response, "Похоже, это ваши ведущие типы, но ответы не во всём однозначны")
@@ -260,7 +262,9 @@ class ResultPageTests(TestCase):
         self.assertEqual(response.context["top"], [])
         self.assertEqual(response.context["areas"], [])
         self.assertNotContains(response, "result-desc")      # без описаний типов
-        self.assertNotRegex(response.content.decode(), r'class="bar c--')  # полосы серые
+        html = response.content.decode()
+        self.assertEqual(len(re.findall(r'class="bar c--\w+"', html)), 6)  # все шесть полос цветные и яркие
+        self.assertNotIn("bar--dim", html)  # сильных типов нет — приглушать нечего
 
     def test_likely_only_for_too_fast(self):
         response = self.page([], "unclear", reason="inconsistent", scores=self.SCORES_55)

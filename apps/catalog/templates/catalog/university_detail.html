@@ -13,8 +13,10 @@
       Вкладки «Баллы» больше нет: проходные по годам (график или два года словами), места и источник — в подробностях
       строки программы; старый #scores tabs.js открывает как «Программы».
   Контекст: university, programs (у каждой .item, .chart, .type_code и данные строки из _prepare_row),
-  program_groups (факультеты или None), has_scores, scores_year, any_fit, top_matches, saved_ids, university_areas,
-  featured, liked_ids, comments, comment_form, figure_areas, news, photos.
+  program_groups (факультеты или None), has_scores, scores_year, any_fit, interests_empty, saved_ids, university_areas (до трёх, выбранные первыми; выбранные с подложкой и рамкой .is-chosen), university_areas_more,
+  featured (витрина: лучшая программа выбранных областей с проходным, иначе лучшая вообще; нет — плитки нет;
+  цвет плитки — featured.type_code; строки программ — подложка у выбранных областей, item.marked),
+  liked_ids, comments, comment_form, figure_areas, news, photos.
 {% endcomment %}
 {% load static recs_tags %}
 
@@ -58,7 +60,7 @@
         С баллами число — тот тип мест, по которому посчитан шанс (featured.place), под ним шанс как в подборе
       {% endcomment %}
       {% if featured and featured.chart.latest %}
-        <article class="card card--link span-s uni-tile uni-key{% if featured.type_code %} c--{{ featured.type_code }}{% endif %}">
+        <article class="card card--link span-s uni-tile uni-key{{ featured.type_code|type_class }}">
           <dl class="stats">
             <div class="stat">
               {% if has_scores and featured.place.score %}
@@ -75,10 +77,6 @@
           <p class="uni-key__program">{{ featured.program.title }}</p>
           {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
         </article>
-      {% else %}
-        <article class="card span-s uni-key">
-          <p class="uni-key__empty">Проходных баллов пока нет</p>
-        </article>
       {% endif %}
 
       <article class="card card--link span-s uni-tile uni-areas">
@@ -87,13 +85,14 @@
         {% if university_areas %}
           <ul class="list">
             {% for a in university_areas %}
-              <li class="list__row{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
+              <li class="list__row{{ a.type_code|type_class }}{% if a.marked %} is-chosen{% endif %}">
                 <span class="dot" aria-hidden="true"></span>
-                <span class="list__name">{{ a.name }}</span>
+                <span class="list__name">{{ a.name }}{% if a.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>
                 <span class="list__value">{{ a.programs_count }}</span>
               </li>
             {% endfor %}
           </ul>
+          {% if university_areas_more %}<p class="more-note">ещё <span class="num">{{ university_areas_more }}</span></p>{% endif %}
           <p class="uni-areas__hint">Число — программ</p>
         {% else %}
           <p>Пока не определены.</p>
@@ -198,39 +197,23 @@
     </section>
 
     {% comment %}
-      ===== Программы. Сверху «Вам здесь подходят» (top_matches) или одна тихая строка про баллы ЕГЭ.
+      ===== Программы. Сверху, если нужно, одна тихая строка: «выбранных областей здесь нет», «баллов не хватает» или «введите баллы ЕГЭ».
       Над списком одна тихая строка «Проходной — бюджет, 2025, если не указано другое» (scores_year): в строках только отклонения.
       Есть факультеты — папка <details class="faculty"> на факультет: код и название, справа точки типов интересов (подсказка — области типа)
-      и одна подпись: «13 программ» или с баллами «12 из 20 подходят» / «все 20 подходят». Открыта одна папка — с первой программой из «Вам здесь подходят» (или единственная).
+      и одна подпись: «13 программ» или с баллами «12 из 20 подходят» / «все 20 подходят». Папки закрыты, пока человек их не раскроет или не перейдёт по #program-<id>.
       Строки программ — catalog/_program_row.html, одна и та же в папках и в плоском списке (вуз без факультетов).
       Под списком — оговорка о проходных прошлых лет (12.11) =====
     {% endcomment %}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
       <h2 id="programs-title" class="uni-panel__title">Программы <span class="num uni-panel__count">{{ programs|length }}</span></h2>
       {% if programs %}
-        {% if top_matches %}
-          <section class="card uni-top" aria-labelledby="top-title">
-            <h3 id="top-title" class="uni-top__title">Вам здесь подходят</h3>
-            <ul class="list">
-              {% for item in top_matches %}
-                <li class="list__row list__row--link uni-top__row{% if item.type_code %} c--{{ item.type_code }}{% endif %}">
-                  <span class="dot" aria-hidden="true"></span>
-                  <span class="list__name">
-                    <a href="#program-{{ item.program.id }}" class="uni-top__name">{{ item.program.title }}</a>
-                    {% if item.program.form_note %}<span class="uni-top__meta">{{ item.program.form_note }}</span>{% endif %}
-                  </span>
-                  {% if has_scores %}<span class="list__value uni-top__chance">{% include "components/_chance.html" with compact=True %}</span>{% endif %}
-                </li>
-              {% endfor %}
-            </ul>
-          </section>
-        {% elif interests_empty %}
-          <p class="note uni-top__none">По вашим интересам здесь пока ничего нет.</p>
+        {% if interests_empty %}
+          <p class="note uni-programs__note">По выбранным вами областям здесь пока ничего нет.</p>
         {% elif has_scores and not any_fit %}
-          <p class="note uni-top__none">С вашими баллами здесь пока нет программ, куда вы проходите или почти проходите. Проходной и шанс — у каждой программы ниже.</p>
+          <p class="note uni-programs__note">С вашими баллами здесь пока нет программ, куда вы проходите или почти проходите. Проходной и шанс — у каждой программы ниже.</p>
         {% endif %}
         {% if not has_scores %}
-          <p class="note uni-top__hint"><a href="{% url 'exams' %}?next={{ request.path|add:'#programs'|urlencode }}">Введите баллы ЕГЭ</a> — покажем шансы на каждую программу</p>
+          <p class="note uni-programs__note"><a href="{% url 'exams' %}?next={{ request.path|add:'#programs'|urlencode }}">Введите баллы ЕГЭ</a> — покажем шансы на каждую программу</p>
         {% endif %}
 
         {% if scores_year %}
@@ -241,7 +224,7 @@
         {% if program_groups %}
           <div class="card uni-programs uni-faculties">
             {% for group in program_groups %}
-              <details class="faculty"{% if group.open %} open{% endif %}>
+              <details class="faculty">
                 <summary class="faculty__summary">
                   <span class="faculty__name">{% if group.faculty %}{% if group.faculty.short_name %}<span class="faculty__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</span>
                   {% if group.type_codes %}

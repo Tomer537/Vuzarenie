@@ -21,16 +21,16 @@
   «В мой список» — кнопка в той же сетке, что и числа (по центру двух строк; на телефоне — в одну линию с числом).
   Форма стоит отдельно (<form id="save-<id>" hidden>), кнопка привязана к ней атрибутом form: так кнопка внутри
   summary остаётся кнопкой, а не частью формы, и клик по ней строку не раскрывает (у кнопки своё действие).
-  id="program-<id>" — сюда ведут ссылки из подбора, «Моего списка», плитки «Проходной» и «Вам здесь подходят»
+  id="program-<id>" — сюда ведут ссылки из подбора, «Моего списка», плитки «Проходной»
   (tabs.js открывает вкладку, папку факультета и саму строку).
 {% endcomment %}
 {% load recs_tags %}
 {# spaceless: 100+ строк на странице, пробелы отступов весили четверть HTML; между фактами точки ставит CSS #}
 {% spaceless %}{% with item=program.item chart=program.chart pid=program.id|stringformat:"d" %}
-<li class="program{% if program.type_code %} c--{{ program.type_code }}{% endif %}">
+<li class="program{{ program.type_code|type_class }}{% if item.marked %} is-chosen{% endif %}">
   <{% if program.has_details %}details{% else %}div{% endif %} class="program-row" id="program-{{ program.id }}">
     <{% if program.has_details %}summary{% else %}div{% endif %} class="program-row__summary">
-      <span class="program-row__name">{{ program.title }}</span>
+      <span class="program-row__name">{{ program.title }}{% if item.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>
       <span class="program-row__meta">
         <span class="dot" aria-hidden="true"{% if item.area %} title="{{ item.area.name }}"{% endif %}></span>
         {% if program.subtitle %}<span class="program-row__fact">{{ program.subtitle }}</span>{% endif %}
@@ -56,7 +56,7 @@
 
       {% if user.is_authenticated %}
         {% if program.id in saved_ids %}
-          <button type="submit" form="save-{{ pid }}" class="btn btn--text program-row__save" aria-label="В списке, убрать из списка">В списке</button>
+          <button type="submit" form="save-{{ pid }}" class="btn btn--saved program-row__save" aria-label="В списке, убрать из списка">В списке</button>
         {% else %}
           <button type="submit" form="save-{{ pid }}" class="btn program-row__save">В мой список</button>
         {% endif %}

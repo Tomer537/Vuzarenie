@@ -43,12 +43,12 @@ def exams(request):
 
 def podbor(request):
     """Подбор программ: группы «надёжно / реально / мечта» с причинами."""
-    profile = get_profile(request)  # «Мои интересы», предпочтения, баллы, список, лайки
+    profile = get_profile(request)  # «Мои области», предпочтения, баллы, список, лайки
     exams = profile.exams
     quiz_result = quiz_services.current_result(request)
 
     area_options = services.area_options()  # один подсчёт и для формы, и для цветных чипов
-    # «Мои интересы» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4).
+    # «Мои области» и предпочтения. Здесь только читаем: пишет их POST interests_save (план, 3.4).
     # Отмечаем только чипы, которые есть на странице: область без программ оставила бы ноль программ.
     saved_areas = [a["code"] for a in area_options if a["code"] in profile.interests_on]
     prefs = profile.prefs
@@ -63,7 +63,7 @@ def podbor(request):
             data.setlist("areas", saved_areas)
         form = PodborForm(data, area_options=area_options)
     else:
-        # Обычный заход: отмечены «Мои интересы», фильтры как в прошлый раз
+        # Обычный заход: отмечены «Мои области», фильтры как в прошлый раз
         form = PodborForm(initial={"areas": saved_areas, **prefs}, area_options=area_options)
         if prefs["city"] not in dict(form.fields["city"].choices):
             form.initial["city"] = ""  # вуза в этом городе больше нет
