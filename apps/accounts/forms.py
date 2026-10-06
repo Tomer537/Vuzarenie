@@ -75,8 +75,9 @@ class RegisterForm(UserCreationForm):
         # Ссылку строим здесь, а не при импорте модуля: иначе reverse()
         # срабатывает до загрузки адресов и получается циклический импорт.
         self.fields["consent"].label = mark_safe(
-            f'Согласен с <a href="{reverse("privacy")}" target="_blank">'
-            "политикой обработки данных</a>"
+            f'Мне есть 14 лет, я принимаю <a href="{reverse("terms")}" target="_blank">условия</a> '
+            f'и даю <a href="{reverse("consent")}" target="_blank">согласие на обработку данных</a>'
+            f' (<a href="{reverse("privacy")}" target="_blank">политика</a>)'
         )
 
     def clean_name(self):

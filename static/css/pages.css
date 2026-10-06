@@ -23,6 +23,11 @@
 .policy__text h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
 .policy__text h2 + p { margin-top: var(--sp-3); }
 .policy__text p + h2 { margin-top: var(--sp-6); }
+.policy__text ul { margin-top: var(--sp-3); padding-left: var(--sp-5); list-style: disc; }
+.policy__text li + li { margin-top: var(--sp-2); }
+.policy__text ul + h2, .policy__text ul + p { margin-top: var(--sp-4); }
+.policy__text p + ul { margin-top: var(--sp-3); }
+.policy__text p + p { margin-top: var(--sp-3); }
 
 /* ===== 404 (13): короткое состояние по центру (5) ===== */
 .not-found { padding-block: var(--sp-8); text-align: center; }
