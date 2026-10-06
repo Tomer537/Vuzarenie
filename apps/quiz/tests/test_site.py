@@ -131,32 +131,6 @@ class OldResultTests(TestCase):
         self.assertNotContains(self.client.get(reverse("profile")), "Тест обновился")
 
 
-class NextStepTests(TestCase):
-    """Кнопка результата теста ведёт к следующему шагу пути: баллы, если их нет, иначе подбор."""
-
-    fixtures = ["quiz", "subjects"]
-
-    def result_page(self, with_exams):
-        from apps.podbor.services import save_user_exams
-
-        user = User.objects.create_user(email="n@a.ru", password="pass12345!")
-        make_quiz_result(user, ["realistic"], ["it"])
-        if with_exams:
-            save_user_exams(user, {"math": 80})
-        self.client.force_login(user)
-        return self.client.get(reverse("quiz_result"))
-
-    def test_without_exams_leads_to_exams(self):
-        response = self.result_page(with_exams=False)
-        self.assertEqual(response.context["next_step"]["key"], "exams")
-        self.assertContains(response, f'<a href="{reverse("exams")}" class="btn btn--primary btn--lg">Дальше: ввести баллы</a>')
-
-    def test_with_exams_leads_to_podbor(self):
-        response = self.result_page(with_exams=True)
-        self.assertEqual(response.context["next_step"]["key"], "podbor")
-        self.assertContains(response, f'<a href="{reverse("podbor")}" class="btn btn--primary btn--lg">Подобрать программы</a>')
-
-
 class HomeTests(TestCase):
     fixtures = ["quiz"]
 

@@ -1328,7 +1328,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 .story-rail__link:hover { color: var(--text); }
 .story-rail__link[aria-current="step"] { color: var(--text); font-weight: var(--fw-semibold); }
-/* Линия между метками: пройденные главы — плотнее */
+/* Линия между метками */
 .story-rail__list li:not(:last-child) .story-rail__link::after {
   content: "";
   position: absolute;
@@ -1338,7 +1338,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   width: 2px;
   background: var(--surface-3);
 }
-.story-rail__link.is-done::after { background: var(--text-3); }
 .story-rail__mark {
   display: inline-grid;
   place-items: center;
@@ -1352,9 +1351,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   font-weight: var(--fw-semibold);
   transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
-.story-rail__mark svg { width: 16px; height: 16px; }
 .story-rail__link[aria-current="step"] .story-rail__mark { background: var(--surface-4); color: var(--text); }
-.story-rail__link.is-done .story-rail__mark { background: var(--accent); color: var(--on-accent); }
 
 .chapter {
   display: grid;

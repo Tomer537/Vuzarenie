@@ -284,8 +284,7 @@ class ViewTests(PodborTestCase):
         })
 
     def test_guest_exams_in_session_then_moved_on_login(self):
-        # Впервые введённые баллы без интересов ведут к следующему шагу пути — тесту
-        self.assertRedirects(self.post_exams(), reverse("quiz"), fetch_redirect_response=False)
+        self.assertRedirects(self.post_exams(), reverse("podbor"))
         self.assertEqual(self.client.session[services.EXAMS_SESSION_KEY]["scores"]["math"], 80)
 
         user = User.objects.create_user(email="a@a.ru", password="pass12345!")
@@ -311,25 +310,6 @@ class ViewTests(PodborTestCase):
                     '<dt>информатика</dt><dd class="num">85</dd>', '<dt>достижения</dt><dd class="num">+3</dd>',
                     '<dt>сумма</dt><dd class="num">258</dd>']:
             self.assertIn(row, html)
-
-    def test_exams_first_time_leads_to_quiz_then_edit_to_podbor(self):
-        self.assertEqual(self.client.get(reverse("exams")).context["after"]["key"], "quiz")
-        self.assertContains(self.client.get(reverse("exams")), "Дальше: пройти тест")
-        self.assertRedirects(self.post_exams(), reverse("quiz"), fetch_redirect_response=False)
-        # Баллы уже есть: правка не гонит снова в тест
-        self.assertEqual(self.client.get(reverse("exams")).context["after"]["key"], "podbor")
-        self.assertRedirects(self.post_exams(), reverse("podbor"), fetch_redirect_response=False)
-
-    def test_exams_with_interests_goes_straight_to_podbor(self):
-        from apps.recs.store import UserStore
-        user = User.objects.create_user(email="i@i.ru", password="pass12345!")
-        UserStore(user).set("it", "on", "manual")
-        self.client.force_login(user)
-        self.assertRedirects(self.post_exams(), reverse("podbor"), fetch_redirect_response=False)
-
-    def test_exams_explicit_next_wins(self):
-        response = self.client.post(reverse("exams"), {"subject_math": 80, "bonus": 0, "next": reverse("profile")})
-        self.assertRedirects(response, reverse("profile"), fetch_redirect_response=False)
 
     def test_exams_form_wrong_score_has_only_field_error(self):
         response = self.client.post(reverse("exams"), {"subject_math": 120, "bonus": 0})
