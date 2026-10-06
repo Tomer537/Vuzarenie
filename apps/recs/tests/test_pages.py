@@ -187,7 +187,7 @@ class LeadTypesTests(PagesTestCase):
                                   "enterprising": True, "artistic": False})
         html = home.content.decode()
         self.assertEqual(html.count("выбран вами"), 4)
-        self.assertEqual(html.count("type-tile c--"), 5)
+        self.assertEqual(html.count("type-tile reveal c--"), 5)
 
     def test_tags_all_checked_areas_any_number_of_types(self):
         """Метки вузов — все отмеченные области, без ограничения «не больше трёх типов»."""
@@ -262,7 +262,7 @@ class ScreenColorsTests(PagesTestCase):
         self.assertEqual(response.context["figure_areas"], ["physics"])  # фигуры по интересам
         self.assertFalse(response.context["has_quiz"])
         self.assertTrue(response.context["has_areas"])                   # шаг «Области» пройден вручную
-        self.assertContains(response, f'<a href="{reverse("quiz")}">Пройти</a>')  # но тест всё ещё предлагается
+        self.assertContains(response, "Пройти тест")  # но тест всё ещё предлагается
 
     def featured_card(self, html):
         return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)">', html).group(1)
@@ -600,8 +600,8 @@ class WordingTests(PagesTestCase):
 
     def test_home_texts(self):
         html = self.client.get(reverse("home")).content.decode()
-        self.assertIn('<p class="journey__title">Области</p>', html)
-        self.assertNotIn('<p class="journey__title">Интересы</p>', html)
+        self.assertIn('<span class="story-rail__title">Интересы', html)
+        self.assertNotIn('Мои области', html)
         self.assertNotIn("Мои интересы", html)
 
     def test_plural_forms_python_and_js_agree(self):

@@ -81,9 +81,8 @@
 | Лента: `matched_directions` | там же | — | **в шаблонах не используется** (только в комментарии `feed.html`) — удалить вместе с функцией |
 | Лента: витрина | `quiz/services.py: featured_program(universities[0], scores)` | программы первого вуза из областей топ-2; выше та, где больше лет с баллами | `featured`; см. риск Р5 |
 | Лента: подпись | `feed.html`, `{% if personalized %}` | `personalized` = тест пройден | «Подобрано по вашим интересам и баллам»; см. риск Р6 |
-| Главная: «Ваш результат» (баллы введены) | `catalog/views.py: home()` → `_result_summary(evaluate_programs(profile))` | `score` | три числа «надёжно / реально / мечта» и три лучшие программы из разных вузов; вуза-витрины на главной больше нет |
-| Главная: живая строка быстрого ввода | `podbor/views.py: exams_preview` → `services.preview_counts` | те же `evaluate`, что у подбора | ничего не сохраняет; JS — `static/js/home.js` |
-| Главная: «Компас интересов» | `home()` → `_type_tiles(top_areas(...), InterestType, lead_types)` | число программ области | плитка типа «выбран вами», если тип в `lead_types` |
+| Главная, глава «Подбор»: «Ваш результат» (баллы введены) | `catalog/views.py: home()` → `_result_summary(evaluate_programs(profile))` | `score` | три числа «надёжно / реально / мечта» и три лучшие программы из разных вузов; вуза-витрины на главной больше нет |
+| Главная, глава «Интересы»: плитки типов | `home()` → `_type_tiles(top_areas(...), InterestType, lead_types)` | число программ области | плитка типа «выбран вами», если тип в `lead_types` |
 | Главная: лента новостей | `news/services.py: latest_mixed` | дата новости | до двух от вуза, вузы чередуются |
 | Страница вуза: программы | `catalog/views.py: university_detail()` | `direction__code`, `name` | по `score` |
 | Страница вуза: карточка «проходной» в шапке (`featured`) | `university_detail()` → `featured_program(university, scores)` | области топ-2 | **в плане нет**, см. риск Р7 |

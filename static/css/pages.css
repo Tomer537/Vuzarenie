@@ -1252,29 +1252,11 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 .my-news .list__name { color: var(--text); }
 
-/* ===== Главная (13): точка входа — быстрый ввод баллов, маршрут, лента новостей, компас интересов ===== */
+/* ===== Главная (13): знакомство с сайтом — первый экран, лента новостей, экскурсия по главам ===== */
 .home-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
-.home-try > p:not([class]) { max-width: var(--measure); }
-.home-try .card__footer { flex-wrap: wrap; }
+.home-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-6); }
 
-/* Быстрый ввод: пять частых предметов, остальные — на странице «Баллы ЕГЭ» */
-.home-try__fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-3) var(--sp-6);
-  margin: var(--sp-2) 0;
-  padding: 0;
-  border: 0;
-}
-@media (min-width: 600px) {
-  .home-try__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-/* Строка результата: место под неё держится всегда, чтобы карточка не прыгала */
-.home-try__live { min-height: calc(var(--lh-body) * 1em); color: var(--text-2); }
-.home-try__live.is-result { color: var(--text); }
-.home-try__live .chance-label + .chance-label { margin-left: var(--sp-4); }
-
-/* «Ваш результат»: три числа и три лучших варианта из разных вузов */
+/* «Ваш результат» (глава «Подбор», баллы введены): три числа и три лучших варианта из разных вузов */
 .home-result__counts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1286,35 +1268,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .home-result__top .list__name { display: flex; flex-direction: column; color: var(--text); }
 .home-result__uni { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .home-result__top .list__value { font-size: var(--fs-small); text-align: right; }
-
-/* Маршрут: три шага по состоянию человека (сделано / сейчас / дальше) */
-.journey { display: flex; flex-direction: column; gap: var(--sp-5); list-style: none; }
-.journey__item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
-.journey__item:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--avatar) / 2 - 1px);
-  top: calc(var(--avatar) + var(--sp-1));
-  bottom: calc(-1 * var(--sp-5) + var(--sp-1));
-  width: 2px;
-  background: var(--surface-3);
-}
-.journey__item.is-done:not(:last-child)::after { background: var(--text-3); }
-.journey__mark {
-  display: inline-grid;
-  place-items: center;
-  width: var(--avatar);
-  height: var(--avatar);
-  border-radius: var(--r-round);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-semibold);
-}
-.journey__item.is-current .journey__mark { background: var(--surface-4); color: var(--text); }
-.journey__item.is-done .journey__mark { background: var(--accent); color: var(--on-accent); }
-.journey__title { font-weight: var(--fw-semibold); }
-.journey__item p:not(.journey__title) { color: var(--text-2); }
 
 /* Лента новостей разных вузов: две одинаковые дорожки едут по кругу. Наведение и фокус — пауза.
    При «уменьшить движение» вторая копия скрыта, ленту листают вбок. Без движения и без JS ссылки работают */
@@ -1358,35 +1311,107 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 @keyframes ticker-run { to { transform: translateX(-100%); } }
 
-/* Компас интересов: шесть типов. Плитка нейтральная, цвет — у точки и фигуры; наведение и «ваш тип» — подложка типа */
-.home-compass__head h2 { margin-bottom: var(--sp-2); }
-.home-compass { margin-top: var(--sp-5); }
+/* Экскурсия: слева липкая шкала глав (от 1024 px), справа главы. Глава = текст + сцена */
+.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+.story-rail { display: none; }
+@media (min-width: 1024px) {
+  .story { grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-7); }
+  .story-rail { display: block; position: sticky; top: calc(var(--header-h) + var(--header-offset) + var(--sp-7)); align-self: start; }
+}
+.story-rail__list { display: flex; flex-direction: column; gap: var(--sp-5); list-style: none; }
+.story-rail__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--text-3);
+  transition: color var(--dur-base) var(--ease);
+}
+.story-rail__link:hover { color: var(--text); }
+.story-rail__link[aria-current="step"] { color: var(--text); font-weight: var(--fw-semibold); }
+/* Линия между метками: пройденные главы — плотнее */
+.story-rail__list li:not(:last-child) .story-rail__link::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--avatar) / 2 - 1px);
+  top: calc(100% + var(--sp-1));
+  height: calc(var(--sp-5) - var(--sp-2));
+  width: 2px;
+  background: var(--surface-3);
+}
+.story-rail__link.is-done::after { background: var(--text-3); }
+.story-rail__mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: var(--r-round);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
+}
+.story-rail__mark svg { width: 16px; height: 16px; }
+.story-rail__link[aria-current="step"] .story-rail__mark { background: var(--surface-4); color: var(--text); }
+.story-rail__link.is-done .story-rail__mark { background: var(--accent); color: var(--on-accent); }
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--sp-6);
+  padding-block: var(--sp-7);
+  scroll-margin-top: calc(var(--header-h) + var(--header-offset));
+}
+@media (min-width: 1024px) {
+  .chapter { min-height: 60vh; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--sp-7); }
+  .chapter--wide { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .chapter--wide .chapter__text { max-width: var(--measure); }
+}
+.chapter__step { color: var(--text-3); font-size: var(--fs-small); line-height: var(--lh-small); margin-bottom: var(--sp-2); }
+.chapter__text .lead { margin-top: var(--sp-3); }
+.chapter__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
+.chapter__scene > .card { height: 100%; }
+
+/* Глава «Подбор» для гостя: группы шансов и подсказки словами подбора */
+.home-group { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+.home-group__hint { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+/* Глава «Мой список»: значок и пояснение */
+.home-mark { align-items: flex-start; gap: var(--sp-4); }
+.home-mark__icon { flex: none; width: var(--icon-size); height: var(--icon-size); margin-top: 2px; }
+.home-mark__title { font-weight: var(--fw-semibold); }
+.home-mark__text { color: var(--text-2); }
+
+/* Глава «Интересы»: шесть типов. Плитка нейтральная, цвет у точки и фигуры; наведение — ступень заливки;
+   «ваш тип» (.is-chosen) — тот же градиент от точки, что у выбранных строк и чипов (--pick-grad, components.css) */
+.type-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
+@media (min-width: 600px) { .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .type-tile {
-  min-height: 200px;
-  justify-content: flex-end;
   overflow: hidden;
   color: var(--text);
 }
-.type-tile:hover { color: var(--text); transform: translateY(var(--lift)); background: linear-gradient(var(--c-tint), var(--c-tint)), var(--surface-2); }
-.type-tile.is-chosen { background: linear-gradient(var(--c-tint), var(--c-tint)), var(--surface-1); }
+.type-tile:hover { color: var(--text); transform: translateY(var(--lift)); background: var(--surface-2); }
+.type-tile.is-chosen {
+  --pick-x: calc(var(--card-pad) + var(--dot) / 2);   /* центр точки у названия */
+  --pick-fade: 85%;
+  background: var(--pick-grad), var(--surface-1);
+  transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease), --pick-now var(--dur-fast) var(--ease);
+}
+.type-tile.is-chosen:hover { --pick-now: var(--pick-from-hover); }
 .type-tile:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
-/* Фигура типа — над текстом слева, чтобы не лежать под названием */
+/* Фигура типа — над текстом слева, в потоке, чтобы не лежать под названием */
 .type-tile__figure {
-  position: absolute;
-  top: var(--card-pad);
-  left: var(--card-pad);
+  display: block;
   width: 72px;
   height: 72px;
+  margin-bottom: var(--sp-5);
   color: var(--c);
   transition: transform var(--dur-slow) var(--ease);
 }
 [data-theme="light"] .type-tile__figure { color: var(--c-ink); }
-.type-tile.span-l { min-height: 240px; }
-@media (min-width: 600px) {
-  .type-tile { min-height: 240px; }
-  .type-tile.span-l { min-height: 280px; }
-}
-.type-tile.span-l .type-tile__figure { width: 112px; height: 112px; }
 .type-tile:hover .type-tile__figure { transform: rotate(-6deg) scale(1.06); }
 .type-tile__figure svg { display: block; width: 100%; height: 100%; }
 .type-tile .card__title { display: flex; align-items: center; gap: var(--sp-2); }
@@ -1397,6 +1422,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .home-stats { --stat-min: 180px; }
 .home-stats .stat { justify-content: flex-start; }
 .home-stats .stat dd { order: -1; font-size: var(--fs-score); line-height: 1; letter-spacing: var(--ls-h2); }
+.home-loop > p:not([class]) { max-width: var(--measure); }
 
 /* ===== О проекте: создатели ===== */
 .about-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }

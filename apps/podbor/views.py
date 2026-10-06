@@ -56,15 +56,6 @@ def exams(request):
     })
 
 
-def exams_preview(request):
-    """Живая строка главной: баллы из адреса (subject_<код>=…) → {"ok": true, "safe", "real", "dream", "total"}.
-    Ничего не сохраняет; при неверных баллах {"ok": false}."""
-    form = ExamsForm(request.GET)
-    if not form.is_valid():
-        return JsonResponse({"ok": False})
-    return JsonResponse({"ok": True, **services.preview_counts(form.exams())})
-
-
 def podbor(request):
     """Подбор программ: группы «надёжно / реально / мечта» с причинами."""
     profile = get_profile(request)  # «Мои области», предпочтения, баллы, список, лайки
