@@ -29,7 +29,9 @@
     el,
     k: lag[el.dataset.depth] ?? lag.mid,
   }));
-  if (figs.length > 0) {
+  // TODO: удалить после проверки шапки в Safari: флаг ?diag=nopar (templates/includes/_diag.html) выключает параллакс
+  const noParallax = (document.documentElement.getAttribute('data-diag') || '').split(' ').includes('nopar');
+  if (figs.length > 0 && !noParallax) {
     let ticking = false;
     const update = () => {
       const y = window.scrollY;

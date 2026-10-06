@@ -1,4 +1,5 @@
 """Данные, которые нужны во всех шаблонах (подключено в settings.TEMPLATES)."""
+from django.conf import settings
 
 THEMES = ("dark", "light")
 
@@ -8,4 +9,5 @@ def site(request):
     theme = request.COOKIES.get("theme")
     if theme not in THEMES:
         theme = "dark"
-    return {"theme": theme}
+    # TODO: удалить diag_enabled после проверки дёргания шапки в Safari (templates/includes/_diag.html): только при DEBUG
+    return {"theme": theme, "diag_enabled": settings.DEBUG}
