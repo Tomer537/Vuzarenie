@@ -60,7 +60,7 @@
         <label class="checkbox">
           <input type="checkbox" name="consent" required{% if form.consent.value %} checked{% endif %}
                  {% if form.consent.errors %}aria-invalid="true" aria-describedby="id_consent_error"{% endif %}>
-          <span>Соглашаюсь с <a href="{% url 'privacy' %}" target="_blank" rel="noopener">политикой обработки данных</a></span>
+          <span>Мне есть 14 лет, я принимаю <a href="{% url 'terms' %}" target="_blank" rel="noopener">условия</a> и даю <a href="{% url 'consent' %}" target="_blank" rel="noopener">согласие на обработку данных</a> (<a href="{% url 'privacy' %}" target="_blank" rel="noopener">политика</a>)</span>
         </label>
         {% for error in form.consent.errors %}<p class="field__error" id="id_consent_error">{{ error }}</p>{% endfor %}
       </div>

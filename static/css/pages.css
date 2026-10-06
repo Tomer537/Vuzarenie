@@ -23,6 +23,11 @@
 .policy__text h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
 .policy__text h2 + p { margin-top: var(--sp-3); }
 .policy__text p + h2 { margin-top: var(--sp-6); }
+.policy__text ul { margin-top: var(--sp-3); padding-left: var(--sp-5); list-style: disc; }
+.policy__text li + li { margin-top: var(--sp-2); }
+.policy__text ul + h2, .policy__text ul + p { margin-top: var(--sp-4); }
+.policy__text p + ul { margin-top: var(--sp-3); }
+.policy__text p + p { margin-top: var(--sp-3); }
 
 /* ===== 404 (13): короткое состояние по центру (5) ===== */
 .not-found { padding-block: var(--sp-8); text-align: center; }
@@ -1290,3 +1295,23 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 .steps__title { font-weight: var(--fw-semibold); }
 .steps__item p:not(.steps__title) { color: var(--text-2); }
+
+/* ===== О проекте: создатели ===== */
+.about-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
+.about-team { list-style: none; padding: 0; }
+.about-person { align-items: flex-start; gap: var(--sp-4); }
+.about-person__mark {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-round);
+  background: var(--c-tint);
+  color: var(--c-ink);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-h3);
+}
+.about-person__mail { color: var(--text-2); overflow-wrap: anywhere; }
+.about-person__mail:hover { color: var(--text); }
+.about-person__role { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }

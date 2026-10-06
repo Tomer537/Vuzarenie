@@ -370,3 +370,27 @@ def profile_delete(request):
 
 def privacy(request):
     return render(request, "accounts/privacy.html")
+
+
+def terms(request):
+    return render(request, "accounts/terms.html")
+
+
+def consent(request):
+    return render(request, "accounts/consent.html")
+
+
+CONTACT_EMAIL = "575thomas575@gmail.com"
+
+TEAM = [
+    {"name": "Макаров Глеб Сергеевич", "initials": "ГМ", "role": "Fullstack-разработчик",
+     "email": "575thomas575@gmail.com", "color": "investigative"},
+    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Fullstack-разработчик",
+     "email": "daada22030@gmail.com", "color": "artistic"},
+    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Оператор баз данных",
+     "email": "algolg76@gmail.com", "color": "conventional"},
+]
+
+
+def about(request):
+    return render(request, "about.html", {"team": TEAM, "contact_email": CONTACT_EMAIL})

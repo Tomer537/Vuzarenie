@@ -3,7 +3,15 @@
 # Локально сайт будет на http://localhost, на сервере — на https://<DOMAIN> из .env.
 # Подробности — в README.Docker.md.
 
+# Журналы (в них попадают IP-адреса) не копятся: хранятся последние ~30 МБ на сервис.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-app: &app
+  logging: *logging
   build: .
   restart: unless-stopped
   env_file:
@@ -58,6 +66,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
