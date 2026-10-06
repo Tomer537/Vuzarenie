@@ -293,6 +293,16 @@ class ViewTests(PodborTestCase):
         user.refresh_from_db()
         self.assertEqual(user.bonus_points, 3)
 
+    def test_home_summary_after_exams(self):
+        self.assertIsNone(self.client.get(reverse("home")).context["summary"])
+        self.post_exams()
+        response = self.client.get(reverse("home"))
+        summary = response.context["summary"]
+        self.assertGreaterEqual(summary["counts"]["total"], 1)
+        self.assertContains(response, "Ваш результат")
+        self.assertContains(response, "Ваш результат")  # в главе «Подбор» вместо описания групп
+        self.assertNotContains(response, "<input")  # баллы на главной не вводятся
+
     def test_card_shows_sum_line(self):
         self.post_exams()  # русский 90, математика 80, информатика 85, достижения 3
         html = self.client.get(reverse("podbor") + "?all=1").content.decode()
