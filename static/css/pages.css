@@ -1314,22 +1314,31 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .story { position: relative; }
 .story__chapters { position: relative; z-index: 1; }
 @media (min-width: 1024px) { .story__chapters { padding-left: 72px; } }
-.story-route { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--text-2); }
-[data-theme="light"] .story-route { color: var(--text); }
+.story-route { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--text); }
+/* Цвет маршрута — ведущий тип человека, как у маршрута теста; нет типа — нейтральный */
+.story[class*=" c--"] .story-route { color: var(--c); }
+[data-theme="light"] .story[class*=" c--"] .story-route { color: var(--c-ink); }
 @media (min-width: 1024px) { .story-route { display: block; } }
 .story-route__ahead,
-.story-route__done { fill: none; stroke: currentColor; stroke-width: var(--route-line); stroke-linecap: round; }
-.story-route__ahead { stroke-dasharray: var(--route-dash); opacity: var(--route-op-ahead); }
-.story-route__done { opacity: var(--route-op); stroke-dasharray: 100; }
-.story-route__stop { fill: var(--bg); stroke: currentColor; stroke-width: var(--route-stop-line); opacity: var(--route-op-ahead); transition: opacity var(--dur-fast) var(--ease); }
-.story-route__stop.is-passed { fill: currentColor; opacity: var(--route-op); }
-.story-route__ring { fill: none; stroke: currentColor; stroke-width: var(--route-stop-line); opacity: 0; transition: opacity var(--dur-base) var(--ease); }
-.story-route__ring.is-current { opacity: var(--route-op); }
-.story-route__finish { fill: none; stroke: currentColor; stroke-width: var(--route-line); stroke-linejoin: round; opacity: var(--route-op-ahead); transition: opacity var(--dur-slow) var(--ease); }
-.story-route__finish.is-finished { opacity: 1; }
+.story-route__done { fill: none; stroke: currentColor; stroke-width: 2.25px; stroke-linecap: round; }
+.story-route__ahead { stroke-dasharray: 3 8; opacity: .4; }
+.story-route__done { opacity: .95; stroke-dasharray: 100; }
+.story-route__stop { fill: var(--bg); stroke: currentColor; stroke-width: 2px; opacity: .55; transition: opacity var(--dur-fast) var(--ease); }
+.story-route__stop.is-passed { fill: currentColor; opacity: 1; }
+.story-route__ring { fill: none; stroke: currentColor; stroke-width: 1.5px; opacity: 0; transition: opacity var(--dur-base) var(--ease); }
+.story-route__ring.is-current { opacity: .7; }
+.story-route__head { fill: currentColor; filter: drop-shadow(0 0 6px currentColor); transition: opacity var(--dur-base) var(--ease); }
+.story-route__pulse { fill: none; stroke: currentColor; stroke-width: 1.5px; transform-box: fill-box; transform-origin: center; transition: opacity var(--dur-base) var(--ease); }
+.story-route__head.is-hidden, .story-route__pulse.is-hidden { opacity: 0; }
+.story-route__finish { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linejoin: round; opacity: .45; transition: opacity var(--dur-slow) var(--ease); }
+.story-route__finish.is-finished { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
 @media (prefers-reduced-motion: no-preference) {
   .story-route__done { transition: stroke-dashoffset 120ms linear; }
+  .story-route__ahead { animation: route-march 1.4s linear infinite; }   /* пунктир впереди бежит вперёд по маршруту */
+  .story-route__pulse { animation: route-pulse 2s var(--ease) infinite; }
 }
+@keyframes route-march { to { stroke-dashoffset: -11; } }
+@keyframes route-pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(3.2); opacity: 0; } }
 
 .chapter {
   display: grid;
@@ -1470,12 +1479,12 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 @keyframes keep-mark {
   0%, 60%, 100% { transform: none; fill: transparent; }
   15% { transform: translateY(-6px); }
-  30% { transform: none; fill: var(--surface-4); }
+  30%, 55% { transform: none; fill: currentColor; }   /* как у настоящей закладки: заливка цветом значка */
 }
 @keyframes keep-heart {
   0%, 60%, 100% { transform: none; fill: transparent; }
-  15% { transform: scale(1.14); fill: var(--surface-4); }
-  30% { transform: scale(1); fill: var(--surface-4); }
+  15% { transform: scale(1.14); fill: currentColor; }
+  30%, 55% { transform: scale(1); fill: currentColor; }
 }
 
 /* Глава «Интересы»: шесть типов. Плитка нейтральная, цвет у точки и фигуры; наведение — ступень заливки;

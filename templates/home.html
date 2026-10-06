@@ -27,7 +27,7 @@
     </div>
   </section>
 
-  <div class="section story" id="story" data-story>
+  <div class="section story{% if lead_types %} c--{{ lead_types.0 }}{% endif %}" id="story" data-story>
     <div class="story__chapters">
       {# 1. Баллы #}
       <section class="chapter" id="step-points" aria-labelledby="step-points-title" data-chapter>
