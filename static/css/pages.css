@@ -1331,7 +1331,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .story-route__finish { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linejoin: round; opacity: .45; transition: opacity var(--dur-slow) var(--ease); }
 .story-route__finish.is-finished { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
 @media (prefers-reduced-motion: no-preference) {
-  .story-route__done { transition: stroke-dashoffset 120ms linear; }
   .story-route__ahead { animation: route-march 1.4s linear infinite; }   /* пунктир впереди бежит вперёд по маршруту */
   .story-route__pulse { animation: route-pulse 2s var(--ease) infinite; }
 }
