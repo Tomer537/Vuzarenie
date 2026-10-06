@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static recs_tags %}
+{% load recs_tags %}
 {% comment %}
   Профиль (визуальный план v3, 13; промт подбора 4.5) [допущение: композиция в 13].
     h1, имя и email, «Изменить имя»
@@ -173,8 +173,4 @@
       <button type="submit" class="btn">Выйти</button>
     </form>
   </section>
-{% endblock %}
-
-{% block scripts %}
-  <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
