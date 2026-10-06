@@ -364,6 +364,9 @@
 .group-head__count { color: var(--text-2); font-weight: var(--fw-regular); }
 .group-head__hint { max-width: var(--measure); color: var(--text-2); }
 
+/* «Показать ещё» под группой: кнопка и подпись «Показано N из M» в одну линию */
+.results__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
+
 /* «Шансы пока не посчитать»: тихий список строк в одной карточке */
 .unknown-list { padding-block: var(--sp-2); }
 .unknown-row { align-items: flex-start; }
