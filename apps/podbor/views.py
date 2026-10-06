@@ -36,7 +36,7 @@ def exams(request):
         fetched = request.headers.get("X-Requested-With") == "fetch"
         if form.is_valid():
             data = form.exams()
-            services.save_exams(request, data["scores"], data["bonus"], data["is_estimate"])
+            services.save_exams(request, data["scores"], data["bonus"])
             if fetched:
                 return JsonResponse({"ok": True})
             return redirect(_safe_next(request, reverse("podbor")))
@@ -104,7 +104,6 @@ def podbor(request):
         "exams": services.exams_list(exams),
         "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
-        "is_estimate": exams["is_estimate"],
         "has_exams": result["has_exams"],
         "has_quiz": quiz_result is not None,
         "result": result,
