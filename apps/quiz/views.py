@@ -67,15 +67,12 @@ def result(request):
             return render(request, "quiz/result.html", {"outdated": True})
         return redirect("quiz")  # теста ещё не было
 
-    from apps.recs import flow  # здесь и ниже: recs импортирует quiz, поэтому не наверху
-    from apps.recs.profile import get_profile
-    from apps.recs.store import get_store
+    from apps.recs.store import get_store  # здесь, чтобы не было циклического импорта
 
     store = get_store(request)  # «Мои области» сейчас — для текста при unclear
     interests_on = [code for code, r in store.get_all().items() if r["state"] == "on"]
     context = services.result_context(result, interests_on, store.get_prefs()["all_areas"])
     context["figure_areas"] = services.result_area_codes(result)
-    context["next_step"] = flow.next_step(get_profile(request), "quiz")  # дальше: баллы, если их нет, иначе подбор
     return render(request, "quiz/result.html", context)
 
 

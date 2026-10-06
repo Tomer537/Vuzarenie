@@ -78,7 +78,7 @@
           </div>
         {% else %}
           <div class="result-actions">
-            <a href="{{ next_step.url }}" class="btn btn--primary btn--lg">{{ next_step.label }}</a>
+            <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
             <a href="{% url 'quiz' %}?again=1" class="btn btn--lg">Пройти заново</a>
             <a href="{% url 'feed' %}" class="btn btn--text">Смотреть подходящие вузы</a>
           </div>

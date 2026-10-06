@@ -2,14 +2,13 @@
 {% load static recs_tags %}
 {% comment %}
   Главная (визуальный план v3, 13): знакомство с сайтом. Не витрина других вкладок, а экскурсия: по мере прокрутки
-  сайт рассказывает, что в нём есть и что делать дальше. Ввода на главной нет: все действия — кнопки на нужные вкладки. Ссылка на «Баллы» без ?next=: баллы введены впервые — дальше следующий шаг пути (apps.recs.flow), правка — в подбор.
+  сайт рассказывает, что в нём есть и что делать дальше. Ввода на главной нет: все действия — кнопки на нужные вкладки.
     Заголовок --fs-display (колонки 3–10), фраза --fs-lead (кнопок нет: они в главах)
     [ шкала глав (липкая, от 1024 px) ][ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы (+ бегущая лента новостей) · 5 Мой список ]
     Три числа базы
     «Дальше по кругу» — вернуться к баллам
   Главы: текст слева, сцена справа (глава «Интересы» — текст сверху, сцена шире). Шкала подсвечивает текущую главу
   (js/story.js, aria-current="step"); без JS и при «уменьшить движение» страница читается сверху вниз.
-  Глава пройдена (is-done), если у человека уже есть баллы / тест или области.
   Контекст: summary (None или counts + top), subjects, groups, samples, type_tiles, news, stats, has_exams, has_quiz,
   has_areas, questions_count, figure_areas, lead_types.
 {% endcomment %}
@@ -31,8 +30,8 @@
   <div class="section story" id="story" data-story>
     <nav class="story-rail" aria-label="Что есть на сайте">
       <ol class="story-rail__list">
-        <li><a href="#step-points" class="story-rail__link{% if has_exams %} is-done{% endif %}"><span class="story-rail__mark num" aria-hidden="true">{% if has_exams %}{% include "components/_icon_check.html" %}{% else %}1{% endif %}</span><span class="story-rail__title">Баллы{% if has_exams %}<span class="visually-hidden">, готово</span>{% endif %}</span></a></li>
-        <li><a href="#step-interests" class="story-rail__link{% if has_quiz or has_areas %} is-done{% endif %}"><span class="story-rail__mark num" aria-hidden="true">{% if has_quiz or has_areas %}{% include "components/_icon_check.html" %}{% else %}2{% endif %}</span><span class="story-rail__title">Интересы{% if has_quiz or has_areas %}<span class="visually-hidden">, готово</span>{% endif %}</span></a></li>
+        <li><a href="#step-points" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">1</span><span class="story-rail__title">Баллы</span></a></li>
+        <li><a href="#step-interests" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">2</span><span class="story-rail__title">Интересы</span></a></li>
         <li><a href="#step-list" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">3</span><span class="story-rail__title">Подбор</span></a></li>
         <li><a href="#step-unis" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">4</span><span class="story-rail__title">Вузы</span></a></li>
         <li><a href="#step-saved" class="story-rail__link"><span class="story-rail__mark num" aria-hidden="true">5</span><span class="story-rail__title">Мой список</span></a></li>
