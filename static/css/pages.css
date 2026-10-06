@@ -311,12 +311,9 @@
 .fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }
 
 /* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
-   Три раздела: заголовок; баллы + шансы + фильтры; результаты по группам. */
+   Три раздела: заголовок; баллы + фильтры; результаты по группам. */
 .podbor-head__lead { margin-top: var(--sp-3); }
-/* Шапка: заголовок слева и «Шансы» справа стоят по общему низу; ниже баллы слева и фильтры справа (планшет — друг под другом) */
-@media (min-width: 1024px) {
-  .podbor-head .compose { align-items: end; }
-}
+/* Баллы слева, фильтры справа; на планшете баллы на всю ширину, над фильтрами */
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .podbor-exams { grid-column: 1 / -1; }
 }
@@ -325,7 +322,6 @@
 .podbor-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .podbor-exams .stats { margin-top: var(--sp-2); }
 .podbor-exams .card__footer { flex-wrap: wrap; }
-.podbor-chances__rest { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
 
 /* Фильтры: <details>, открыты в разметке; на телефоне collapse.js сворачивает */
 .filters { gap: 0; }
