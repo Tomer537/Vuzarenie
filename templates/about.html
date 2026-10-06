@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% comment %}
-  О проекте: создатели Navigator. Роли не выдуманы: подписан только владелец.
-  Почты участников не публикуем (нужно их согласие), контакт проекта — почта владельца.
+  О проекте: создатели Navigator. Список создателей: имя, роль, почта.
 {% endcomment %}
 
 {% block title %}Создатели — Navigator{% endblock %}
@@ -17,15 +16,20 @@
   </section>
 
   <section class="section" aria-label="Создатели">
-    <ul class="compose about-team">
-      {% for person in team %}
-        <li class="card card--glass span-m c--{{ person.color }} about-person">
-          <span class="about-person__mark" aria-hidden="true">{{ person.initials }}</span>
-          <h2 class="card__title">{{ person.name }}</h2>
-          <p class="about-person__role">{{ person.role }}</p>
-        </li>
-      {% endfor %}
-    </ul>
+    <div class="compose">
+      <ul class="span-xl start-3 about-team">
+        {% for person in team %}
+          <li class="card card--glass c--{{ person.color }} about-person">
+            <span class="about-person__mark" aria-hidden="true">{{ person.initials }}</span>
+            <div class="about-person__info">
+              <h2 class="card__title">{{ person.name }}</h2>
+              <p class="about-person__role">{{ person.role }}</p>
+            </div>
+            <a class="about-person__mail" href="mailto:{{ person.email }}">{{ person.email }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
   </section>
 
   <section class="section" aria-label="Связаться">
