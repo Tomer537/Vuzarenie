@@ -311,38 +311,23 @@
 .fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }
 
 /* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
-   Три раздела: заголовок; баллы + шансы + фильтры; результаты по группам. */
+   Три раздела: заголовок; баллы + фильтры; результаты по группам. */
 .podbor-head__lead { margin-top: var(--sp-3); }
+/* Баллы слева, фильтры справа; на планшете баллы на всю ширину, над фильтрами */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .podbor-exams { grid-column: 1 / -1; }
+}
 .podbor-head__quiz { margin-top: var(--sp-4); }
 
 .podbor-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .podbor-exams .stats { margin-top: var(--sp-2); }
 .podbor-exams .card__footer { flex-wrap: wrap; }
-.podbor-chances__rest { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
 
-/* Фильтры: <details>, открыты в разметке; на телефоне collapse.js сворачивает */
+/* Фильтры: всегда открыты, заголовок и сводка выбранного в одну строку */
 .filters { gap: 0; }
-.filters__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-1) var(--sp-3);
-  list-style: none;
-  cursor: pointer;
-}
-.filters__summary::-webkit-details-marker { display: none; }
+.filters__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); }
 .filters__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
 .filters__state { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.filters__chevron {
-  align-self: center;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  margin-left: auto;
-  color: var(--text-2);
-  transition: transform var(--dur-base) var(--ease);
-}
-.filters[open] .filters__chevron { transform: rotate(180deg); }
-.filters__summary:hover .filters__chevron { color: var(--text); }
 .filters__form { margin-top: var(--sp-5); }
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
 .filters__form.is-live [data-live-submit] { display: none; }
@@ -363,6 +348,9 @@
 .group-head__title .chance { --chance-size: var(--sp-4); }
 .group-head__count { color: var(--text-2); font-weight: var(--fw-regular); }
 .group-head__hint { max-width: var(--measure); color: var(--text-2); }
+
+/* «Показать ещё» под группой: кнопка и подпись «Показано N из M» в одну линию */
+.results__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
 
 /* «Шансы пока не посчитать»: тихий список строк в одной карточке */
 .unknown-list { padding-block: var(--sp-2); }

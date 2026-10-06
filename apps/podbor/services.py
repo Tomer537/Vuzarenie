@@ -382,6 +382,7 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         # Если данных о местах нет совсем — оставляем (группа unknown): мы просто не знаем.
         "excluded": (bool(places) and not candidates) or (place == "paid" and over_budget),
         "chart": score_chart(scores, size=MINI),
+        "chart_full": score_chart(scores),  # для раскрытия карточки: с подписями годов и числами у точек
     }
     item["reasons"], item["notes"] = _reasons(item)
     return item
