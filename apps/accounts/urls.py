@@ -29,5 +29,7 @@ urlpatterns = [
     path("profile/password/", views.profile_password, name="profile_password"),
     path("profile/delete/", views.profile_delete, name="profile_delete"),
     path("privacy/", views.privacy, name="privacy"),
+    path("terms/", views.terms, name="terms"),
+    path("consent/", views.consent, name="consent"),
     path("university/<slug:slug>/like/", views.toggle_favorite, name="toggle_favorite"),
 ]

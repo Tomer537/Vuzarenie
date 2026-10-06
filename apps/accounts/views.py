@@ -370,3 +370,11 @@ def profile_delete(request):
 
 def privacy(request):
     return render(request, "accounts/privacy.html")
+
+
+def terms(request):
+    return render(request, "accounts/terms.html")
+
+
+def consent(request):
+    return render(request, "accounts/consent.html")
