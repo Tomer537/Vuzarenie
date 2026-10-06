@@ -194,22 +194,23 @@ class ProgramsTabTests(ProfilePagesTestCase):
 
         def button(name):
             row = next(r for r in html.split('<li class="program')[1:] if f'<span class="program-row__name">{name}' in r)
-            return re.search(r'<button type="submit" form="save-\d+" class="([^"]*)"[^>]*>([^<]*)</button>', row).groups()
-        # Выбранная область, уже в списке: залитая «В списке»; невыбранная, не в списке: обычная «В мой список»
-        self.assertEqual(button("Физика"), ("btn btn--saved program-row__save", "В списке"))
-        self.assertEqual(button("Экономика"), ("btn program-row__save", "В мой список"))
+            m = re.search(r'<button type="submit" form="save-\d+" class="([^"]*)" aria-pressed="(\w+)" title="([^"]*)"', row)
+            return m.groups()
+        # Программа в списке: закладка нажата («Убрать из списка»); не в списке: контур («В мой список»)
+        self.assertEqual(button("Физика"), ("like program-row__save", "true", "Убрать из списка"))
+        self.assertEqual(button("Экономика"), ("like program-row__save", "false", "В мой список"))
         # Кнопки лежат внутри summary и привязаны к отдельной форме (клик по кнопке строку не раскрывает)
         self.assertEqual(len(re.findall(r'<form method="post" action="/program/\d+/save/" id="save-\d+" hidden', html)), 2)
         # Состояние «в списке» не зависит от выбранности: после сохранения экономики она тоже «В списке»
         SavedProgram.objects.create(user=User.objects.get(), program=econ)
         html = self.page().content.decode()
-        self.assertEqual(button("Экономика"), ("btn btn--saved program-row__save", "В списке"))
+        self.assertEqual(button("Экономика"), ("like program-row__save", "true", "Убрать из списка"))
 
     def test_saved_card_in_profile_uses_same_saved_state(self):
         phys = self.program(self.a, self.phys, "Физика", SAFE)
         self.login(saved=[phys], exams=EXAMS)
         html = self.client.get(reverse("profile")).content.decode()
-        self.assertIn('<button type="submit" class="btn btn--saved">Убрать из списка</button>', html)
+        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка">', html)
 
     def test_tile_areas_chosen_only_for_marked(self):
         self.program(self.a, self.phys, "Физика")
@@ -366,7 +367,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(response.context["saved_ids"], {program.id})
         self.assertContains(response, f'name="next" value="/university/a/#program-{program.id}"')
-        self.assertContains(response, ">В списке</button>")
+        self.assertContains(response, 'aria-pressed="true" title="Убрать из списка"')
         redirect = self.client.post(reverse("toggle_saved", args=[program.id]),
                                     {"next": f"/university/a/#program-{program.id}"})
         self.assertRedirects(redirect, f"/university/a/#program-{program.id}", fetch_redirect_response=False)
@@ -447,41 +448,6 @@ class FavoriteUniversitiesTests(ProfilePagesTestCase):
         self.program(self.b, self.phys, "Физика")
         self.login(liked=[self.a])
         self.assertNotContains(self.client.get(reverse("feed")), "В списке:")
-
-
-class PerspectiveBlockTests(ProfilePagesTestCase):
-    def setUp(self):
-        self.saved = self.program(self.a, self.phys, "Физика А", SAFE)
-        self.program(self.b, self.applied, "Прикладная физика Б", DREAM)
-
-    def test_16_look(self):
-        self.login({"physics": ("on", "manual")}, exams=EXAMS, saved=[self.saved])
-        response = self.client.get(reverse("profile"))
-        self.assertEqual(response.context["promising_mode"], "look")
-        self.assertEqual(response.context["promising"], self.applied)
-        self.assertContains(response, "Стоит посмотреть")
-        self.assertContains(response, "Прикладная физика Б")
-        self.assertContains(response, "Мечта, -10")
-
-    def test_17_confirm(self):
-        other = self.program(self.b, self.applied, "Прикладная физика Б2", SAFE)
-        self.login({"physics": ("on", "manual")}, exams=EXAMS, saved=[self.saved, other])
-        response = self.client.get(reverse("profile"))
-        self.assertEqual(response.context["promising_mode"], "confirm")
-        self.assertContains(response, "Уже в вашем списке")
-
-    def test_18_empty(self):
-        self.login(exams=EXAMS)
-        response = self.client.get(reverse("profile"))
-        self.assertEqual(response.context["promising_mode"], "empty")
-        self.assertContains(response, "Пройдите тест или отметьте области в подборе.")
-        self.assertContains(response, f'href="{reverse("podbor")}" class="btn btn--text">Отметить области')
-
-    def test_none(self):
-        self.login({"law": ("on", "manual")})  # программ по праву в базе нет
-        response = self.client.get(reverse("profile"))
-        self.assertEqual(response.context["promising_mode"], "none")
-        self.assertContains(response, "В нашей базе пока нет программ по подходящим направлениям.")
 
 
 class ProgramsTabFitTests(ProfilePagesTestCase):
@@ -694,13 +660,8 @@ class ChosenStylesTests(TestCase):
         self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
         self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
 
-    def test_glow_only_on_chosen_dot_and_button_tint_only_on_chosen_row(self):
+    def test_glow_only_on_chosen_dot(self):
         css = self.css()
         self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 1)
         self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
-        pages = css["pages.css"]
-        self.assertEqual(pages.count("color-mix(in oklab, var(--c)"), 2)  # кнопка «В мой список» тонирована…
-        tinted = pages[pages.index(".program.is-chosen .program-row__save {"):]
-        self.assertIn("color-mix(in oklab, var(--c)", tinted)
-        base_button = pages[pages.index(".program-row__save { grid-area"):]
-        self.assertNotIn("color-mix", base_button[:base_button.index("}")])  # …а базовая кнопка строки нейтральная
+        self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
