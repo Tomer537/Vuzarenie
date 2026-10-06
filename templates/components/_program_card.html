@@ -14,9 +14,10 @@
 {% endcomment %}
 <article class="card program-card{% if primary %} card--primary{% endif %}{% if card_class %} {{ card_class }}{% endif %}{{ item.type_code|type_class }}">
   <h3 class="card__title">
-    <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.name }}</a>
+    <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a>
   </h3>
-  <p class="card__meta">{{ item.university.short_name|default:item.university.name }}{% if item.program.department_code %} · {{ item.program.department_code }}{% endif %}, {{ item.university.city }}</p>
+  <p class="card__meta">{{ item.university.short_name|default:item.university.name }}, {{ item.university.city }}</p>
+  {% if item.program.subtitle %}<p class="card__meta">{{ item.program.subtitle }}</p>{% endif %}
 
   {% if item.area or item.direction.code %}
     <p class="program-card__area">

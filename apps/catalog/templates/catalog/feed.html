@@ -47,7 +47,7 @@
             {% if featured %}
               <p class="uni-card__program">
                 <span class="uni-card__label">{% if has_signals %}Лучшая подходящая программа{% else %}Программа{% endif %}</span>
-                {{ featured.program.name }}
+                {{ featured.program.title }}
               </p>
               {% if featured.chart.latest %}
                 <div class="uni-card__score">

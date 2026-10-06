@@ -228,6 +228,25 @@ class Program(models.Model):
         return f"{code} — {title}" if code else title
 
     @property
+    def title(self):
+        """Заголовок программы везде на сайте: «ИУ6 — Компьютерные системы и сети».
+        Кафедры нет — название программы. В базе только код кафедры («ПС4») — «ПС4 — название программы»,
+        чтобы не остаться с одним кодом."""
+        if not self.department.strip():
+            return self.name
+        code, name = self.department_parts
+        if not code and re.fullmatch(r"[A-Za-zА-Яа-я]{1,5}[\d,.]*", name):
+            return f"{name} — {self.name}"
+        return self.department_display
+
+    @property
+    def subtitle(self):
+        """Название программы под заголовком — только если оно своё (не совпадает с направлением) и ещё не в заголовке."""
+        if not self.department.strip() or not self.name_differs:
+            return ""
+        return "" if self.name in self.title else self.name
+
+    @property
     def name_differs(self):
         """Название программы не повторяет название направления — его стоит показать отдельно."""
         return self.name.strip().lower() != self.direction.name.strip().lower()

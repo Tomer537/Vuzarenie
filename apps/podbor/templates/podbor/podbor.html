@@ -216,8 +216,8 @@
               <li class="list__row list__row--link unknown-row{{ item.type_code|type_class }}">
                 <span class="dot" aria-hidden="true"></span>
                 <span class="list__name">
-                  <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="unknown-row__name">{{ item.program.name }}</a>
-                  <span class="unknown-row__meta">{{ item.university.short_name|default:item.university.name }}{% if item.program.department_code %} · {{ item.program.department_code }}{% endif %}, {{ item.university.city }}{% if item.area %}, {{ item.area.name }}{% endif %}</span>
+                  <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="unknown-row__name">{{ item.program.title }}</a>
+                  <span class="unknown-row__meta">{{ item.university.short_name|default:item.university.name }}, {{ item.university.city }}{% if item.area %}, {{ item.area.name }}{% endif %}</span>
                 </span>
                 {% if item.place.score %}
                   <span class="list__value unknown-row__score">проходной <span class="num">{{ item.place.score }}</span></span>
