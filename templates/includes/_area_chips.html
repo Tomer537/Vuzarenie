@@ -1,0 +1,16 @@
+{% comment %}
+  Метки областей вуза на карточке (лента, главная, профиль): до трёх чипов, выбранные («Мои области», a.marked) первыми
+  (apps.quiz.services.attach_areas). У всех чипов цветная точка типа слева (type_class). Выбранный чип — подложка и
+  рамка цвета типа (.is-chosen, токены --pick-*) и скрытый текст «выбрана вами»; невыбранный — нейтральный.
+  Названия целиком, чипы переносятся строками. Не поместившиеся области — одна подпись «ещё N областей».
+  Нет областей — ничего не выводим. Нужны: university (.areas, .areas_more).
+{% endcomment %}
+{% load recs_tags %}
+{% if university.areas %}
+  <div class="card__areas">
+  <div class="card__tags">
+    {% for a in university.areas %}<span class="tag{{ a.type_code|type_class }}{% if a.marked %} is-chosen{% endif %}"><span class="dot" aria-hidden="true"></span>{{ a.name }}{% if a.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>{% endfor %}
+  </div>
+  {% if university.areas_more %}<p class="more-note">ещё {{ university.areas_more }} {{ university.areas_more|plural:"область,области,областей" }}</p>{% endif %}
+  </div>
+{% endif %}
