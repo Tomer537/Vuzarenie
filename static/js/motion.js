@@ -12,17 +12,6 @@
   const css = getComputedStyle(html);
   const token = (name, fallback) => parseFloat(css.getPropertyValue(name)) || fallback;
 
-  // ----- Уведомления (12.16): работают и при «уменьшить движение» -----
-  const TOAST_MS = 4000;
-  document.querySelectorAll('.toast').forEach((toast) => {
-    const hide = () => {
-      toast.classList.add('is-hiding');
-      setTimeout(() => toast.remove(), token('--dur-base', 200));
-    };
-    toast.querySelector('[data-toast-close]')?.addEventListener('click', hide);
-    setTimeout(hide, TOAST_MS);
-  });
-
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!('IntersectionObserver' in window)) return;
   html.classList.add('has-motion');
