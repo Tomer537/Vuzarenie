@@ -466,7 +466,6 @@
 .uni-key__program { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .uni-key .chart { margin-top: auto; }
 .uni-key__chance { margin-top: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.uni-key__empty { color: var(--text-2); }
 /* Узкая плитка (1024 px): длинное слово («предпринимательство») переносится по слогам (lang="ru" в base.html),
    а не наезжает на число программ; число не сжимается */
 .uni-areas .list__name { overflow-wrap: anywhere; hyphens: auto; }
@@ -759,23 +758,11 @@
 .uni-panel__title { margin-bottom: var(--sp-5); }
 .uni-panel__count { color: var(--text-2); font-weight: var(--fw-regular); }
 
-/* ===== Программы: «Вам здесь подходят», папки факультетов, строки программ (12.19) =====
+/* ===== Программы: папки факультетов, строки программ (12.19) =====
    Размеры текста: --fs-body (названия, число проходного), --fs-small (адрес, шанс, подписи),
    --fs-caption — только маленькие заголовки блоков в подробностях (как .stat dt) и источник */
-/* «Вам здесь подходят» — 2–3 строки-ссылки на строку программы ниже (#program-<id>) */
-.uni-top { margin-bottom: var(--sp-5); padding-block: var(--sp-4) var(--sp-2); }
-.uni-top__title { margin-bottom: var(--sp-2); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
-.uni-top__name { color: var(--text); }
-.uni-top__meta { margin-left: var(--sp-2); color: var(--text-2); font-size: var(--fs-small); }
-.uni-top__chance { font-size: var(--fs-small); color: var(--text); white-space: nowrap; }
-.uni-top__chance { flex: 0 0 auto; }
-/* Телефон: шанс не отнимает ширину у названия, а встаёт под ним (с отступом под точку) */
-@media (max-width: 599.98px) {
-  .uni-top__row { flex-wrap: wrap; row-gap: var(--sp-1); }
-  .uni-top__chance { flex: 1 0 100%; padding-left: var(--sp-5); white-space: normal; }
-}
-.uni-top__none,
-.uni-top__hint { margin-bottom: var(--sp-5); }
+/* Тихая строка над списком программ: «выбранных областей здесь нет», «баллов не хватает», «введите баллы ЕГЭ» */
+.uni-programs__note { margin-bottom: var(--sp-5); }
 .uni-programs { padding-block: var(--sp-2); }
 .uni-programs__year,
 .uni-programs__legend { margin-bottom: var(--sp-3); }
@@ -869,8 +856,12 @@
 }
 .program:first-child { border-top: 0; }
 .faculty[open]:not(.is-closing) .program { --row-bg: var(--surface-3); --row-up: var(--surface-4); --row-up2: var(--surface-5); }
-.program:has(> details.program-row > summary:hover),
-.program:has(> .program-row[open]:not(.is-closing)) { --raise: var(--row-up); --raise-hover: var(--row-up2); background: var(--row-bg); }
+.program:not(.is-chosen):has(> .program-row[open]:not(.is-closing)) { --raise: var(--row-up); --raise-hover: var(--row-up2); background: var(--row-bg); }
+/* Наведение — только на устройствах с мышью: на тач-экранах залипшего hover нет. Срабатывает, когда курсор на шапке
+   строки (summary), а заливается весь элемент строки <li> (у выбранной — тем же условием, см. ниже --pick-now) */
+@media (hover: hover) {
+  .program:not(.is-chosen):has(> details.program-row > summary:hover) { --raise: var(--row-up); --raise-hover: var(--row-up2); background: var(--row-bg); }
+}
 /* Заливка раскрытой строки проявляется и гаснет той же длительностью, что и высота; наведение — быстрее */
 .program:has(> .program-row[open]:not(.is-closing)),
 .program:has(> .program-row.is-closing) { transition-duration: var(--disclosure-dur); }
@@ -891,11 +882,61 @@
   opacity: 0;
   transition: opacity var(--disclosure-dur) var(--ease);
 }
-.faculty[open]:not(.is-closing) .program:has(> .program-row[open]:not(.is-closing)):not(:hover):not(.is-target) { background: none; }
+.faculty[open]:not(.is-closing) .program:not(.is-chosen):has(> .program-row[open]:not(.is-closing)):not(:hover):not(.is-target) { background: none; }
 .faculty[open]:not(.is-closing) .program:has(> .program-row[open]:not(.is-closing))::after { opacity: 1; }
-/* Переход по ссылке #program-<id> (tabs.js): строка встаёт под шапку и на 2 с подсвечивается на ступень сильнее */
-.program-row { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
-.program.is-target { --raise: var(--row-up2); --raise-hover: var(--row-up2); background: var(--row-up); }
+/* Выбранная область («Мои области», .is-chosen; один приём и токены --pick-* — в components.css): градиент от точки.
+   Рисует его псевдоэлемент <li> (::before, под содержимым: isolation + z-index: -1) на всём элементе строки — один раз,
+   на закрытой и на раскрытой строке; шапка своей заливки не имеет. Раскрытая строка: тот же градиент не обрывается на
+   шапке, а продолжается по подробностям и затухает к низу — маска linear-gradient to bottom гасит псевдоэлемент
+   (цвет и оттенок те же, ступеньки между шапкой и подробностями нет). Псевдоэлемент растёт вместе с <li>, а не
+   лежит на анимируемом блоке .program-row__body: во время раскрытия он тянется с высотой и не мерцает, disclosure.js
+   не затронут. Первые --program-head-h маска держит полную яркость (высота шапки, когда подробностей ещё нет), затем
+   затухает. При закрытии (.is-closing) маска снимается сразу. Наведение: то же условие и тот же элемент, что у
+   невыбранной строки (курсор на шапке, меняется вся строка), только при hover: hover — --pick-now становится
+   --pick-from-hover. Нейтральные правила заливки (.program:not(.is-chosen)…) выбранной не касаются. */
+.program.is-chosen,
+.program.is-chosen + .program { border-top-color: color-mix(in srgb, var(--divider) 40%, transparent); }
+.program.is-chosen {
+  isolation: isolate;
+  transition: --pick-now var(--dur-fast) var(--ease);
+}
+.program.is-chosen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pick-grad);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .program.is-chosen:has(> details.program-row > summary:hover) { --pick-now: var(--pick-from-hover); }
+}
+.program.is-chosen.is-target { --pick-now: var(--pick-from-hover); }
+.program.is-chosen:has(> details.program-row[open]:not(.is-closing)) { transition-duration: var(--dur-fast); }
+.program.is-chosen:has(> details.program-row[open]:not(.is-closing))::before {
+  --program-head-h: 6rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--program-head-h), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 var(--program-head-h), transparent 100%);
+}
+/* Кнопка «В мой список» на строке выбранной области — оттенок цвета типа чуть насыщеннее подложки строки;
+   при наведении ещё насыщеннее (не серая). На невыбранных строках кнопка нейтральная. «Уже в списке» — .btn--saved */
+.program.is-chosen .program-row__save {
+  --btn-bg: var(--c-tint);                              /* запасной вид без color-mix in oklch */
+  --btn-bg-hover: var(--c-tint);
+}
+@supports (background: color-mix(in oklch, red, blue)) {
+  .program.is-chosen .program-row__save {
+    /* oklab, а не oklch: серый фон кнопки имеет «оттенок» синего, и интерполяция по кругу оттенков уводила оранжевый в сиреневый */
+    --btn-bg: color-mix(in oklab, var(--c) 24%, var(--raise, var(--surface-2)));
+    --btn-bg-hover: color-mix(in oklab, var(--c) 34%, var(--raise, var(--surface-2)));
+  }
+  .program.is-chosen .program-row__save.btn--saved {
+    --btn-bg: color-mix(in oklch, var(--c) 38%, transparent);
+    --btn-bg-hover: color-mix(in oklch, var(--c) 48%, transparent);
+  }
+}
+.program.is-target:not(.is-chosen) { --raise: var(--row-up2); --raise-hover: var(--row-up2); background: var(--row-up); }
 
 /* Свёрнутая строка — сетка 2×2 и колонки действий. Колонки чисел и кнопки фиксированной ширины (ch, без px):
    числа и шанс во всех строках стоят ровно друг под другом по правому краю, кнопка и стрелка — по центру двух строк */
@@ -946,7 +987,6 @@ summary.program-row__summary { cursor: pointer; }
 /* «ИУ7 · бакалавриат», «платное · 2024 · Надёжно +105»: точки между фактами — в CSS, шаблон не собирает строку из кусков */
 .program-row__fact + .program-row__fact::before { content: "·"; margin-inline: var(--sp-2); }
 .program-row__save { grid-area: save; align-self: center; width: 100%; }
-.program-row__save.btn--text { margin: 0; }
 .program-row__chevron {
   grid-area: chev;
   align-self: center;

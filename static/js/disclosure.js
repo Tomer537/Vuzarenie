@@ -12,13 +12,84 @@
 // Программное раскрытие (tabs.js: переход по #program-<id>) — мгновенное, через window.navDisclosure.open():
 // оно же обрывает идущую анимацию, чтобы закрытие не спрятало только что открытую строку.
 // Кнопка «В мой список» и ссылки внутри summary строку не раскрывают — у них своё действие.
+//
+// Прокрутка страницы идёт синхронно с анимацией и по её же кривой: каждый кадр читаем eased-прогресс самой
+// WAAPI-анимации (effect.getComputedTiming().progress) — ни своей длительности, ни своего easing нет.
+// Верхняя граница видимой области — низ липкой шапки (--header-offset + --header-h) + SCROLL_GAP.
+//   Открытие: блок помещается в окно — докручиваем на минимум, чтобы низ был виден (видно и так — не крутим);
+//   не помещается — верх summary встаёт под шапку, дальше не крутим.
+//   Закрытие: summary остаётся на месте окна, пока блок сворачивается; оказался бы под шапкой или ниже окна —
+//   плавно возвращается в видимую зону. Упереться в конец страницы и «съехать» вниз можно только если страница
+//   стала короче окна: дальше прокручивать нечего.
+// Колесо, касание, клавиши прокрутки и нажатие мыши (полоса прокрутки) во время анимации отключают автопрокрутку.
 (() => {
   const root = getComputedStyle(document.documentElement);
   const token = (name, fallback) => parseFloat(root.getPropertyValue(name)) || fallback;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const SELECTOR = 'details.faculty, details.program-row';
 
-  const running = new WeakMap(); // <details> → { animation, opening }
+  const running = new WeakMap(); // <details> → { animation, opening, stopScroll }
+  const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
+  const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
+  const summaryOf = (details) => details.querySelector(':scope > summary');
+  const topInset = () => token('--header-offset', 8) + token('--header-h', 56) + SCROLL_GAP;
+
+  // Покадровый цикл: update(progress) каждый кадр, пока идёт animation; в конце — update(1).
+  // Возвращает stop() — прекратить без финального кадра (cancel, прокрутка пользователем).
+  function followScroll(animation, update) {
+    let frame = 0;
+    let stopped = false;
+    const events = ['wheel', 'touchmove', 'mousedown', 'keydown'];
+    const onUser = (event) => {
+      if (event.type === 'keydown' && !SCROLL_KEYS.has(event.key)) return;
+      stop();
+    };
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(frame);
+      events.forEach((name) => window.removeEventListener(name, onUser));
+    }
+    function tick() {
+      if (stopped) return;
+      if (animation.playState === 'running') {
+        update(animation.effect.getComputedTiming().progress ?? 0);
+        frame = requestAnimationFrame(tick);
+      } else {
+        if (animation.playState === 'finished') update(1);
+        stop();
+      }
+    }
+    events.forEach((name) => window.addEventListener(name, onUser, { passive: true }));
+    frame = requestAnimationFrame(tick);
+    return stop;
+  }
+
+  // Открытие: details уже open, содержимое в конечной высоте (анимация ещё не запущена) — меряем конец заранее
+  function planOpen(details) {
+    const top = summaryOf(details).getBoundingClientRect().top;
+    const bottom = details.getBoundingClientRect().bottom;
+    const inset = topInset();
+    const room = window.innerHeight - inset - SCROLL_GAP;
+    const delta = bottom - top > room
+      ? top - inset                                         // выше окна: верх строки под шапку
+      : Math.max(0, bottom + SCROLL_GAP - window.innerHeight); // помещается: минимум, чтобы низ был виден
+    if (Math.abs(delta) < 1) return null;
+    const start = window.scrollY;
+    return (progress) => window.scrollTo({ top: start + delta * progress, behavior: 'instant' });
+  }
+
+  // Закрытие: summary держим на месте окна (или плавно ведём в видимую зону)
+  function planClose(details) {
+    const summary = summaryOf(details);
+    const rect = summary.getBoundingClientRect();
+    const inset = topInset();
+    const desired = Math.max(inset, Math.min(rect.top, window.innerHeight - rect.height - SCROLL_GAP));
+    return (progress) => {
+      const diff = summary.getBoundingClientRect().top - (rect.top + (desired - rect.top) * progress);
+      if (Math.abs(diff) > 0.5) window.scrollBy({ top: diff, behavior: 'instant' });
+    };
+  }
 
   const contentOf = (details) => details.querySelector(
     details.matches('.faculty') ? ':scope > .faculty__programs' : ':scope > .program-row__body',
@@ -33,6 +104,7 @@
   function setOpen(details, open) {
     const state = running.get(details);
     if (state) {
+      state.stopScroll?.();
       state.animation.cancel();
       const content = contentOf(details);
       if (content) settle(details, content);
@@ -54,7 +126,7 @@
       transform: cs.transform === 'none' ? 'translateY(0px)' : cs.transform,
       padding: parseFloat(cs.paddingBottom),
     } : null;
-    if (state) { state.animation.cancel(); }
+    if (state) { state.stopScroll?.(); state.animation.cancel(); }
 
     if (opening) {
       details.classList.remove('is-closing');
@@ -74,12 +146,14 @@
       : (opening ? hidden : shown);
     const to = opening ? shown : hidden;
 
+    // План прокрутки — до animate(): пока анимация не запущена, блок в конечной высоте и конец можно измерить
+    const update = opening ? planOpen(details) : planClose(details);
     content.style.overflow = 'hidden';
     const animation = content.animate([from, to], {
       duration: token('--dur-slow', 400),
       easing: root.getPropertyValue('--ease').trim() || 'ease',
     });
-    running.set(details, { animation, opening });
+    running.set(details, { animation, opening, stopScroll: update && followScroll(animation, update) });
     animation.onfinish = () => {
       if (running.get(details)?.animation !== animation) return;
       if (!opening) {

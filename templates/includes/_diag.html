@@ -1,0 +1,26 @@
+{% comment %}
+  TODO: УДАЛИТЬ ПОСЛЕ ПРОВЕРКИ дёргания шапки в Safari. Временная диагностика, подключается в base.html только при DEBUG.
+  Вся диагностика в трёх местах: этот файл (inline-скрипт и подключение стилей), static/css/diag.css (стили флагов)
+  и одна проверка data-diag в static/js/motion.js (флаг nopar). Контекст diag_enabled — apps/quiz/context_processors.py.
+
+  ?diag=noblur,nopar,… на любой странице ставит <html data-diag="noblur nopar …">. Флаги запоминаются на вкладку
+  (sessionStorage), поэтому остаются при переходах по сайту; ?diag= (пусто) сбрасывает, ?diag=off — тоже.
+    noblur  — backdrop-filter у шапки выключен        nopar  — JS-параллакс фигур выключен (motion.js)
+    nofig   — слой фигур скрыт                         nostick — шапка position: relative (не липкая)
+    notrans — у шапки нет transition и animation      layer  — шапке transform: translate3d(0,0,0) и will-change: transform
+{% endcomment %}
+<script>
+  (function () {
+    var KEY = 'diag', html = document.documentElement, flags = null;
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.has('diag')) {
+        flags = q.get('diag');
+        if (flags === '' || flags === 'off') { sessionStorage.removeItem(KEY); flags = ''; } else { sessionStorage.setItem(KEY, flags); }
+      } else {
+        flags = sessionStorage.getItem(KEY);
+      }
+    } catch (e) { /* без хранилища — только флаги из адреса */ }
+    if (flags) html.setAttribute('data-diag', flags.replace(/[,\s]+/g, ' ').trim());
+  })();
+</script>

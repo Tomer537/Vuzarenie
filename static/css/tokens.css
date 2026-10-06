@@ -31,7 +31,7 @@
   --lh-body: 1.5;
   --lh-small: 1.45;
   --lh-caption: 1.4;   --ls-caption: 0.01em;
-  --lh-score: 1;       --ls-score: -0.03em;
+  --ls-score: -0.03em;
   --measure: 68ch;                              /* длина строки текста */
 
   /* ---------- форма (раздел 6) ---------- */
@@ -185,7 +185,6 @@
   /* проверочная страница фигур (9.2): размеры 40, 88 и 400 px */
   --fig-check-sm: 40px;
   --fig-check-lg: 88px;
-  --fig-check-xl: 400px;
   --fig-check-cell: 240px;
 
   /* ---------- зерно (8.1) ---------- */
@@ -304,7 +303,8 @@
   --c-conventional:  #39916E; --c-conventional-tint:  rgba(57, 145, 110, 0.18); --c-conventional-ink:  #1D5740;
 }
 
-/* класс темы на элементе: дальше компоненты берут --c, --c-tint, --c-ink (4.4) */
+/* класс темы на элементе: дальше компоненты берут --c, --c-tint, --c-ink (4.4).
+   Ставит фильтр type_class (apps/recs/templatetags/recs_tags.py): цвет типа есть везде, серого нет */
 .c--investigative { --c: var(--c-investigative); --c-tint: var(--c-investigative-tint); --c-ink: var(--c-investigative-ink); }
 .c--realistic     { --c: var(--c-realistic);     --c-tint: var(--c-realistic-tint);     --c-ink: var(--c-realistic-ink); }
 .c--artistic      { --c: var(--c-artistic);      --c-tint: var(--c-artistic-tint);      --c-ink: var(--c-artistic-ink); }

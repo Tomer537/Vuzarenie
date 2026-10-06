@@ -1,15 +1,18 @@
 {% extends "base.html" %}
+{% load recs_tags %}
 {% comment %}
   Лента вузов (визуальный план v3, 13; 12.10).
-    h1 + строка «Подобрано по вашему тесту» / «Пройдите тест» (текстовая кнопка)
-    [ Вуз-фаворит, выделенная карточка XL (8) ][ Ваши интересы: полосы M (4) ]
+    h1 + строка «Подобрано по вашим областям и баллам» / «Пройдите тест» (текстовая кнопка)
+    [ Вуз-фаворит, выделенная карточка XL (8) ][ Ваши типы интересов: полосы M (4) ]
     [ вуз M ][ вуз M ][ вуз M ] …
   Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
   featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
   has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
-  полосы «Ваши интересы»), types, liked_ids, lead_types (ведущие типы: все типы с отмеченными областями — цвет полос),
+  полосы «Ваши типы интересов»), types, liked_ids, lead_types (главные типы: все типы с выбранными областями),
   lead_title (заголовок из всех ведущих типов в порядке полос),
-  lead_areas (все отмеченные области: цвет меток областей), featured_type_code (цвет карточки витрины или пусто), figure_areas.
+  Цвет типа — у всех областей и программ (type_class), в том числе цвет карточки витрины — featured.type_code;
+  выбранные области («Мои области», a.marked у чипов вуза) — подложка с рамкой (.is-chosen). figure_areas — фоновые фигуры.
+  Полосы типов цветные всегда: главные (lead_types) на полной яркости, остальные приглушены (.bar--dim).
   Без теста вместо полос — карточка-приглашение пройти тест [допущение].
   Первый вуз — в выделенной карточке, в сетке он не повторяется.
 {% endcomment %}
@@ -22,9 +25,9 @@
   <section class="section feed-head">
     <h1>Вузы</h1>
     {% if has_signals %}
-      <p class="lead">Подобрано по вашим интересам и баллам.</p>
+      <p class="lead">Подобрано по вашим областям и баллам.</p>
     {% else %}
-      <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по интересам.</p>
+      <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по областям.</p>
     {% endif %}
   </section>
 
@@ -32,7 +35,7 @@
     {% with first=universities.0 %}
       <section class="section" aria-label="Вуз-фаворит{% if personalized %} и ваш результат{% endif %}">
         <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{% if featured_type_code %} c--{{ featured_type_code }}{% endif %}">
+          <article class="card card--primary span-xl uni-card uni-card--featured{{ featured.type_code|type_class }}">
             <h2 class="card__title">
               <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
             </h2>
@@ -62,28 +65,22 @@
             {% endif %}
 
             <div class="card__footer">
-              {% if first.areas %}
-                <div class="card__tags">
-                  {% for a in first.areas %}
-                    <span class="tag{% if a.code in lead_areas %} tag--area c--{{ a.type_code }}{% endif %}">{{ a.name }}</span>
-                  {% endfor %}
-                </div>
-              {% endif %}
+              {% include "includes/_area_chips.html" with university=first %}
               <span class="uni-card__counts">Программ: <span class="num">{{ first.programs_count }}</span>, отзывов: <span class="num">{{ first.comments_count }}</span></span>
             </div>
           </article>
 
           {% if personalized %}
             <article class="card span-m feed-result">
-              {# «Ваши интересы», а не «Ваш результат»: полосы красятся по «Моим интересам», а не по тесту (план дизайна теста v2, 7.2) #}
-              <h2 class="card__title">Ваши интересы</h2>
+              {# «Ваши типы интересов», а не «Ваш результат»: главные полосы — по «Моим областям», а не по тесту (план дизайна теста v2, 7.2) #}
+              <h2 class="card__title">Ваши типы интересов</h2>
               {% if lead_title %}
                 {# Все ведущие типы в порядке полос ниже — строку собирает view (recs.scoring.lead_title) #}
                 <p class="feed-result__lead">{{ lead_title }}</p>
               {% endif %}
               <ul class="bars">
                 {% for t in types %}
-                  <li class="bar{% if t.code in lead_types %} c--{{ t.code }}{% endif %}">
+                  <li class="bar c--{{ t.code }}{% if lead_types and t.code not in lead_types %} bar--dim{% endif %}">
                     <span class="bar__name">{{ t.name }}</span>
                     <span class="bar__value num">{{ t.score }}%</span>
                     <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
@@ -95,7 +92,7 @@
           {% else %}
             <article class="card span-m feed-quiz">
               <h2 class="card__title">Не знаете, что выбрать?</h2>
-              <p>Тест по интересам подскажет области, и лента покажет подходящие вузы выше.</p>
+              <p>Тест подскажет области, и лента покажет подходящие вузы выше.</p>
               <div class="card__footer"><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
             </article>
           {% endif %}

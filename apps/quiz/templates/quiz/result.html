@@ -1,20 +1,22 @@
 {% extends "base.html" %}
+{% load recs_tags %}
 {% comment %}
   Результат теста (план дизайна теста v2, 6; план адаптивного теста, 6.3; визуальный план v3, 12.13 и 13).
   Контекст: types (все типы по убыванию, у каждого .code, .name, .score, .description),
   top (сильные типы, 0–3 — те же, по которым тест отмечает чипы), top_codes,
   areas (подходящие области: .code, .name, .type_code, .directions — с .programs_count), figure_areas,
-  confidence: clear — заголовок по типам; mixed — с тремя сильными типами «Широкие интересы», с одним-двумя
+  confidence: clear — заголовок по типам; mixed — с тремя сильными типами «Широкие типы интересов», с одним-двумя
   заголовок по типам и подпись мягче; unclear — «Явного типа нет»,
   текст по reason (flat, undecided — выбрать самому; inconsistent — пройти ещё раз, не торопясь; too_fast — отвечали
   слишком быстро, и если по процентам есть 1–3 сильных типа — строка «Похоже на: …» из likely, без цвета и описаний).
-  my_areas — «Мои интересы» сейчас (при unclear: «В подборе отмечены ваши: …» или «показываем все»).
+  my_areas — «Мои области» сейчас (при unclear: «В подборе отмечены ваши: …» или «показываем все»).
   outdated — есть только результат старого теста: «Тест обновился», больше ничего.
   Первый экран: заголовок, фраза, описания сильных типов (1–3 колонки), кнопки, строка гостю —
   всплывают по очереди (pages.css, .result-head). Ниже: [ Области и направления XL (8), главная ][ Полосы M (4) ].
-  Цветом типа красятся только сильные типы — точки описаний, полосы и точки их областей (не больше трёх цветов, 1.3).
+  Цветом типа красятся точки описаний и точки областей сильных типов (не больше трёх цветов, 1.3); полосы цветные у всех
+  типов: сильные (top_codes) на полной яркости, остальные приглушены (.bar--dim); сильных нет — все полосы яркие.
   Один сильный тип — только описание: название уже в заголовке.
-  Сильных типов нет — заголовок «Явного типа нет», описаний нет, полосы нейтральные, областей нет,
+  Сильных типов нет — заголовок «Явного типа нет», описаний нет, полосы все яркие, областей нет,
   фигуры нейтральные (neutral=True) и без прорисовки — цвет не подсказывает тип. Так же при outdated.
   Главная кнопка ведёт в подбор: при первом заходе он сам отмечает области из теста.
   Гигантская фигура (из лучшей подходящей области) прорисовывается линией один раз — figures--draw, motion.js.
@@ -31,9 +33,9 @@
       <div class="span-xl start-2 result-head">
         {% if outdated %}
           <h1 class="display">Тест обновился</h1>
-          <p class="lead result-head__lead">Тест обновился — пройдите заново. Теперь он сравнивает занятия парами и точнее находит ваши интересы, это около 5 минут.</p>
+          <p class="lead result-head__lead">Тест обновился — пройдите заново. Теперь он сравнивает занятия парами и точнее определяет ваши типы интересов, это около 5 минут.</p>
         {% elif confidence == "mixed" and top|length >= 3 %}
-          <h1 class="display">Широкие интересы</h1>
+          <h1 class="display">Широкие типы интересов</h1>
           <p class="lead result-head__lead">Сильнее всего: {% for t in top %}{% if forloop.first %}{{ t.name|lower }}{% elif forloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endfor %}. Это подсказка, с чего начать поиск, а не диагноз: интересы меняются, и это нормально.</p>
         {% elif top %}
           <h1 class="display">{% for t in top %}{% if forloop.first %}{{ t.name }}{% elif forloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endfor %}</h1>
@@ -50,7 +52,7 @@
           {% elif reason == "inconsistent" %}
             <p class="lead result-head__lead">Ответы получились противоречивыми. Попробуйте пройти ещё раз, не торопясь.</p>
           {% else %}
-            <p class="lead result-head__lead">Тест не может выбрать за вас. Отметьте интересное в подборе сами или пройдите тест ещё раз.</p>
+            <p class="lead result-head__lead">Тест не может выбрать за вас. Отметьте области в подборе сами или пройдите тест ещё раз.</p>
           {% endif %}
         {% endif %}
 
@@ -97,7 +99,7 @@
           <ul class="list">
             {% for area in areas %}
               {% with dirs=area.directions|dictsortreversed:"programs_count" %}
-                <li class="list__row list__row--link result-area{% if area.type_code in top_codes %} c--{{ area.type_code }}{% endif %}">
+                <li class="list__row list__row--link result-area{{ area.type_code|type_class }}">
                   <span class="dot" aria-hidden="true"></span>
                   <div class="result-area__text">
                     <a href="{% url 'podbor' %}?areas={{ area.code }}&amp;only_areas=on" class="list__name result-area__name">{{ area.name }}</a>
@@ -116,7 +118,7 @@
         <h2 class="card__title">Все типы интересов</h2>
         <ul class="bars">
           {% for t in types %}
-            <li class="bar{% if t.code in top_codes %} c--{{ t.code }}{% endif %}">
+            <li class="bar c--{{ t.code }}{% if top_codes and t.code not in top_codes %} bar--dim{% endif %}">
               <span class="bar__name">{{ t.name }}</span>
               <span class="bar__value num">{{ t.score }}%</span>
               <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
