@@ -113,23 +113,21 @@
     finish = el('g', { class: 'story-route__finish', transform: `translate(${end.x - 12} ${end.y - 12})` });
     el('path', { d: 'M12 2.5 21.5 12 12 21.5 2.5 12z' }, finish);
     el('circle', { cx: 12, cy: 12, r: 3.5 }, finish);
-    update();
+    update(true);  // после построения сразу на месте, без «доезда»
   }
 
-  function update() {
-    if (!done) return;
-    // «Фокус» — линия на 55% высоты окна; по ней находим положение на кривой между соседними точками
+  // Целевое положение по прокрутке: «фокус» — линия на 55% высоты окна; по ней находим положение на кривой
+  // между соседними точками (0–100)
+  function targetFromScroll() {
     const y = innerHeight * 0.55 - story.getBoundingClientRect().top;
-    let p = 100;
-    if (y <= ys[0]) p = 0;
-    else {
-      for (let i = 1; i < ys.length; i++) {
-        if (y <= ys[i]) {
-          p = pcts[i - 1] + ((y - ys[i - 1]) / (ys[i] - ys[i - 1])) * (pcts[i] - pcts[i - 1]);
-          break;
-        }
-      }
+    if (y <= ys[0]) return 0;
+    for (let i = 1; i < ys.length; i++) {
+      if (y <= ys[i]) return pcts[i - 1] + ((y - ys[i - 1]) / (ys[i] - ys[i - 1])) * (pcts[i] - pcts[i - 1]);
     }
+    return 100;
+  }
+
+  function render(p) {
     done.setAttribute('stroke-dashoffset', 100 - p);
     // Путник: светящаяся точка на конце пройденной части (в начале и в самом конце скрыта)
     const point = ahead.getPointAtLength((length * p) / 100);
@@ -146,6 +144,38 @@
     });
     rings.forEach((ring, i) => ring.classList.toggle('is-current', i === current));
     finish.classList.toggle('is-finished', p >= 99.5);
+  }
+
+  // Плавность: линия и точка не прыгают за прокруткой, а догоняют целевое положение (постоянная времени TAU мс,
+  // не зависит от частоты кадров). При «уменьшить движение» — сразу на месте
+  const TAU = 180;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let target = 0;
+  let shown = 0;
+  let last = 0;
+  let running = false;
+
+  function tick(now) {
+    const dt = Math.min(now - last, 64);
+    last = now;
+    shown += (target - shown) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(target - shown) < 0.02) shown = target;
+    render(shown);
+    if (shown !== target) requestAnimationFrame(tick);
+    else running = false;
+  }
+
+  function update(jump = false) {
+    if (!done) return;
+    target = targetFromScroll();
+    if (jump || calm.matches) {
+      shown = target;
+      render(shown);
+    } else if (!running) {
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(tick);
+    }
   }
 
   let ticking = false;
