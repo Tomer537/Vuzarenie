@@ -13,9 +13,6 @@ class ExamsForm(forms.Form):
         required=False, initial=0,
         help_text="ГТО, аттестат с отличием, итоговое сочинение и др. — вместе не больше 10.",
     )
-    is_estimate = forms.BooleanField(
-        label="Это предполагаемые баллы (ЕГЭ ещё не сдан)", required=False, initial=True,
-    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -37,7 +34,7 @@ class ExamsForm(forms.Form):
     @classmethod
     def initial_from(cls, exams):
         initial = {f"subject_{code}": score for code, score in exams["scores"].items()}
-        initial.update(bonus=exams["bonus"], is_estimate=exams["is_estimate"])
+        initial.update(bonus=exams["bonus"])
         return initial
 
     def clean(self):
@@ -50,13 +47,13 @@ class ExamsForm(forms.Form):
         return data
 
     def exams(self):
-        """Очищенные данные в виде {"scores": {...}, "bonus": n, "is_estimate": bool}."""
+        """Очищенные данные в виде {"scores": {...}, "bonus": n}."""
         data = self.cleaned_data
         scores = {
             s.code: data[self.field_name(s)]
             for s in self.subjects if data.get(self.field_name(s)) is not None
         }
-        return {"scores": scores, "bonus": data.get("bonus") or 0, "is_estimate": data["is_estimate"]}
+        return {"scores": scores, "bonus": data.get("bonus") or 0}
 
 
 class PodborForm(forms.Form):

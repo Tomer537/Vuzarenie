@@ -4,7 +4,7 @@
   Ввод баллов ЕГЭ (промт подбора 4.3): та же композиция, что у профиля и настроек (.compose, карточки).
     h1, подсказка, «← Назад»
     [ Предметы: строка «название — узкое поле», в две колонки XL ][ Достижения M ]
-                                                                   [ Баллы предполагаемые M ]
+                                                                   [ статус сохранения, «Готово» ]
   Баллы сохраняются сами (js/exams-autosave.js): через ~1,2 с после последнего ввода. Кнопка внизу — «Готово»
   (уйти по next) и единственный способ сохранить без JS. Пустое поле значит «не сдаю».
   Контекст: form (ExamsForm), next, back_url (безопасный адрес «Назад»), has_exams.
@@ -62,14 +62,6 @@
               <p class="field__hint exam-field__hint" id="{{ form.bonus.auto_id }}_hint">{{ form.bonus.help_text }}</p>
               {% for error in form.bonus.errors %}<p class="field__error exam-field__error" id="{{ form.bonus.auto_id }}_error">{{ error }}</p>{% endfor %}
             </div>
-          </article>
-
-          <article class="card">
-            <h2 class="card__title">Статус баллов</h2>
-            <label class="checkbox">
-              <input type="checkbox" name="{{ form.is_estimate.html_name }}" id="{{ form.is_estimate.auto_id }}"{% if form.is_estimate.value %} checked{% endif %}>
-              <span>{{ form.is_estimate.label }}</span>
-            </label>
           </article>
 
           <div class="exams-actions">

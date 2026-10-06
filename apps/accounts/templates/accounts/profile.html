@@ -9,7 +9,7 @@
   «Перспективное направление» с профиля убрано: оно живёт в подборе.
   Карточки программ и вузов стоят в сетке, а не внутри большой карточки: подложка всегда на ступень светлее (4.1).
   Вкладки — js/tabs.js (без JS видны обе панели подряд).
-  Контекст: universities, result, quiz_outdated (только старый тест), types, lead_types, exams, bonus, is_estimate,
+  Контекст: universities, result, quiz_outdated (только старый тест), types, lead_types, exams, bonus,
   saved, saved_ids, saved_summary (counts, universities, hints), news, figure_areas.
   У избранных вузов .recs_stats — строка «В списке: N · подходящих: M» в карточке.
   «Результат теста»: под датой строка-итог (названия result.top_types или «Широкие типы интересов»/«Явного типа нет»);
@@ -67,7 +67,6 @@
         <article class="card my-exams">
           <div class="my-exams__head">
             <h2 class="card__title">Мои баллы ЕГЭ</h2>
-            {% if exams and is_estimate %}<span class="tag">предполагаемые</span>{% endif %}
           </div>
           {% if exams %}
             <dl class="stats my-exams__stats">

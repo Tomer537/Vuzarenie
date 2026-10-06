@@ -218,7 +218,6 @@ def profile(request):
         "exams": podbor_services.exams_list(exams),
         "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
-        "is_estimate": exams["is_estimate"],
         # «Мой список»: программы с шансами (как карточки подбора) и подсказки по балансу
         "saved": saved,
         "saved_ids": {i["program"].id for i in saved},
