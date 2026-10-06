@@ -6,6 +6,7 @@ from django.urls import reverse
 from apps.accounts.models import Favorite, User
 from apps.catalog.models import Direction, University
 from apps.podbor.models import SavedProgram
+from apps.podbor.services import save_user_exams
 from apps.recs.store import UserStore
 
 from apps.recs.scoring import featured
@@ -112,11 +113,12 @@ class HomeTests(PagesTestCase):
         self.program(self.a, self.phys, "Физика А", SAFE)
         self.program(self.a, self.econ, "Экономика А", SAFE)
         self.program(self.b, self.phys, "Физика Б", SAFE)
-        self.login({"physics": ("on", "manual")})
+        user = self.login({"physics": ("on", "manual")})
+        save_user_exams(user, EXAMS["scores"], EXAMS.get("bonus", 0))
         context = self.client.get(reverse("home")).context
         summary = context["summary"]
-        if summary is None:  # баллы вводит PagesTestCase.login — проверяем, что они есть, иначе тест не про это
-            self.fail("у вошедшего с баллами должна быть сводка")
+        self.assertIsNotNone(summary)
+        self.assertGreaterEqual(summary["counts"]["total"], 1)
         self.assertEqual(summary["counts"]["total"], sum(summary["counts"][g] for g in ("safe", "real", "dream")))
         universities = [i["university"].id for i in summary["top"]]
         self.assertEqual(len(universities), len(set(universities)))  # три лучших — из разных вузов
@@ -420,12 +422,12 @@ class FeaturedTileTests(PagesTestCase):
         self.login({"economics": ("on", "manual")})
         for response in self.pages():
             self.assertIsNone(response.context["featured"])
-        self.assertNotContains(self.pages()[2], "uni-key")
+        self.assertNotContains(self.pages()[1], "uni-key")
 
     def test_one_year_number_without_chart(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         self.login({"economics": ("on", "manual")})
-        detail = self.pages()[2]
+        detail = self.pages()[1]
         self.assertEqual(detail.context["featured"]["chart"]["latest"]["score"], SAFE)
         self.assertFalse(detail.context["featured"]["chart"]["has_chart"])
         self.assertContains(detail, "uni-key__score")
@@ -438,7 +440,7 @@ class FeaturedTileTests(PagesTestCase):
         phys = self.program(self.b, self.phys, "Физика", SAFE)
         self.add_year(phys, SAFE - 5)
         self.login({"economics": ("on", "manual")})
-        detail = self.pages()[2]
+        detail = self.pages()[1]
         self.assertEqual(detail.context["featured"]["program"].name, "Экономика")
         self.assertFalse(detail.context["featured"]["chart"]["has_chart"])
 
