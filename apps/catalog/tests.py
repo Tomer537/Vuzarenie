@@ -323,6 +323,23 @@ class FacultyProgramsTests(TestCase):
         self.assertEqual(Program(department="Кафедра физики").department_code, "Кафедра физики")
         self.assertEqual(Program(department="").department_code, "")
 
+    def test_title_and_subtitle(self):
+        # кафедра с названием — заголовок «код — название», своё название программы уходит в подзаголовок
+        p = Program(name="Наноинженерия в машиностроении", department="МТ11 - Электронные технологии в машиностроении")
+        p.direction = Direction(code="28.03.02", name="Наноинженерия")
+        self.assertEqual(p.title, "МТ11 — Электронные технологии в машиностроении")
+        self.assertEqual(p.subtitle, "Наноинженерия в машиностроении")
+        # в базе только код кафедры — код + название программы
+        p = Program(name="Системы управления летательными аппаратами", department="ПС4")
+        p.direction = Direction(code="24.05.06", name="Системы управления летательными аппаратами")
+        self.assertEqual(p.title, "ПС4 — Системы управления летательными аппаратами")
+        self.assertEqual(p.subtitle, "")
+        # кафедры нет — как раньше
+        p = Program(name="Математика", department="")
+        p.direction = Direction(code="01.03.01", name="Математика")
+        self.assertEqual(p.title, "Математика")
+        self.assertEqual(p.subtitle, "")
+
     def test_empty_name_from_direction(self):
         bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")
         program = Program.objects.create(university=bmstu, direction=self.direction, name="",

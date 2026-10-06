@@ -30,10 +30,10 @@
 <li class="program{{ program.type_code|type_class }}{% if item.marked %} is-chosen{% endif %}">
   <{% if program.has_details %}details{% else %}div{% endif %} class="program-row" id="program-{{ program.id }}">
     <{% if program.has_details %}summary{% else %}div{% endif %} class="program-row__summary">
-      <span class="program-row__name">{{ program.name }}{% if item.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>
+      <span class="program-row__name">{{ program.title }}{% if item.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>
       <span class="program-row__meta">
         <span class="dot" aria-hidden="true"{% if item.area %} title="{{ item.area.name }}"{% endif %}></span>
-        {% if program.department_code %}<span class="program-row__fact"{% if program.department_display != program.department_code %} title="{{ program.department_display }}"{% endif %}>{{ program.department_code }}</span>{% endif %}
+        {% if program.subtitle %}<span class="program-row__fact">{{ program.subtitle }}</span>{% endif %}
         {% if program.direction.level %}<span class="program-row__fact">{{ program.direction.level|lower }}</span>{% endif %}
         {% if program.form_note %}<span class="program-row__fact">{{ program.form_note }}</span>{% endif %}
       </span>
@@ -72,7 +72,6 @@
     {% if program.has_details %}
       <div class="program-row__body">
         <dl class="program-row__pairs">
-          {% if program.department %}<div><dt>Кафедра</dt><dd>{{ program.department_display }}</dd></div>{% endif %}
           <div><dt>Направление</dt><dd><span class="num">{{ program.direction.code }}</span> {{ program.direction.name }}</dd></div>
           {% if item.area %}<div><dt>Область</dt><dd>{{ item.area.name }}</dd></div>{% endif %}
           {% if program.duration_years %}<div><dt>Срок</dt><dd><span class="num">{{ program.duration_years }}</span> {{ program.duration_years|plural:"год,года,лет" }}</dd></div>{% endif %}
