@@ -1315,9 +1315,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .story__chapters { position: relative; z-index: 1; }
 @media (min-width: 1024px) { .story__chapters { padding-left: 72px; } }
 .story-route { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--text); }
-/* Цвет маршрута — ведущий тип человека, как у маршрута теста; нет типа — нейтральный */
-.story[class*=" c--"] .story-route { color: var(--c); }
-[data-theme="light"] .story[class*=" c--"] .story-route { color: var(--c-ink); }
+/* Цвет маршрута нейтральный: белый в тёмной теме, чёрный в светлой (--text) */
 @media (min-width: 1024px) { .story-route { display: block; } }
 .story-route__ahead,
 .story-route__done { fill: none; stroke: currentColor; stroke-width: 2.25px; stroke-linecap: round; }
