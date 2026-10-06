@@ -138,7 +138,7 @@ class SaveViewTests(ViewsTestCase):
         # Лента и главная — без «Моих интересов» и без подсветки
         feed = self.client.get(reverse("feed"))
         self.assertEqual(feed.context["lead_types"], [])
-        self.assertEqual([a for a in self.client.get(reverse("home")).context["areas"] if a["lead"]], [])
+        self.assertEqual([a for a in self.client.get(reverse("home")).context["areas"] if a["marked"]], [])
 
         # «Сбросить фильтры» возвращает к тесту
         self.client.post(reverse("interests_reset"))
@@ -198,7 +198,9 @@ class QuizResultTests(ViewsTestCase):
         response = self.take_quiz_types([], confidence="unclear")
         self.assertEqual(response.context["top"], [])
         self.assertContains(response, "Явного типа нет")
-        self.assertNotContains(response, 'class="bar c--')  # полосы нейтральные
+        html = response.content.decode()
+        self.assertEqual(len(re.findall(r'class="bar c--\w+"', html)), 6)  # все полосы цветные и яркие
+        self.assertNotIn("bar--dim", html)
         self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], [])  # и чипов нет
 
     def test_headline_names_strong_types_like_chips(self):

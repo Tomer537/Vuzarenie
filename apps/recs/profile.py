@@ -53,12 +53,11 @@ class AreaState:
 @dataclass
 class InterestProfile:
     areas: dict            # {код области: AreaState}, в порядке областей в базе
-    interests_on: list     # коды «on» — отмеченные чипы
+    interests_on: list     # коды «on» — выбранные области («Мои области»): единственный признак «выбрано» (подложка, порядок)
     excluded: set          # коды исключённых областей
     type_scores: dict | None  # проценты последнего теста или None — страницам, чтобы не читать тест ещё раз
     quiz_result: object       # последний результат теста (версия 2) или None
     lead_types: list  # ведущие типы — все типы с отмеченными областями, в порядке полос (lead_types_of)
-    lead_areas: list  # все «Мои интересы» (коды on) — только их метки областей цветные, без ограничения по типам
     strong_types: list
     saved_program_ids: set
     saved_direction_ids: set
@@ -92,10 +91,10 @@ def _combine(contributions):
 
 
 def lead_types_of(areas, interests_on, type_scores, type_order):
-    """Ведущие типы: все типы, у которых отмечена хотя бы одна область («Мои интересы», on).
+    """Ведущие типы: все типы, у которых отмечена хотя бы одна область («Мои области», on).
 
     Без ограничения по количеству. Порядок — как у полос: по проценту теста (type_scores), а без
-    теста — по весу типа (наибольший вес его областей среди «Моих интересов»); при равенстве —
+    теста — по весу типа (наибольший вес его областей среди «Моих областей»); при равенстве —
     фиксированный порядок типов на сайте (type_order, InterestType.order). Код типа не решает.
     """
     type_weight = {}
@@ -181,9 +180,6 @@ def build_profile(store, context):
         type_scores=context.type_scores,
         quiz_result=context.quiz_result,
         lead_types=lead_types,
-        # Метка области цветная, только если отмечена сама область — любая, не только ведущих типов:
-        # неотмеченная область того же типа (Экономика при отмеченной Математике) остаётся серой
-        lead_areas=list(interests_on),
         strong_types=strong,
         saved_program_ids={row["program_id"] for row in context.saved},
         saved_direction_ids=set(saved_by_direction),

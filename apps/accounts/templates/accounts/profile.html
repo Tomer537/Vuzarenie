@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load recs_tags %}
 {% comment %}
   Профиль (визуальный план v3, 13; промт подбора 4.5) [допущение: композиция в 13].
     h1, имя и email, «Изменить имя»
@@ -15,8 +16,8 @@
   (look / confirm / none / empty), promising_reasons, figure_areas.
   У избранных вузов .recs_stats — строка «В списке: N · подходящих: M» в карточке.
   «Результат теста» (план дизайна теста v2, 7.1): под датой строка-итог, как заголовок результата —
-  «Широкие интересы» (mixed и три сильных типа), названия result.top_types («Практик и исследователь»)
-  или «Явного типа нет». Без цветных точек: полосы красятся по lead_types — все типы с отмеченными областями.
+  «Широкие типы интересов» (mixed и три сильных типа), названия result.top_types («Практик и исследователь»)
+  или «Явного типа нет». Полосы всегда цветные; главные (lead_types — типы с отмеченными областями) на полной яркости, остальные приглушены (.bar--dim); главных нет — все яркие.
 {% endcomment %}
 
 {% block title %}Профиль — Navigator{% endblock %}
@@ -115,10 +116,10 @@
           <h2 class="card__title">Результат теста</h2>
           {% if result %}
             <p class="my-result__date">Пройден <time datetime="{{ result.created_at|date:'Y-m-d' }}">{{ result.created_at|date:"d.m.Y" }}</time></p>
-            <p class="my-result__summary">{% if result.confidence == "mixed" and result.top_types|length >= 3 %}Широкие интересы{% elif result.top_types %}{% for code in result.top_types %}{% for t in types %}{% if t.code == code %}{% if forloop.parentloop.first %}{{ t.name }}{% elif forloop.parentloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}{% endfor %}{% else %}Явного типа нет{% endif %}</p>
+            <p class="my-result__summary">{% if result.confidence == "mixed" and result.top_types|length >= 3 %}Широкие типы интересов{% elif result.top_types %}{% for code in result.top_types %}{% for t in types %}{% if t.code == code %}{% if forloop.parentloop.first %}{{ t.name }}{% elif forloop.parentloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}{% endfor %}{% else %}Явного типа нет{% endif %}</p>
             <ul class="bars">
               {% for t in types %}
-                <li class="bar{% if t.code in lead_types %} c--{{ t.code }}{% endif %}">
+                <li class="bar c--{{ t.code }}{% if lead_types and t.code not in lead_types %} bar--dim{% endif %}">
                   <span class="bar__name">{{ t.name }}</span>
                   <span class="bar__value num">{{ t.score }}%</span>
                   <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
@@ -133,12 +134,12 @@
             <p>Тест обновился — пройдите заново.</p>
             <div class="card__footer"><span></span><a href="{% url 'quiz' %}?again=1" class="btn">Пройти тест</a></div>
           {% else %}
-            <p>Тест подскажет области по интересам, а подбор поднимет подходящие программы выше.</p>
+            <p>Тест подскажет области, а подбор поднимет подходящие программы выше.</p>
             <div class="card__footer"><span></span><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
           {% endif %}
         </article>
 
-        <article class="card my-promising{% if promising_type_code %} c--{{ promising_type_code }}{% endif %}">
+        <article class="card my-promising{{ promising_type_code|type_class }}">
           <h2 class="card__title">Перспективное направление</h2>
           {% if promising %}
             <p class="note">{% if promising_mode == "confirm" %}Уже в вашем списке{% else %}Стоит посмотреть{% endif %}</p>
@@ -155,9 +156,9 @@
           {% elif promising_mode == "none" %}
             <p>В нашей базе пока нет программ по подходящим направлениям.</p>
           {% else %}
-            <p>Пройдите тест или отметьте интересы в подборе.</p>
+            <p>Пройдите тест или отметьте области в подборе.</p>
             <div class="card__footer">
-              <a href="{% url 'podbor' %}" class="btn btn--text">Отметить интересы</a>
+              <a href="{% url 'podbor' %}" class="btn btn--text">Отметить области</a>
               <a href="{% url 'quiz' %}" class="btn">Пройти тест</a>
             </div>
           {% endif %}

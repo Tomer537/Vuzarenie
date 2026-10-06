@@ -34,7 +34,7 @@ def ranked_types(scores):
 
 
 def areas_for(result):
-    """Подходящие области по результату теста — те же, что тест отмечает в «Моих интересах».
+    """Подходящие области по результату теста — те же, что тест отмечает в «Моих областях».
 
     Список берётся из apps.recs.interests.quiz_areas, чтобы результат и интересы не расходились.
     """
@@ -138,7 +138,7 @@ def finish(request, run, snapshot):
         request.session[RESULT_KEY] = data
         result = QuizResult(**data)
     request.session.pop(RUN_KEY, None)
-    take_quiz(get_store(request), result)  # подходящие области — в «Мои интересы»
+    take_quiz(get_store(request), result)  # подходящие области — в «Мои области»
     return result
 
 
@@ -205,7 +205,7 @@ def result_context(result, interests_on=(), all_areas_mode=False):
     (result.top_areas). confidence: clear / mixed / unclear, reason — причина unclear.
     При unclear top и areas пустые: страница пишет «Явного типа нет», чипы не отмечаются.
     likely — при too_fast сильные типы по процентам (1–3) для строки «Похоже на: …», иначе пусто.
-    interests_on, all_areas_mode — «Мои интересы» сейчас (коды on и режим «все области»): при unclear
+    interests_on, all_areas_mode — «Мои области» сейчас (коды on и режим «все области»): при unclear
     страница пишет, что на самом деле стоит в подборе. my_areas — эти области (InterestArea) по порядку
     в базе; в режиме «все области» пусто — интересы не учитываются.
     """
@@ -241,33 +241,33 @@ def area_for_direction(direction_code, areas):
     return None
 
 
-def top_areas(direction_codes, areas, n=2):
-    """Области, по которым больше всего программ. direction_codes — коды направлений программ.
+def top_areas(direction_codes, areas, n=2, marked=()):
+    """Области вуза, у которых есть программы. direction_codes — коды направлений программ.
 
-    Возвращает [{"code", "name", "type_code", "programs_count"}, …], до n штук (n=None — все).
+    Порядок: сначала marked (выбранные «Мои области», profile.interests_on), потом остальные;
+    внутри каждой группы больше программ — выше, при равенстве — по названию.
+    Возвращает [{"code", "name", "type_code", "programs_count", "marked"}, …], до n штук (n=None — все);
+    marked — область отмечена («Мои области»): у неё отметка .is-chosen; цвет типа есть у всех.
     """
     counted = []
     for area in areas:
         count = sum(1 for code in direction_codes if area.matches_code(code))
         if count:
             counted.append((count, area))
-    counted.sort(key=lambda item: (-item[0], item[1].name))
+    counted.sort(key=lambda item: (item[1].code not in marked, -item[0], item[1].name))
     return [
-        {"code": a.code, "name": a.name, "type_code": a.type_code, "programs_count": c}
+        {"code": a.code, "name": a.name, "type_code": a.type_code, "programs_count": c, "marked": a.code in marked}
         for c, a in counted[:n]
     ]
 
 
-def university_areas(university, n=2):
-    """Главные области одного вуза (страница вуза: метки и фигуры)."""
-    codes = list(university.programs.values_list("direction__code", flat=True))
-    return top_areas(codes, all_areas(), n)
+def attach_areas(universities, n=3, areas=None, marked=()):
+    """Каждому вузу из списка добавляет метки областей для карточки. Один запрос на всех.
 
-
-def attach_areas(universities, n=3, areas=None):
-    """Каждому вузу из списка добавляет .areas — метки для карточки. Один запрос на всех.
-
-    areas — уже загруженные all_areas() (например, profile.all_areas), чтобы не читать их ещё раз.
+    areas  — уже загруженные all_areas() (например, profile.all_areas), чтобы не читать их ещё раз;
+    marked — выбранные области (profile.interests_on): они идут первыми (top_areas).
+    Дописывает .areas — первые n областей (чипы); цветные только отмеченные (a["marked"]);
+    .areas_more — сколько областей не поместилось в чипы («ещё N областей»).
     """
     areas = areas if areas is not None else all_areas()
     codes = defaultdict(list)
@@ -276,7 +276,8 @@ def attach_areas(universities, n=3, areas=None):
     ).values_list("university_id", "direction__code"):
         codes[uni_id].append(code)
     for u in universities:
-        u.areas = top_areas(codes[u.id], areas, n)
+        every = top_areas(codes[u.id], areas, None, marked)
+        u.areas, u.areas_more = every[:n], max(len(every) - n, 0)
     return universities
 
 

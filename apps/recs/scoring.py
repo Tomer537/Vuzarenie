@@ -60,11 +60,13 @@ def annotate(item, profile):
 
       match, score     — план, 4.3 и 4.5;
       interest_match   — match не меньше порога (то же имя и тип bool, что раньше);
+      marked           — область программы отмечена («Мои области»): только для подложки, на счёт не влияет;
       reasons, notes   — сначала причины из профиля (план, 7), потом строки evaluate о шансах.
     """
     item["match"] = match(item["program"], profile)
     item["score"] = score(item, profile)
     item["interest_match"] = item["match"] >= weights.MATCH_THRESHOLD
+    item["marked"] = is_marked(item, profile)
     base_reasons = item.setdefault("chance_reasons", item["reasons"])
     base_notes = item.setdefault("chance_notes", item["notes"])
     personal = reasons_for(item, profile)
@@ -128,13 +130,28 @@ def rank_universities(universities, items, profile):
     return sorted(universities, key=lambda u: (-u.recs_score, -u.recs_with_passing, u.name))
 
 
-def featured(items):
-    """Витрина: программа с лучшим счётом среди тех, у кого есть проходные. Нет таких — None.
+def is_marked(item, profile):
+    """Область программы выбрана человеком («Мои области», profile.interests_on). Единственный признак «выбрано»:
+    цвет типа есть у всех (type_class), выбранные получают подложку с рамкой (item["marked"], .is-chosen)."""
+    area = profile.area_for(item["program"].direction.code)
+    return area is not None and area.code in profile.interests_on
 
+
+def featured(items, profile=None):
+    """Витрина: лучшая по счёту программа с числом проходного. Нет таких — None.
+
+    С profile сначала берём лучшую среди программ отмеченных областей («Мои области»), и только если таких
+    нет — лучшую вообще. Без profile — просто лучшую.
     Программы исключённых областей (счёт 0) витриной не бывают: человек сам сказал «не моё».
     items уже отсортированы (evaluate_programs / rank_items), поэтому берём первую подходящую.
+    Нет графика (один год) — не повод брать другую программу: плитка остаётся с числом.
     """
-    return next((i for i in items if has_passing(i) and i["score"] > 0), None)
+    candidates = [i for i in items if has_passing(i) and i["score"] > 0]
+    if profile is not None:
+        marked = next((i for i in candidates if is_marked(i, profile)), None)
+        if marked is not None:
+            return marked
+    return candidates[0] if candidates else None
 
 
 def showcase(universities, items, profile):
@@ -144,27 +161,14 @@ def showcase(universities, items, profile):
     остальные — по счёту. Возвращает (вузы, витрина или None).
     """
     ranked = rank_universities(universities, items, profile)
-    best = featured(items)
+    best = featured(items, profile)
     if best is not None:
         ranked.sort(key=lambda u: u.id != best["university"].id)  # sort устойчивый: остальные по счёту
     return ranked, best
 
 
-def order_areas(areas, profile):
-    """«Области в базе» на главной: сначала «Мои интересы» по весу, потом остальные как были.
-
-    areas — [{"code", …}, …] в исходном порядке (больше программ — выше).
-    Каждой дописывается "lead": True у «Моих интересов» — их точка цветная (видимая причина,
-    почему строка выше: план, 7), у остальных точка серая. Тип отмеченной области всегда ведущий.
-    """
-    areas = [{**a, "lead": a["code"] in profile.interests_on} for a in areas]
-    mine = [a for a in areas if a["code"] in profile.interests_on]
-    mine.sort(key=lambda a: -profile.areas[a["code"]].weight)
-    return mine + [a for a in areas if a["code"] not in profile.interests_on]
-
-
 def lead_title(lead_types, type_names):
-    """Заголовок «Ваши интересы»: все ведущие типы в порядке полос — «Практик, исследователь и творец»."""
+    """Заголовок «Ваши типы интересов»: все ведущие типы в порядке полос — «Практик, исследователь и творец»."""
     names = [type_names[t] for t in lead_types if t in type_names]
     if not names:
         return ""
@@ -177,7 +181,7 @@ def lead_title(lead_types, type_names):
 # ---------- Цвет на экране: один набор — ведущие типы профиля ----------
 
 def figure_areas(profile):
-    """Коды областей для фоновых фигур: «Мои интересы» в порядке ведущих типов, внутри типа — тяжелее первой.
+    """Коды областей для фоновых фигур: «Мои области» в порядке ведущих типов, внутри типа — тяжелее первой.
 
     figures_for берёт области по порядку и останавливается на трёх типах (не больше трёх цветов,
     визуальный план 1.3) — значит, на фигурах первые три ведущих типа по порядку полос.
@@ -188,18 +192,6 @@ def figure_areas(profile):
     codes = [c for c in profile.interests_on if profile.areas[c].type_code in profile.lead_types]
     return sorted(codes, key=lambda c: (profile.lead_types.index(profile.areas[c].type_code),
                                         -profile.areas[c].weight))
-
-
-def featured_type_code(item, profile):
-    """Цвет выделенной карточки витрины: тип её программы, только если область программы отмечена
-    («Мои интересы», profile.lead_areas). Иначе карточка нейтральная (None).
-    """
-    if item is None or not item["type_code"]:
-        return None
-    area = profile.area_for(item["program"].direction.code)
-    if area is None or area.code not in profile.lead_areas:
-        return None
-    return item["type_code"]
 
 
 def is_suitable(item, profile):
@@ -243,7 +235,7 @@ def saved_hints(profile):
         return []
     main = max(candidates, key=lambda a: a.weight)
     if main.weight >= weights.MAIN_INTEREST_MIN_WEIGHT and main.saved_count == 0:
-        return [f"Нет программ по вашему главному интересу: {main.name}"]
+        return [f"Нет программ по вашей главной области: {main.name}"]
     return []
 
 
