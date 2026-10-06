@@ -356,14 +356,20 @@
 }
 
 /* Чип-чекбокс: интересы в фильтрах подбора [допущение: развитие метки области 12.8].
-   Не отмечен — нейтральный; отмечен — цвет типа (c--<тип>) и галочка: смысл не только цветом.
-   <label class="chip c--investigative"><input type="checkbox" class="chip__input"> <svg class="chip__check"> Название</label> */
+   Точка цвета области есть у всех чипов, не отмечен — нейтральный. Отмечен — тот же приём, что у «Моих областей»
+   (.is-chosen, токены --pick-*): от точки плавно растекается градиент цвета области, точка светится.
+   Градиент — ::before под содержимым: открывается слева направо (clip-path) и проявляется (opacity), при снятии
+   сворачивается обратно. Смысл не только цветом: отмеченный чип светлее по тексту, а состояние читает скринридер (checkbox).
+   <label class="chip c--investigative"><input type="checkbox" class="chip__input"> <span class="dot"> Название</label> */
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .chip {
+  --pick-x: calc(var(--sp-3) + var(--dot) / 2);         /* центр точки: поле чипа + половина точки */
+  --pick-fade: 85%;
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: var(--sp-2);
   min-height: var(--control-h);
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
@@ -375,11 +381,24 @@
   user-select: none;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pick-grad);
+  opacity: 0;
+  clip-path: inset(0 calc(100% - var(--pick-x)) 0 0);
+  transition: opacity var(--dur-base) var(--ease), clip-path var(--dur-slow) var(--ease);
+  pointer-events: none;
+}
+.chip .dot { background: var(--c, var(--text-3)); transition: box-shadow var(--dur-base) var(--ease); }
 .chip:hover { background: var(--raise-hover, var(--surface-3)); color: var(--text); }
 .chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.chip__check { width: 0; height: var(--icon-size); flex: none; opacity: 0; transition: width var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }
-.chip:has(.chip__input:checked) { background: var(--c-tint, var(--raise-hover, var(--surface-3))); color: var(--c-ink, var(--text)); }
-.chip:has(.chip__input:checked) .chip__check { width: var(--icon-size); opacity: 1; }
+.chip:has(.chip__input:checked) { color: var(--text); }
+.chip:has(.chip__input:checked)::before { opacity: 1; clip-path: inset(0); }
+.chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }
 .chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .chip:active { transform: scale(var(--press-scale)); }
 
@@ -478,7 +497,8 @@ a.tag:hover { color: var(--text); }
    наведение там без смены яркости. --pick-now — зарегистрированный <color>: смена яркости при наведении плавная
    (где @property не поддерживается — мгновенная). */
 @property --pick-now { syntax: "<color>"; inherits: true; initial-value: transparent; }
-.is-chosen {
+.is-chosen,
+.chip {
   --pick-x: calc(var(--sp-3) + var(--dot) / 2);        /* поле строки + половина точки */
   --pick-fade: 70%;
   --pick-from: var(--c-tint);
@@ -488,12 +508,14 @@ a.tag:hover { color: var(--text); }
   --pick-grad: linear-gradient(to right, var(--pick-now) 0, var(--pick-now) var(--pick-x), transparent var(--pick-fade));
 }
 @supports (background: color-mix(in oklch, red, blue)) {
-  .is-chosen {                                          /* тёмная тема: 20 / 25 % цвета типа */
+  .is-chosen,
+  .chip {                                               /* тёмная тема: 20 / 25 % цвета типа */
     --pick-from: color-mix(in oklch, var(--c) 20%, transparent);
     --pick-from-hover: color-mix(in oklch, var(--c) 25%, transparent);
     --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 20%, transparent), 0 0 10px color-mix(in oklch, var(--c) 38%, transparent);
   }
-  .is-chosen {                                          /* затухание по плавной кривой, без «края» в конце */
+  .is-chosen,
+  .chip {                                               /* затухание по плавной кривой, без «края» в конце */
     --pick-grad: linear-gradient(to right,
       var(--pick-now) 0, var(--pick-now) var(--pick-x),
       color-mix(in oklch, var(--pick-now) 72%, transparent) calc(var(--pick-x) + (var(--pick-fade) - var(--pick-x)) * .25),
@@ -501,7 +523,8 @@ a.tag:hover { color: var(--text); }
       color-mix(in oklch, var(--pick-now) 14%, transparent) calc(var(--pick-x) + (var(--pick-fade) - var(--pick-x)) * .75),
       transparent var(--pick-fade));
   }
-  [data-theme="light"] .is-chosen {                     /* светлая тема: 16 / 20 % */
+  [data-theme="light"] .is-chosen,
+  [data-theme="light"] .chip {                          /* светлая тема: 16 / 20 % */
     --pick-from: color-mix(in oklch, var(--c) 16%, transparent);
     --pick-from-hover: color-mix(in oklch, var(--c) 20%, transparent);
     --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 16%, transparent), 0 0 10px color-mix(in oklch, var(--c) 32%, transparent);
@@ -757,33 +780,6 @@ a.tag:hover { color: var(--text); }
 }
 .program-card__score:has(.chart) .program-card__nums { margin-top: 0; }
 /* Только запас, проходного нет — график не рисуем (нет данных), числа слева */
-
-/* Подложка выбранной области (.is-chosen, токены --pick-* выше): только у главной карточки группы.
-   Градиент идёт от левого края карточки и затухает к правому; рисует его ::before под содержимым */
-.program-card.is-chosen {
-  --pick-x: 0%;
-  --pick-fade: 90%;
-  isolation: isolate;
-}
-.program-card.is-chosen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--pick-grad);
-  pointer-events: none;
-}
-.program-card.is-chosen .btn:not(.btn--saved):not(.btn--text) {
-  --btn-bg: var(--c-tint);                              /* запасной вид без color-mix in oklch */
-  --btn-bg-hover: var(--c-tint);
-}
-@supports (background: color-mix(in oklch, red, blue)) {
-  .program-card.is-chosen .btn:not(.btn--saved):not(.btn--text) {
-    --btn-bg: color-mix(in oklab, var(--c) 24%, var(--raise, var(--surface-2)));
-    --btn-bg-hover: color-mix(in oklab, var(--c) 34%, var(--raise, var(--surface-2)));
-  }
-}
 
 /* «Как посчитали»: строка со стрелкой, раскрывается как строки программ (disclosure.js). Поверх растянутой ссылки названия */
 .program-card__how { --disclosure-dur: var(--dur-slow); position: relative; z-index: 1; }

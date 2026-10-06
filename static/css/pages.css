@@ -357,6 +357,8 @@
 .results > * + * { margin-top: var(--sp-8); }
 .results__group { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
 .results__group > * + * { margin-top: var(--sp-5); }
+/* Карточки раскрываются по отдельности («Как посчитали»): соседи по ряду не растягиваются вслед за ней */
+.results .compose { align-items: start; }
 
 .group-head { display: flex; flex-direction: column; gap: var(--sp-2); }
 .group-head__title { display: flex; align-items: center; gap: var(--sp-3); }
