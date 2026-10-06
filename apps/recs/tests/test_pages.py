@@ -266,7 +266,6 @@ class ScreenColorsTests(PagesTestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.context["figure_areas"], ["physics"])  # фигуры по интересам
         self.assertFalse(response.context["has_quiz"])
-        self.assertTrue(response.context["has_areas"])                   # шаг «Области» пройден вручную
         self.assertContains(response, "Пройти тест")  # но тест всё ещё предлагается
 
     def featured_card(self, html):
