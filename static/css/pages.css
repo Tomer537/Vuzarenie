@@ -1547,14 +1547,41 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .about-person__role { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
 /* Фильтр по вузам: кнопка и окно с поиском (unis-filter.js) */
-.unis-open { text-align: start; cursor: pointer; }
-.unis-dialog { width: min(36rem, calc(100vw - 2 * var(--sp-4))); max-height: min(40rem, 86vh); padding: 0; border: 0; border-radius: var(--r-lg, 16px); background: var(--surface, #fff); color: var(--text); }
-.unis-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
-.unis-dialog__box { display: flex; flex-direction: column; gap: var(--sp-3); max-height: inherit; padding: var(--sp-5); }
-.unis-dialog__title { font-size: var(--fs-h4); line-height: var(--lh-h4); }
-.unis-dialog__list { flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.unis-open { display: flex; align-items: center; justify-content: space-between; text-align: start; cursor: pointer; }
+.unis-dialog {
+  --uni-pick: #5B9DFF; --uni-pick-bg: rgb(91 157 255 / 0.16);
+  width: min(62rem, calc(100vw - 2 * var(--sp-4))); max-height: min(44rem, 88vh);
+  padding: 0; border: 0; border-radius: var(--r-lg); background: var(--surface-1); color: var(--text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+}
+[data-theme="light"] .unis-dialog { --uni-pick: #1F5FD6; --uni-pick-bg: rgb(31 95 214 / 0.12); }
+.unis-dialog::backdrop { background: rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.unis-dialog__box { display: flex; flex-direction: column; gap: var(--sp-4); max-height: inherit; padding: var(--sp-6, 32px); }
+.unis-dialog__title { font-size: var(--fs-h3, var(--fs-h4)); line-height: var(--lh-h3, var(--lh-h4)); }
+.unis-dialog__list {
+  flex: 1; min-height: 0; margin: 0; padding: 2px; overflow-y: auto; list-style: none;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); align-content: start;
+}
+@media (max-width: 860px) { .unis-dialog__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .unis-dialog__list { grid-template-columns: minmax(0, 1fr); } .unis-dialog__box { padding: var(--sp-4); } }
 .unis-dialog__list li[hidden] { display: none; }
-.unis-dialog__item { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-2) 0; cursor: pointer; }
-.unis-dialog__item input { margin-top: 0.25em; }
-.unis-dialog__city { color: var(--text-2); font-size: var(--fs-small); }
-.unis-dialog__actions { display: flex; justify-content: space-between; gap: var(--sp-3); }
+.unis-dialog__item {
+  position: relative; display: flex; flex-direction: column; gap: var(--sp-1); height: 100%;
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
+  border: var(--border) solid var(--line); border-radius: var(--r-md); background: var(--surface-2);
+  cursor: pointer; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.unis-dialog__item:hover { background: var(--surface-3); }
+.unis-dialog__item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.unis-dialog__item:has(input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
+.unis-dialog__item:has(input:checked) { border-color: var(--uni-pick); background: var(--uni-pick-bg); box-shadow: inset 0 0 0 1px var(--uni-pick); }
+.unis-dialog__item::after {   /* галочка в углу выбранного */
+  content: ""; position: absolute; top: var(--sp-3); right: var(--sp-3); width: 18px; height: 18px; border-radius: 50%;
+  background: var(--uni-pick) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat;
+  opacity: 0; transform: scale(.6); transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.unis-dialog__item:has(input:checked)::after { opacity: 1; transform: none; }
+.unis-dialog__short { font-weight: 600; font-size: var(--fs-body); line-height: var(--lh-body); padding-right: var(--sp-5); }
+.unis-dialog__name { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.unis-dialog__city { margin-top: auto; padding-top: var(--sp-2); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.unis-dialog__actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }

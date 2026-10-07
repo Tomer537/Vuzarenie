@@ -147,7 +147,9 @@
                 <li data-search="{{ u.search }}">
                   <label class="unis-dialog__item">
                     <input type="checkbox" name="{{ form.unis.html_name }}" value="{{ u.slug }}"{% if u.slug in selected_unis %} checked{% endif %}>
-                    <span>{% if u.short_name %}<b>{{ u.short_name }}</b> · {% endif %}{{ u.name }} <span class="unis-dialog__city">{{ u.city }}</span></span>
+                    <span class="unis-dialog__short">{{ u.short_name|default:u.name }}</span>
+                    {% if u.short_name %}<span class="unis-dialog__name">{{ u.name }}</span>{% endif %}
+                    <span class="unis-dialog__city">{{ u.city }}</span>
                   </label>
                 </li>
               {% endfor %}
