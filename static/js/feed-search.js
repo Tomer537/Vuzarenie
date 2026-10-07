@@ -62,8 +62,9 @@
       else if (item.city.startsWith(v)) take(5);
       else if (item.text.includes(v)) take(6);
     });
-    if (best === null && word.length >= 4) {
-      const tol = word.length >= 7 ? 2 : 1;
+    // Опечатки прощаем только в длинных словах: иначе «мифи» находит и «МИСИС»
+    if (best === null && word.length >= 5) {
+      const tol = word.length >= 8 ? 2 : 1;
       variants(word).forEach((v) => {
         if (tokensOf(item).some((t) => dist(v, t.slice(0, v.length)) <= tol || dist(v, t) <= tol)) take(8);
       });
@@ -111,12 +112,16 @@
   anchor.after(results);
 
   const toResults = (item) => {
+    // Карточка ниже первого экрана ещё ждёт всплытия при прокрутке (motion.js, .reveal — прозрачная):
+    // в результатах она должна быть видна сразу
+    item.card.classList.remove('reveal', 'is-visible');
+    item.card.style.transitionDelay = '';
     item.card.classList.remove('span-xl');
     item.card.classList.add('span-m', 'is-result');
     grid.append(item.card);
   };
   const toHome = (item) => {
-    item.card.className = item.home.className;
+    item.card.className = item.home.className.replace(/\s*\b(reveal|is-visible)\b/g, '');
     if (item.title) item.title.textContent = item.titleText;
   };
   // Вернуть карточки на свои места в исходном порядке (вуз-фаворит — первым в своей композиции)
