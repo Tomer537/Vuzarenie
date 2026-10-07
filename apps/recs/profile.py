@@ -70,7 +70,7 @@ class InterestProfile:
     # Режим «все области» (prefs["all_areas"]): веса всех областей 0, причин про области и тест нет,
     # ведущих типов нет; остаются только бонусы программы — направление, лайк вуза, город
     all_areas_mode: bool
-    has_signals: bool           # то же или баллы ЕГЭ — для порядка вузов (план, 4.6)
+    has_signals: bool           # то же или баллы ЕГЭ — для порядка вузов (план, 4.7)
     all_areas: list = field(default_factory=list, repr=False)
     _area_by_code: dict = field(default_factory=dict, repr=False)
 

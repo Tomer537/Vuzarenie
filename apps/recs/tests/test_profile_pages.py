@@ -210,7 +210,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         phys = self.program(self.a, self.phys, "Физика", SAFE)
         self.login(saved=[phys], exams=EXAMS)
         html = self.client.get(reverse("profile")).content.decode()
-        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка">', html)
+        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка" ', html)
 
     def test_tile_areas_chosen_only_for_marked(self):
         self.program(self.a, self.phys, "Физика")
@@ -391,16 +391,16 @@ class ProgramsTabTests(ProfilePagesTestCase):
     def test_no_query_per_program(self):
         """Число запросов страницы вуза не зависит от числа программ и не выросло с переделкой вкладки.
 
-        Гость — 11, вошедший с баллами и программой в списке — 19; столько же было до переделки:
-        шанс и «В мой список» берутся из уже посчитанного профиля и программ.
+        Гость — 13, вошедший с баллами и программой в списке — 21 (из них 2 — уровни программ и вузов
+        для счёта, на всю базу сразу): шанс и «В мой список» берутся из уже посчитанного профиля и программ.
         """
         saved = self.program(self.a, self.phys, "Физика", SAFE)
         for k in range(5):
             self.program(self.a, self.econ, f"Экономика {k}", REAL + k)
-        with self.assertNumQueries(11):
+        with self.assertNumQueries(13):
             self.page()
         self.login(exams=EXAMS, saved=[saved])
-        with self.assertNumQueries(19):
+        with self.assertNumQueries(21):
             self.page()
 
 
@@ -560,7 +560,7 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         html = self.page().content.decode()
         pairs = re.search(r'<dl class="program-row__pairs">(.*?)</dl>', html, re.S).group(1)
         labels = re.findall(r"<dt>(.*?)</dt>", pairs)
-        self.assertEqual(labels, ["Кафедра", "Направление", "Область", "Срок", "Стоимость", "Ваша сумма ЕГЭ"])
+        self.assertEqual(labels, ["Направление", "Область", "Срок", "Стоимость", "Ваша сумма ЕГЭ"])  # кафедры в строке нет
         self.assertNotIn("у вас", html)
 
     def test_two_years_as_text_not_chart(self):
@@ -587,9 +587,6 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
             ProgramSubject.objects.create(program=no_scores, subject=self.subjects[code])
         programs = {p.name: p for p in self.page().context["programs"]}
         self.assertTrue(programs["Без проходных"].has_details)  # предметы есть — «Что сдавать» не пусто
-        Program.objects.filter(pk=empty.pk).update(department="ФН7 - Физика")
-        programs = {p.name: p for p in self.page().context["programs"]}
-        self.assertTrue(programs["Совсем ничего"].has_details)  # появилась кафедра
 
 
 class ProgramsTabPhrasesTests(ProfilePagesTestCase):
@@ -655,13 +652,15 @@ class ChosenStylesTests(TestCase):
         block = block[:block.index("\n}\n")]
         self.assertIn('[data-theme="light"] .is-chosen', block)
         self.assertIn("color-mix(in oklch, var(--c)", block)
-        base = components[components.index(".is-chosen {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
+        base = components[components.index(".is-chosen,\n.chip {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
         self.assertIn("--pick-from: var(--c-tint);", base)
         self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
         self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
 
     def test_glow_only_on_chosen_dot(self):
         css = self.css()
-        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 1)
+        # Светится точка выбранной области и точка отмеченного чипа фильтра — больше нигде
+        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 2)
         self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
+        self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
