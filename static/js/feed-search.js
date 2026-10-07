@@ -241,13 +241,23 @@
 
   box.hidden = false;
 
-  input.addEventListener('input', () => { filter(); syncUrl(); });
-  clear.addEventListener('click', () => { input.value = ''; filter(); syncUrl(); input.focus(); });
+  // Ищем не на каждую букву, а когда пользователь перестал печатать (DEBOUNCE мс тишины).
+  // Очистка строки, Esc, «×» и Enter срабатывают сразу.
+  const DEBOUNCE = 300;
+  let timer = null;
+  const run = () => { clearTimeout(timer); filter(); syncUrl(); };
+  input.addEventListener('input', () => {
+    clear.hidden = input.value === '';
+    clearTimeout(timer);
+    if (!input.value.trim()) run();
+    else timer = setTimeout(run, DEBOUNCE);
+  });
+  clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (input.value) { input.value = ''; filter(); syncUrl(); } else input.blur();
+      if (input.value) { input.value = ''; run(); } else input.blur();
     }
-    if (event.key === 'Enter') event.preventDefault();
+    if (event.key === 'Enter') { event.preventDefault(); run(); }
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
