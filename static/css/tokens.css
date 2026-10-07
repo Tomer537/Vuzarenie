@@ -6,6 +6,8 @@
 :root {
   /* ---------- типографика (раздел 5) ---------- */
   --font: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Literata", "Georgia", "Times New Roman", serif;   /* заголовки и крупные числа */
+  --fw-display: 600;
   --fw-regular: 400;                            /* [допущение] */
   --fw-semibold: 600;                           /* [допущение] */
 
@@ -22,11 +24,11 @@
   --fs-score: clamp(32px, 3vw + 1rem, 56px);
 
   /* межстрочный и разрядка к шкале (таблица 5.2) [допущение: токены] */
-  --lh-display: 1.02;  --ls-display: -0.035em;
-  --lh-h1: 1.06;       --ls-h1: -0.03em;
-  --lh-h2: 1.15;       --ls-h2: -0.02em;
-  --lh-h3: 1.2;        --ls-h3: -0.015em;
-  --lh-h4: 1.25;       --ls-h4: -0.01em;
+  --lh-display: 1.05;  --ls-display: -0.02em;
+  --lh-h1: 1.1;        --ls-h1: -0.02em;
+  --lh-h2: 1.18;       --ls-h2: -0.012em;
+  --lh-h3: 1.22;       --ls-h3: -0.008em;
+  --lh-h4: 1.28;       --ls-h4: -0.004em;
   --lh-lead: 1.55;
   --lh-body: 1.5;
   --lh-small: 1.45;
@@ -35,9 +37,9 @@
   --measure: 68ch;                              /* длина строки текста */
 
   /* ---------- форма (раздел 6) ---------- */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
   --r-round: 50%;
 
   /* рамки только из 6.2 [допущение: токены] */
@@ -212,95 +214,97 @@
 }
 
 /* ---------- тёмная тема (по умолчанию) ---------- */
+/* «Ночная бумага»: тёплый угольно-коричневый, а не нейтральный серый; акцент — янтарь лампы.
+   Цвета типов — пигменты разной светлоты, не одна пастельная полка. */
 /* :root здесь — запасной вариант, если data-theme не пришёл с сервера */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121214;
-  --surface-1: #1A1A1D;
-  --surface-2: #222226;
-  --surface-3: #2A2A2F;
-  --surface-4: #34343A;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
-  --surface-5: #3E3E45;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
-  --divider: rgba(255, 255, 255, 0.06);
-  --line: #34343A;
-  --line-strong: #5A5A62;
-  --text: #EDEDEF;
-  --text-2: #A0A0A8;
-  --text-3: #8A8A93;
-  --accent: #EDEDEF;
-  --accent-hover: #FFFFFF;
-  --on-accent: #121214;
-  --focus: #EDEDEF;
-  --danger: #EE9A9A;
-  --danger-hover: #F2B4B4;                      /* [допущение] наведение на опасную главную кнопку */
-  --on-danger: #121214;                         /* [допущение] текст на заливке --danger */
-  --field-bg: #1A1A1D;
-  --glass-bg: rgba(26, 26, 29, 0.54);
-  --glass-bg-hover: rgba(34, 34, 38, 0.66);
-  --glass-fallback: rgba(26, 26, 29, 0.92);
-  --grain-opacity: 0.02;
-  --fig-op-giant: 0.10;                         /* было 0.07: на экране почти не видно (Глеб, 02.10) */
-  --fig-op-near: 0.31;                          /* было 0.30: чуть ярче (03.10) */
-  --fig-op-mid: 0.23;                           /* было 0.22 */
-  --fig-op-far: 0.17;                           /* было 0.16 */
+  --bg: #1B1613;
+  --surface-1: #241E19;
+  --surface-2: #2E2721;
+  --surface-3: #38302A;
+  --surface-4: #433A33;                         /* [допущение] наведение на кнопку на surface-3 */
+  --surface-5: #4E443C;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
+  --divider: rgba(241, 231, 214, 0.08);
+  --line: #43392F;
+  --line-strong: #7A6B5A;
+  --text: #F1E7D6;
+  --text-2: #BBAD98;
+  --text-3: #AB9D8B;
+  --accent: #E8B27A;
+  --accent-hover: #F2C493;
+  --on-accent: #1B1613;
+  --focus: #E8B27A;
+  --danger: #EE8F80;
+  --danger-hover: #F4A89B;                      /* [допущение] */
+  --on-danger: #1B1613;                         /* [допущение] */
+  --field-bg: #241E19;
+  --glass-bg: rgba(36, 30, 25, 0.82);
+  --glass-bg-hover: rgba(46, 39, 33, 0.9);
+  --glass-fallback: rgba(36, 30, 25, 0.96);
+  --grain-opacity: 0.03;
+  --fig-op-giant: 0.10;
+  --fig-op-near: 0.31;
+  --fig-op-mid: 0.23;
+  --fig-op-far: 0.17;
   /* маршрут прогресса теста: свои токены, ярче фигур (Глеб, 04.10) */
-  --route-op: 0.42;                             /* пройденная часть и пройденные остановки */
-  --route-op-ahead: 0.16;                       /* пунктир впереди, непройденные остановки, ромб до финиша */
+  --route-op: 0.42;
+  --route-op-ahead: 0.16;
 
-  --c-investigative: #8EC5F0; --c-investigative-tint: rgba(142, 197, 240, 0.14); --c-investigative-ink: #8EC5F0;
-  --c-realistic:     #F2B49B; --c-realistic-tint:     rgba(242, 180, 155, 0.14); --c-realistic-ink:     #F2B49B;
-  --c-artistic:      #B9A8F2; --c-artistic-tint:      rgba(185, 168, 242, 0.14); --c-artistic-ink:      #B9A8F2;
-  --c-social:        #EDA8C4; --c-social-tint:        rgba(237, 168, 196, 0.14); --c-social-ink:        #EDA8C4;
-  --c-enterprising:  #EBCB8B; --c-enterprising-tint:  rgba(235, 203, 139, 0.14); --c-enterprising-ink:  #EBCB8B;
-  --c-conventional:  #8FD6B8; --c-conventional-tint:  rgba(143, 214, 184, 0.14); --c-conventional-ink:  #8FD6B8;
+  --c-investigative: #7FA8E0; --c-investigative-tint: rgba(127, 168, 224, 0.14); --c-investigative-ink: #A1BBDD;
+  --c-realistic:     #E0865F; --c-realistic-tint:     rgba(224, 134, 95, 0.14);  --c-realistic-ink:     #E5A383;
+  --c-artistic:      #B393D6; --c-artistic-tint:      rgba(179, 147, 214, 0.14); --c-artistic-ink:      #C6ACD6;
+  --c-social:        #E27A98; --c-social-tint:        rgba(226, 122, 152, 0.14); --c-social-ink:        #E69BAB;
+  --c-enterprising:  #D9AE4A; --c-enterprising-tint:  rgba(217, 174, 74, 0.14);  --c-enterprising-ink:  #E0BF74;
+  --c-conventional:  #7FBF92; --c-conventional-tint:  rgba(127, 191, 146, 0.14); --c-conventional-ink:  #A1CBA6;
 }
 
 /* ---------- светлая тема ---------- */
+/* «Тёплая бумага»: кремовый фон, чернила коричневого оттенка, акцент — охристо-кирпичный.
+   Поверхности темнее фона (правило ступеней сохранено). */
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #F6F6F3;
-  /* ступени шире, чем у тёмной: на светлом фоне шаг ~1.09:1 не виден (03.10) */
-  --surface-1: #E6E6E0;                         /* было #ECECE8 */
-  --surface-2: #DADAD3;                         /* было #E3E3DE */
-  --surface-3: #CDCDC5;                         /* было #D9D9D3 */
-  --surface-4: #C1C1B8;                         /* [допущение] на ступень темнее surface-3 */
-  --surface-5: #B5B5AB;                         /* [допущение] на ступень темнее surface-4 */
-  --divider: rgba(0, 0, 0, 0.10);               /* было 0.07 */
-  --line: #B4B4AC;                              /* было #CFCFCA; рамка поля 1.67:1 к surface-1 */
-  --line-strong: #6C6C77;                       /* было #A1A1AA; ≥ 3:1 на bg и surface-1…3: пунктир, рамка чекбокса */
-  --text: #111113;
-  --text-2: #48484F;                            /* было #5F5F66; ≥ 4.5:1 на surface-3 и стекле */
-  --text-3: #55555C;                            /* было #6B6B73 */
-  --accent: #111113;
-  --accent-hover: #000000;
-  --on-accent: #FFFFFF;
-  --focus: #111113;
-  --danger: #933333;                            /* было #C04A4A; ≥ 4.5:1 на bg, surface-1…3 и стекле */
-  --danger-hover: #802C2C;                      /* [допущение] */
-  --on-danger: #FFFFFF;                         /* [допущение] */
-  --field-bg: var(--surface-1);                /* было #FFFFFF: поле как в тёмной, держится на рамке */
-  --glass-bg: rgba(222, 222, 216, 0.62);        /* было rgba(226, 226, 222, 0.54) */
-  --glass-bg-hover: rgba(208, 208, 202, 0.72);  /* было rgba(218, 218, 213, 0.66) */
-  --glass-fallback: rgba(228, 228, 222, 0.95);  /* было rgba(232, 232, 228, 0.94) */
-  --grain-opacity: 0.015;
-  /* фигуры здесь красятся тёмным --c-ink (layers.css), прозрачности выше тёмной темы (03.10) */
-  --fig-op-giant: 0.13;                         /* было 0.09; 0.13 — заметность как у тёмной темы */
-  --fig-op-near: 0.39;                          /* было 0.30 */
-  --fig-op-mid: 0.30;                           /* было 0.22 */
-  --fig-op-far: 0.22;                           /* было 0.16 */
-  --route-op: 0.53;                             /* пропорционально тёмной теме: 0.39 × 0.42 / 0.31 */
-  --route-op-ahead: 0.21;                       /* 0.13 × 0.16 / 0.10 */
+  --bg: #F4ECDD;
+  --surface-1: #EBE0CC;
+  --surface-2: #E1D4BA;
+  --surface-3: #D6C7A9;
+  --surface-4: #CBBB9A;                         /* [допущение] на ступень темнее surface-3 */
+  --surface-5: #BFAE8C;                         /* [допущение] на ступень темнее surface-4 */
+  --divider: rgba(43, 33, 24, 0.12);
+  --line: #BFAE8C;
+  --line-strong: #6E5F4A;
+  --text: #2B2118;
+  --text-2: #554838;
+  --text-3: #5F513F;
+  --accent: #8F3A1E;
+  --accent-hover: #772E16;
+  --on-accent: #FFF8EC;
+  --focus: #8F3A1E;
+  --danger: #9A2E22;
+  --danger-hover: #82261C;                      /* [допущение] */
+  --on-danger: #FFF8EC;                         /* [допущение] */
+  --field-bg: var(--surface-1);
+  --glass-bg: rgba(235, 224, 204, 0.86);
+  --glass-bg-hover: rgba(225, 212, 186, 0.92);
+  --glass-fallback: rgba(235, 224, 204, 0.97);
+  --grain-opacity: 0.03;
+  /* фигуры здесь красятся тёмным --c-ink (layers.css), прозрачности выше тёмной темы */
+  --fig-op-giant: 0.13;
+  --fig-op-near: 0.39;
+  --fig-op-mid: 0.30;
+  --fig-op-far: 0.22;
+  --route-op: 0.53;
+  --route-op-ahead: 0.21;
 
-  /* подложка полупрозрачная, как в тёмной: всегда на ступень темнее своей поверхности, с оттенком.
-     ink — тёмный вариант того же оттенка: ≥ 4.5:1 на подложке поверх surface-1…3.
-     Цвет (точки, графики, полосы) ≥ 3:1 к surface-1; оттенки прежние, сдвинута только светлота (03.10) */
-  --c-investigative: #4A86C2; --c-investigative-tint: rgba(74, 134, 194, 0.18); --c-investigative-ink: #234F7B;
-  --c-realistic:     #C46A4B; --c-realistic-tint:     rgba(196, 106, 75, 0.18); --c-realistic-ink:     #743E28;
-  --c-artistic:      #8A72D6; --c-artistic-tint:      rgba(138, 114, 214, 0.18); --c-artistic-ink:      #523E96;
-  --c-social:        #C2658E; --c-social-tint:        rgba(194, 101, 142, 0.18); --c-social-ink:        #7B3655;
-  --c-enterprising:  #A07D29; --c-enterprising-tint:  rgba(160, 125, 41, 0.18); --c-enterprising-ink:  #624A10;
-  --c-conventional:  #39916E; --c-conventional-tint:  rgba(57, 145, 110, 0.18); --c-conventional-ink:  #1D5740;
+  /* Цвет ≥ 3:1 к surface-1 (точки, графики, полосы); ink ≥ 4.5:1 на подложке поверх surface-1…3.
+     Подложка полупрозрачная, 20 %: на тёплой бумаге оттенок читается, а не тонет в беже */
+  --c-investigative: #2F5FA3; --c-investigative-tint: rgba(47, 95, 163, 0.20);  --c-investigative-ink: #1E3F70;
+  --c-realistic:     #B5502A; --c-realistic-tint:     rgba(181, 80, 42, 0.20);  --c-realistic-ink:     #6E2F16;
+  --c-artistic:      #7A4E9A; --c-artistic-tint:      rgba(122, 78, 154, 0.20); --c-artistic-ink:      #4C2B66;
+  --c-social:        #B23A5C; --c-social-tint:        rgba(178, 58, 92, 0.20);  --c-social-ink:        #72203A;
+  --c-enterprising:  #9A7410; --c-enterprising-tint:  rgba(154, 116, 16, 0.20); --c-enterprising-ink:  #5C440A;
+  --c-conventional:  #3F7A52; --c-conventional-tint:  rgba(63, 122, 82, 0.20);  --c-conventional-ink:  #214A30;
 }
 
 /* класс темы на элементе: дальше компоненты берут --c, --c-tint, --c-ink (4.4).
