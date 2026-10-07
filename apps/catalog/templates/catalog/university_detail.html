@@ -362,6 +362,7 @@
 {% block scripts %}
   <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/pick-light.js' %}?v={{ asset_v }}" defer></script>
   {% if university.map_lat %}
     {# MapLibre GL 5 — библиотека карты; стили и тайлы — OpenFreeMap (бесплатно, без ключа) #}
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">

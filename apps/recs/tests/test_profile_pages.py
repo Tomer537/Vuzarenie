@@ -647,7 +647,8 @@ class ChosenStylesTests(TestCase):
 
     def test_tokens_defined_once_with_both_themes_and_fallback(self):
         components = self.css()["components.css"]
-        for token in ("--pick-from", "--pick-from-hover", "--pick-fade", "--pick-glow", "--pick-x", "--pick-now", "--pick-grad"):
+        for token in ("--pick-from", "--pick-from-hover", "--pick-fade", "--pick-glow", "--pick-x", "--pick-y", "--pick-ry",
+                      "--pick-core", "--pick-core-from", "--pick-now", "--pick-grad"):
             self.assertIn(f"{token}:", components)
         self.assertEqual(components.count("@property --pick-now"), 1)
         # Основной вид — в @supports color-mix in oklch, отдельно для светлой темы; запасной (--c-tint) вне него
@@ -655,13 +656,34 @@ class ChosenStylesTests(TestCase):
         block = block[:block.index("\n}\n")]
         self.assertIn('[data-theme="light"] .is-chosen', block)
         self.assertIn("color-mix(in oklch, var(--c)", block)
-        base = components[components.index(".is-chosen {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
+        base = components[components.index(".is-chosen,\n.chip {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
         self.assertIn("--pick-from: var(--c-tint);", base)
         self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
         self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
 
+    def test_light_comes_from_the_dot(self):
+        """Свет — радиальный градиент с центром в точке; в светлой теме он тёмный (чернила --c-ink), в тёмной — цвет типа."""
+        components = self.css()["components.css"]
+        self.assertIn("radial-gradient(ellipse var(--pick-fade) var(--pick-ry) at var(--pick-x) var(--pick-y)", components)
+        self.assertNotIn("linear-gradient(to right", components)  # прежний градиент слева направо снят
+        block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
+        block = block[:block.index("\n}\n")]
+        dark, light = block.split('[data-theme="light"] .is-chosen')
+        self.assertIn("var(--c) 24%", dark)
+        self.assertIn("color-mix(in oklch, var(--c) 55%, var(--c-ink))", light)
+        self.assertNotIn("0 0 12px", light)  # светлая: ободок без свечения
+
+    def test_row_dot_position_is_measured_on_university_page(self):
+        import pathlib
+        self.assertIn("--pick-y", pathlib.Path("static/js/pick-light.js").read_text())
+        page = pathlib.Path("apps/catalog/templates/catalog/university_detail.html").read_text()
+        self.assertIn("js/pick-light.js", page)
+        self.assertIn("--pick-y: 3.1rem;", self.css()["pages.css"])  # запасное значение без JS
+
     def test_glow_only_on_chosen_dot(self):
         css = self.css()
-        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 1)
+        # свечение у точки выбранного элемента и у точки отмеченного чипа — больше нигде
+        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 2)
         self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
+        self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
