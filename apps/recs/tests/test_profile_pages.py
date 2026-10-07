@@ -704,3 +704,23 @@ class ChosenStylesTests(TestCase):
         self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
+
+
+class StoryAnimationsTests(TestCase):
+    """Анимации главной не должны дёргать ленту предметов: маршрут и лента — в своих слоях, пунктир не 60 раз в секунду."""
+
+    def pages(self):
+        import pathlib
+        return pathlib.Path("static/css/pages.css").read_text()
+
+    def test_route_has_own_layer(self):
+        pages = self.pages()
+        route = pages[pages.index(".story-route { display: none;"):]
+        self.assertIn("will-change: transform;", route[:route.index("}")])
+
+    def test_route_march_in_half_pixel_steps(self):
+        self.assertIn("animation: route-march 1.4s steps(22) infinite;", self.pages())
+
+    def test_reel_track_is_composited(self):
+        pages = self.pages()
+        self.assertIn(".reel__track { animation: reel-up 28s linear infinite; will-change: transform; }", pages)
