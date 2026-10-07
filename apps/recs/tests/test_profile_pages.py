@@ -680,7 +680,9 @@ class ChosenStylesTests(TestCase):
         self.assertIn("--pick-k: 0;", before)
         self.assertIn("--pick-k var(--dur-reveal) var(--ease-float)", before)
         self.assertNotIn("clip-path", before)
-        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; }", components)
+        # отмена — тоже анимация: прозрачность гаснет в конце сжатия, а не сразу; включение — без задержки
+        self.assertIn("opacity var(--dur-fast) var(--ease) calc(var(--dur-reveal) - var(--dur-fast))", before)
+        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float); }", components)
         # градиент пересчитывается на самом ::before (и запасной, и с ядром): иначе его --pick-k не действует
         self.assertIn(".is-chosen,\n.chip,\n.chip::before {\n  --pick-grad:", components)
         self.assertIn("  .chip,\n  .chip::before {", components)

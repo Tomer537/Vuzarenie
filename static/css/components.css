@@ -437,15 +437,18 @@
   background: var(--pick-grad);
   --pick-k: 0;                                          /* свет «погашен»: радиус круга нулевой */
   opacity: 0;
-  /* круг растёт плавно и не рывком: --ease почти весь путь проходит за первые 100 мс, глазом не видно */
-  transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float);
+  /* Круг меняет размер плавно (--ease почти весь путь проходит за первые 100 мс, глазом не видно). Переход берётся
+     из того состояния, в которое чип приходит. Снят: круг сжимается к точке, а прозрачность гаснет только в самом конце
+     (задержка = длительность сжатия минус длительность угасания), иначе свет исчез бы раньше, чем успел сжаться.
+     Отмечен: прозрачность включается сразу, чтобы рост круга был виден с первого кадра. */
+  transition: opacity var(--dur-fast) var(--ease) calc(var(--dur-reveal) - var(--dur-fast)), --pick-k var(--dur-reveal) var(--ease-float);
   pointer-events: none;
 }
-.chip .dot { background: var(--c, var(--text-3)); transition: box-shadow var(--dur-base) var(--ease); }
+.chip .dot { background: var(--c, var(--text-3)); transition: box-shadow var(--dur-reveal) var(--ease-float); }
 .chip:hover { background: var(--raise-hover, var(--surface-3)); color: var(--text); }
 .chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .chip:has(.chip__input:checked) { color: var(--text); }
-.chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; }
+.chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float); }
 .chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }
 .chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .chip:active { transform: scale(var(--press-scale)); }
