@@ -410,7 +410,6 @@
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .chip {
   --pick-x: calc(var(--sp-3) + var(--dot) / 2);         /* центр точки: поле чипа + половина точки */
-  --pick-fade: 85%;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -485,7 +484,7 @@ a.tag:hover { color: var(--text); }
    название --text-2, без градиента и свечения */
 .tag .dot { margin-right: var(--sp-2); }
 .tag.is-chosen {
-  --pick-fade: 85%;
+  --pick-r: 170px;
   --pick-x: calc(var(--tag-pad-x) + var(--dot) / 2);   /* центр точки: поле чипа + половина точки */
   color: var(--text);
   background: var(--pick-grad), var(--raise, var(--surface-2));
@@ -531,17 +530,16 @@ a.tag:hover { color: var(--text); }
 .list__row--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 /* «Область, которую вы выбрали» («Мои области», .is-chosen) — один приём везде (строки плитки «Области», «Области в
    базе», строки программ, чипы, плитки типов): от точки области расходится свет. Слой — радиальный градиент с центром
-   в самой точке (--pick-x, --pick-y), вытянутый по строке (--pick-fade по ширине, --pick-ry по высоте), плюс ядро
-   у точки (--pick-core). Справа и по краям рамки нет, градиент гаснет сам.
+   в самой точке (--pick-x, --pick-y) и радиусом --pick-r: свет идёт кругом, как от лампы; границы элемента его
+   просто обрезают. Плюс ядро у точки (--pick-core). Справа и по краям рамки нет, градиент гаснет сам.
    Тёмная тема: свет светлее поверхности — цвет типа (--c), точка светится.
    Светлая тема — наоборот: светлее бумаги стать нельзя, поэтому от точки расходятся чернила: пятно тёмного оттенка
    типа (--c-ink), темнее поверхности; точка получает тёмный ободок без свечения.
    Токены задаются один раз на самом элементе, правила пишутся один раз и читают их:
-     --pick-x / --pick-y  центр точки (по горизонтали — поле строки + половина точки; по вертикали 50 %, у строки
-                          программы и плитки типа — свой, см. pages.css; у строки программы уточняет pick-light.js);
-     --pick-fade          горизонтальный радиус света, доля ширины (70 %, у чипа 85 %);
-     --pick-ry            вертикальный радиус, доля высоты (220 %: строка и чип подсвечены по всей высоте,
-                          без «пятна» с тёмными краями; у плитки и раскрытой программы — свой, см. pages.css);
+     --pick-x / --pick-y  центр точки (по горизонтали — поле строки + половина точки; по вертикали 50 %). У плитки
+                          типа и строки программы точка стоит в разных местах, их точный центр замеряет
+                          pick-light.js (запасные значения — в pages.css);
+     --pick-r             радиус света в px (200 у строки и чипа, 170 у метки вуза, у плитки и программы — свой, pages.css);
      --pick-core          радиус ядра у точки;       --pick-core-from  цвет ядра в центре;
      --pick-from          цвет света у точки;        --pick-from-hover он же при наведении;
      --pick-glow          кольцо и свечение (тёмная) или ободок (светлая) вокруг точки (box-shadow);
@@ -557,15 +555,14 @@ a.tag:hover { color: var(--text); }
 .chip {
   --pick-x: calc(var(--sp-3) + var(--dot) / 2);        /* поле строки + половина точки */
   --pick-y: 50%;
-  --pick-fade: 70%;
-  --pick-ry: 220%;
+  --pick-r: 200px;
   --pick-core: 28px;
   --pick-core-from: transparent;
   --pick-from: var(--c-tint);
   --pick-from-hover: var(--c-tint);
   --pick-glow: 0 0 0 3px var(--c-tint), 0 0 10px var(--c-tint);
   --pick-now: var(--pick-from);
-  --pick-grad: radial-gradient(ellipse var(--pick-fade) var(--pick-ry) at var(--pick-x) var(--pick-y), var(--pick-now) 0, transparent 100%);
+  --pick-grad: radial-gradient(circle var(--pick-r) at var(--pick-x) var(--pick-y), var(--pick-now) 0, transparent 100%);
 }
 @supports (background: color-mix(in oklch, red, blue)) {
   .is-chosen,
@@ -579,7 +576,7 @@ a.tag:hover { color: var(--text); }
   .chip {                                               /* ядро у точки + плавное затухание, без «края» в конце */
     --pick-grad:
       radial-gradient(circle var(--pick-core) at var(--pick-x) var(--pick-y), var(--pick-core-from) 0, transparent 100%),
-      radial-gradient(ellipse var(--pick-fade) var(--pick-ry) at var(--pick-x) var(--pick-y),
+      radial-gradient(circle var(--pick-r) at var(--pick-x) var(--pick-y),
         var(--pick-now) 0,
         color-mix(in oklch, var(--pick-now) 78%, transparent) 25%,
         color-mix(in oklch, var(--pick-now) 48%, transparent) 50%,
