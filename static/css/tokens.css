@@ -217,14 +217,14 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #060606;
-  --surface-1: #0F0F0F;
-  --surface-2: #181818;
-  --surface-3: #212121;
-  --surface-4: #2B2B2B;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
-  --surface-5: #363636;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
-  --divider: rgba(255, 255, 255, 0.08);
-  --line: #2A2A2A;
-  --line-strong: #6A6A6A;
+  --surface-1: #161616;
+  --surface-2: #202020;
+  --surface-3: #2B2B2B;
+  --surface-4: #363636;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
+  --surface-5: #424242;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
+  --divider: rgba(255, 255, 255, 0.10);
+  --line: #3A3A3A;
+  --line-strong: #7A7A7A;
   --text: #F7F7F5;
   --text-2: #A8A8A6;
   --text-3: #939391;
@@ -235,10 +235,10 @@
   --danger: #EE9A9A;
   --danger-hover: #F2B4B4;                      /* [допущение] наведение на опасную главную кнопку */
   --on-danger: #060606;                         /* [допущение] текст на заливке --danger */
-  --field-bg: #0F0F0F;
-  --glass-bg: rgba(15, 15, 15, 0.54);
-  --glass-bg-hover: rgba(24, 24, 24, 0.66);
-  --glass-fallback: rgba(15, 15, 15, 0.92);
+  --field-bg: #161616;
+  --glass-bg: rgba(22, 22, 22, 0.54);
+  --glass-bg-hover: rgba(32, 32, 32, 0.66);
+  --glass-fallback: rgba(22, 22, 22, 0.92);
   --grain-opacity: 0.02;
   --fig-op-giant: 0.10;                         /* было 0.07: на экране почти не видно (Глеб, 02.10) */
   --fig-op-near: 0.31;                          /* было 0.30: чуть ярче (03.10) */
