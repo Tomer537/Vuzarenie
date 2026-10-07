@@ -724,3 +724,15 @@ class StoryAnimationsTests(TestCase):
     def test_reel_track_is_composited(self):
         pages = self.pages()
         self.assertIn(".reel__track { animation: reel-up 28s linear infinite; will-change: transform; }", pages)
+
+
+class GrainTests(TestCase):
+    """Шум на фоне: на тёмной теме тише, на светлой громче прежнего, чтобы на глаз выглядели одинаково (замер, раздел 8.1)."""
+
+    def test_grain_opacity_per_theme(self):
+        import pathlib
+        tokens = pathlib.Path("static/css/tokens.css").read_text()
+        dark = tokens[tokens.index(':root,\n[data-theme="dark"] {'):tokens.index("/* ---------- светлая тема")]
+        light = tokens[tokens.index("/* ---------- светлая тема"):]
+        self.assertIn("--grain-opacity: 0.0175;", dark)
+        self.assertIn("--grain-opacity: 0.02;", light)
