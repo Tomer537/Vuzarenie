@@ -404,8 +404,10 @@
 /* Чип-чекбокс: интересы в фильтрах подбора [допущение: развитие метки области 12.8].
    Точка цвета области есть у всех чипов, не отмечен — нейтральный. Отмечен — тот же приём, что у «Моих областей»
    (.is-chosen, токены --pick-*): от точки плавно растекается градиент цвета области, точка светится.
-   Градиент — ::before под содержимым: открывается слева направо (clip-path) и проявляется (opacity), при снятии
-   сворачивается обратно. Смысл не только цветом: отмеченный чип светлее по тексту, а состояние читает скринридер (checkbox).
+   Свет — ::before под содержимым. При отметке он зажигается: круг растёт из точки от нуля до полного радиуса
+   (--pick-k от 0 до 1, множитель радиуса света и ядра) и проявляется (opacity); при снятии сжимается обратно к точке.
+   Точка загорается вместе с ним (box-shadow). При «уменьшить движение» — мгновенно.
+   Смысл не только цветом: отмеченный чип светлее по тексту, а состояние читает скринридер (checkbox).
    <label class="chip c--investigative"><input type="checkbox" class="chip__input"> <span class="dot"> Название</label> */
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .chip {
@@ -433,16 +435,17 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--pick-grad);
+  --pick-k: 0;                                          /* свет «погашен»: радиус круга нулевой */
   opacity: 0;
-  clip-path: inset(0 calc(100% - var(--pick-x)) 0 0);
-  transition: opacity var(--dur-base) var(--ease), clip-path var(--dur-slow) var(--ease);
+  /* круг растёт плавно и не рывком: --ease почти весь путь проходит за первые 100 мс, глазом не видно */
+  transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float);
   pointer-events: none;
 }
 .chip .dot { background: var(--c, var(--text-3)); transition: box-shadow var(--dur-base) var(--ease); }
 .chip:hover { background: var(--raise-hover, var(--surface-3)); color: var(--text); }
 .chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .chip:has(.chip__input:checked) { color: var(--text); }
-.chip:has(.chip__input:checked)::before { opacity: 1; clip-path: inset(0); }
+.chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; }
 .chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }
 .chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .chip:active { transform: scale(var(--press-scale)); }
@@ -551,6 +554,9 @@ a.tag:hover { color: var(--text); }
    ядра и без oklch; наведение там без смены яркости. --pick-now — зарегистрированный <color>: смена яркости при
    наведении плавная (где @property не поддерживается — мгновенная). */
 @property --pick-now { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* --pick-k — «яркость включения» света: множитель радиуса круга и ядра, 1 в покое. Анимируется только у чипов
+   фильтра (0 → 1 при отметке, обратно при снятии); без @property радиус меняется скачком */
+@property --pick-k { syntax: "<number>"; inherits: true; initial-value: 1; }
 .is-chosen,
 .chip {
   --pick-x: calc(var(--sp-3) + var(--dot) / 2);        /* поле строки + половина точки */
@@ -562,7 +568,13 @@ a.tag:hover { color: var(--text); }
   --pick-from-hover: var(--c-tint);
   --pick-glow: 0 0 0 3px var(--c-tint), 0 0 10px var(--c-tint);
   --pick-now: var(--pick-from);
-  --pick-grad: radial-gradient(circle var(--pick-r) at var(--pick-x) var(--pick-y), var(--pick-now) 0, transparent 100%);
+}
+/* Градиент собирается отдельно и на ::before чипа тоже: var(--pick-k) подставляется там, где объявлено, а у
+   ::before свой --pick-k (анимация зажигания), поэтому на чипе и его ::before градиент считается дважды */
+.is-chosen,
+.chip,
+.chip::before {
+  --pick-grad: radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y), var(--pick-now) 0, transparent 100%);
 }
 @supports (background: color-mix(in oklch, red, blue)) {
   .is-chosen,
@@ -573,10 +585,11 @@ a.tag:hover { color: var(--text); }
     --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 24%, transparent), 0 0 12px 2px color-mix(in oklch, var(--c) 52%, transparent);
   }
   .is-chosen,
-  .chip {                                               /* ядро у точки + плавное затухание, без «края» в конце */
+  .chip,
+  .chip::before {                                       /* ядро у точки + плавное затухание, без «края» в конце */
     --pick-grad:
-      radial-gradient(circle var(--pick-core) at var(--pick-x) var(--pick-y), var(--pick-core-from) 0, transparent 100%),
-      radial-gradient(circle var(--pick-r) at var(--pick-x) var(--pick-y),
+      radial-gradient(circle max(1px, calc(var(--pick-core) * var(--pick-k))) at var(--pick-x) var(--pick-y), var(--pick-core-from) 0, transparent 100%),
+      radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y),
         var(--pick-now) 0,
         color-mix(in oklch, var(--pick-now) 78%, transparent) 25%,
         color-mix(in oklch, var(--pick-now) 48%, transparent) 50%,
@@ -1238,5 +1251,7 @@ a.tag:hover { color: var(--text); }
   .card:has(.card__title a):hover,
   .nav-panel__link { transform: none; }
   .nav-panel,
-  .nav-panel__link { transition-duration: 0.01ms; transition-delay: 0s; }
+  .nav-panel__link,
+  .chip::before,
+  .chip .dot { transition-duration: 0.01ms; transition-delay: 0s; }
 }
