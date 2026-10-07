@@ -570,10 +570,10 @@ a.tag:hover { color: var(--text); }
       transparent var(--pick-fade));
   }
   [data-theme="light"] .is-chosen,
-  [data-theme="light"] .chip {                          /* светлая тема: 16 / 20 % */
-    --pick-from: color-mix(in oklch, var(--c) 16%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--c) 20%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 16%, transparent), 0 0 10px color-mix(in oklch, var(--c) 32%, transparent);
+  [data-theme="light"] .chip {                          /* светлая тема: 34 / 42 % */
+    --pick-from: color-mix(in oklch, var(--c) 34%, transparent);
+    --pick-from-hover: color-mix(in oklch, var(--c) 42%, transparent);
+    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 30%, transparent), 0 0 10px color-mix(in oklch, var(--c) 45%, transparent);
   }
 }
 .is-chosen .dot { box-shadow: var(--pick-glow); }
