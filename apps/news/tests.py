@@ -95,6 +95,17 @@ class ParsersTests(SimpleTestCase):
         self.assertEqual(items[1]["url"], "https://other.ru/news")  # directlink важнее
         self.assertIsNone(items[1]["published_at"])
 
+    def test_block_is_link(self):
+        # mirea.ru, mai.ru: блок новости — сама ссылка, полный заголовок в title
+        html = """<div class="grid">
+          <a title="РТУ МИРЭА обновляет визуальный образ" class="item" href="/news/obraz/">
+            <div class="tags">#студентам</div><div class="body">РТУ МИРЭА обновляет…</div> 06.10.2026
+          </a></div>"""
+        [item] = parsers.parse_html(html, "https://www.mirea.ru/news/", ".grid .item", date_selector=".item")
+        self.assertEqual(item["title"], "РТУ МИРЭА обновляет визуальный образ")
+        self.assertEqual(item["url"], "https://www.mirea.ru/news/obraz/")
+        self.assertEqual(item["published_at"].date().isoformat(), "2026-10-06")
+
     def test_soft_hyphens_removed(self):
         html = '<div class="n"><a href="/x"><h3 class="t">Учи&shy;тель го&shy;да</h3></a></div>'
         [item] = parsers.parse_html(html, "https://msu.ru", ".n", ".t")
