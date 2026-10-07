@@ -887,7 +887,7 @@
 }
 .faculty[open]:not(.is-closing) .program:not(.is-chosen):has(> .program-row[open]:not(.is-closing)):not(:hover):not(.is-target) { background: none; }
 .faculty[open]:not(.is-closing) .program:has(> .program-row[open]:not(.is-closing))::after { opacity: 1; }
-/* Выбранная область («Мои области», .is-chosen; один приём и токены --pick-* — в components.css): градиент от точки.
+/* Выбранная область («Мои области», .is-chosen; один приём и токены --pick-* — в components.css): свет от точки.
    Рисует его псевдоэлемент <li> (::before, под содержимым: isolation + z-index: -1) на всём элементе строки — один раз,
    на закрытой и на раскрытой строке; шапка своей заливки не имеет. Раскрытая строка: тот же градиент не обрывается на
    шапке, а продолжается по подробностям и затухает к низу — маска linear-gradient to bottom гасит псевдоэлемент
@@ -901,6 +901,12 @@
 .program.is-chosen + .program { border-top-color: color-mix(in srgb, var(--divider) 40%, transparent); }
 .program.is-chosen {
   isolation: isolate;
+  /* центр света — точка в строке «бакалавриат…» под названием: 3.1rem от верха на десктопе. Название и числа
+     переносятся по-разному, поэтому pick-light.js подставляет точный центр (--pick-x, --pick-y) в px; без JS
+     остаются эти значения. Круг большой: свет достаёт далеко вдоль строки и вниз по подробностям, маска ниже
+     гасит его к низу раскрытой строки */
+  --pick-y: 3.1rem;
+  --pick-r: clamp(280px, 48vw, 600px);
   transition: --pick-now var(--dur-fast) var(--ease);
 }
 .program.is-chosen::before {
@@ -1505,7 +1511,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 
 /* Глава «Интересы»: шесть типов. Плитка нейтральная, цвет у точки и фигуры; наведение — ступень заливки;
-   «ваш тип» (.is-chosen) — тот же градиент от точки, что у выбранных строк и чипов (--pick-grad, components.css) */
+   «ваш тип» (.is-chosen) — тот же свет от точки, что у выбранных строк и чипов (--pick-grad, components.css) */
 .type-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
 @media (min-width: 600px) { .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1515,8 +1521,12 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 .type-tile:hover { color: var(--text); transform: translateY(var(--lift)); background: var(--surface-2); }
 .type-tile.is-chosen {
-  --pick-x: calc(var(--card-pad) + var(--dot) / 2);   /* центр точки у названия */
-  --pick-fade: 85%;
+  /* центр света — точка у названия. Запасные значения по вёрстке (поле карточки, фигура 72 px и её отступ,
+     полстроки названия); точный центр замеряет pick-light.js и пишет --pick-x / --pick-y в px */
+  --pick-x: calc(var(--card-pad) + var(--dot) / 2);
+  --pick-y: calc(var(--card-pad) + 72px + var(--sp-5) + var(--lh-h4) * var(--fs-h4) / 2);
+  --pick-r: 300px;                                    /* круг света накрывает почти всю плитку */
+  --pick-core: 36px;
   background: var(--pick-grad), var(--surface-1);
   transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease), --pick-now var(--dur-fast) var(--ease);
 }

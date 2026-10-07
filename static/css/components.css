@@ -404,13 +404,14 @@
 /* Чип-чекбокс: интересы в фильтрах подбора [допущение: развитие метки области 12.8].
    Точка цвета области есть у всех чипов, не отмечен — нейтральный. Отмечен — тот же приём, что у «Моих областей»
    (.is-chosen, токены --pick-*): от точки плавно растекается градиент цвета области, точка светится.
-   Градиент — ::before под содержимым: открывается слева направо (clip-path) и проявляется (opacity), при снятии
-   сворачивается обратно. Смысл не только цветом: отмеченный чип светлее по тексту, а состояние читает скринридер (checkbox).
+   Свет — ::before под содержимым. При отметке он зажигается: круг растёт из точки от нуля до полного радиуса
+   (--pick-k от 0 до 1, множитель радиуса света и ядра) и проявляется (opacity); при снятии сжимается обратно к точке.
+   Точка загорается вместе с ним (box-shadow). При «уменьшить движение» — мгновенно.
+   Смысл не только цветом: отмеченный чип светлее по тексту, а состояние читает скринридер (checkbox).
    <label class="chip c--investigative"><input type="checkbox" class="chip__input"> <span class="dot"> Название</label> */
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .chip {
   --pick-x: calc(var(--sp-3) + var(--dot) / 2);         /* центр точки: поле чипа + половина точки */
-  --pick-fade: 85%;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -434,16 +435,17 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--pick-grad);
+  --pick-k: 0;                                          /* свет «погашен»: радиус круга нулевой */
   opacity: 0;
-  clip-path: inset(0 calc(100% - var(--pick-x)) 0 0);
-  transition: opacity var(--dur-base) var(--ease), clip-path var(--dur-slow) var(--ease);
+  /* круг растёт плавно и не рывком: --ease почти весь путь проходит за первые 100 мс, глазом не видно */
+  transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float);
   pointer-events: none;
 }
 .chip .dot { background: var(--c, var(--text-3)); transition: box-shadow var(--dur-base) var(--ease); }
 .chip:hover { background: var(--raise-hover, var(--surface-3)); color: var(--text); }
 .chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .chip:has(.chip__input:checked) { color: var(--text); }
-.chip:has(.chip__input:checked)::before { opacity: 1; clip-path: inset(0); }
+.chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; }
 .chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }
 .chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .chip:active { transform: scale(var(--press-scale)); }
@@ -485,7 +487,7 @@ a.tag:hover { color: var(--text); }
    название --text-2, без градиента и свечения */
 .tag .dot { margin-right: var(--sp-2); }
 .tag.is-chosen {
-  --pick-fade: 85%;
+  --pick-r: 170px;
   --pick-x: calc(var(--tag-pad-x) + var(--dot) / 2);   /* центр точки: поле чипа + половина точки */
   color: var(--text);
   background: var(--pick-grad), var(--raise, var(--surface-2));
@@ -530,50 +532,78 @@ a.tag:hover { color: var(--text); }
 }
 .list__row--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 /* «Область, которую вы выбрали» («Мои области», .is-chosen) — один приём везде (строки плитки «Области», «Области в
-   базе», строки программ, чипы): градиент слева направо, который начинается от центра точки (--pick-x) и затухает к
-   --pick-fade ширины; справа края и рамки нет. Точка выбранной области светится (--pick-glow), её размер и отступы не
-   меняются. Цвет типа (--c) есть у всех областей, градиент и свечение — только у выбранных.
+   базе», строки программ, чипы, плитки типов): от точки области расходится свет. Слой — радиальный градиент с центром
+   в самой точке (--pick-x, --pick-y) и радиусом --pick-r: свет идёт кругом, как от лампы; границы элемента его
+   просто обрезают. Плюс ядро у точки (--pick-core). Справа и по краям рамки нет, градиент гаснет сам.
+   Тёмная тема: свет светлее поверхности — цвет типа (--c), точка светится.
+   Светлая тема — наоборот: светлее бумаги стать нельзя, поэтому от точки расходятся чернила: пятно тёмного оттенка
+   типа (--c-ink), темнее поверхности; точка получает тёмный ободок без свечения.
    Токены задаются один раз на самом элементе, правила пишутся один раз и читают их:
-     --pick-from        старт градиента (у точки);      --pick-from-hover  он же при наведении (+5 п.п. тёмная, +4 светлая);
-     --pick-fade        где градиент затухает (70% строки, у чипа 85%);   --pick-glow  свечение точки (box-shadow);
-     --pick-x           центр точки по горизонтали;     --pick-now  текущий старт (в покое = from, при наведении = from-hover);
-     --pick-grad        готовый градиент из них.
+     --pick-x / --pick-y  центр точки (по горизонтали — поле строки + половина точки; по вертикали 50 %). У плитки
+                          типа и строки программы точка стоит в разных местах, их точный центр замеряет
+                          pick-light.js (запасные значения — в pages.css);
+     --pick-r             радиус света в px (200 у строки и чипа, 170 у метки вуза, у плитки и программы — свой, pages.css);
+     --pick-core          радиус ядра у точки;       --pick-core-from  цвет ядра в центре;
+     --pick-from          цвет света у точки;        --pick-from-hover он же при наведении;
+     --pick-glow          кольцо и свечение (тёмная) или ободок (светлая) вокруг точки (box-shadow);
+     --pick-now           текущий цвет у точки (в покое = from, при наведении = from-hover);
+     --pick-grad          готовый градиент из них.
+   Цвет типа (--c) есть у всех областей, свет и ободок — только у выбранных.
    Основной вид — цвет в oklch (оранжевый и голубой не мутнеют в коричневый и серо-синий). Браузеры без
-   color-mix in oklch (Safari до 16.4) получают запасной вид: те же токены из rgba-подложки типа --c-tint, без oklch;
-   наведение там без смены яркости. --pick-now — зарегистрированный <color>: смена яркости при наведении плавная
-   (где @property не поддерживается — мгновенная). */
+   color-mix in oklch (Safari до 16.4) получают запасной вид: один слой света из rgba-подложки типа --c-tint, без
+   ядра и без oklch; наведение там без смены яркости. --pick-now — зарегистрированный <color>: смена яркости при
+   наведении плавная (где @property не поддерживается — мгновенная). */
 @property --pick-now { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* --pick-k — «яркость включения» света: множитель радиуса круга и ядра, 1 в покое. Анимируется только у чипов
+   фильтра (0 → 1 при отметке, обратно при снятии); без @property радиус меняется скачком */
+@property --pick-k { syntax: "<number>"; inherits: true; initial-value: 1; }
 .is-chosen,
 .chip {
   --pick-x: calc(var(--sp-3) + var(--dot) / 2);        /* поле строки + половина точки */
-  --pick-fade: 70%;
+  --pick-y: 50%;
+  --pick-r: 200px;
+  --pick-core: 28px;
+  --pick-core-from: transparent;
   --pick-from: var(--c-tint);
   --pick-from-hover: var(--c-tint);
   --pick-glow: 0 0 0 3px var(--c-tint), 0 0 10px var(--c-tint);
   --pick-now: var(--pick-from);
-  --pick-grad: linear-gradient(to right, var(--pick-now) 0, var(--pick-now) var(--pick-x), transparent var(--pick-fade));
+}
+/* Градиент собирается отдельно и на ::before чипа тоже: var(--pick-k) подставляется там, где объявлено, а у
+   ::before свой --pick-k (анимация зажигания), поэтому на чипе и его ::before градиент считается дважды */
+.is-chosen,
+.chip,
+.chip::before {
+  --pick-grad: radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y), var(--pick-now) 0, transparent 100%);
 }
 @supports (background: color-mix(in oklch, red, blue)) {
   .is-chosen,
-  .chip {                                               /* тёмная тема: 20 / 25 % цвета типа */
-    --pick-from: color-mix(in oklch, var(--c) 20%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--c) 25%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 20%, transparent), 0 0 10px color-mix(in oklch, var(--c) 38%, transparent);
+  .chip {                                               /* тёмная тема: свет цвета типа, 24 / 30 %, ядро +18 % */
+    --pick-from: color-mix(in oklch, var(--c) 24%, transparent);
+    --pick-from-hover: color-mix(in oklch, var(--c) 30%, transparent);
+    --pick-core-from: color-mix(in oklch, var(--c) 36%, transparent);
+    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 24%, transparent), 0 0 12px 2px color-mix(in oklch, var(--c) 52%, transparent);
   }
   .is-chosen,
-  .chip {                                               /* затухание по плавной кривой, без «края» в конце */
-    --pick-grad: linear-gradient(to right,
-      var(--pick-now) 0, var(--pick-now) var(--pick-x),
-      color-mix(in oklch, var(--pick-now) 72%, transparent) calc(var(--pick-x) + (var(--pick-fade) - var(--pick-x)) * .25),
-      color-mix(in oklch, var(--pick-now) 40%, transparent) calc(var(--pick-x) + (var(--pick-fade) - var(--pick-x)) * .5),
-      color-mix(in oklch, var(--pick-now) 14%, transparent) calc(var(--pick-x) + (var(--pick-fade) - var(--pick-x)) * .75),
-      transparent var(--pick-fade));
+  .chip,
+  .chip::before {                                       /* ядро у точки + плавное затухание, без «края» в конце */
+    --pick-grad:
+      radial-gradient(circle max(1px, calc(var(--pick-core) * var(--pick-k))) at var(--pick-x) var(--pick-y), var(--pick-core-from) 0, transparent 100%),
+      radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y),
+        var(--pick-now) 0,
+        color-mix(in oklch, var(--pick-now) 78%, transparent) 25%,
+        color-mix(in oklch, var(--pick-now) 48%, transparent) 50%,
+        color-mix(in oklch, var(--pick-now) 20%, transparent) 75%,
+        transparent 100%);
   }
   [data-theme="light"] .is-chosen,
-  [data-theme="light"] .chip {                          /* светлая тема: 16 / 20 % */
-    --pick-from: color-mix(in oklch, var(--c) 16%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--c) 20%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 16%, transparent), 0 0 10px color-mix(in oklch, var(--c) 32%, transparent);
+  [data-theme="light"] .chip {                          /* светлая тема: чернила — цвет типа, затемнённый к --c-ink (насыщеннее
+                                                           чистого --c-ink: не серый), темнее поверхности; 32 / 40 %, ядро 14 % */
+    --pick-ink: color-mix(in oklch, var(--c) 55%, var(--c-ink));
+    --pick-from: color-mix(in oklch, var(--pick-ink) 32%, transparent);
+    --pick-from-hover: color-mix(in oklch, var(--pick-ink) 40%, transparent);
+    --pick-core-from: color-mix(in oklch, var(--pick-ink) 14%, transparent);
+    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--pick-ink) 32%, transparent);
   }
 }
 .is-chosen .dot { box-shadow: var(--pick-glow); }
@@ -1221,5 +1251,7 @@ a.tag:hover { color: var(--text); }
   .card:has(.card__title a):hover,
   .nav-panel__link { transform: none; }
   .nav-panel,
-  .nav-panel__link { transition-duration: 0.01ms; transition-delay: 0s; }
+  .nav-panel__link,
+  .chip::before,
+  .chip .dot { transition-duration: 0.01ms; transition-delay: 0s; }
 }
