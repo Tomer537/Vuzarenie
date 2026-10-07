@@ -135,5 +135,6 @@
 {% endblock %}
 
 {% block scripts %}
+  <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/feed-search.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

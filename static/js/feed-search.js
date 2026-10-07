@@ -12,6 +12,8 @@
   const extras = [...document.querySelectorAll('[data-search-hide]')];
   const empty = document.querySelector('[data-search-empty]');
   const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  // Слово как набрано и в другой раскладке (layout-fix.js)
+  const variants = (w) => (window.navQueryVariants ? window.navQueryVariants(w) : [w]).map(norm);
   const index = cards.map((card) => ({ card, text: norm(card.dataset.search) }));
 
   box.hidden = false;
@@ -42,7 +44,7 @@
     let shown = 0;
     const entering = [];
     index.forEach(({ card, text }) => {
-      const match = !active || words.every((w) => text.includes(w));
+      const match = !active || words.every((w) => variants(w).some((v) => text.includes(v)));
       const old = before.get(card);
       if (!match && old) {
         const ghost = card.cloneNode(true);

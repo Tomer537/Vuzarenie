@@ -14,6 +14,8 @@
   const text = open.querySelector('[data-unis-text]');
   const boxes = () => dialog.querySelectorAll('input[type="checkbox"]');
   const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').trim();
+  // Слово как набрано и в другой раскладке (layout-fix.js)
+  const variants = (w) => (window.navQueryVariants ? window.navQueryVariants(w) : [w]).map(norm);
   let applied = new Set();
 
   const snapshot = () => new Set([...boxes()].filter((b) => b.checked).map((b) => b.value));
@@ -23,7 +25,7 @@
     let shown = 0;
     items.forEach((li) => {
       const hay = norm(li.dataset.search);
-      const match = words.every((w) => hay.includes(w));
+      const match = words.every((w) => variants(w).some((v) => hay.includes(v)));
       li.hidden = !match;
       if (match) shown += 1;
     });
