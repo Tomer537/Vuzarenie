@@ -235,3 +235,27 @@ class LegalPagesTests(TestCase):
     def test_legal_pages_open(self):
         for name in ("privacy", "terms", "consent", "about"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+
+class FavoriteToggleTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from apps.catalog.models import University
+
+        cls.user = User.objects.create_user(email="like@example.com", password="pass12345")
+        cls.uni = University.objects.create(name="Вуз", slug="uni", city="Москва")
+
+    def test_fetch_returns_json_and_toggles(self):
+        self.client.force_login(self.user)
+        url = reverse("toggle_favorite", args=["uni"])
+        first = self.client.post(url, HTTP_X_REQUESTED_WITH="fetch")
+        self.assertEqual(first.json(), {"liked": True})
+        self.assertTrue(self.user.favorites.filter(university=self.uni).exists())
+        second = self.client.post(url, HTTP_X_REQUESTED_WITH="fetch")
+        self.assertEqual(second.json(), {"liked": False})
+        self.assertFalse(self.user.favorites.filter(university=self.uni).exists())
+
+    def test_plain_post_still_redirects(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("toggle_favorite", args=["uni"]))
+        self.assertEqual(response.status_code, 302)

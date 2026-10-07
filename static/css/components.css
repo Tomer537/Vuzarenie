@@ -1000,6 +1000,25 @@ a.tag:hover { color: var(--text); }
   transition: fill var(--dur-fast) var(--ease);
 }
 .like[aria-pressed="true"] .like__icon { fill: currentColor; }
+/* Анимация лайка (like.js): сердечко подпрыгивает при добавлении, чуть «выдыхает» при снятии */
+@keyframes like-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.38); }
+  65% { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+@keyframes like-unpop {
+  0% { transform: scale(1); }
+  40% { transform: scale(.8); }
+  100% { transform: scale(1); }
+}
+.like__icon { transform-box: fill-box; transform-origin: center; }
+.like--pop .like__icon { animation: like-pop 420ms var(--ease); }
+.like--unpop .like__icon { animation: like-unpop 260ms var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  .like--pop .like__icon,
+  .like--unpop .like__icon { animation: none; }
+}
 .like__label {
   position: absolute;
   width: 1px;
