@@ -84,21 +84,22 @@ class FeedTests(PagesTestCase):
         Предел 18 у вошедшего: сессия и пользователь (2); профиль — тест, баллы, области, типы,
         «Мой список», лайки, программы лайкнутых вузов, интересы, предпочтения (9); все программы
         с проходными, предметами и их названиями (4); вузы со счётчиками (1); направления программ
-        для меток областей (1); фигуры (1). Тест и области страница берёт из профиля, второй раз не читает.
+        для меток областей (1); фигуры (1); уровни программ и вузов (2: проходные и предметы всех программ).
+        Тест и области страница берёт из профиля, второй раз не читает.
         """
         program = self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика")
         user = self.login({"physics": ("on", "manual")})
         SavedProgram.objects.create(user=user, program=program)
         Favorite.objects.create(user=user, university=self.b)
-        with self.assertNumQueries(18):
+        with self.assertNumQueries(20):
             self.client.get(reverse("feed"))
 
         for n in range(10):
             uni = University.objects.create(name=f"Вуз {n}", slug=f"u{n}", city="Томск")
             for k in range(5):
                 self.program(uni, self.design, f"Дизайн {k}", SAFE + k)
-        with self.assertNumQueries(18):
+        with self.assertNumQueries(20):
             self.client.get(reverse("feed"))
 
 
@@ -269,7 +270,7 @@ class ScreenColorsTests(PagesTestCase):
         self.assertContains(response, "Пройти тест")  # но тест всё ещё предлагается
 
     def featured_card(self, html):
-        return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)">', html).group(1)
+        return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)"[^>]*>', html).group(1)
 
     def test_featured_colored_even_when_area_not_marked(self):
         self.program(self.b, self.econ, "Экономика", SAFE)  # витрина — экономика (организатор), отмечена физика
@@ -384,7 +385,7 @@ class FeaturedTileTests(PagesTestCase):
         )
 
     def card_class(self, html):
-        return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)">', html).group(1)
+        return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)"[^>]*>', html).group(1)
 
     def test_tile_colored_everywhere_with_marked_area(self):
         econ = self.program(self.b, self.econ, "Экономика", SAFE)

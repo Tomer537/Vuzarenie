@@ -130,8 +130,10 @@ class ProgramScoreTests(ScoringTestCase):
         self.program(self.b, self.cs, "Информатика без данных")
         items = self.items(self.profile(exams=EXAMS))
         self.assertTrue(all(i["match"] == 0 for i in items))
+        # Без данных — выше мечты с −10: запас оценивается по уровню вуза (≈ +7, × 0.4 за неуверенность),
+        # а мечта с −10 — около 1%
         self.assertEqual(self.names(items), [
-            "Экономика надёжно", "Физика реально", "Дизайн мечта", "Информатика без данных",
+            "Экономика надёжно", "Физика реально", "Информатика без данных", "Дизайн мечта",
         ])
 
     def test_10_same_direction_in_other_university(self):
@@ -195,10 +197,11 @@ class ProgramScoreTests(ScoringTestCase):
 
 
 class StrengthOrderTests(ScoringTestCase):
-    """При равном счёте — «самая сильная программа, куда вы проходите» (scoring.strength_order)."""
+    """«Самая сильная программа, куда вы проходите»: досягаемость × сила (план, 4.4–4.6)."""
 
     def test_safe_smallest_margin_first(self):
-        # Сумма 160: проходной 150 → +10, 140 → +20, 120 → +40 — все «надёжно», интерес одинаковый
+        # Сумма 160: проходной 150 → +10, 140 → +20, 120 → +40 — все «надёжно», интерес одинаковый.
+        # Запаса +10 хватает, дальше решает сила: выше проходной — выше в списке
         for name, passing in [("+40", 120), ("+10", 150), ("+20", 140)]:
             self.program(self.a, self.phys, name, passing)
         p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
@@ -210,11 +213,46 @@ class StrengthOrderTests(ScoringTestCase):
         p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
         self.assertEqual(self.names(self.items(p)), ["реально +5", "реально 0", "мечта −10", "мечта −15"])
 
-    def test_safe_above_real_with_same_interest(self):
+    def test_strong_with_margin_5_above_weak_with_40(self):
+        # Запаса +5 уже хватает: программа на 35 баллов сильнее выше той, где запас +40
         self.program(self.a, self.phys, "реально +5", 155)
         self.program(self.a, self.phys, "надёжно +40", 120)
         p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertEqual(self.names(self.items(p)), ["надёжно +40", "реально +5"])
+        self.assertEqual(self.names(self.items(p)), ["реально +5", "надёжно +40"])
+
+    def test_zero_margin_below_safe(self):
+        # Запас 0 — уже риск: даже на 40 баллов сильнее, она ниже надёжной
+        self.program(self.a, self.phys, "реально 0", 160)
+        self.program(self.a, self.phys, "надёжно +40", 120)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["надёжно +40", "реально 0"])
+
+    def test_stronger_university_first(self):
+        # Одинаковый интерес и запас: выше программа сильного вуза (уровень — 70% вуз)
+        for n in range(3):
+            self.program(self.b, self.econ, f"Сильная {n}", 190)  # у вуза Б уровень 95
+        self.program(self.a, self.phys, "Физика А +10", 150)
+        self.program(self.b, self.phys, "Физика Б +10", 150)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p))[:2], ["Физика Б +10", "Физика А +10"])
+
+    def test_paid_only_below_budget(self):
+        # «Бюджет и платное»: где пройти можно только на платное — ниже бюджетной с тем же запасом
+        paid = self.program(self.b, self.phys, "Физика платно")
+        for code in ("russian", "math"):
+            ProgramSubject.objects.create(program=paid, subject=self.subjects[code])
+        PassingScore.objects.create(program=paid, year=2025, place_type="paid", score=150,
+                                    source_url="https://example.com", checked_at=date(2026, 9, 30))
+        self.program(self.a, self.phys, "Физика бюджет", 150)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["Физика бюджет", "Физика платно"])
+
+    def test_unfit_last_even_at_strong_university(self):
+        strong = self.program(self.b, self.phys, "Нужна физика", 199)
+        ProgramSubject.objects.create(program=strong, subject=self.subjects["physics"])
+        self.program(self.a, self.phys, "Мечта −20", 180)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p))[-1], "Нужна физика")
 
     def test_interest_still_above_strength(self):
         self.program(self.a, self.econ, "Экономика +10", 150)

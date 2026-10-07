@@ -13,7 +13,7 @@ from apps.catalog.models import University
 from apps.quiz import services as quiz_services
 from apps.recs.profile import profile_for_user
 from apps.recs.scoring import (
-    chance_factor, evaluate_programs, passing_per_exam, perspective, rank_universities, reasons_for,
+    chance_factor, diversify, evaluate_programs, passing_per_exam, perspective, rank_universities, reasons_for,
 )
 
 PLACES = {"any": "бюджет и платное", "budget": "только бюджет", "paid": "только платное"}
@@ -79,16 +79,17 @@ class Command(BaseCommand):
             reasons = "; ".join(area.reasons) or "—"
             out(f"{cut(area.code, 14)} {area.weight:5.2f} {cut(record, 13)} {cut(reasons, 28)} {breakdown(area.contributions)}")
 
-        self.section(f"Топ-{top} программ")
+        self.section(f"Топ-{top} программ (как в подборе: с разнообразием по вузам)")
         out(f"{cut('#', 3)} {cut('score', 5)} {cut('match', 5)} {cut('группа', 7)} {cut('×шанс', 5)} "
-            f"{cut('запас', 5)} {cut('на экз', 6)} {cut('вуз', 11)} {cut('программа', 36)} причины")
-        for n, item in enumerate(items[:top], 1):
+            f"{cut('запас', 5)} {cut('место', 6)} {cut('на экз', 6)} {cut('вуз', 11)} {cut('программа', 36)} причины")
+        for n, item in enumerate(diversify(list(items))[:top], 1):
             university = item["university"].short_name or item["university"].name
             margin = f"{item['diff']:+d}" if item["diff"] is not None else "—"
             per_exam = passing_per_exam(item)
             per_exam = f"{per_exam:.1f}" if per_exam is not None else "—"
+            place = {"budget": "бюджет", "paid": "платно"}.get((item["place"] or {}).get("place_type"), "—")
             out(f"{cut(n, 3)} {item['score']:5.2f} {item['match']:5.2f} {cut(item['group'], 7)} "
-                f"{chance_factor(item, profile):5.2f} {cut(margin, 5)} {cut(per_exam, 6)} {cut(university, 11)} {cut(item['program'].name, 36)} "
+                f"{chance_factor(item, profile):5.2f} {cut(margin, 5)} {cut(place, 6)} {cut(per_exam, 6)} {cut(university, 11)} {cut(item['program'].name, 36)} "
                 f"{'; '.join(reasons_for(item, profile))}")
 
         self.section("Топ-5 вузов (сумма трёх лучших программ)")
