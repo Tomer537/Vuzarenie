@@ -250,7 +250,7 @@ def rank_items(items, profile):
 
 
 def diversify(items):
-    """Разнообразие для списков подбора (план, 4.6): k-я по счёту программа вуза — × 0.9^k.
+    """Разнообразие для списков подбора (план, 4.6): k-я по счёту программа вуза — × 0.9^k, но не ниже × 0.6.
 
     items уже отсортированы (rank_items). Возвращает новый порядок; счёт программ не меняется,
     порядок программ одного вуза — тоже. Счёт для порядка — в item["rank_score"].
@@ -259,7 +259,8 @@ def diversify(items):
     for item in items:
         k = seen.get(item["university"].id, 0)
         seen[item["university"].id] = k + 1
-        item["rank_score"] = item["score"] * weights.DIVERSITY_SAME_UNIVERSITY ** k
+        penalty = max(weights.DIVERSITY_SAME_UNIVERSITY ** k, weights.DIVERSITY_FLOOR)
+        item["rank_score"] = item["score"] * penalty
     order = {id(item): n for n, item in enumerate(items)}
     return sorted(items, key=lambda i: (-i["rank_score"], order[id(i)]))
 
