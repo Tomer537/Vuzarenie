@@ -555,10 +555,10 @@ a.tag:hover { color: var(--text); }
 }
 @supports (background: color-mix(in oklch, red, blue)) {
   .is-chosen,
-  .chip {                                               /* тёмная тема: 26 / 32 % цвета типа */
-    --pick-from: color-mix(in oklch, var(--c) 26%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--c) 32%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 22%, transparent);
+  .chip {                                               /* тёмная тема: 20 / 25 % цвета типа */
+    --pick-from: color-mix(in oklch, var(--c) 20%, transparent);
+    --pick-from-hover: color-mix(in oklch, var(--c) 25%, transparent);
+    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 20%, transparent), 0 0 10px color-mix(in oklch, var(--c) 38%, transparent);
   }
   .is-chosen,
   .chip {                                               /* затухание по плавной кривой, без «края» в конце */
@@ -570,10 +570,10 @@ a.tag:hover { color: var(--text); }
       transparent var(--pick-fade));
   }
   [data-theme="light"] .is-chosen,
-  [data-theme="light"] .chip {                          /* светлая тема: 38 / 46 % */
-    --pick-from: color-mix(in oklch, var(--c) 38%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--c) 46%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 28%, transparent);
+  [data-theme="light"] .chip {                          /* светлая тема: 16 / 20 % */
+    --pick-from: color-mix(in oklch, var(--c) 16%, transparent);
+    --pick-from-hover: color-mix(in oklch, var(--c) 20%, transparent);
+    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 16%, transparent), 0 0 10px color-mix(in oklch, var(--c) 32%, transparent);
   }
 }
 .is-chosen .dot { box-shadow: var(--pick-glow); }
