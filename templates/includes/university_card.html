@@ -12,7 +12,7 @@
   Вся карточка кликабельна (ссылка на заголовке), лайк — отдельная кнопка поверх.
 {% endcomment %}
 {% load recs_tags %}
-<article class="card uni-card{% if card_class %} {{ card_class }}{% endif %}" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}">
+<article class="card uni-card{% if card_class %} {{ card_class }}{% endif %}" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}">
   <h3 class="card__title">
     <a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name }}</a>
   </h3>

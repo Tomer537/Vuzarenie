@@ -1591,17 +1591,20 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .unis-dialog__city { margin-top: auto; padding-top: var(--sp-2); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 .unis-dialog__actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
 
-/* Поиск вузов в ленте (feed-search.js): лупа справа от заголовка, строка раскрывается плавно */
-.feed-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); }
-.feed-search { display: flex; align-items: center; gap: var(--sp-2); }
+/* Поиск вузов в ленте (feed-search.js): строка на всю ширину под заголовком */
+.feed-searchbar { margin-top: var(--sp-5); }
+.feed-search { position: relative; display: flex; align-items: center; }
 .feed-search[hidden] { display: none; }
-.feed-search__input {
-  width: 0; min-width: 0; padding-inline: 0; border-color: transparent; opacity: 0; pointer-events: none;
-  transition: width var(--dur-slow) var(--ease), padding var(--dur-slow) var(--ease), opacity var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
-}
-.feed-search.is-open .feed-search__input {
-  width: min(22rem, calc(100vw - 2 * var(--gutter, 16px) - var(--icon-btn) - var(--sp-2)));
-  padding-inline: var(--field-pad-x); border-color: var(--line); opacity: 1; pointer-events: auto;
-}
-.feed-search.is-open .feed-search__btn { color: var(--text); }
-@media (prefers-reduced-motion: reduce) { .feed-search__input { transition: none; } }
+.feed-search__input { width: 100%; padding-inline: calc(var(--field-pad-x) + 1.75rem) calc(var(--field-pad-x) + 2rem); }
+.feed-search__input::-webkit-search-cancel-button { display: none; }
+.feed-search__icon { position: absolute; left: var(--field-pad-x); width: 1.25rem; height: 1.25rem; color: var(--text-2); pointer-events: none; }
+.feed-search__clear { position: absolute; right: var(--sp-1); }
+.feed-search__count { margin-top: var(--sp-3); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.feed-search__count[hidden] { display: none; }
+.uni-card mark { background: var(--surface-5); color: inherit; border-radius: 3px; padding-inline: 1px; }
+/* Режим результатов: лента — ровная сетка одинаковых карточек */
+.is-searching [data-search-hide] { display: none; }
+/* Вуз-фаворит в результатах поиска — обычная карточка: без программы и графика */
+.uni-card--featured.is-result .uni-card__program,
+.uni-card--featured.is-result .uni-card__score,
+.uni-card--featured.is-result .uni-card__no-score { display: none; }
