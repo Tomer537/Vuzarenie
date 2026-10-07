@@ -441,11 +441,30 @@ def area_choices(options=None):
     return [(a["code"], a["name"]) for a in (options if options is not None else area_options())]
 
 
-def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_areas=False, unknown_limit=30):
+def university_options():
+    """Вузы для окна выбора: [{"slug", "name", "short_name", "city", "search"}, …] по алфавиту.
+
+    search — строка для поиска в браузере: и короткое название, и обычное, и город, в нижнем регистре.
+    Только вузы, у которых есть программы."""
+    from apps.catalog.models import University
+
+    unis = University.objects.filter(programs__isnull=False).distinct().order_by("name")
+    return [
+        {
+            "slug": u.slug, "name": u.name, "short_name": u.short_name, "city": u.city,
+            "search": " ".join(filter(None, (u.short_name, u.name, u.city))).lower(),
+        }
+        for u in unis
+    ]
+
+
+def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_areas=False, unknown_limit=30,
+           uni_slugs=()):
     """Подбор программ.
 
     profile — профиль интересов (apps.recs.profile): баллы и порядок внутри групп по нему.
     area_codes — отмеченные чипы; с only_areas — показывать только программы этих областей.
+    uni_slugs — выбранные вузы (slug); пусто — программы всех вузов.
     Возвращает словарь:
       groups   — [{"code", "title", "hint", "items": [...]}, …] — надёжно / реально / мечта
       unknown  — программы без оценки шансов (до unknown_limit штук), подходящие по фильтрам
@@ -464,6 +483,8 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
     programs = programs_queryset()
     if city:
         programs = programs.filter(university__city=city)
+    if uni_slugs:
+        programs = programs.filter(university__slug__in=uni_slugs)
 
     items = []
     for program in programs:
