@@ -19,6 +19,12 @@
   let timer = null;
   let controller = null;
 
+  // Поле цены нужно, только если есть платные места
+  const place = form.querySelector('select[name="place"]');
+  const feeField = form.querySelector('[data-fee-field]');
+  const syncFee = () => { if (place && feeField) feeField.hidden = place.value === 'budget'; };
+  place?.addEventListener('change', syncFee);
+  syncFee();
   form.classList.add('is-live'); // CSS прячет кнопку «Показать программы»
 
   const feeIsValid = () => !fee || (!fee.validity.badInput && /^\d*$/.test(fee.value.trim()));
