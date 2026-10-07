@@ -644,7 +644,8 @@ class ChosenStylesTests(TestCase):
 
     def test_tokens_defined_once_with_both_themes_and_fallback(self):
         components = self.css()["components.css"]
-        for token in ("--pick-from", "--pick-from-hover", "--pick-fade", "--pick-glow", "--pick-x", "--pick-now", "--pick-grad"):
+        for token in ("--pick-from", "--pick-from-hover", "--pick-r", "--pick-glow", "--pick-x", "--pick-y",
+                      "--pick-core", "--pick-core-from", "--pick-now", "--pick-grad"):
             self.assertIn(f"{token}:", components)
         self.assertEqual(components.count("@property --pick-now"), 1)
         # Основной вид — в @supports color-mix in oklch, отдельно для светлой темы; запасной (--c-tint) вне него
@@ -656,6 +657,45 @@ class ChosenStylesTests(TestCase):
         self.assertIn("--pick-from: var(--c-tint);", base)
         self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
         self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
+
+    def test_light_comes_from_the_dot(self):
+        """Свет — круг (не эллипс) с центром в точке; в светлой теме он тёмный (чернила --c-ink), в тёмной — цвет типа."""
+        components = self.css()["components.css"]
+        self.assertIn("radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y)", components)
+        self.assertNotIn("ellipse", components.replace("эллипс", ""))  # свет идёт кругом, как от лампы
+        self.assertNotIn("linear-gradient(to right", components)  # прежний градиент слева направо снят
+        block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
+        block = block[:block.index("\n}\n")]
+        dark, light = block.split('[data-theme="light"] .is-chosen')
+        self.assertIn("var(--c) 24%", dark)
+        self.assertIn("color-mix(in oklch, var(--c) 55%, var(--c-ink))", light)
+        self.assertNotIn("0 0 12px", light)  # светлая: ободок без свечения
+
+    def test_chip_light_grows_from_the_dot(self):
+        """Отметка чипа в фильтре — анимация: круг света растёт из точки (--pick-k 0 → 1), а не раскрывается прямоугольником."""
+        components = self.css()["components.css"]
+        self.assertIn('@property --pick-k { syntax: "<number>"; inherits: true; initial-value: 1; }', components)
+        before = components[components.index(".chip::before {\n  content"):]
+        before = before[:before.index("\n}\n")]
+        self.assertIn("--pick-k: 0;", before)
+        self.assertIn("--pick-k var(--dur-reveal) var(--ease-float)", before)
+        self.assertNotIn("clip-path", before)
+        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; }", components)
+        # градиент пересчитывается на самом ::before (и запасной, и с ядром): иначе его --pick-k не действует
+        self.assertIn(".is-chosen,\n.chip,\n.chip::before {\n  --pick-grad:", components)
+        self.assertIn("  .chip,\n  .chip::before {", components)
+
+    def test_dot_position_is_measured_where_it_varies(self):
+        """Плитка типа (главная) и строка программы (страница вуза): центр света замеряет pick-light.js."""
+        import pathlib
+        script = pathlib.Path("static/js/pick-light.js").read_text()
+        for needle in ("--pick-x", "--pick-y", ".program.is-chosen", ".type-tile.is-chosen"):
+            self.assertIn(needle, script)
+        for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/home.html"):
+            self.assertIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
+        pages = self.css()["pages.css"]
+        self.assertIn("--pick-y: 3.1rem;", pages)  # запасные значения без JS
+        self.assertIn("--pick-y: calc(var(--card-pad) + 72px", pages)
 
     def test_glow_only_on_chosen_dot(self):
         css = self.css()
