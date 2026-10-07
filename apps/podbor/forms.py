@@ -67,7 +67,7 @@ class PodborForm(forms.Form):
     unis = forms.MultipleChoiceField(label="Вузы", required=False)
     place = forms.ChoiceField(label="Места", choices=PLACE_CHOICES, required=False, initial="any")
     max_fee = forms.IntegerField(
-        label="Платное: не дороже, ₽ в год", min_value=0, required=False,
+        label="Не дороже, ₽/год", min_value=0, required=False,
         widget=forms.NumberInput(attrs={"step": 10000, "placeholder": "без ограничения"}),
     )
 

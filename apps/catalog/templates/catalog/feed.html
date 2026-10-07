@@ -3,8 +3,9 @@
 {% comment %}
   Лента вузов (визуальный план v3, 13; 12.10).
     h1 + строка «Подобрано по вашим областям и баллам» / «Пройдите тест» (текстовая кнопка)
+    [ Поиск на всю ширину (feed-search.js) ]
     [ Вуз-фаворит, выделенная карточка XL (8) ][ Ваши типы интересов: полосы M (4) ]
-    [ вуз M ][ вуз M ][ вуз M ] …
+    [ вуз M ][ вуз M ][ вуз M ] … — сразу 9, дальше «Показать ещё» по 12 (podbor-more.js)
   Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
   featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
   has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
@@ -31,20 +32,25 @@
         <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по областям.</p>
       {% endif %}
     </div>
-    {# Поиск (feed-search.js): лупа плавно раскрывается в строку. Без JS не показываем #}
+  </section>
+
+  {# Поиск (feed-search.js): строка на всю ширину под заголовком, всегда видна. Без JS не показываем #}
+  <section class="section feed-searchbar" aria-label="Поиск вуза">
     <div class="feed-search" data-feed-search hidden>
-      <input type="search" class="input feed-search__input" id="feed-search-input" placeholder="Название, сокращение или город" aria-label="Поиск вуза" autocomplete="off" tabindex="-1">
-      <button type="button" class="btn btn--icon feed-search__btn" aria-label="Поиск вуза" aria-expanded="false" aria-controls="feed-search-input">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <svg class="feed-search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" class="input feed-search__input" id="feed-search-input" placeholder="Название, сокращение или город" aria-label="Поиск вуза" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn btn--icon feed-search__clear" aria-label="Очистить поиск" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
+    <p class="feed-search__count" data-search-count role="status" aria-live="polite" hidden></p>
   </section>
 
   {% if universities %}
     {% with first=universities.0 %}
       <section class="section" aria-label="Вуз-фаворит{% if personalized %} и ваш результат{% endif %}">
         <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{{ featured.type_code|type_class }}" data-search="{{ first.short_name }} {{ first.name }} {{ first.city }}">
+          <article class="card card--primary span-xl uni-card uni-card--featured{{ featured.type_code|type_class }}" data-search="{{ first.short_name }} {{ first.name }} {{ first.city }}" data-short="{{ first.short_name }}" data-name="{{ first.name }}" data-city="{{ first.city }}">
             <h2 class="card__title">
               <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
             </h2>
@@ -110,12 +116,18 @@
     {% endwith %}
 
     {% if universities|length > 1 %}
-      <section class="section" aria-label="Все вузы">
+      {# «Показать ещё» как в подборе (podbor-more.js): сразу 9 карточек, дальше по 12. Без JS видны все #}
+      <section class="section results__group" aria-label="Все вузы" data-search-grid data-more>
         <div class="compose">
           {% for university in universities|slice:"1:" %}
-            {% include "includes/university_card.html" with card_class="span-m" %}
+            {% if forloop.counter > 9 %}
+              {% include "includes/university_card.html" with card_class="span-m" extra=True %}
+            {% else %}
+              {% include "includes/university_card.html" with card_class="span-m" %}
+            {% endif %}
           {% endfor %}
         </div>
+        {% with rest=universities|length|add:"-1" %}{% include "podbor/_more.html" with total=rest %}{% endwith %}
       </section>
     {% endif %}
     <section class="section" data-search-empty hidden>
@@ -136,5 +148,7 @@
 
 {% block scripts %}
   <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
+  {# podbor-more.js раньше поиска: при ?q= в адресе поиск уже застаёт лишние карточки свёрнутыми #}
+  <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/feed-search.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
