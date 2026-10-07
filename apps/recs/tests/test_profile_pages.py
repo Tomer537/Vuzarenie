@@ -680,7 +680,9 @@ class ChosenStylesTests(TestCase):
         self.assertIn("--pick-k: 0;", before)
         self.assertIn("--pick-k var(--dur-reveal) var(--ease-float)", before)
         self.assertNotIn("clip-path", before)
-        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; }", components)
+        # отмена — тоже анимация: прозрачность гаснет в конце сжатия, а не сразу; включение — без задержки
+        self.assertIn("opacity var(--dur-fast) var(--ease) calc(var(--dur-reveal) - var(--dur-fast))", before)
+        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float); }", components)
         # градиент пересчитывается на самом ::before (и запасной, и с ядром): иначе его --pick-k не действует
         self.assertIn(".is-chosen,\n.chip,\n.chip::before {\n  --pick-grad:", components)
         self.assertIn("  .chip,\n  .chip::before {", components)
@@ -704,3 +706,35 @@ class ChosenStylesTests(TestCase):
         self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
+
+
+class StoryAnimationsTests(TestCase):
+    """Анимации главной не должны дёргать ленту предметов: маршрут и лента — в своих слоях, пунктир не 60 раз в секунду."""
+
+    def pages(self):
+        import pathlib
+        return pathlib.Path("static/css/pages.css").read_text()
+
+    def test_route_has_own_layer(self):
+        pages = self.pages()
+        route = pages[pages.index(".story-route { display: none;"):]
+        self.assertIn("will-change: transform;", route[:route.index("}")])
+
+    def test_route_march_in_half_pixel_steps(self):
+        self.assertIn("animation: route-march 1.4s steps(22) infinite;", self.pages())
+
+    def test_reel_track_is_composited(self):
+        pages = self.pages()
+        self.assertIn(".reel__track { animation: reel-up 28s linear infinite; will-change: transform; }", pages)
+
+
+class GrainTests(TestCase):
+    """Шум на фоне: на тёмной теме тише, на светлой громче прежнего, чтобы на глаз выглядели одинаково (замер, раздел 8.1)."""
+
+    def test_grain_opacity_per_theme(self):
+        import pathlib
+        tokens = pathlib.Path("static/css/tokens.css").read_text()
+        dark = tokens[tokens.index(':root,\n[data-theme="dark"] {'):tokens.index("/* ---------- светлая тема")]
+        light = tokens[tokens.index("/* ---------- светлая тема"):]
+        self.assertIn("--grain-opacity: 0.0175;", dark)
+        self.assertIn("--grain-opacity: 0.02;", light)

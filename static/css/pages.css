@@ -1337,7 +1337,10 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .story { position: relative; }
 .story__chapters { position: relative; z-index: 1; }
 @media (min-width: 1024px) { .story__chapters { padding-left: 72px; } }
-.story-route { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--text); }
+/* will-change: transform выносит маршрут в свой слой. Пунктир и пульс маршрута анимируются всегда (stroke-dashoffset и SVG
+   не идут на композитор), а SVG растянут на всю главу: в общем слое с текстом каждый кадр заново растеризовал всё под ним, в
+   том числе ленту предметов, и она дёргалась. В своём слое перерисовывается только маршрут (растровых задач втрое меньше). */
+.story-route { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--text); will-change: transform; }
 /* Цвет маршрута нейтральный: белый в тёмной теме, чёрный в светлой (--text) */
 @media (min-width: 1024px) { .story-route { display: block; } }
 .story-route__ahead,
@@ -1356,7 +1359,8 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .story-route__finish { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linejoin: round; opacity: .45; transition: opacity var(--dur-slow) var(--ease); }
 .story-route__finish.is-finished { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
 @media (prefers-reduced-motion: no-preference) {
-  .story-route__ahead { animation: route-march 1.4s linear infinite; }   /* пунктир впереди бежит вперёд по маршруту */
+  /* пунктир впереди бежит вперёд по маршруту; 11 px за 1.4 с — доли пикселя за кадр, поэтому ступеньки по 0.5 px (≈16 перерисовок в секунду вместо 60) */
+  .story-route__ahead { animation: route-march 1.4s steps(22) infinite; }
   .story-route__pulse { animation: route-pulse 2s var(--ease) infinite; }
 }
 @keyframes route-march { to { stroke-dashoffset: -11; } }
@@ -1416,7 +1420,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .reel__group[aria-hidden="true"] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .reel__group[aria-hidden="true"] { display: flex; }
-  .reel__track { animation: reel-up 28s linear infinite; }
+  .reel__track { animation: reel-up 28s linear infinite; will-change: transform; }   /* свой слой: лента едет на композиторе, дробные пиксели без дрожания текста */
   .reel__col--2 .reel__track { animation-name: reel-down; animation-duration: 34s; }
   .reel__col--3 .reel__track { animation-duration: 40s; }
 }
@@ -1577,12 +1581,12 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 /* Фильтр по вузам: кнопка и окно с поиском (unis-filter.js) */
 .unis-open { display: flex; align-items: center; justify-content: space-between; text-align: start; cursor: pointer; }
 .unis-dialog {
-  --uni-pick: var(--accent); --uni-pick-bg: rgb(237 237 239 / 0.12);
+  --uni-pick: var(--accent); --uni-pick-bg: rgb(226 226 223 / 0.12);
   width: min(62rem, calc(100vw - 2 * var(--sp-4))); max-height: min(44rem, 88vh);
   padding: 0; border: 0; border-radius: var(--r-lg); background: var(--surface-1); color: var(--text);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
 }
-[data-theme="light"] .unis-dialog { --uni-pick-bg: rgb(17 17 19 / 0.08); }
+[data-theme="light"] .unis-dialog { --uni-pick-bg: rgb(30 30 29 / 0.08); }
 .unis-dialog::backdrop { background: rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .unis-dialog__box { display: flex; flex-direction: column; gap: var(--sp-4); max-height: inherit; padding: var(--sp-6, 32px); }
 .unis-dialog__title { font-size: var(--fs-h3, var(--fs-h4)); line-height: var(--lh-h3, var(--lh-h4)); }
