@@ -647,7 +647,7 @@ class ChosenStylesTests(TestCase):
 
     def test_tokens_defined_once_with_both_themes_and_fallback(self):
         components = self.css()["components.css"]
-        for token in ("--pick-from", "--pick-from-hover", "--pick-fade", "--pick-glow", "--pick-x", "--pick-y", "--pick-ry",
+        for token in ("--pick-from", "--pick-from-hover", "--pick-r", "--pick-glow", "--pick-x", "--pick-y",
                       "--pick-core", "--pick-core-from", "--pick-now", "--pick-grad"):
             self.assertIn(f"{token}:", components)
         self.assertEqual(components.count("@property --pick-now"), 1)
@@ -662,9 +662,10 @@ class ChosenStylesTests(TestCase):
         self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
 
     def test_light_comes_from_the_dot(self):
-        """Свет — радиальный градиент с центром в точке; в светлой теме он тёмный (чернила --c-ink), в тёмной — цвет типа."""
+        """Свет — круг (не эллипс) с центром в точке; в светлой теме он тёмный (чернила --c-ink), в тёмной — цвет типа."""
         components = self.css()["components.css"]
-        self.assertIn("radial-gradient(ellipse var(--pick-fade) var(--pick-ry) at var(--pick-x) var(--pick-y)", components)
+        self.assertIn("radial-gradient(circle var(--pick-r) at var(--pick-x) var(--pick-y)", components)
+        self.assertNotIn("ellipse", components.replace("эллипс", ""))  # свет идёт кругом, как от лампы
         self.assertNotIn("linear-gradient(to right", components)  # прежний градиент слева направо снят
         block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
         block = block[:block.index("\n}\n")]
@@ -673,12 +674,17 @@ class ChosenStylesTests(TestCase):
         self.assertIn("color-mix(in oklch, var(--c) 55%, var(--c-ink))", light)
         self.assertNotIn("0 0 12px", light)  # светлая: ободок без свечения
 
-    def test_row_dot_position_is_measured_on_university_page(self):
+    def test_dot_position_is_measured_where_it_varies(self):
+        """Плитка типа (главная) и строка программы (страница вуза): центр света замеряет pick-light.js."""
         import pathlib
-        self.assertIn("--pick-y", pathlib.Path("static/js/pick-light.js").read_text())
-        page = pathlib.Path("apps/catalog/templates/catalog/university_detail.html").read_text()
-        self.assertIn("js/pick-light.js", page)
-        self.assertIn("--pick-y: 3.1rem;", self.css()["pages.css"])  # запасное значение без JS
+        script = pathlib.Path("static/js/pick-light.js").read_text()
+        for needle in ("--pick-x", "--pick-y", ".program.is-chosen", ".type-tile.is-chosen"):
+            self.assertIn(needle, script)
+        for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/home.html"):
+            self.assertIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
+        pages = self.css()["pages.css"]
+        self.assertIn("--pick-y: 3.1rem;", pages)  # запасные значения без JS
+        self.assertIn("--pick-y: calc(var(--card-pad) + 72px", pages)
 
     def test_glow_only_on_chosen_dot(self):
         css = self.css()
