@@ -12,7 +12,7 @@ from apps.quiz.testing import quiz_result_data
 from apps.recs import weights
 from apps.recs.profile import UserContext, build_profile
 from apps.recs.scoring import (
-    chance_factor, evaluate_programs, featured, passing_per_exam, perspective, rank_universities, reasons_for,
+    chance_factor, diversify, evaluate_programs, featured, passing_per_exam, perspective, rank_universities, reasons_for,
     university_stats,
 )
 from apps.recs.store import SessionStore
@@ -273,6 +273,23 @@ class StrengthOrderTests(ScoringTestCase):
         for code in ("physics", "informatics"):
             ProgramSubject.objects.create(program=program, subject=self.subjects[code], choice_group=1)
         self.assertEqual(passing_per_exam(self.items(self.profile())[0]), 80)
+
+    def test_diversify_mixes_close_but_keeps_much_weaker_below(self):
+        # Б сильнее А на 30 баллов: разнообразие не ставит программу А выше сильных программ Б,
+        # сколько бы их ни было (штраф за повтор не ниже × 0.6)
+        for n in range(30):
+            self.program(self.b, self.phys, f"Б {n:02}", 150)
+        self.program(self.a, self.phys, "А слабая", 120)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(diversify(self.items(p)))[-1], "А слабая")
+
+    def test_diversify_alternates_equal_universities(self):
+        for n in range(3):
+            self.program(self.a, self.phys, f"А {n}", 150)
+            self.program(self.b, self.phys, f"Б {n}", 150)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        universities = [i["university"].id for i in diversify(self.items(p))]
+        self.assertTrue(all(x != y for x, y in zip(universities, universities[1:])))
 
     def test_universities_without_signals_by_level(self):
         for n in range(3):
