@@ -75,14 +75,50 @@ def annotate(item, profile):
     return item
 
 
+def exam_slots(program):
+    """Сколько испытаний складывается в проходной: обязательные предметы и по одному из каждой группы
+    «на выбор» (ДВИ тоже). Предметы не указаны — None. program — с prefetch subjects."""
+    slots = {s.choice_group if s.choice_group is not None else ("required", s.subject_id)
+             for s in program.subjects.all()}
+    return len(slots) or None
+
+
+def passing_per_exam(item):
+    """Проходной на одно испытание: 302 за три экзамена — 100.7. Так сравниваются программы с тремя
+    и с четырьмя испытаниями. Бюджетный, а нет его — платный: от человека и его фильтров не зависит.
+    Нет проходного или предметов — None."""
+    place = next((p for p in (item["budget"], item["paid"]) if p and p["score"]), None)
+    slots = exam_slots(item["program"])
+    if place is None or not slots:
+        return None
+    return place["score"] / slots
+
+
+def strength_order(item, profile):
+    """Порядок программ с одинаковым счётом: «самая сильная программа, куда вы проходите».
+
+    Баллы введены, запас известен:
+      надёжно (запас от +10) — по возрастанию запаса: +10, +11… — выше проходной, а чем ниже, тем он меньше;
+        большой запас (+40) — это слабая для вас программа, она внизу;
+      реально, мечта, не хватает — сначала ближе к «надёжно»: +9 раньше −5, −6 раньше −20.
+    Баллов нет (или запас не посчитать) — по проходному на одно испытание, высокий первым;
+    программы без проходных — после всех.
+    """
+    diff = item["diff"]
+    if profile.has_exams and diff is not None:
+        return (0, diff if item["group"] == "safe" else -diff)
+    per_exam = passing_per_exam(item)
+    return (1, -per_exam) if per_exam is not None else (2, 0)
+
+
 def rank_items(items, profile):
-    """Программы по счёту. При равенстве: с проходными выше, потом больший запас, потом название."""
+    """Программы по счёту. При равенстве: с проходными выше, потом strength_order, потом название."""
     for item in items:
         annotate(item, profile)
     return sorted(items, key=lambda i: (
         -i["score"],
         not has_passing(i),
-        -i["diff"] if i["diff"] is not None else float("inf"),
+        strength_order(i, profile),
         i["university"].name,
         i["program"].name,
     ))
@@ -112,11 +148,21 @@ def university_score(university_items):
     return sum(best[:weights.UNIVERSITY_TOP_PROGRAMS])
 
 
-def rank_universities(universities, items, profile):
-    """Вузы по счёту. Каждому дописывается .recs_score.
+def university_level(university_items):
+    """Уровень вуза: медиана проходного на одно испытание по его программам. Нет данных — None."""
+    values = sorted(v for v in map(passing_per_exam, university_items) if v is not None)
+    if not values:
+        return None
+    middle = len(values) // 2
+    return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
 
-    items — программы со счётом (evaluate_programs). Без сигналов совсем:
-    по числу программ с проходными, потом по названию.
+
+def rank_universities(universities, items, profile):
+    """Вузы по счёту. Каждому дописываются .recs_score, .recs_level и .recs_with_passing.
+
+    items — программы со счётом (evaluate_programs). При равном счёте (и без сигналов совсем) —
+    выше уровень вуза (university_level), потом больше программ с проходными, потом название.
+    Вуз без проходных уровня не имеет и при равном счёте идёт после вузов с ним.
     """
     by_university = {}
     for item in items:
@@ -124,10 +170,15 @@ def rank_universities(universities, items, profile):
     for u in universities:
         mine = by_university.get(u.id, [])
         u.recs_score = university_score(mine)
+        u.recs_level = university_level(mine)
         u.recs_with_passing = sum(1 for i in mine if has_passing(i))
+
+    def by_level(u):
+        return (u.recs_level is None, -(u.recs_level or 0), -u.recs_with_passing, u.name)
+
     if not profile.has_signals:
-        return sorted(universities, key=lambda u: (-u.recs_with_passing, u.name))
-    return sorted(universities, key=lambda u: (-u.recs_score, -u.recs_with_passing, u.name))
+        return sorted(universities, key=by_level)
+    return sorted(universities, key=lambda u: (-u.recs_score, *by_level(u)))
 
 
 def is_marked(item, profile):
