@@ -118,6 +118,7 @@
     item.card.style.transitionDelay = '';
     item.card.classList.remove('span-xl');
     item.card.classList.add('span-m', 'is-result');
+    item.card.hidden = false;  // свёрнутые «Показать ещё» (data-extra) тоже ищутся
     grid.append(item.card);
   };
   const toHome = (item) => {
@@ -126,7 +127,10 @@
   };
   // Вернуть карточки на свои места в исходном порядке (вуз-фаворит — первым в своей композиции)
   const restore = () => {
-    index.forEach((item) => toHome(item));
+    index.forEach((item) => {
+      toHome(item);
+      item.card.hidden = item.wasHidden;  // лента снова свёрнута, как до поиска
+    });
     index.forEach((item) => {
       if (item.order === 0) item.home.parent.prepend(item.card);
       else item.home.parent.append(item.card);
@@ -181,6 +185,7 @@
 
     if (!searching) {
       searching = true;
+      index.forEach((item) => { item.wasHidden = item.card.hidden; });
       sections.forEach((s) => { s.hidden = true; });
       extras.forEach((el) => { el.hidden = true; });
       document.documentElement.classList.add('is-searching');

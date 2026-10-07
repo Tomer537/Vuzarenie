@@ -115,12 +115,18 @@
     {% endwith %}
 
     {% if universities|length > 1 %}
-      <section class="section" aria-label="Все вузы" data-search-grid>
+      {# «Показать ещё» как в подборе (podbor-more.js): сразу 9 карточек, дальше по 12. Без JS видны все #}
+      <section class="section results__group" aria-label="Все вузы" data-search-grid data-more>
         <div class="compose">
           {% for university in universities|slice:"1:" %}
-            {% include "includes/university_card.html" with card_class="span-m" %}
+            {% if forloop.counter > 9 %}
+              {% include "includes/university_card.html" with card_class="span-m" extra=True %}
+            {% else %}
+              {% include "includes/university_card.html" with card_class="span-m" %}
+            {% endif %}
           {% endfor %}
         </div>
+        {% with rest=universities|length|add:"-1" %}{% include "podbor/_more.html" with total=rest %}{% endwith %}
       </section>
     {% endif %}
     <section class="section" data-search-empty hidden>
@@ -141,5 +147,7 @@
 
 {% block scripts %}
   <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
+  {# podbor-more.js раньше поиска: при ?q= в адресе поиск уже застаёт лишние карточки свёрнутыми #}
+  <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/feed-search.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
