@@ -1518,7 +1518,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   --pick-x: calc(var(--card-pad) + var(--dot) / 2);   /* центр точки у названия */
   --pick-fade: 85%;
   background: var(--pick-grad), var(--surface-1);
-  box-shadow: inset 4px 0 0 var(--c);                  /* кромка цвета типа: выбор виден и без градиента */
   transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease), --pick-now var(--dur-fast) var(--ease);
 }
 .type-tile.is-chosen:hover { --pick-now: var(--pick-from-hover); }
@@ -1568,12 +1567,12 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 /* Фильтр по вузам: кнопка и окно с поиском (unis-filter.js) */
 .unis-open { display: flex; align-items: center; justify-content: space-between; text-align: start; cursor: pointer; }
 .unis-dialog {
-  --uni-pick: var(--accent); --uni-pick-bg: color-mix(in srgb, var(--accent) 16%, transparent);
+  --uni-pick: var(--accent); --uni-pick-bg: rgb(237 237 239 / 0.12);
   width: min(62rem, calc(100vw - 2 * var(--sp-4))); max-height: min(44rem, 88vh);
   padding: 0; border: 0; border-radius: var(--r-lg); background: var(--surface-1); color: var(--text);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
 }
-[data-theme="light"] .unis-dialog { --uni-pick-bg: color-mix(in srgb, var(--accent) 12%, transparent); }
+[data-theme="light"] .unis-dialog { --uni-pick-bg: rgb(17 17 19 / 0.08); }
 .unis-dialog::backdrop { background: rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .unis-dialog__box { display: flex; flex-direction: column; gap: var(--sp-4); max-height: inherit; padding: var(--sp-6, 32px); }
 .unis-dialog__title { font-size: var(--fs-h3, var(--fs-h4)); line-height: var(--lh-h3, var(--lh-h4)); }
