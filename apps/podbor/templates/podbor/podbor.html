@@ -35,9 +35,13 @@
   </section>
 
   <section class="section" aria-label="Баллы и фильтры">
+    {# Форма охватывает обе колонки (display: contents), чтобы поля «Где учиться» слева и области справа отправлялись вместе #}
+    <form method="post" action="{% url 'interests_save' %}" class="form podbor-form" data-keep-scroll data-live-form>
+    {% csrf_token %}
     <div class="compose">
+      <div class="span-m podbor-side">
       {% if has_exams %}
-        <article class="card card--primary span-m podbor-exams" data-live="exams">
+        <article class="card card--primary podbor-exams" data-live="exams">
           <div class="podbor-exams__head">
             <h2 class="card__title">Ваши баллы ЕГЭ</h2>
           </div>
@@ -55,7 +59,7 @@
           </div>
         </article>
       {% else %}
-        <article class="card card--primary span-m podbor-exams" data-live="exams">
+        <article class="card card--primary podbor-exams" data-live="exams">
           <h2 class="card__title">Введите баллы ЕГЭ</h2>
           <p>Посчитаем шансы на каждую программу. Можно примерные, потом поправите.</p>
           <div class="card__footer">
@@ -64,38 +68,9 @@
           </div>
         </article>
       {% endif %}
-
-
-      <section class="card span-xl filters" aria-labelledby="filters-title">
-      <div class="filters__head">
-        <h2 class="filters__title" id="filters-title">Фильтры</h2>
-        <span class="filters__state" data-live="summary">
-          {% if selected_areas %}Области: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}{% if selected_unis %}, вузов: <span class="num">{{ selected_unis|length }}</span>{% endif %}
-        </span>
-      </div>
-
-      <form method="post" action="{% url 'interests_save' %}" class="form filters__form" data-keep-scroll data-live-form>
-        {% csrf_token %}
-        <fieldset class="filters__areas">
-          <legend class="field__label">{{ form.areas.label }}</legend>
-          <p class="field__hint">Отметьте области, которые вам интересны, — покажем программы только по ним. Ничего не отмечено — все области.</p>
-          <div class="chips">
-            {% for a in area_choices %}
-              <label class="chip{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
-                <input type="checkbox" name="{{ form.areas.html_name }}" value="{{ a.code }}" class="chip__input"{% if a.code in selected_areas %} checked{% endif %}>
-                <span class="dot" aria-hidden="true"></span>
-                <span>{{ a.name }}</span>
-              </label>
-            {% endfor %}
-          </div>
-          {% comment %}
-            Галочки «Только выбранные области» нет: отмеченные области всегда сужают список.
-            Ничего не отмечено — сервис показывает все области (services.podbor: only_areas and wanted).
-          {% endcomment %}
-          <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
-        </fieldset>
-
-        <div class="filters__row">
+      <section class="card where" aria-labelledby="where-title">
+        <h2 class="card__title" id="where-title">Где учиться</h2>
+        <div class="where__fields">
           <div class="field">
             <label for="{{ form.city.auto_id }}" class="field__label">{{ form.city.label }}</label>
             <span class="select">
@@ -128,7 +103,7 @@
             </span>
           </div>
 
-          <div class="field">
+          <div class="field where__fee" data-fee-field{% if form.place.value == "budget" %} hidden{% endif %}>
             <label for="{{ form.max_fee.auto_id }}" class="field__label">{{ form.max_fee.label }}</label>
             <input type="number" name="{{ form.max_fee.html_name }}" id="{{ form.max_fee.auto_id }}" class="input num"
                    min="0" step="10000" inputmode="numeric" placeholder="без ограничения"
@@ -162,17 +137,49 @@
           </div>
         </dialog>
 
+      </section>
+      </div>
+
+      <section class="card span-xl filters" aria-labelledby="filters-title">
+      <div class="filters__head">
+        <h2 class="filters__title" id="filters-title">Фильтры</h2>
+        <span class="filters__state" data-live="summary">
+          {% if selected_areas %}Области: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}{% if selected_unis %}, вузов: <span class="num">{{ selected_unis|length }}</span>{% endif %}
+        </span>
+      </div>
+
+      <div class="filters__form">
+        <fieldset class="filters__areas">
+          <legend class="field__label">{{ form.areas.label }}</legend>
+          <p class="field__hint">Отметьте области, которые вам интересны, — покажем программы только по ним. Ничего не отмечено — все области.</p>
+          <div class="chips">
+            {% for a in area_choices %}
+              <label class="chip{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
+                <input type="checkbox" name="{{ form.areas.html_name }}" value="{{ a.code }}" class="chip__input"{% if a.code in selected_areas %} checked{% endif %}>
+                <span class="dot" aria-hidden="true"></span>
+                <span>{{ a.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% comment %}
+            Галочки «Только выбранные области» нет: отмеченные области всегда сужают список.
+            Ничего не отмечено — сервис показывает все области (services.podbor: only_areas and wanted).
+          {% endcomment %}
+          <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
+        </fieldset>
+
         <div class="form__actions">
-          {# С JS кнопка не нужна (форма применяется сама) — CSS прячет её у .filters__form.is-live #}
+          {# С JS кнопка не нужна (форма применяется сама) — CSS прячет её у .podbor-form.is-live #}
           <button type="submit" class="btn" data-live-submit>Показать программы</button>
           {# Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию #}
           <span data-live="reset">{% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text">Сбросить фильтры</button>{% endif %}</span>
           {# «Обновляем…» / «Найдено N программ» — пишет live-podbor.js #}
           <p class="note" role="status" aria-live="polite" data-live-status></p>
         </div>
-      </form>
+      </div>
       </section>
     </div>
+    </form>
   </section>
 
   <section class="section results" aria-label="Программы" data-live="results" data-total="{{ result.total }}">

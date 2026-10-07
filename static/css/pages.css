@@ -318,10 +318,16 @@
 /* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
    Три раздела: заголовок; баллы + фильтры; результаты по группам. */
 .podbor-head__lead { margin-top: var(--sp-3); }
-/* Баллы слева, фильтры справа; на планшете баллы на всю ширину, над фильтрами */
+/* Слева колонка: баллы и «Где учиться»; справа области. На планшете колонка на всю ширину над областями */
+.podbor-form { display: contents; }
+.podbor-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
+.podbor-side > .card { flex: none; }
 @media (min-width: 600px) and (max-width: 1023.98px) {
-  .podbor-exams { grid-column: 1 / -1; }
+  .podbor-side { grid-column: 1 / -1; }
 }
+.where { gap: var(--sp-4); }
+.where__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.where__fee[hidden] { display: none; }
 .podbor-head__quiz { margin-top: var(--sp-4); }
 
 .podbor-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
@@ -335,13 +341,9 @@
 .filters__state { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .filters__form { margin-top: var(--sp-5); }
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
-.filters__form.is-live [data-live-submit] { display: none; }
+.podbor-form.is-live [data-live-submit] { display: none; }
 .filters__areas { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .filters__areas legend { float: left; width: 100%; padding: 0; }  /* legend в потоке flex, иначе gap не работает */
-.filters__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
-@media (min-width: 600px) {
-  .filters__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* Результаты: группы внутри одного раздела, между ними меньше воздуха, чем между разделами */
 .results > * + * { margin-top: var(--sp-8); }
