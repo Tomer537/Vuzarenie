@@ -265,6 +265,18 @@ class PodborTests(PodborTestCase):
         only_it = services.podbor(e, area_codes=["it"], only_areas=True)
         self.assertEqual(only_it["total"], 1)
 
+    def test_universities_filter(self):
+        e = profile(exams(russian=95, math=90, informatics=90, social=90, history=90))
+        self.assertEqual(services.podbor(e)["total"], 2)  # ничего не выбрано — все вузы
+        self.assertEqual(services.podbor(e, uni_slugs=["tu"])["total"], 1)
+        self.assertEqual(services.podbor(e, uni_slugs=["tu", "second"])["total"], 2)
+
+    def test_universities_filter_page(self):
+        response = self.client.get(reverse("podbor") + "?unis=second")
+        self.assertEqual(response.context["result"]["total"], 1)
+        self.assertEqual(response.context["selected_unis"], ["second"])
+        self.assertContains(response, 'data-search="ту тестовый университет москва"')
+
     def test_without_exams_everything_unknown(self):
         result = services.podbor(profile(services.empty_exams()))
         self.assertFalse(result["has_exams"])
