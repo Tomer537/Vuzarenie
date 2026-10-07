@@ -176,6 +176,46 @@ class CollectTests(TestCase):
         self.assertEqual(sorted(titles), ["День открытых дверей", "Новый корпус"])
 
 
+class LatestMixedTests(TestCase):
+    """Бегущая лента главной: новости разных вузов, не больше двух от одного, только опубликованные."""
+
+    @classmethod
+    def setUpTestData(cls):
+        now = datetime(2026, 10, 1, tzinfo=timezone.utc)
+        cls.unis = [University.objects.create(name=f"Вуз {n}", slug=f"u{n}", city="Томск") for n in range(3)]
+        for n, uni in enumerate(cls.unis):
+            source = NewsSource.objects.create(university=uni, url=f"https://u{n}.ru/rss/")
+            for k in range(4):
+                NewsItem.objects.create(
+                    source=source, university=uni, title=f"Новость {n}-{k}", url=f"https://u{n}.ru/{k}", url_hash=f"h{n}{k}",
+                    status="published", published_at=now - timedelta(days=k, hours=n))
+        source = NewsSource.objects.create(university=cls.unis[0], url="https://hidden.ru/rss/")
+        NewsItem.objects.create(source=source, university=cls.unis[0], title="Скрытая", url="https://hidden.ru/1",
+                                url_hash="hid", status="pending", published_at=now)
+
+    def test_two_per_university_alternating_no_unpublished(self):
+        items = services.latest_mixed(limit=12)
+        self.assertEqual(len(items), 6)  # три вуза по две
+        self.assertNotIn("Скрытая", [i.title for i in items])
+        self.assertEqual(len({i.university_id for i in items[:3]}), 3)  # сначала по одной от каждого вуза
+        self.assertEqual(len({i.university_id for i in items[3:]}), 3)
+
+    def test_limit(self):
+        self.assertEqual(len(services.latest_mixed(limit=4)), 4)
+
+    def test_home_shows_ticker(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "ticker__track")
+        self.assertContains(response, "Новость 0-0")
+        # Новость ведёт не на сайт вуза, а на вкладку «Новости» его страницы у нас
+        self.assertContains(response, reverse("university_detail", args=["u0"]) + "#news")
+        self.assertNotContains(response, "https://u0.ru/0")
+
+    def test_home_without_news_has_no_ticker(self):
+        NewsItem.objects.all().delete()
+        self.assertNotContains(self.client.get(reverse("home")), "ticker")
+
+
 class UniversityNewsTabTests(TestCase):
     fixtures = ["quiz"]
 

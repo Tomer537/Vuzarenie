@@ -28,14 +28,6 @@ def tile_rows(html):
                  r'<span class="list__name">([^<]*?)' + _HID + "</span>", block), block
 
 
-def home_rows(html):
-    """Строки «Областей в базе» на главной."""
-    block = html[html.index("home-areas"):]
-    block = block[:block.index("</article>")]
-    return _rows(r'<li class="list__row list__row--link([^"]*)">\s*<span class="dot" aria-hidden="true"></span>\s*'
-                 r'<a [^>]*class="list__name">([^<]*?)' + _HID + "</a>", block), block
-
-
 def program_rows(html):
     """Строки вкладки «Программы»: цвет, выбрана, скрытый текст, название."""
     return _rows(r'<li class="program([^"]*)">.*?<span class="program-row__name">([^<]*?)' + _HID + "</span>", html, re.S)

@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -24,19 +25,33 @@ def _saved_ids(request):
 
 
 def exams(request):
-    """Ввод баллов ЕГЭ. Для гостя — в сессию, для вошедшего — в профиль."""
+    """Ввод баллов ЕГЭ. Для гостя — в сессию, для вошедшего — в профиль.
+
+    Страница сохраняет сама (exams-autosave.js): запрос с X-Requested-With: fetch получает JSON
+    {"ok": true} или {"ok": false, "errors": {поле: [текст]}, "message": текст} и не уводит со страницы.
+    """
     current = services.get_exams(request)
     if request.method == "POST":
         form = ExamsForm(request.POST)
+        fetched = request.headers.get("X-Requested-With") == "fetch"
         if form.is_valid():
             data = form.exams()
-            services.save_exams(request, data["scores"], data["bonus"], data["is_estimate"])
+            services.save_exams(request, data["scores"], data["bonus"])
+            if fetched:
+                return JsonResponse({"ok": True})
             return redirect(_safe_next(request, reverse("podbor")))
+        if fetched:
+            return JsonResponse({
+                "ok": False,
+                "errors": {name: [str(e) for e in errors] for name, errors in form.errors.items() if name != "__all__"},
+                "message": next((str(e) for e in form.non_field_errors()), "Проверьте выделенные поля."),
+            })
     else:
         form = ExamsForm(initial=ExamsForm.initial_from(current))
     return render(request, "podbor/exams.html", {
         "form": form,
         "next": request.GET.get("next", ""),
+        "back_url": _safe_next(request, reverse("podbor")),
         "has_exams": bool(current["scores"]),
     })
 
@@ -89,7 +104,6 @@ def podbor(request):
         "exams": services.exams_list(exams),
         "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
-        "is_estimate": exams["is_estimate"],
         "has_exams": result["has_exams"],
         "has_quiz": quiz_result is not None,
         "result": result,

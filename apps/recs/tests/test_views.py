@@ -138,7 +138,7 @@ class SaveViewTests(ViewsTestCase):
         # Лента и главная — без «Моих интересов» и без подсветки
         feed = self.client.get(reverse("feed"))
         self.assertEqual(feed.context["lead_types"], [])
-        self.assertEqual([a for a in self.client.get(reverse("home")).context["areas"] if a["marked"]], [])
+        self.assertEqual([t for t in self.client.get(reverse("home")).context["type_tiles"] if t["marked"]], [])
 
         # «Сбросить фильтры» возвращает к тесту
         self.client.post(reverse("interests_reset"))

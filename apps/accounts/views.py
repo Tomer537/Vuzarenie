@@ -210,7 +210,6 @@ def profile(request):
     summary = podbor_services.list_summary(saved)
     if saved:
         summary["hints"] += recs_scoring.saved_hints(profile)
-    perspective = recs_scoring.perspective(items, profile)  # план, 6.3
     context = {
         "universities": universities,
         "liked_ids": {u.id for u in universities},
@@ -219,20 +218,12 @@ def profile(request):
         "exams": podbor_services.exams_list(exams),
         "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
-        "is_estimate": exams["is_estimate"],
         # «Мой список»: программы с шансами (как карточки подбора) и подсказки по балансу
         "saved": saved,
         "saved_ids": {i["program"].id for i in saved},
         "saved_summary": summary,
         # Новости лайкнутых вузов: [NewsItem(title, url, published_at, summary, university), …]
         "news": news_services.feed_for_user(request.user),
-        # «Перспективное направление» (план, 6.3). promising_mode: look — «Стоит посмотреть»,
-        # confirm — «Уже в вашем списке», none — программ нет, empty — сигналов нет.
-        "promising": perspective["direction"],
-        "promising_programs": [perspective["item"]["program"]] if perspective["item"] else [],
-        "promising_type_code": perspective["item"]["type_code"] if perspective["item"] else None,
-        "promising_mode": perspective["mode"],
-        "promising_reasons": perspective["reasons"],
         "lead_types": profile.lead_types,  # цвет полос «Результат теста»: все типы с отмеченными областями
         # Есть только результат старого теста: «Тест обновился — пройдите заново» (план адаптивного теста, 7.3)
         "quiz_outdated": result is None and request.user.quiz_results.exists(),
