@@ -474,7 +474,7 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
       total    — сколько программ прошло фильтры города, цены и областей
       has_exams — введены ли баллы
     """
-    from apps.recs.scoring import rank_items  # здесь: recs сам импортирует этот модуль
+    from apps.recs.scoring import diversify, rank_items  # здесь: recs сам импортирует этот модуль
 
     exams = profile.exams
     all_areas = profile.all_areas
@@ -495,8 +495,9 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
             continue
         items.append(item)
 
-    # Порядок внутри групп — по счёту из профиля (план, 4.5): интересы, список, лайки, шанс
-    items = rank_items(items, profile)
+    # Порядок внутри групп — по счёту из профиля (план, 4.6): интересы, досягаемость, сила программы;
+    # один вуз не занимает подряд весь список (план, 4.6)
+    items = diversify(rank_items(items, profile))
     groups = []
     for code, title, hint in GROUPS:
         group_items = [i for i in items if i["group"] == code]
