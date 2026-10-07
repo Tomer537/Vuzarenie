@@ -3,8 +3,8 @@
 // ответ {"liked": bool}). Ключ data-like-key ("uni-<slug>", "program-<id>") есть у формы и у её кнопок;
 // все кнопки с тем же ключом на странице обновляются вместе, подписи берутся из data-on / data-off кнопки.
 // Запросы одного ключа идут по очереди, после каждого состояние берём из ответа сервера. Не вышло (сеть,
-// вышли из аккаунта) — обычная отправка формы. Анимация: у значка .like__icon при включении «подпрыгивание»
-// (.like--pop), при выключении «выдох» (.like--unpop), см. components.css.
+// вышли из аккаунта) — обычная отправка формы. Анимация: у значка .like__icon при включении «вход с пружиной»
+// (.like--pop), при выключении без движения, см. components.css.
 (() => {
   if (!window.fetch) return;
   const queues = new Map(); // key → цепочка запросов
@@ -22,15 +22,15 @@
         else if (!button.querySelector('.like__icon')) button.textContent = text; // текстовая кнопка
       }
       if (animate && button.querySelector('.like__icon')) {
-        button.classList.remove('like--pop', 'like--unpop');
+        button.classList.remove('like--pop');
         void button.offsetWidth; // перезапуск анимации при быстрых кликах
-        button.classList.add(liked ? 'like--pop' : 'like--unpop');
+        if (liked) button.classList.add('like--pop'); // снятие без движения
       }
     });
   };
 
   document.addEventListener('animationend', (event) => {
-    if (event.target.matches?.('.like__icon')) event.target.closest('.like')?.classList.remove('like--pop', 'like--unpop');
+    if (event.target.matches?.('.like__icon')) event.target.closest('.like')?.classList.remove('like--pop');
   });
 
   document.addEventListener('submit', (event) => {
