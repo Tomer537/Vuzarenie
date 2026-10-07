@@ -1,6 +1,7 @@
 // «Как посчитали» в подборе: содержимое раскрытия открывается широкой панелью под рядом карточек, а не внутри
 // карточки — так ряды остаются ровными, а график и чек получают место рядом.
-// Прогрессивное улучшение: без JS (и в «Моём списке») это обычный <details> внутри карточки.
+// Работает в результатах подбора ([data-live="results"]) и во вкладке «Программы» профиля ([data-detail-panel]).
+// Прогрессивное улучшение: без JS это обычный <details> внутри карточки.
 //
 // Клик по summary в области результатов перехватываем (в фазе перехвата, раньше disclosure.js), берём копию
 // .program-card__how-body и вставляем панель .program-detail в сетку после последней карточки того же ряда
@@ -111,7 +112,7 @@
     const summary = event.target.closest('.program-card__how-summary');
     if (!summary) return;
     const card = summary.closest('.program-card');
-    if (!card || !card.closest('[data-live="results"]')) return;
+    if (!card || !card.closest('[data-live="results"], [data-detail-panel]')) return;
     event.preventDefault();
     event.stopImmediatePropagation(); // disclosure.js не раскрывает <details> внутри карточки
     toggle(card);

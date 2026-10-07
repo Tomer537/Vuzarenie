@@ -1,79 +1,102 @@
 {% extends "base.html" %}
 {% comment %}
-  Настройки профиля. Черновик на классах входа (.auth, .field, .btn) — Глеб, переверстай.
+  Настройки профиля: та же композиция, что у профиля (.compose, карточки), без отдельной узкой колонки входа.
+    h1, «В профиль»
+    [ Основное: имя, город, места, цена (форма, 2×2) XL ][ Аккаунт: почта, пароль, баллы ЕГЭ M ]
+                                                           [ Удаление аккаунта M ]
   Данные: form — имя (name), город (city, choices — города вузов, "" = любой),
   места (place: any/budget/paid), max_fee; messages («Сохранено.» и т.п.); user.email.
-  Ниже — ссылки на остальные настройки: почта, пароль, баллы ЕГЭ, удаление.
 {% endcomment %}
 
 {% block title %}Настройки — Navigator{% endblock %}
 
 {% block content %}
-  <div class="auth">
+  <section class="section profile-head">
     <h1>Настройки</h1>
-
+    <div class="profile-head__actions">
+      <a href="{% url 'profile' %}" class="btn btn--text">← В профиль</a>
+    </div>
     {% for message in messages %}
-      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %} settings-message" role="status">{{ message }}</p>
     {% endfor %}
+  </section>
 
-    <form method="post" class="form" novalidate>
-      {% csrf_token %}
-      <h2>Основное</h2>
+  <section class="section" aria-label="Настройки">
+    <div class="compose">
+      <article class="card span-xl settings-main">
+        <h2 class="card__title">Основное</h2>
+        <form method="post" class="form" novalidate>
+          {% csrf_token %}
+          <div class="settings-fields">
+            <div class="field">
+              <label for="id_name" class="field__label">Имя на сайте</label>
+              <input type="text" name="name" id="id_name" class="input" maxlength="30" required
+                     value="{{ form.name.value|default:'' }}" aria-describedby="name-hint"
+                     {% if form.name.errors %}aria-invalid="true"{% endif %}>
+              <p id="name-hint" class="field__hint">Видно у ваших отзывов. Можно никнейм.</p>
+              {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+            </div>
 
-      <div class="field">
-        <label for="id_name" class="field__label">Имя на сайте</label>
-        <input type="text" name="name" id="id_name" class="input" maxlength="30" required
-               value="{{ form.name.value|default:'' }}" aria-describedby="name-hint"
-               {% if form.name.errors %}aria-invalid="true"{% endif %}>
-        <p id="name-hint" class="field__hint">Видно у ваших отзывов. Можно никнейм.</p>
-        {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+            <div class="field">
+              <label for="id_city" class="field__label">{{ form.city.label }}</label>
+              <span class="select">
+                <select name="city" id="id_city" class="input">
+                  {% for value, label in form.fields.city.choices %}
+                    <option value="{{ value }}"{% if form.city.value == value %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+              <p class="field__hint">Подбор и лента вузов покажут сначала этот город.</p>
+            </div>
+
+            <div class="field">
+              <label for="id_place" class="field__label">{{ form.place.label }}</label>
+              <span class="select">
+                <select name="place" id="id_place" class="input">
+                  {% for value, label in form.fields.place.choices %}
+                    <option value="{{ value }}"{% if form.place.value == value %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+
+            <div class="field">
+              <label for="id_max_fee" class="field__label">{{ form.max_fee.label }}</label>
+              <input type="number" name="max_fee" id="id_max_fee" class="input" min="0" step="10000"
+                     inputmode="numeric" placeholder="без ограничения" value="{{ form.max_fee.value|default_if_none:'' }}"
+                     {% if form.max_fee.errors %}aria-invalid="true"{% endif %}>
+              {% for error in form.max_fee.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+
+          <div class="card__footer">
+            <span></span>
+            <button type="submit" class="btn btn--primary">Сохранить</button>
+          </div>
+        </form>
+      </article>
+
+      <div class="span-m settings-side">
+        <article class="card">
+          <h2 class="card__title">Аккаунт</h2>
+          <ul class="list">
+            <li class="list__row"><span class="list__name">{{ user.email }}</span> <a href="{% url 'profile_email' %}" class="btn btn--text">Изменить</a></li>
+            <li class="list__row"><span class="list__name">Пароль</span> <a href="{% url 'profile_password' %}" class="btn btn--text">Сменить</a></li>
+            <li class="list__row"><span class="list__name">Баллы ЕГЭ и достижения</span> <a href="{% url 'exams' %}?next={% url 'profile_edit' %}" class="btn btn--text">Изменить</a></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2 class="card__title">Удаление аккаунта</h2>
+          <p>Вместе с аккаунтом удалятся список программ, избранные вузы и результат теста.</p>
+          <div class="card__footer">
+            <span></span>
+            <a href="{% url 'profile_delete' %}" class="btn btn--danger">Удалить аккаунт</a>
+          </div>
+        </article>
       </div>
-
-      <div class="field">
-        <label for="id_city" class="field__label">{{ form.city.label }}</label>
-        <span class="select">
-          <select name="city" id="id_city" class="input">
-            {% for value, label in form.fields.city.choices %}
-              <option value="{{ value }}"{% if form.city.value == value %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </span>
-        <p class="field__hint">Подбор и лента вузов покажут сначала этот город.</p>
-      </div>
-
-      <div class="field">
-        <label for="id_place" class="field__label">{{ form.place.label }}</label>
-        <span class="select">
-          <select name="place" id="id_place" class="input">
-            {% for value, label in form.fields.place.choices %}
-              <option value="{{ value }}"{% if form.place.value == value %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </span>
-      </div>
-
-      <div class="field">
-        <label for="id_max_fee" class="field__label">{{ form.max_fee.label }}</label>
-        <input type="number" name="max_fee" id="id_max_fee" class="input" min="0" step="10000"
-               inputmode="numeric" placeholder="без ограничения" value="{{ form.max_fee.value|default_if_none:'' }}"
-               {% if form.max_fee.errors %}aria-invalid="true"{% endif %}>
-        {% for error in form.max_fee.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
-      </div>
-
-      <div class="form__actions">
-        <button type="submit" class="btn btn--primary">Сохранить</button>
-        <a href="{% url 'profile' %}" class="btn">В профиль</a>
-      </div>
-    </form>
-
-    <h2>Аккаунт</h2>
-    <ul class="list">
-      <li class="list__row"><span class="list__name">Email: {{ user.email }}</span> <a href="{% url 'profile_email' %}" class="btn btn--text">Изменить</a></li>
-      <li class="list__row"><span class="list__name">Пароль</span> <a href="{% url 'profile_password' %}" class="btn btn--text">Сменить</a></li>
-      <li class="list__row"><span class="list__name">Баллы ЕГЭ и достижения</span> <a href="{% url 'exams' %}?next={% url 'profile_edit' %}" class="btn btn--text">Изменить</a></li>
-      <li class="list__row"><span class="list__name">Удалить аккаунт</span> <a href="{% url 'profile_delete' %}" class="btn btn--text btn--danger">Удалить</a></li>
-    </ul>
-  </div>
+    </div>
+  </section>
 {% endblock %}

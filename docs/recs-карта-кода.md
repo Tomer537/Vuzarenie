@@ -81,9 +81,9 @@
 | Лента: `matched_directions` | там же | — | **в шаблонах не используется** (только в комментарии `feed.html`) — удалить вместе с функцией |
 | Лента: витрина | `quiz/services.py: featured_program(universities[0], scores)` | программы первого вуза из областей топ-2; выше та, где больше лет с баллами | `featured`; см. риск Р5 |
 | Лента: подпись | `feed.html`, `{% if personalized %}` | `personalized` = тест пройден | «Подобрано по вашим интересам и баллам»; см. риск Р6 |
-| Главная: витрина | `catalog/views.py: home()` → `featured_program(universities[0], scores)` | первый вуз по числу программ | `featured`, вуз витрины — первый |
-| Главная: «Ещё вузы» | `home()`: топ-6 по `programs_count`, в шаблоне `universities|slice:"1:"` | число программ | следующие по `rank_universities` без вуза витрины |
-| Главная: «Области в базе» | `home()` → `top_areas(..., n=None)` | число программ | сначала «Мои области» по весу, потом остальные |
+| Главная, глава «Подбор»: «Ваш результат» (баллы введены) | `catalog/views.py: home()` → `_result_summary(evaluate_programs(profile))` | `score` | три числа «надёжно / реально / мечта» и три лучшие программы из разных вузов; вуза-витрины на главной больше нет |
+| Главная, глава «Интересы»: плитки типов | `home()` → `_type_tiles(top_areas(...), InterestType, lead_types)` | число программ области | плитка типа «выбран вами», если тип в `lead_types` |
+| Главная: лента новостей | `news/services.py: latest_mixed` | дата новости | до двух от вуза, вузы чередуются |
 | Страница вуза: программы | `catalog/views.py: university_detail()` | `direction__code`, `name` | по `score` |
 | Страница вуза: карточка «проходной» в шапке (`featured`) | `university_detail()` → `featured_program(university, scores)` | области топ-2 | **в плане нет**, см. риск Р7 |
 | Профиль: «Избранные вузы» | `accounts/views.py: profile()` | порядок лайков (`-favorites__created_at`) | `rank_universities` + `university_stats` |

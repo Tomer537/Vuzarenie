@@ -187,3 +187,21 @@ def feed_for_user(user, limit=20):
 def for_university(university, limit=5):
     """Последние новости одного вуза — например, для вкладки на странице вуза."""
     return university.news.filter(status=NewsItem.Status.PUBLISHED)[:limit]
+
+
+def latest_mixed(limit=12, per_university=2, pool=80):
+    """Свежие новости разных вузов для бегущей ленты на главной: не больше per_university от одного вуза,
+    вузы чередуются (сначала самая свежая новость каждого, потом вторая)."""
+    items = list(
+        NewsItem.objects
+        .filter(status=NewsItem.Status.PUBLISHED)
+        .select_related("university")[:pool]
+    )
+    rounds = [[] for _ in range(per_university)]
+    seen = {}
+    for item in items:  # уже от новых к старым
+        n = seen.get(item.university_id, 0)
+        if n < per_university:
+            rounds[n].append(item)
+            seen[item.university_id] = n + 1
+    return [item for round_ in rounds for item in round_][:limit]
