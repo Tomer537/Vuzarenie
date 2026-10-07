@@ -1463,27 +1463,28 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .deck__name { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-weight: var(--fw-semibold); }
 .deck__meta { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
-/* Глава «Мой список»: закладка и сердечко, каждая тихо «оживает» по очереди */
+/* Глава «Мой список»: закладка и сердечко по очереди «ставятся» той же анимацией, что настоящие
+   кнопки (like-in, components.css): вход с пружиной и заливка. */
 .keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-tight); }
 @media (max-width: 599px) { .keep { grid-template-columns: minmax(0, 1fr); } }
-.keep__item { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--card-pad); border-radius: var(--r-lg); background: var(--surface-1); }
+.keep__item { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--card-pad); border-radius: var(--r-lg); background: var(--surface-1); }
 .keep__item--heart { background: var(--surface-2); }
-.keep__icon { width: 64px; height: 64px; margin-bottom: var(--sp-3); color: var(--text); fill: transparent; }
+.keep__icon { width: 64px; height: 64px; margin-bottom: var(--sp-3); color: var(--text); fill: transparent; transform-box: fill-box; transform-origin: center; }
 .keep__title { font-weight: var(--fw-semibold); }
 .keep__text { color: var(--text-2); }
 @media (prefers-reduced-motion: no-preference) {
-  .keep__item--mark .keep__icon { animation: keep-mark 5s var(--ease) infinite; }
-  .keep__item--heart .keep__icon { animation: keep-heart 5s var(--ease) infinite; animation-delay: 2.5s; }
+  .keep__item .keep__icon { animation: keep-stamp 5s var(--ease) infinite; }
+  .keep__item--heart .keep__icon { animation-delay: 2.5s; }
 }
-@keyframes keep-mark {
-  0%, 60%, 100% { transform: none; fill: transparent; }
-  15% { transform: translateY(-6px); }
-  30%, 55% { transform: none; fill: currentColor; }   /* как у настоящей закладки: заливка цветом значка */
+@media (prefers-reduced-motion: reduce) {
+  .keep__icon { fill: currentColor; }   /* без движения — сразу «поставлено» */
 }
-@keyframes keep-heart {
-  0%, 60%, 100% { transform: none; fill: transparent; }
-  15% { transform: scale(1.14); fill: currentColor; }
-  30%, 55% { transform: scale(1); fill: currentColor; }
+@keyframes keep-stamp {   /* как настоящая кнопка: вход из .8 с пружиной (like-in), заливка проявляется */
+  0%, 12%, 100% { transform: scale(1); fill: transparent; }
+  12.01% { transform: scale(.8); fill: transparent; animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  19% { transform: scale(1); fill: currentColor; }
+  60% { transform: scale(1); fill: currentColor; }
+  66% { transform: scale(1); fill: transparent; }
 }
 
 /* Глава «Интересы»: шесть типов. Плитка нейтральная, цвет у точки и фигуры; наведение — ступень заливки;
@@ -1545,3 +1546,60 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .about-person__mail { color: var(--text-2); overflow-wrap: anywhere; }
 .about-person__mail:hover { color: var(--text); }
 .about-person__role { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+
+/* Фильтр по вузам: кнопка и окно с поиском (unis-filter.js) */
+.unis-open { display: flex; align-items: center; justify-content: space-between; text-align: start; cursor: pointer; }
+.unis-dialog {
+  --uni-pick: var(--accent); --uni-pick-bg: rgb(237 237 239 / 0.12);
+  width: min(62rem, calc(100vw - 2 * var(--sp-4))); max-height: min(44rem, 88vh);
+  padding: 0; border: 0; border-radius: var(--r-lg); background: var(--surface-1); color: var(--text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+}
+[data-theme="light"] .unis-dialog { --uni-pick-bg: rgb(17 17 19 / 0.08); }
+.unis-dialog::backdrop { background: rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.unis-dialog__box { display: flex; flex-direction: column; gap: var(--sp-4); max-height: inherit; padding: var(--sp-6, 32px); }
+.unis-dialog__title { font-size: var(--fs-h3, var(--fs-h4)); line-height: var(--lh-h3, var(--lh-h4)); }
+.unis-dialog__list {
+  flex: 1; min-height: 0; margin: 0; padding: 2px; overflow-y: auto; list-style: none;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); align-content: start;
+}
+@media (max-width: 860px) { .unis-dialog__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .unis-dialog__list { grid-template-columns: minmax(0, 1fr); } .unis-dialog__box { padding: var(--sp-4); } }
+.unis-dialog__list li[hidden] { display: none; }
+.unis-dialog__item {
+  position: relative; display: flex; flex-direction: column; gap: var(--sp-1); height: 100%;
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
+  border: var(--border) solid var(--line); border-radius: var(--r-md); background: var(--surface-2);
+  cursor: pointer; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.unis-dialog__item:hover { background: var(--surface-3); }
+.unis-dialog__item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.unis-dialog__item:has(input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
+.unis-dialog__item:has(input:checked) { border-color: transparent; background: var(--uni-pick); color: var(--on-accent); }
+.unis-dialog__item:has(input:checked) :is(.unis-dialog__name, .unis-dialog__city) { color: inherit; opacity: .72; }
+.unis-dialog__item::after {   /* галочка в углу выбранного */
+  content: ""; position: absolute; top: var(--sp-3); right: var(--sp-3); width: 18px; height: 18px; border-radius: 50%;
+  background: var(--on-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat;
+  opacity: 0; transform: scale(.6); transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.unis-dialog__item:has(input:checked)::after { opacity: 1; transform: none; }
+[data-theme="light"] .unis-dialog__item::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111113' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E"); }
+.unis-dialog__short { font-weight: 600; font-size: var(--fs-body); line-height: var(--lh-body); padding-right: var(--sp-5); }
+.unis-dialog__name { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.unis-dialog__city { margin-top: auto; padding-top: var(--sp-2); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.unis-dialog__actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+
+/* Поиск вузов в ленте (feed-search.js): лупа справа от заголовка, строка раскрывается плавно */
+.feed-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); }
+.feed-search { display: flex; align-items: center; gap: var(--sp-2); }
+.feed-search[hidden] { display: none; }
+.feed-search__input {
+  width: 0; min-width: 0; padding-inline: 0; border-color: transparent; opacity: 0; pointer-events: none;
+  transition: width var(--dur-slow) var(--ease), padding var(--dur-slow) var(--ease), opacity var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
+}
+.feed-search.is-open .feed-search__input {
+  width: min(22rem, calc(100vw - 2 * var(--gutter, 16px) - var(--icon-btn) - var(--sp-2)));
+  padding-inline: var(--field-pad-x); border-color: var(--line); opacity: 1; pointer-events: auto;
+}
+.feed-search.is-open .feed-search__btn { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .feed-search__input { transition: none; } }

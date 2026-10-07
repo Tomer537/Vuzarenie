@@ -3,13 +3,15 @@
   Нужны: university; liked_ids — id лайкнутых вузов (передаёт view).
   Кнопка-иконка (план 10.4): подпись видна только программам чтения с экрана.
   modifier — необязательный дополнительный класс.
-  Работает обычной формой (POST + перезагрузка), без JS.
+  Без JS — обычная форма (POST + перезагрузка); с JS (static/js/like.js) лайк ставится в фоне,
+  все кнопки этого вуза на странице (data-like-key) обновляются разом, у сердечка короткая анимация.
 {% endcomment %}
 {% if user.is_authenticated %}
-  <form method="post" action="{% url 'toggle_favorite' university.slug %}" class="like-form" data-keep-scroll>
+  <form method="post" action="{% url 'toggle_favorite' university.slug %}" class="like-form" data-keep-scroll data-like-form data-like-key="uni-{{ university.slug }}">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <button type="submit" class="like {{ modifier }}" data-slug="{{ university.slug }}"
+    <button type="submit" class="like {{ modifier }}" data-like-key="uni-{{ university.slug }}"
+            data-on="Убрать из избранного" data-off="Добавить в избранное"
             aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}"
             title="{% if university.id in liked_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
       <svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true">

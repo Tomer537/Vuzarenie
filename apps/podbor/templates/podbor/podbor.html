@@ -70,7 +70,7 @@
       <div class="filters__head">
         <h2 class="filters__title" id="filters-title">Фильтры</h2>
         <span class="filters__state" data-live="summary">
-          {% if selected_areas %}Области: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}
+          {% if selected_areas %}Области: <span class="num">{{ selected_areas|length }}</span>{% else %}Все области{% endif %}{% if form.city.value %}, {{ form.city.value }}{% endif %}{% if selected_unis %}, вузов: <span class="num">{{ selected_unis|length }}</span>{% endif %}
         </span>
       </div>
 
@@ -109,6 +109,14 @@
           </div>
 
           <div class="field">
+            <span class="field__label" id="unis-label">{{ form.unis.label }}</span>
+            {# Без JS окно не открыть — кнопка скрыта до unis-filter.js; пустой выбор = все вузы #}
+            <button type="button" class="input unis-open" data-unis-open aria-haspopup="dialog" aria-labelledby="unis-label unis-open-text" hidden>
+              <span id="unis-open-text" data-unis-text data-all="Все вузы">{% if selected_unis %}Выбрано: {{ selected_unis|length }}{% else %}Все вузы{% endif %}</span>
+            </button>
+          </div>
+
+          <div class="field">
             <label for="{{ form.place.auto_id }}" class="field__label">{{ form.place.label }}</label>
             <span class="select">
               <select name="{{ form.place.html_name }}" id="{{ form.place.auto_id }}" class="input">
@@ -129,6 +137,30 @@
             <div data-live="fee-errors">{% for error in form.max_fee.errors %}<p class="field__error" id="{{ form.max_fee.auto_id }}_error">{{ error }}</p>{% endfor %}</div>
           </div>
         </div>
+
+        <dialog class="unis-dialog" data-unis-dialog aria-labelledby="unis-title">
+          <div class="unis-dialog__box">
+            <h3 class="unis-dialog__title" id="unis-title">Вузы</h3>
+            <input type="search" class="input" data-unis-search placeholder="Название или сокращение, например МГУ" autocomplete="off" aria-label="Поиск вуза">
+            <ul class="unis-dialog__list" data-unis-list>
+              {% for u in uni_options %}
+                <li data-search="{{ u.search }}">
+                  <label class="unis-dialog__item">
+                    <input type="checkbox" name="{{ form.unis.html_name }}" value="{{ u.slug }}"{% if u.slug in selected_unis %} checked{% endif %}>
+                    <span class="unis-dialog__short">{{ u.short_name|default:u.name }}</span>
+                    {% if u.short_name %}<span class="unis-dialog__name">{{ u.name }}</span>{% endif %}
+                    <span class="unis-dialog__city">{{ u.city }}</span>
+                  </label>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="note" data-unis-empty hidden>Ничего не нашли</p>
+            <div class="unis-dialog__actions">
+              <button type="button" class="btn btn--text" data-unis-clear>Снять выбор</button>
+              <button type="button" class="btn btn--primary" data-unis-apply>Применить</button>
+            </div>
+          </div>
+        </dialog>
 
         <div class="form__actions">
           {# С JS кнопка не нужна (форма применяется сама) — CSS прячет её у .filters__form.is-live #}
@@ -199,10 +231,10 @@
                   <span class="list__value unknown-row__score">проходной <span class="num">{{ item.place.score }}</span></span>
                 {% endif %}
                 {% if user.is_authenticated %}
-                  <form method="post" action="{% url 'toggle_saved' item.program.id %}" class="unknown-row__save" data-keep-scroll>
+                  <form method="post" action="{% url 'toggle_saved' item.program.id %}" class="unknown-row__save" data-keep-scroll data-like-form data-like-key="program-{{ item.program.id }}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button type="submit" class="btn btn--text">{% if item.program.id in saved_ids %}Убрать из списка{% else %}В мой список{% endif %}</button>
+                    <button type="submit" class="btn btn--text" data-like-key="program-{{ item.program.id }}" data-on="Убрать из списка" data-off="В мой список" aria-pressed="{% if item.program.id in saved_ids %}true{% else %}false{% endif %}">{% if item.program.id in saved_ids %}Убрать из списка{% else %}В мой список{% endif %}</button>
                   </form>
                 {% endif %}
               </li>
@@ -222,5 +254,7 @@
   <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/podbor-detail.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/unis-filter.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/live-podbor.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

@@ -90,6 +90,7 @@ def podbor(request):
         filters = {
             "area_codes": initial.get("areas", []),
             "city": initial.get("city", ""),
+            "uni_slugs": [],
             "place": initial.get("place", "any"),
             "max_fee": initial.get("max_fee"),
             "only_areas": True,  # отмеченные области всегда сужают список (план, раздел 2)
@@ -101,6 +102,8 @@ def podbor(request):
         # Чипы областей: [{"code", "name", "type_code", "programs_count"}, …]; отмечен ли — code in selected_areas
         "area_choices": area_options,
         "selected_areas": filters["area_codes"],
+        "uni_options": services.university_options(),
+        "selected_unis": filters["uni_slugs"],
         "exams": services.exams_list(exams),
         "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
@@ -122,4 +125,6 @@ def toggle_saved(request, pk):
     saved, created = SavedProgram.objects.get_or_create(user=request.user, program=program)
     if not created:
         saved.delete()
+    if request.headers.get("X-Requested-With") == "fetch":  # like.js: без перезагрузки страницы
+        return JsonResponse({"liked": created})
     return redirect(_safe_next(request, reverse("podbor")))
