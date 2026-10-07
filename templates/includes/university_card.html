@@ -7,12 +7,13 @@
   Нужны: university (.city, .slug, .name, .short_name, .programs_count, .comments_count,
   .areas — до трёх чипов), liked_ids.
   Необязательно: card_class — классы размера, например "span-m";
+  extra — карточка сверх первых в ленте: data-extra, скрывает и открывает «Показать ещё» (podbor-more.js);
   university.recs_stats — {"in_list", "suitable"} (только в профиле): строка «В списке: N программ · подходящих: M».
   У всех меток цветная точка типа; выбранная область (a.marked) — ещё с подложкой и рамкой (includes/_area_chips.html).
   Вся карточка кликабельна (ссылка на заголовке), лайк — отдельная кнопка поверх.
 {% endcomment %}
 {% load recs_tags %}
-<article class="card uni-card{% if card_class %} {{ card_class }}{% endif %}" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}">
+<article class="card uni-card{% if card_class %} {{ card_class }}{% endif %}" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}"{% if extra %} data-extra{% endif %}>
   <h3 class="card__title">
     <a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name }}</a>
   </h3>
