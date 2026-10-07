@@ -4,7 +4,7 @@
 // все кнопки с тем же ключом на странице обновляются вместе, подписи берутся из data-on / data-off кнопки.
 // Запросы одного ключа идут по очереди, после каждого состояние берём из ответа сервера. Не вышло (сеть,
 // вышли из аккаунта) — обычная отправка формы. Анимация: у значка .like__icon при включении «вход с пружиной»
-// (.like--pop), при выключении без движения, см. components.css.
+// (.like--pop), и при выключении тоже, см. components.css.
 (() => {
   if (!window.fetch) return;
   const queues = new Map(); // key → цепочка запросов
@@ -24,7 +24,7 @@
       if (animate && button.querySelector('.like__icon')) {
         button.classList.remove('like--pop');
         void button.offsetWidth; // перезапуск анимации при быстрых кликах
-        if (liked) button.classList.add('like--pop'); // снятие без движения
+        button.classList.add('like--pop');
       }
     });
   };
