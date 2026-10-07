@@ -560,7 +560,7 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         html = self.page().content.decode()
         pairs = re.search(r'<dl class="program-row__pairs">(.*?)</dl>', html, re.S).group(1)
         labels = re.findall(r"<dt>(.*?)</dt>", pairs)
-        self.assertEqual(labels, ["Кафедра", "Направление", "Область", "Срок", "Стоимость", "Ваша сумма ЕГЭ"])
+        self.assertEqual(labels, ["Направление", "Область", "Срок", "Стоимость", "Ваша сумма ЕГЭ"])  # кафедры в строке нет
         self.assertNotIn("у вас", html)
 
     def test_two_years_as_text_not_chart(self):
@@ -587,9 +587,6 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
             ProgramSubject.objects.create(program=no_scores, subject=self.subjects[code])
         programs = {p.name: p for p in self.page().context["programs"]}
         self.assertTrue(programs["Без проходных"].has_details)  # предметы есть — «Что сдавать» не пусто
-        Program.objects.filter(pk=empty.pk).update(department="ФН7 - Физика")
-        programs = {p.name: p for p in self.page().context["programs"]}
-        self.assertTrue(programs["Совсем ничего"].has_details)  # появилась кафедра
 
 
 class ProgramsTabPhrasesTests(ProfilePagesTestCase):
@@ -655,13 +652,15 @@ class ChosenStylesTests(TestCase):
         block = block[:block.index("\n}\n")]
         self.assertIn('[data-theme="light"] .is-chosen', block)
         self.assertIn("color-mix(in oklch, var(--c)", block)
-        base = components[components.index(".is-chosen {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
+        base = components[components.index(".is-chosen,\n.chip {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
         self.assertIn("--pick-from: var(--c-tint);", base)
         self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
         self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
 
     def test_glow_only_on_chosen_dot(self):
         css = self.css()
-        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 1)
+        # Светится точка выбранной области и точка отмеченного чипа фильтра — больше нигде
+        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 2)
         self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
+        self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
