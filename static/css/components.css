@@ -1000,23 +1000,42 @@ a.tag:hover { color: var(--text); }
   transition: fill var(--dur-fast) var(--ease);
 }
 .like[aria-pressed="true"] .like__icon { fill: currentColor; }
-/* Анимация лайка (like.js): сердечко подпрыгивает при добавлении, чуть «выдыхает» при снятии */
-@keyframes like-pop {
+/* Анимация лайка и закладки (like.js) — одна на обоих: значок «вдавливается», пружинит чуть больше
+   нормы и оседает, от него расходится тонкое кольцо. Снятие — только короткое «вдавливание», без кольца.
+   Та же анимация у значков в главе «Мой список» на главной (pages.css, .keep) */
+@keyframes like-stamp {
   0% { transform: scale(1); }
-  35% { transform: scale(1.38); }
-  65% { transform: scale(.92); }
+  25% { transform: scale(.78); }
+  60% { transform: scale(1.14); }
   100% { transform: scale(1); }
+}
+@keyframes like-ring {
+  0% { transform: scale(.5); opacity: 0; }
+  25% { opacity: .5; }
+  100% { transform: scale(1.7); opacity: 0; }
 }
 @keyframes like-unpop {
   0% { transform: scale(1); }
-  40% { transform: scale(.8); }
+  40% { transform: scale(.82); }
   100% { transform: scale(1); }
 }
+.like { position: relative; }
+.like::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-round);
+  opacity: 0;
+  pointer-events: none;
+}
 .like__icon { transform-box: fill-box; transform-origin: center; }
-.like--pop .like__icon { animation: like-pop 420ms var(--ease); }
-.like--unpop .like__icon { animation: like-unpop 260ms var(--ease); }
+.like--pop .like__icon { animation: like-stamp 440ms var(--ease); }
+.like--pop::after { animation: like-ring 560ms ease-out; }
+.like--unpop .like__icon { animation: like-unpop 240ms var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   .like--pop .like__icon,
+  .like--pop::after,
   .like--unpop .like__icon { animation: none; }
 }
 .like__label {
