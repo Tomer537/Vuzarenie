@@ -210,7 +210,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         phys = self.program(self.a, self.phys, "Физика", SAFE)
         self.login(saved=[phys], exams=EXAMS)
         html = self.client.get(reverse("profile")).content.decode()
-        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка">', html)
+        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка" ', html)
 
     def test_tile_areas_chosen_only_for_marked(self):
         self.program(self.a, self.phys, "Физика")
@@ -391,16 +391,16 @@ class ProgramsTabTests(ProfilePagesTestCase):
     def test_no_query_per_program(self):
         """Число запросов страницы вуза не зависит от числа программ и не выросло с переделкой вкладки.
 
-        Гость — 11, вошедший с баллами и программой в списке — 19; столько же было до переделки:
-        шанс и «В мой список» берутся из уже посчитанного профиля и программ.
+        Гость — 13, вошедший с баллами и программой в списке — 21 (из них 2 — уровни программ и вузов
+        для счёта, на всю базу сразу): шанс и «В мой список» берутся из уже посчитанного профиля и программ.
         """
         saved = self.program(self.a, self.phys, "Физика", SAFE)
         for k in range(5):
             self.program(self.a, self.econ, f"Экономика {k}", REAL + k)
-        with self.assertNumQueries(11):
+        with self.assertNumQueries(13):
             self.page()
         self.login(exams=EXAMS, saved=[saved])
-        with self.assertNumQueries(19):
+        with self.assertNumQueries(21):
             self.page()
 
 

@@ -1,13 +1,17 @@
-"""Счёт программ и вузов по профилю интересов (план, 4.3–4.6, 5, 6, 7).
+"""Счёт программ и вузов по профилю интересов (план, 4.3–4.7, 5, 6, 7).
 
-Шансы не считаем сами: группу (надёжно / реально / …) даёт podbor.services.evaluate,
-здесь она только превращается в множитель. Все числа — из weights.py.
+Шансы не считаем сами: группу (надёжно / реально / …) и запас даёт podbor.services.evaluate,
+здесь они превращаются в досягаемость; сила программы — по её проходному и уровню вуза.
+Все числа — из weights.py.
 
 item — словарь из evaluate (как карточка подбора). annotate (его вызывают rank_items
 и evaluate_programs) дописывает в него match, score, interest_match и причины из профиля.
 """
+import math
+
 from apps.podbor import services as podbor_services
 from apps.quiz import services as quiz_services
+from apps.scores.models import PassingScore, ProgramSubject
 
 from . import weights
 
@@ -20,8 +24,7 @@ def match(program, profile):
     if area is not None and area.excluded:
         return 0.0
     value = area.weight if area else 0.0
-    saved_here = profile.saved_by_direction.get(program.direction_id, [])
-    if any(university_id != program.university_id for university_id, _ in saved_here):
+    if similar_saved(program, profile):
         value += weights.BONUS_SAME_DIRECTION
     if program.university_id in profile.liked_university_ids:
         value += weights.BONUS_LIKED_UNIVERSITY
@@ -31,23 +34,142 @@ def match(program, profile):
     return value
 
 
+def reach(diff):
+    """Досягаемость по запасу: плавная кривая вокруг +3 (weights, 4.4). +10 → 0.91, +5 → 0.66, 0 → 0.27."""
+    return 1 / (1 + math.exp(-(diff - weights.REACH_CENTER) / weights.REACH_WIDTH))
+
+
+def similar_saved(program, profile):
+    """Вуз сохранённой программы того же направления (код), кроме самой этой программы, или None.
+
+    Сначала другой вуз («то же, но в другом месте»), потом тот же: раньше бонус получали только другие
+    вузы, и вуз, где человек уже сохранил программу, проигрывал всем остальным по этому направлению.
+    """
+    saved_here = profile.saved_by_direction.get(program.direction_id, [])
+    others = [name for university_id, name in saved_here if university_id != program.university_id]
+    if others:
+        return others[0]
+    same = [name for university_id, name in saved_here if university_id == program.university_id]
+    # своя программа в списке не считается: у неё самой «похожей на сохранённое» нет
+    if len(same) > (1 if program.id in profile.saved_program_ids else 0):
+        return same[0]
+    return None
+
+
 def chance_factor(item, profile):
-    """Множитель шанса по группе подбора (план, 4.4). Баллы не введены — 1 у всех."""
-    factor = weights.CHANCE_FACTOR[item["group"]] if profile.has_exams else weights.CHANCE_FACTOR_NO_EXAMS
+    """Насколько реально поступить (план, 4.4): по запасу — плавно, без ступенек групп.
+
+    Баллы не введены — 1 (у программы без проходных — REACH_NO_DATA). Дороже потолка цены — ещё × 0.6.
+    """
+    group = item["group"]
+    if not profile.has_exams:
+        factor = 1.0 if has_passing(item) else weights.REACH_NO_DATA
+    elif group == "unfit":
+        factor = weights.REACH_UNFIT
+    elif group == "dvi":
+        factor = weights.REACH_DVI  # запас без ДВИ ничего не говорит: всё решает испытание
+    elif item["diff"] is not None:
+        factor = reach(item["diff"])
+    else:
+        factor = reach(estimated_diff(item, profile)) * weights.REACH_UNKNOWN_DISCOUNT
+    if paid_only(item, profile):
+        factor *= weights.PAID_ONLY_FACTOR  # пройти можно только на платное, а человеку подходит и бюджет
     if item["over_budget"]:
         factor *= weights.OVER_BUDGET_FACTOR
     return factor
 
 
-def score(item, profile):
-    """Итоговый счёт: (база + match) × множитель шанса (план, 4.5).
+def estimated_diff(item, profile):
+    """Запас, когда проходных у программы нет: (средний из трёх лучших баллов − уровень вуза) × 3.
+    Уровня нет и у вуза — медиана базы. Грубо, поэтому в chance_factor ещё скидка за неуверенность."""
+    best = sorted(profile.exams["scores"].values(), reverse=True)[:3]
+    index = level_index(profile)
+    expected = index["universities"].get(item["university"].id, index["median"])
+    return (sum(best) / len(best) - expected) * 3
 
+
+def level_index(profile):
+    """Уровни из базы, один раз за профиль: {"programs": {id: на испытание}, "universities": {id: медиана},
+    "median": медиана всех программ}. Проходной — последний год, бюджет, а нет его — платное.
+    Два запроса на все программы сразу."""
+    cached = getattr(profile, "_levels", None)
+    if cached is not None:
+        return cached
+    latest = {}  # программа → (бюджет ли, год, балл, вуз)
+    rows = PassingScore.objects.filter(score__isnull=False).values_list(
+        "program_id", "program__university_id", "place_type", "year", "score")
+    for program_id, university_id, place_type, year, value in rows:
+        key = (place_type == "budget", year, value, university_id)
+        if program_id not in latest or key[:2] > latest[program_id][:2]:
+            latest[program_id] = key
+    slots = {}
+    for program_id, group, subject_id in ProgramSubject.objects.values_list("program_id", "choice_group", "subject_id"):
+        slots.setdefault(program_id, set()).add(group if group is not None else ("required", subject_id))
+
+    programs, by_university = {}, {}
+    for program_id, (_, _, value, university_id) in latest.items():
+        if program_id in slots:
+            programs[program_id] = min(value / len(slots[program_id]), weights.LEVEL_MAX)
+            by_university.setdefault(university_id, []).append(programs[program_id])
+    profile._levels = {
+        "programs": programs,
+        "universities": {u: _median(values) for u, values in by_university.items()},
+        "median": _median(list(programs.values())) if programs else weights.LEVEL_PIVOT,
+    }
+    return profile._levels
+
+
+def _median(values):
+    values = sorted(values)
+    middle = len(values) // 2
+    return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
+
+
+def paid_only(item, profile):
+    """Баллы введены, подходят «бюджет и платное», а пройти можно только на платное."""
+    place = item["place"]
+    return bool(profile.has_exams and profile.prefs["place"] == "any" and place and place["place_type"] == "paid")
+
+
+def level(item, profile):
+    """Уровень программы (план, 4.5): 30% — её проходной на испытание, 70% — медиана её вуза.
+    Пройти можно только на платное — своя часть по платному проходному.
+    Нет своего — уровень вуза; нет и у вуза — медиана базы."""
+    index = level_index(profile)
+    own = index["programs"].get(item["program"].id)
+    if paid_only(item, profile):
+        own = passing_per_exam(item, place=item["place"])  # порог для человека — платный проходной
+    university = index["universities"].get(item["university"].id)
+    if own is None and university is None:
+        return index["median"]
+    if own is None:
+        return university
+    if university is None:
+        return own
+    share = weights.LEVEL_UNIVERSITY_SHARE
+    return (1 - share) * own + share * university
+
+
+def strength(item, profile):
+    """Сила программы: e^((уровень − опора) / шаг). Чем выше проходной, тем сильнее, без потолка."""
+    return math.exp((level(item, profile) - weights.LEVEL_PIVOT) / weights.LEVEL_STEP)
+
+
+def score(item, profile):
+    """Итоговый счёт: (база + match)² × досягаемость × сила (план, 4.6).
+
+    Интересы решают в первую очередь, а среди одинаково интересных выше та программа, что сильнее
+    и куда реально пройти: у сильного абитуриента наверху сильные вузы, у среднего — те, куда он проходит.
     Программа исключённой области получает 0 — так она всегда внизу, но не пропадает (план, 4.3).
     """
     area = profile.area_for(item["program"].direction.code)
     if area is not None and area.excluded:
         return 0.0
-    return (weights.SCORE_BASE + match(item["program"], profile)) * chance_factor(item, profile)
+    interest = (weights.SCORE_BASE + match(item["program"], profile)) ** weights.INTEREST_POWER
+    power = strength(item, profile)
+    if profile.has_exams and item["group"] == "unfit":
+        power = min(power, 1.0)  # куда не подходят предметы, сила вуза не поднимает: такие всегда внизу
+    return interest * chance_factor(item, profile) * power
 
 
 def has_passing(item):
@@ -58,7 +180,7 @@ def has_passing(item):
 def annotate(item, profile):
     """Дописывает в item всё, что зависит от человека. Повторный вызов ничего не удваивает.
 
-      match, score     — план, 4.3 и 4.5;
+      match, score     — план, 4.3 и 4.6;
       interest_match   — match не меньше порога (то же имя и тип bool, что раньше);
       marked           — область программы отмечена («Мои области»): только для подложки, на счёт не влияет;
       reasons, notes   — сначала причины из профиля (план, 7), потом строки evaluate о шансах.
@@ -83,15 +205,18 @@ def exam_slots(program):
     return len(slots) or None
 
 
-def passing_per_exam(item):
+def passing_per_exam(item, place=None):
     """Проходной на одно испытание: 302 за три экзамена — 100.7. Так сравниваются программы с тремя
-    и с четырьмя испытаниями. Бюджетный, а нет его — платный: от человека и его фильтров не зависит.
-    Нет проходного или предметов — None."""
-    place = next((p for p in (item["budget"], item["paid"]) if p and p["score"]), None)
+    и с четырьмя испытаниями. Бюджетный, а нет его — платный: от человека и его фильтров не зависит
+    (place — посчитать по этому типу мест). Нет проходного или предметов — None."""
+    if place is None:
+        place = next((p for p in (item["budget"], item["paid"]) if p and p["score"]), None)
+    elif not place["score"]:
+        place = None
     slots = exam_slots(item["program"])
     if place is None or not slots:
         return None
-    return place["score"] / slots
+    return min(place["score"] / slots, weights.LEVEL_MAX)
 
 
 def strength_order(item, profile):
@@ -124,6 +249,21 @@ def rank_items(items, profile):
     ))
 
 
+def diversify(items):
+    """Разнообразие для списков подбора (план, 4.6): k-я по счёту программа вуза — × 0.9^k.
+
+    items уже отсортированы (rank_items). Возвращает новый порядок; счёт программ не меняется,
+    порядок программ одного вуза — тоже. Счёт для порядка — в item["rank_score"].
+    """
+    seen = {}
+    for item in items:
+        k = seen.get(item["university"].id, 0)
+        seen[item["university"].id] = k + 1
+        item["rank_score"] = item["score"] * weights.DIVERSITY_SAME_UNIVERSITY ** k
+    order = {id(item): n for n, item in enumerate(items)}
+    return sorted(items, key=lambda i: (-i["rank_score"], order[id(i)]))
+
+
 def evaluate_programs(profile, programs=None):
     """Все программы (или programs) с шансами и счётом, лучшие первыми.
 
@@ -143,18 +283,15 @@ def evaluate_programs(profile, programs=None):
 # ---------- Вузы ----------
 
 def university_score(university_items):
-    """Сумма счёта трёх лучших программ вуза (план, 4.6). Items уже со счётом."""
+    """Сумма счёта трёх лучших программ вуза (план, 4.7). Items уже со счётом."""
     best = sorted((i["score"] for i in university_items), reverse=True)
     return sum(best[:weights.UNIVERSITY_TOP_PROGRAMS])
 
 
 def university_level(university_items):
     """Уровень вуза: медиана проходного на одно испытание по его программам. Нет данных — None."""
-    values = sorted(v for v in map(passing_per_exam, university_items) if v is not None)
-    if not values:
-        return None
-    middle = len(values) // 2
-    return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
+    values = [v for v in map(passing_per_exam, university_items) if v is not None]
+    return _median(values) if values else None
 
 
 def rank_universities(universities, items, profile):
@@ -307,10 +444,9 @@ def reasons_for(item, profile):
         return list(area.reasons)
 
     reasons = list(area.reasons) if area else []  # «Отмечено вами» / «По тесту: творец»
-    others = [name for uid, name in profile.saved_by_direction.get(program.direction_id, [])
-              if uid != program.university_id]
-    if others:
-        reasons.append(f"Похоже на сохранённое: {item['direction'].code} в {others[0]}")
+    similar = similar_saved(program, profile)
+    if similar:
+        reasons.append(f"Похоже на сохранённое: {item['direction'].code} в {similar}")
     elif area and area.saved_count and not profile.all_areas_mode:  # про область — не в режиме «все области»
         n = area.saved_count
         word = podbor_services.plural(n, "программа", "программы", "программ")
