@@ -125,4 +125,6 @@ def toggle_saved(request, pk):
     saved, created = SavedProgram.objects.get_or_create(user=request.user, program=program)
     if not created:
         saved.delete()
+    if request.headers.get("X-Requested-With") == "fetch":  # like.js: без перезагрузки страницы
+        return JsonResponse({"liked": created})
     return redirect(_safe_next(request, reverse("podbor")))

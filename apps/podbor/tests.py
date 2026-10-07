@@ -265,6 +265,14 @@ class PodborTests(PodborTestCase):
         only_it = services.podbor(e, area_codes=["it"], only_areas=True)
         self.assertEqual(only_it["total"], 1)
 
+    def test_toggle_saved_fetch_returns_json(self):
+        user = User.objects.create_user(email="save@example.com", password="pass12345")
+        self.client.force_login(user)
+        url = reverse("toggle_saved", args=[self.prog.pk])
+        self.assertEqual(self.client.post(url, HTTP_X_REQUESTED_WITH="fetch").json(), {"liked": True})
+        self.assertEqual(self.client.post(url, HTTP_X_REQUESTED_WITH="fetch").json(), {"liked": False})
+        self.assertEqual(self.client.post(url).status_code, 302)
+
     def test_universities_filter(self):
         e = profile(exams(russian=95, math=90, informatics=90, social=90, history=90))
         self.assertEqual(services.podbor(e)["total"], 2)  # ничего не выбрано — все вузы
