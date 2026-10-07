@@ -12,7 +12,8 @@ from apps.quiz.testing import quiz_result_data
 from apps.recs import weights
 from apps.recs.profile import UserContext, build_profile
 from apps.recs.scoring import (
-    chance_factor, evaluate_programs, featured, perspective, rank_universities, reasons_for, university_stats,
+    chance_factor, evaluate_programs, featured, passing_per_exam, perspective, rank_universities, reasons_for,
+    university_stats,
 )
 from apps.recs.store import SessionStore
 from apps.scores.models import PassingScore, ProgramSubject, Subject
@@ -191,6 +192,60 @@ class ProgramScoreTests(ScoringTestCase):
         self.program(self.b, self.econ, "Экономика с проходным", SAFE)
         best = featured(self.items(self.profile(interests={"physics": ("on", "manual")})))
         self.assertEqual(best["program"].name, "Экономика с проходным")
+
+
+class StrengthOrderTests(ScoringTestCase):
+    """При равном счёте — «самая сильная программа, куда вы проходите» (scoring.strength_order)."""
+
+    def test_safe_smallest_margin_first(self):
+        # Сумма 160: проходной 150 → +10, 140 → +20, 120 → +40 — все «надёжно», интерес одинаковый
+        for name, passing in [("+40", 120), ("+10", 150), ("+20", 140)]:
+            self.program(self.a, self.phys, name, passing)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["+10", "+20", "+40"])
+
+    def test_real_and_dream_closest_to_safe_first(self):
+        for name, passing in [("реально 0", 160), ("реально +5", 155), ("мечта −15", 175), ("мечта −10", 170)]:
+            self.program(self.a, self.phys, name, passing)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["реально +5", "реально 0", "мечта −10", "мечта −15"])
+
+    def test_safe_above_real_with_same_interest(self):
+        self.program(self.a, self.phys, "реально +5", 155)
+        self.program(self.a, self.phys, "надёжно +40", 120)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["надёжно +40", "реально +5"])
+
+    def test_interest_still_above_strength(self):
+        self.program(self.a, self.econ, "Экономика +10", 150)
+        self.program(self.a, self.phys, "Физика +40", 120)
+        p = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(self.names(self.items(p)), ["Физика +40", "Экономика +10"])
+
+    def test_no_exams_by_passing_per_exam(self):
+        # 180 за два экзамена (90 на экзамен) сильнее, чем 240 за три (80): сумма не сравнима, на экзамен — да
+        self.program(self.a, self.phys, "Два экзамена", 180)
+        three = self.program(self.a, self.phys, "Три экзамена", 240)
+        ProgramSubject.objects.create(program=three, subject=self.subjects["physics"])
+        self.program(self.a, self.phys, "Без проходных")
+        self.assertEqual(self.names(self.items(self.profile())), ["Два экзамена", "Три экзамена", "Без проходных"])
+
+    def test_choice_group_counts_once(self):
+        program = self.program(self.a, self.phys, "Физика или информатика", 240)
+        for code in ("physics", "informatics"):
+            ProgramSubject.objects.create(program=program, subject=self.subjects[code], choice_group=1)
+        self.assertEqual(passing_per_exam(self.items(self.profile())[0]), 80)
+
+    def test_universities_without_signals_by_level(self):
+        for n in range(3):
+            self.program(self.a, self.phys, f"Слабая {n}", 120)  # 60 на экзамен, зато программ больше
+        self.program(self.b, self.phys, "Сильная", 190)       # 95 на экзамен
+        empty = University.objects.create(name="В без проходных", slug="c", city="Москва")
+        self.program(empty, self.phys, "Без данных")
+        p = self.profile()
+        ranked = rank_universities([self.a, empty, self.b], self.items(p), p)
+        self.assertEqual(ranked, [self.b, self.a, empty])
+        self.assertEqual((self.b.recs_level, empty.recs_level), (95, None))
 
 
 class UniversityTests(ScoringTestCase):
