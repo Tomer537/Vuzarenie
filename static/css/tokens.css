@@ -216,29 +216,29 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121214;
-  --surface-1: #1A1A1D;
-  --surface-2: #222226;
-  --surface-3: #2A2A2F;
-  --surface-4: #34343A;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
-  --surface-5: #3E3E45;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
-  --divider: rgba(255, 255, 255, 0.06);
-  --line: #34343A;
-  --line-strong: #5A5A62;
-  --text: #EDEDEF;
-  --text-2: #A0A0A8;
-  --text-3: #8A8A93;
-  --accent: #EDEDEF;
+  --bg: #060606;
+  --surface-1: #0F0F0F;
+  --surface-2: #181818;
+  --surface-3: #212121;
+  --surface-4: #2B2B2B;                         /* [допущение] наведение на кнопку на surface-3 (раньше брали --line) */
+  --surface-5: #363636;                         /* [допущение] наведение на кнопку в главной карточке под курсором */
+  --divider: rgba(255, 255, 255, 0.08);
+  --line: #2A2A2A;
+  --line-strong: #6A6A6A;
+  --text: #F7F7F5;
+  --text-2: #A8A8A6;
+  --text-3: #939391;
+  --accent: #F7F7F5;
   --accent-hover: #FFFFFF;
-  --on-accent: #121214;
-  --focus: #EDEDEF;
+  --on-accent: #060606;
+  --focus: #F7F7F5;
   --danger: #EE9A9A;
   --danger-hover: #F2B4B4;                      /* [допущение] наведение на опасную главную кнопку */
-  --on-danger: #121214;                         /* [допущение] текст на заливке --danger */
-  --field-bg: #1A1A1D;
-  --glass-bg: rgba(26, 26, 29, 0.54);
-  --glass-bg-hover: rgba(34, 34, 38, 0.66);
-  --glass-fallback: rgba(26, 26, 29, 0.92);
+  --on-danger: #060606;                         /* [допущение] текст на заливке --danger */
+  --field-bg: #0F0F0F;
+  --glass-bg: rgba(15, 15, 15, 0.54);
+  --glass-bg-hover: rgba(24, 24, 24, 0.66);
+  --glass-fallback: rgba(15, 15, 15, 0.92);
   --grain-opacity: 0.02;
   --fig-op-giant: 0.10;                         /* было 0.07: на экране почти не видно (Глеб, 02.10) */
   --fig-op-near: 0.31;                          /* было 0.30: чуть ярче (03.10) */
@@ -259,30 +259,30 @@
 /* ---------- светлая тема ---------- */
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #F6F6F3;
+  --bg: #FBFBFA;
   /* ступени шире, чем у тёмной: на светлом фоне шаг ~1.09:1 не виден (03.10) */
-  --surface-1: #E6E6E0;                         /* было #ECECE8 */
-  --surface-2: #DADAD3;                         /* было #E3E3DE */
-  --surface-3: #CDCDC5;                         /* было #D9D9D3 */
-  --surface-4: #C1C1B8;                         /* [допущение] на ступень темнее surface-3 */
-  --surface-5: #B5B5AB;                         /* [допущение] на ступень темнее surface-4 */
+  --surface-1: #F0F0EE;                         /* было #ECECE8 */
+  --surface-2: #E5E5E2;                         /* было #E3E3DE */
+  --surface-3: #D9D9D5;                         /* было #D9D9D3 */
+  --surface-4: #CDCDC9;                         /* [допущение] на ступень темнее surface-3 */
+  --surface-5: #C1C1BC;                         /* [допущение] на ступень темнее surface-4 */
   --divider: rgba(0, 0, 0, 0.10);               /* было 0.07 */
-  --line: #B4B4AC;                              /* было #CFCFCA; рамка поля 1.67:1 к surface-1 */
-  --line-strong: #6C6C77;                       /* было #A1A1AA; ≥ 3:1 на bg и surface-1…3: пунктир, рамка чекбокса */
-  --text: #111113;
-  --text-2: #48484F;                            /* было #5F5F66; ≥ 4.5:1 на surface-3 и стекле */
-  --text-3: #55555C;                            /* было #6B6B73 */
-  --accent: #111113;
+  --line: #B0B0AB;                              /* было #CFCFCA; рамка поля 1.67:1 к surface-1 */
+  --line-strong: #6B6B68;                       /* было #A1A1AA; ≥ 3:1 на bg и surface-1…3: пунктир, рамка чекбокса */
+  --text: #0A0A0A;
+  --text-2: #454543;                            /* было #5F5F66; ≥ 4.5:1 на surface-3 и стекле */
+  --text-3: #52524F;                            /* было #6B6B73 */
+  --accent: #0A0A0A;
   --accent-hover: #000000;
   --on-accent: #FFFFFF;
-  --focus: #111113;
+  --focus: #0A0A0A;
   --danger: #933333;                            /* было #C04A4A; ≥ 4.5:1 на bg, surface-1…3 и стекле */
   --danger-hover: #802C2C;                      /* [допущение] */
   --on-danger: #FFFFFF;                         /* [допущение] */
   --field-bg: var(--surface-1);                /* было #FFFFFF: поле как в тёмной, держится на рамке */
-  --glass-bg: rgba(222, 222, 216, 0.62);        /* было rgba(226, 226, 222, 0.54) */
-  --glass-bg-hover: rgba(208, 208, 202, 0.72);  /* было rgba(218, 218, 213, 0.66) */
-  --glass-fallback: rgba(228, 228, 222, 0.95);  /* было rgba(232, 232, 228, 0.94) */
+  --glass-bg: rgba(240, 240, 238, 0.62);        /* было rgba(226, 226, 222, 0.54) */
+  --glass-bg-hover: rgba(229, 229, 226, 0.72);  /* было rgba(218, 218, 213, 0.66) */
+  --glass-fallback: rgba(240, 240, 238, 0.95);  /* было rgba(232, 232, 228, 0.94) */
   --grain-opacity: 0.015;
   /* фигуры здесь красятся тёмным --c-ink (layers.css), прозрачности выше тёмной темы (03.10) */
   --fig-op-giant: 0.13;                         /* было 0.09; 0.13 — заметность как у тёмной темы */
