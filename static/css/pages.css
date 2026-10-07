@@ -1464,47 +1464,27 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .deck__meta { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
 /* Глава «Мой список»: закладка и сердечко по очереди «ставятся» той же анимацией, что настоящие
-   кнопки (like-stamp и like-ring, components.css): вдавливание, пружина, кольцо, заливка. */
+   кнопки (like-in, components.css): вход с пружиной и заливка. */
 .keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-tight); }
 @media (max-width: 599px) { .keep { grid-template-columns: minmax(0, 1fr); } }
 .keep__item { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--card-pad); border-radius: var(--r-lg); background: var(--surface-1); }
 .keep__item--heart { background: var(--surface-2); }
 .keep__icon { width: 64px; height: 64px; margin-bottom: var(--sp-3); color: var(--text); fill: transparent; transform-box: fill-box; transform-origin: center; }
-.keep__item::after {   /* кольцо вокруг значка */
-  content: "";
-  position: absolute;
-  top: var(--card-pad);
-  left: var(--card-pad);
-  width: 64px;
-  height: 64px;
-  border: 2px solid var(--text);
-  border-radius: var(--r-round);
-  opacity: 0;
-  pointer-events: none;
-}
 .keep__title { font-weight: var(--fw-semibold); }
 .keep__text { color: var(--text-2); }
 @media (prefers-reduced-motion: no-preference) {
   .keep__item .keep__icon { animation: keep-stamp 5s var(--ease) infinite; }
-  .keep__item::after { animation: keep-ring 5s ease-out infinite; }
-  .keep__item--heart .keep__icon,
-  .keep__item--heart::after { animation-delay: 2.5s; }
+  .keep__item--heart .keep__icon { animation-delay: 2.5s; }
 }
 @media (prefers-reduced-motion: reduce) {
   .keep__icon { fill: currentColor; }   /* без движения — сразу «поставлено» */
 }
-@keyframes keep-stamp {
-  0%, 10%, 100% { transform: scale(1); fill: transparent; }
-  12.5% { transform: scale(.78); fill: transparent; }
-  14% { fill: currentColor; }
-  17.5% { transform: scale(1.14); fill: currentColor; }
-  21%, 60% { transform: scale(1); fill: currentColor; }
+@keyframes keep-stamp {   /* как настоящая кнопка: вход из .8 с пружиной (like-in), заливка проявляется */
+  0%, 12%, 100% { transform: scale(1); fill: transparent; }
+  12.01% { transform: scale(.8); fill: transparent; animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  19% { transform: scale(1); fill: currentColor; }
+  60% { transform: scale(1); fill: currentColor; }
   66% { transform: scale(1); fill: transparent; }
-}
-@keyframes keep-ring {
-  0%, 12.5% { transform: scale(.5); opacity: 0; }
-  15.5% { opacity: .5; }
-  22%, 100% { transform: scale(1.7); opacity: 0; }
 }
 
 /* Глава «Интересы»: шесть типов. Плитка нейтральная, цвет у точки и фигуры; наведение — ступень заливки;
