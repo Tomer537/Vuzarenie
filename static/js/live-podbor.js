@@ -85,6 +85,7 @@
   }
 
   form.addEventListener('change', (event) => {
+    if (event.target.closest('[data-unis-dialog]')) return; // вузы применяет кнопка «Применить»
     if (event.target === fee) {
       apply(); // цена: ушли из поля
     } else {

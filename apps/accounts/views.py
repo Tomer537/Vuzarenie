@@ -6,6 +6,7 @@ from django.template.loader import render_to_string
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -242,6 +243,8 @@ def toggle_favorite(request, slug):
     favorite, created = Favorite.objects.get_or_create(user=request.user, university=university)
     if not created:
         favorite.delete()
+    if request.headers.get("X-Requested-With") == "fetch":  # like.js: без перезагрузки страницы
+        return JsonResponse({"liked": created})
     return redirect(_safe_next(request, reverse("university_detail", args=[university.slug])))
 
 

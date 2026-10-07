@@ -64,6 +64,7 @@ class PodborForm(forms.Form):
     areas = forms.MultipleChoiceField(label="Области", required=False, widget=forms.CheckboxSelectMultiple)
     only_areas = forms.BooleanField(label="Только выбранные области", required=False)
     city = forms.ChoiceField(label="Город", required=False)
+    unis = forms.MultipleChoiceField(label="Вузы", required=False)
     place = forms.ChoiceField(label="Места", choices=PLACE_CHOICES, required=False, initial="any")
     max_fee = forms.IntegerField(
         label="Платное: не дороже, ₽ в год", min_value=0, required=False,
@@ -77,6 +78,7 @@ class PodborForm(forms.Form):
         self.fields["areas"].choices = services.area_choices(area_options)
         cities = University.objects.order_by("city").values_list("city", flat=True).distinct()
         self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in cities]
+        self.fields["unis"].choices = [(u["slug"], u["name"]) for u in services.university_options()]
 
     def filters(self):
         """Параметры для services.podbor() (форма уже проверена)."""
@@ -85,6 +87,7 @@ class PodborForm(forms.Form):
             "area_codes": data.get("areas") or [],
             "only_areas": data.get("only_areas", False),
             "city": data.get("city") or "",
+            "uni_slugs": data.get("unis") or [],
             "place": data.get("place") or "any",
             "max_fee": data.get("max_fee"),
         }

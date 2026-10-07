@@ -991,15 +991,27 @@ a.tag:hover { color: var(--text); }
 .like:hover { background: var(--raise, var(--surface-2)); color: var(--text); }
 .like:active { transform: scale(var(--press-scale)); }
 .like__icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
+  width: 26px;
+  height: 26px;
   fill: transparent;
   stroke: currentColor;
   stroke-width: var(--icon-stroke);
   stroke-linejoin: round;
-  transition: fill var(--dur-fast) var(--ease);
+  transition: fill var(--dur-base) var(--ease);
 }
 .like[aria-pressed="true"] .like__icon { fill: currentColor; }
+/* Анимация лайка и закладки (like.js) — одна на обоих: значок мягко «входит» из чуть меньшего размера
+   с лёгким пружинящим выходом на место, а заливка проявляется плавно. Без колец и вспышек.
+   Так же и при снятии, заливка при этом уходит. Та же анимация в главе «Мой список» на главной (pages.css, .keep) */
+@keyframes like-in {
+  0% { transform: scale(.8); }
+  100% { transform: scale(1); }
+}
+.like__icon { transform-box: fill-box; transform-origin: center; }
+.like--pop .like__icon { animation: like-in 380ms cubic-bezier(.34, 1.56, .64, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .like--pop .like__icon { animation: none; }
+}
 .like__label {
   position: absolute;
   width: 1px;

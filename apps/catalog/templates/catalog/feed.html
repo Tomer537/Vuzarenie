@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load recs_tags %}
+{% load static recs_tags %}
 {% comment %}
   Лента вузов (визуальный план v3, 13; 12.10).
     h1 + строка «Подобрано по вашим областям и баллам» / «Пройдите тест» (текстовая кнопка)
@@ -23,19 +23,28 @@
 
 {% block content %}
   <section class="section feed-head">
-    <h1>Вузы</h1>
-    {% if has_signals %}
-      <p class="lead">Подобрано по вашим областям и баллам.</p>
-    {% else %}
-      <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по областям.</p>
-    {% endif %}
+    <div class="feed-head__text">
+      <h1>Вузы</h1>
+      {% if has_signals %}
+        <p class="lead">Подобрано по вашим областям и баллам.</p>
+      {% else %}
+        <p class="lead">В каталоге <span class="num">{{ universities|length }}</span> вузов. После теста покажем выше те, что подходят по областям.</p>
+      {% endif %}
+    </div>
+    {# Поиск (feed-search.js): лупа плавно раскрывается в строку. Без JS не показываем #}
+    <div class="feed-search" data-feed-search hidden>
+      <input type="search" class="input feed-search__input" id="feed-search-input" placeholder="Название, сокращение или город" aria-label="Поиск вуза" autocomplete="off" tabindex="-1">
+      <button type="button" class="btn btn--icon feed-search__btn" aria-label="Поиск вуза" aria-expanded="false" aria-controls="feed-search-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+    </div>
   </section>
 
   {% if universities %}
     {% with first=universities.0 %}
       <section class="section" aria-label="Вуз-фаворит{% if personalized %} и ваш результат{% endif %}">
         <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{{ featured.type_code|type_class }}">
+          <article class="card card--primary span-xl uni-card uni-card--featured{{ featured.type_code|type_class }}" data-search="{{ first.short_name }} {{ first.name }} {{ first.city }}">
             <h2 class="card__title">
               <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
             </h2>
@@ -71,7 +80,7 @@
           </article>
 
           {% if personalized %}
-            <article class="card span-m feed-result">
+            <article class="card span-m feed-result" data-search-hide>
               {# «Ваши типы интересов», а не «Ваш результат»: главные полосы — по «Моим областям», а не по тесту (план дизайна теста v2, 7.2) #}
               <h2 class="card__title">Ваши типы интересов</h2>
               {% if lead_title %}
@@ -90,7 +99,7 @@
               <div class="card__footer"><a href="{% url 'quiz_result' %}" class="btn btn--text">Весь результат</a></div>
             </article>
           {% else %}
-            <article class="card span-m feed-quiz">
+            <article class="card span-m feed-quiz" data-search-hide>
               <h2 class="card__title">Не знаете, что выбрать?</h2>
               <p>Тест подскажет области, и лента покажет подходящие вузы выше.</p>
               <div class="card__footer"><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
@@ -109,6 +118,12 @@
         </div>
       </section>
     {% endif %}
+    <section class="section" data-search-empty hidden>
+      <div class="empty">
+        <p class="empty__title">Ничего не нашли</p>
+        <p>Проверьте написание или попробуйте короткое название, например МГУ.</p>
+      </div>
+    </section>
   {% else %}
     <section class="section">
       <div class="empty">
@@ -117,4 +132,9 @@
       </div>
     </section>
   {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/feed-search.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

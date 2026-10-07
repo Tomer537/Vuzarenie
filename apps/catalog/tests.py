@@ -431,3 +431,13 @@ class ImportTableTests(TestCase):
         self.assertIn("строка 5", message)   # нет направления
         self.assertIn("строка 6", message)   # нет вуза
         self.assertFalse(Faculty.objects.exists())  # первые строки тоже не сохранились
+
+
+class FeedSearchTests(TestCase):
+    def test_feed_has_search_markup(self):
+        University.objects.create(name="Московский государственный университет", short_name="МГУ", slug="msu", city="Москва")
+        University.objects.create(name="Второй университет", slug="second", city="Казань")
+        response = self.client.get(reverse("feed"))
+        self.assertContains(response, "data-feed-search")
+        self.assertContains(response, 'data-search="МГУ Московский государственный университет Москва"')
+        self.assertContains(response, 'data-search=" Второй университет Казань"')
