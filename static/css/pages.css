@@ -322,11 +322,25 @@
 .podbor-form { display: contents; }
 .podbor-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
 .podbor-side > .card { flex: none; }
+.podbor-side > .where { flex: 1; }  /* низ колонки вровень с плиткой областей */
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .podbor-side { grid-column: 1 / -1; }
 }
 .where { gap: var(--sp-4); }
-.where__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.where__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4) var(--sp-3); }
+@media (min-width: 600px) {
+  .where__fields { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }  /* слева «Бюджет и платное» — длиннее */
+  /* Баллы в одну строку: три предмета помещаются в узкую колонку */
+  .podbor-exams .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .where__fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Десктоп: левая колонка шире обычной M (5 из 12), чтобы поля 2×2 не обрезались; области — 7 */
+@media (min-width: 1024px) {
+  .podbor-side { --span: 5; }
+  .podbor-side + .filters { --span: 7; }
+}
 .where__fee[hidden] { display: none; }
 .podbor-head__quiz { margin-top: var(--sp-4); }
 
@@ -339,7 +353,8 @@
 .filters__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); }
 .filters__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
 .filters__state { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.filters__form { margin-top: var(--sp-5); }
+.filters__form { flex: 1; display: flex; flex-direction: column; gap: var(--sp-5); margin-top: var(--sp-5); }
+.filters__form .form__actions { margin-top: auto; }  /* сброс — внизу плитки, вровень с левой колонкой */
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
 .podbor-form.is-live [data-live-submit] { display: none; }
 .filters__areas { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -1592,7 +1607,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .unis-dialog__actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
 
 /* Поиск вузов в ленте (feed-search.js): строка на всю ширину под заголовком */
-.feed-searchbar { margin-top: var(--sp-5); }
+.section + .feed-searchbar { margin-top: var(--sp-6); }  /* поиск — часть шапки ленты, без большого отступа раздела */
 .feed-search { position: relative; display: flex; align-items: center; }
 .feed-search[hidden] { display: none; }
 .feed-search__input { width: 100%; padding-inline: calc(var(--field-pad-x) + 1.75rem) calc(var(--field-pad-x) + 2rem); }
