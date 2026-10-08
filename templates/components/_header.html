@@ -16,7 +16,7 @@
     </a>
 
     <nav class="site-header__nav" aria-label="Основное меню">
-      <a href="{% url 'podbor' %}" class="site-header__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+      <a href="{% url 'podbor' %}" class="site-header__link" title="Программы по вашим баллам"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
       <a href="{% url 'feed' %}" class="site-header__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
       <a href="{% url 'quiz' %}" class="site-header__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     </nav>
@@ -56,7 +56,7 @@
 
 <div class="nav-panel" id="nav-panel" hidden>
   <nav class="nav-panel__nav" aria-label="Меню">
-    <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+    <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор<span class="nav-panel__hint">программы по вашим баллам</span></a>
     <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
     <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     {% if user.is_authenticated %}

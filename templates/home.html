@@ -98,7 +98,7 @@
           <p class="lead">Программы раскладываются по группам: проходной прошлого года, места и цена рядом с каждой, а причина указана словами. Никакой магии: считаем по вашим баллам и данным вузов.</p>
           <div class="chapter__actions">
             {% if has_exams %}
-              <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Открыть подбор</a>
+              <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
             {% else %}
               <a href="{% url 'exams' %}" class="btn btn--lg">Сначала введите баллы</a>
             {% endif %}
