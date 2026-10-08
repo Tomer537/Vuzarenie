@@ -806,6 +806,11 @@ a.tag:hover { color: var(--text); }
 /* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
    Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
    Группа шансов — подписью, не цветом; цвет типа только у точки области. */
+/* Название — обычная ссылка на строку программы на странице вуза, а не растянутая на всю
+   карточку (.card__title a::after из components.css): иначе любой клик мимо «Как посчитали»
+   уводит на вуз. Клик по названию ведёт на #program-<id> — там tabs.js откроет вкладку
+   «Программы», раскроет папку факультета и подсветит саму строку. */
+.program-card .card__title a::after { content: none; }
 .program-card__area {
   color: var(--text-2);
   font-size: var(--fs-small);
@@ -862,11 +867,12 @@ a.tag:hover { color: var(--text); }
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding-block: var(--sp-2);
+  /* Зона клика крупнее: промах мимо текста не должен уводить на вуз, а саму строку — легче заметить и попасть */
+  padding-block: var(--sp-4);
   border-top: var(--border) solid var(--divider);
   color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
   list-style: none;
   cursor: pointer;
 }
