@@ -373,9 +373,14 @@
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/pick-light.js' %}?v={{ asset_v }}" defer></script>
   {% if university.map_lat %}
-    {# MapLibre GL 5 — библиотека карты; стили и тайлы — OpenFreeMap (бесплатно, без ключа) #}
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
-    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+    {% comment %}
+      MapLibre GL 5 — библиотека карты. Лежит у нас (static/vendor/maplibre-gl), а не на CDN: с чужого CDN файл бывает
+      недоступен (VPN, сети с фильтрами), и обычный <script> тормозил все скрипты страницы. С defer карта не задерживает
+      остальное; порядок defer-скриптов сохраняется: библиотека раньше uni-map.js.
+      Стиль и тайлы — OpenFreeMap (бесплатно, без ключа), они грузятся уже из JS: нет их — остаётся плитка со ссылкой.
+    {% endcomment %}
+    <link rel="stylesheet" href="{% static 'vendor/maplibre-gl/maplibre-gl.css' %}">
+    <script src="{% static 'vendor/maplibre-gl/maplibre-gl.js' %}" defer></script>
     <script src="{% static 'js/uni-map.js' %}?v={{ asset_v }}" defer></script>
   {% endif %}
   <script src="{% static 'js/news-grid.js' %}?v={{ asset_v }}" defer></script>
