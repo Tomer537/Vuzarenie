@@ -16,6 +16,11 @@ class RobotsTests(TestCase):
         self.assertNotIn("Disallow: /\n", text)  # сайт целиком не закрыт
         self.assertIn("Sitemap: http://testserver/sitemap.xml", text)
 
+    def test_head_request_works(self):
+        # Проверяющие сервисы и curl -I спрашивают HEAD: 405 им отвечать нельзя
+        for path in ("/robots.txt", "/sitemap.xml", "/favicon.ico"):
+            self.assertEqual(self.client.head(path).status_code, 200, path)
+
     def test_sitemap_url_is_https_behind_proxy(self):
         # Caddy передаёт схему заголовком; без этого в карте сайта были бы http-адреса
         response = self.client.get("/robots.txt", headers={"x-forwarded-proto": "https", "host": "testserver"})
