@@ -1,3 +1,4 @@
+import random
 from urllib.parse import urlencode
 
 from django.db.models import Count, Prefetch, Q
@@ -331,6 +332,20 @@ def _result_summary(items):
     return {"counts": counts, "top": top}
 
 
+HOME_UNIVERSITIES = 3  # карточек в главе «Вузы»
+HOME_POOL = 12  # из скольких лучших по профилю вузов выбираем случайные
+
+
+def _home_universities(profile):
+    """Вузы для главы «Вузы» на главной: каждый раз случайные, чтобы не показывать одни и те же.
+    Есть тест или баллы — выбираем из HOME_POOL лучших по профилю, иначе из всех вузов с программами."""
+    universities = list(_with_counts(University.objects.all()).filter(programs_count__gt=0))
+    if profile.type_scores or profile.has_exams:
+        items = recs_scoring.evaluate_programs(profile)
+        universities = recs_scoring.rank_universities(universities, items, profile)[:HOME_POOL]
+    return random.sample(universities, min(HOME_UNIVERSITIES, len(universities)))
+
+
 def home(request):
     profile = get_profile(request)
     direction_codes = list(Program.objects.values_list("direction__code", flat=True))
@@ -340,8 +355,7 @@ def home(request):
     summary = None
     if profile.has_exams:
         summary = _result_summary(recs_scoring.evaluate_programs(profile))
-    # Три вуза для главы «Вузы»: больше программ — выше
-    samples = list(_with_counts(University.objects.all()).order_by("-programs_count", "name")[:3])
+    samples = _home_universities(profile)
 
     return render(request, "home.html", {
         "summary": summary,  # None, пока баллы не введены
