@@ -16,8 +16,9 @@ Including another URLconf
 """
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
-from apps.catalog import views
+from apps.catalog import seo, views
 
 
 # Подписи админки (вместо «Администрирование Django»)
@@ -27,6 +28,12 @@ admin.site.index_title = "Панель управления"
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Для поисковиков (apps/catalog/seo.py)
+    path("robots.txt", seo.robots_txt, name="robots"),
+    path("sitemap.xml", sitemap, {"sitemaps": seo.sitemaps}, name="sitemap"),
+    path("favicon.ico", seo.site_icon, {"name": "favicon.ico"}),
+    path("apple-touch-icon.png", seo.site_icon, {"name": "apple-touch-icon.png"}),
+    path("apple-touch-icon-precomposed.png", seo.site_icon, {"name": "apple-touch-icon-precomposed.png"}),
     path("", views.home, name="home"),
     path("", include("apps.catalog.urls")),
     path("", include("apps.accounts.urls")),

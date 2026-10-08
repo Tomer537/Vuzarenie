@@ -1,17 +1,24 @@
 # Адрес берётся из DOMAIN в .env (см. compose.yaml).
 # Домен (vuzorenie.ru) → Caddy сам получит и будет продлевать HTTPS-сертификат.
 # Пусто → обычный http на 80-м порту (локальный запуск).
-{$SITE_ADDRESS}
+{$SITE_ADDRESS} {
+	encode zstd gzip
 
-encode zstd gzip
+	# Фото вузов (media/) Caddy отдаёт сам из тома media — быстрее, чем через Django
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
 
-# Фото вузов (media/) Caddy отдаёт сам из тома media — быстрее, чем через Django
-handle_path /media/* {
-	root * /srv/media
-	header Cache-Control "public, max-age=604800"
-	file_server
+	handle {
+		reverse_proxy server:8000
+	}
 }
 
-handle {
-	reverse_proxy server:8000
+# www.vuzorenie.ru → vuzorenie.ru. Для поисковиков это один сайт: иначе позиции делятся пополам.
+# Нужна A-запись www на тот же IP, что и у основного домена: по ней Caddy получит сертификат.
+# Локально (DOMAIN пуст) WWW_ADDRESS — заглушка :8081, порт наружу не открыт.
+{$WWW_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
 }

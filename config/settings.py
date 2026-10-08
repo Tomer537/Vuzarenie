@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',  # /sitemap.xml
     "apps.catalog",
     "apps.scores",
     "apps.accounts",
@@ -230,3 +231,10 @@ else:
             'BACKEND': 'django.core.mail.backends.console.EmailBackend',
         },
     }
+
+
+# Поисковики: коды подтверждения сайта. Берутся в Google Search Console и Яндекс Вебмастере
+# («HTML-тег»), вписываются в .env — base.html добавит <meta>. Пусто — тега нет
+# (подтвердить сайт можно и записью TXT в DNS, тогда ничего вписывать не надо).
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+YANDEX_VERIFICATION = os.environ.get("YANDEX_VERIFICATION", "").strip()

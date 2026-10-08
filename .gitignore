@@ -9,3 +9,6 @@ db.sqlite3
 node_modules/
 backup.json
 staticfiles/
+
+# Дампы базы: в них пользователи и хеши паролей, в репозиторий им нельзя
+*.dump
