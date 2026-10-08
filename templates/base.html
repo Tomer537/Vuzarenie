@@ -12,6 +12,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Navigator{% endblock %}</title>
   <script>document.documentElement.classList.add('js')</script>
+  <script>{# Слабое устройство (мало памяти и ядер, экономия трафика, «уменьшить прозрачность»): html.lite отключает размытие стекла. Остальным ничего не меняется. #}
+    (function () {
+      var n = navigator, c = n.connection || {}, h = document.documentElement;
+      if ((n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
+          c.saveData || matchMedia('(prefers-reduced-transparency: reduce)').matches) h.classList.add('lite');
+    })();
+  </script>
   <link rel="preload" href="{% static 'fonts/golos-text-600.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ asset_v }}">

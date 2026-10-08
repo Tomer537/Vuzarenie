@@ -130,3 +130,26 @@
   /* смены цвета остаются, не дольше --dur-base */
   body { transition-duration: var(--dur-base) !important; }
 }
+
+
+/* ===== Производительность ===== */
+
+/* Слабое устройство (html.lite, см. base.html): размытие стекла — самый дорогой эффект, поэтому плашки получают
+   плотный фон вместо него; цвет тот же, что у запасного варианта без blur. Форма, расположение и движение не меняются. */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.lite[data-theme] {
+  --glass-bg: var(--glass-fallback);
+  --glass-bg-hover: var(--glass-fallback);
+}
+
+/* Блок вне экрана (motion.js ставит .is-idle): его вечные анимации на паузе. Пауза, а не сброс: при возвращении
+   в экран движение продолжается с того же места, скачка нет. */
+.is-idle,
+.is-idle *,
+.is-idle *::before,
+.is-idle *::after { animation-play-state: paused !important; }
