@@ -21,8 +21,8 @@ from apps.catalog import views
 
 
 # Подписи админки (вместо «Администрирование Django»)
-admin.site.site_header = "Navigator"
-admin.site.site_title = "Navigator · админка"
+admin.site.site_header = "Вузорение"
+admin.site.site_title = "Вузорение · админка"
 admin.site.index_title = "Панель управления"
 
 urlpatterns = [

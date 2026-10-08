@@ -25,7 +25,7 @@ from apps.recs.store import UserStore
 
 PERSONAS = [
     {
-        "email": "persona-tech@navigator.local",
+        "email": "persona-tech@vuzorenie.local",
         "name": "Технарь",
         "about": "технарь с высокими баллами: тест исследователь и практик, сам отметил IT и физику",
         "quiz": (["investigative", "realistic"], ["physics", "it", "engineering", "chemistry"], "clear"),
@@ -35,7 +35,7 @@ PERSONAS = [
         "extra_likes": [],
     },
     {
-        "email": "persona-hum@navigator.local",
+        "email": "persona-hum@vuzorenie.local",
         "name": "Гуманитарий",
         "about": "гуманитарий со средними баллами: тест творец и социальный, сам отметил филологию",
         "quiz": (["artistic", "social"], ["philology", "media", "psychology", "history"], "clear"),
@@ -45,7 +45,7 @@ PERSONAS = [
         "extra_likes": ["herzen"],
     },
     {
-        "email": "persona-unsure@navigator.local",
+        "email": "persona-unsure@vuzorenie.local",
         "name": "Не знаю",
         "about": "не знает, чего хочет: плоский тест, без лайков и списка",
         "quiz": ([], [], "unclear"),
@@ -55,7 +55,7 @@ PERSONAS = [
         "extra_likes": [],
     },
     {
-        "email": "persona-mixed@navigator.local",
+        "email": "persona-mixed@vuzorenie.local",
         "name": "Противоречивый",
         "about": "противоречивый: тест творец, а сохраняет экономику",
         "quiz": (["artistic"], ["design", "media", "philology"], "clear"),

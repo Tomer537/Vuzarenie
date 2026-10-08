@@ -72,7 +72,7 @@ class PersonasTests(ScoringTestCase):
             self.assertEqual(User.objects.filter(email__startswith="persona-").count(), 4)
             for name in ["Технарь", "Гуманитарий", "Не знаю", "Противоречивый"]:
                 self.assertIn(f"########## {name}", text)
-            mixed = User.objects.get(email="persona-mixed@navigator.local")
+            mixed = User.objects.get(email="persona-mixed@vuzorenie.local")
             self.assertEqual(mixed.saved_programs.count(), 1)  # экономики в тестовой базе одна
             self.assertTrue(mixed.favorites.exists())
 
