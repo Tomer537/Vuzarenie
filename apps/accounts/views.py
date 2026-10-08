@@ -1,8 +1,8 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
@@ -21,6 +21,7 @@ from apps.recs.profile import get_profile
 from apps.recs.store import get_store
 
 from . import verification
+from .mail import send_site_mail
 from .forms import (
     AccountDeleteForm,
     CodeForm,
@@ -31,6 +32,8 @@ from .forms import (
     RegisterForm,
 )
 from .models import Favorite, User
+
+logger = logging.getLogger(__name__)
 
 
 def _safe_next(request, default):
@@ -60,6 +63,7 @@ def register(request):
                     next_url=_safe_next(request, ""),
                 )
             except Exception:  # почтовый сервер недоступен, неверный пароль от SMTP и т.п.
+                logger.exception("Не отправилось письмо с кодом регистрации")
                 verification.registration.finish(request)
                 form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
             else:
@@ -135,6 +139,7 @@ def password_reset(request):
                 request, email=user.email if user else email, silent=user is None,
             )
         except Exception:
+            logger.exception("Не отправилось письмо для сброса пароля")
             verification.password_reset.finish(request)
             form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
         else:
@@ -272,6 +277,7 @@ def profile_email(request):
         try:
             verification.email_change.start(request, email=form.cleaned_data["email"])
         except Exception:
+            logger.exception("Не отправилось письмо для смены почты")
             verification.email_change.finish(request)
             form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
         else:
@@ -300,10 +306,9 @@ def profile_email_confirm(request):
             request.user.save(update_fields=["email"])
             # Предупреждаем старую почту: если это не хозяин, он хотя бы узнает
             try:
-                send_mail(
-                    "Почта аккаунта изменена",
-                    render_to_string("accounts/emails/email_changed_notice.txt", {"new_email": new_email}),
-                    None, [old_email],
+                send_site_mail(
+                    "Почта аккаунта изменена", "accounts/emails/email_changed_notice",
+                    {"new_email": new_email}, old_email,
                 )
             except Exception:
                 pass  # почта уже сменилась, из-за уведомления не падаем

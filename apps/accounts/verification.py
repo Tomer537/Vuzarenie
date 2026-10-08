@@ -26,9 +26,9 @@ import math
 import secrets
 import time
 
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
 from django.utils.crypto import constant_time_compare, salted_hmac
+
+from .mail import send_site_mail
 
 CODE_LENGTH = 6
 CODE_TTL = 10 * 60        # код живёт 10 минут
@@ -48,7 +48,7 @@ class EmailCode:
     def __init__(self, session_key, subject, template):
         self.session_key = session_key  # ключ в request.session
         self.subject = subject          # тема письма, {code} подставится
-        self.template = template        # текст письма
+        self.template = template        # письмо: путь к шаблонам без расширения (.txt и .html)
 
     def _hash_code(self, email, code):
         """Храним в сессии не сам код, а его хеш (HMAC с SECRET_KEY сайта).
@@ -91,11 +91,11 @@ class EmailCode:
         # Меняем вложенный словарь — Django сам этого не заметит, говорим явно
         request.session.modified = True
         if not pending["silent"]:
-            send_mail(
-                subject=self.subject.format(code=code),
-                message=render_to_string(self.template, {"code": code, "minutes": CODE_TTL // 60}),
-                from_email=None,  # None = DEFAULT_FROM_EMAIL из настроек
-                recipient_list=[pending["email"]],
+            send_site_mail(
+                self.subject.format(code=code),
+                self.template,
+                {"code": code, "minutes": CODE_TTL // 60},
+                pending["email"],
             )
 
     def resend_wait(self, request):
@@ -135,17 +135,17 @@ class EmailCode:
 registration = EmailCode(
     "pending_registration",
     subject="Код подтверждения: {code}",
-    template="accounts/emails/register_code.txt",
+    template="accounts/emails/register_code",
 )
 
 password_reset = EmailCode(
     "pending_password_reset",
     subject="Код для сброса пароля: {code}",
-    template="accounts/emails/password_reset_code.txt",
+    template="accounts/emails/password_reset_code",
 )
 
 email_change = EmailCode(
     "pending_email_change",
     subject="Код для смены почты: {code}",
-    template="accounts/emails/email_change_code.txt",
+    template="accounts/emails/email_change_code",
 )

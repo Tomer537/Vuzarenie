@@ -1,0 +1,9 @@
+{% extends "accounts/emails/base.html" %}
+{% block title %}Смена почты{% endblock %}
+{% block heading %}Смена почты{% endblock %}
+{% block body %}
+<p style="margin:0;color:#A3A3A0;">Вы меняете почту аккаунта Вузорения на этот адрес.</p>
+<p style="margin:16px 0 8px 0;font-size:14px;line-height:1.45;color:#A3A3A0;">Код действует {{ minutes }} минут.</p>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#A3A3A0;">Если это не вы, просто проигнорируйте письмо.</p>
+{% endblock %}
+{% block code_tile %}{% include "accounts/emails/_code.html" %}{% endblock %}
