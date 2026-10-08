@@ -147,6 +147,19 @@ html.lite[data-theme] {
   --glass-bg-hover: var(--glass-fallback);
 }
 
+/* Слабое устройство, облегчение вида (композиция узнаваема, нагрузка меньше):
+   — дальние и средние фигуры скрыты, остаются ближние и гигантские (у каждой фигуры свой слой и анимация);
+   — фигуры не плавают (вечный fig-float греет процессор и без прокрутки), параллакс при прокрутке остаётся (motion.js);
+   — лента новостей и «reel» статичны: без бесконечной прокрутки и второй копии; лента новостей листается пальцем. */
+html.lite .fig--far,
+html.lite .fig--mid { display: none; }
+html.lite .fig__inner,
+html.lite .qfig__float { animation: none; }
+html.lite .ticker__track { animation: none; }
+html.lite .ticker__track--copy,
+html.lite .reel__group[aria-hidden="true"] { display: none; }
+html.lite .reel__track { animation: none; will-change: auto; }
+
 /* Блок вне экрана (motion.js ставит .is-idle): его вечные анимации на паузе. Пауза, а не сброс: при возвращении
    в экран движение продолжается с того же места, скачка нет. */
 .is-idle,
