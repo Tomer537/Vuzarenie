@@ -6,7 +6,7 @@
 // Адрес с якорем (#reviews после комментария) не трогаем: туда прокручивает сам браузер.
 // Подключается до motion.js: всплытие решает, что видно, уже на восстановленном месте.
 (() => {
-  const KEY = 'navigator:scroll';
+  const KEY = 'vuzorenie:scroll';
   const MAX_AGE_MS = 10000;
 
   const read = () => {

@@ -26,9 +26,9 @@ docker compose up -d --build
 3. Склонируйте репозиторий и создайте в нём `.env`:
 
    ```
-   DOMAIN=navigator.ru
+   DOMAIN=vuzorenie.ru
    DB_PASSWORD=длинный-случайный-пароль
-   DJANGO_SUPERUSER_EMAIL=admin@navigator.ru
+   DJANGO_SUPERUSER_EMAIL=admin@vuzorenie.ru
    DJANGO_SUPERUSER_PASSWORD=пароль-админа
    ```
 
@@ -39,7 +39,7 @@ docker compose up -d --build
    docker compose up -d --build
    ```
 
-Через минуту сайт откроется на https://navigator.ru.
+Через минуту сайт откроется на https://vuzorenie.ru.
 
 ## Обновление
 
