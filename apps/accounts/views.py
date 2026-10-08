@@ -95,7 +95,7 @@ def register_confirm(request):
             user.save()
             # backend указываем явно: пользователь не проходил authenticate()
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-            return redirect(data["next_url"] or "profile")
+            return redirect(data["next_url"] or "home")
         form.add_error("code", error)
 
     return render(request, "accounts/register_confirm.html", {

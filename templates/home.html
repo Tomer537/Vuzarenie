@@ -127,10 +127,9 @@
               </ul>
             </div>
           {% else %}
-            {# Бегунок «ваш балл» проходит три зоны, строка зоны подсвечивается в такт (чистый CSS) #}
+            {# Строки зон подсвечиваются по очереди (чистый CSS) #}
             <div class="scale">
               <h3 class="scale__title">{% if summary %}С этими баллами пока нет вариантов{% else %}Как устроены группы{% endif %}</h3>
-              <div class="scale__bar" aria-hidden="true"><span class="scale__dot"></span></div>
               <ul class="scale__zones">
                 {% for code, title, hint in groups reversed %}
                   <li class="scale__zone scale__zone--{{ forloop.counter }}">
