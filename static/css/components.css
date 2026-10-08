@@ -1237,6 +1237,7 @@ a.tag:hover { color: var(--text); }
 }
 .nav-panel__link[aria-current],
 .nav-panel__link:hover { color: var(--text); }
+.nav-panel__hint { display: block; margin-top: var(--sp-1); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-regular); letter-spacing: 0; color: var(--text-3); }
 .nav-panel.is-open .nav-panel__link { opacity: 1; transform: none; }
 /* Пункты всплывают по очереди */
 .nav-panel__link:nth-child(2) { transition-delay: var(--stagger); }
