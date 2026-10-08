@@ -16,7 +16,7 @@
     </a>
 
     <nav class="site-header__nav" aria-label="Основное меню">
-      <a href="{% url 'podbor' %}" class="site-header__link" title="Программы по вашим баллам"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+      <a href="{% url 'podbor' %}" class="site-header__link" data-tip="Программы по вашим баллам"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
       <a href="{% url 'feed' %}" class="site-header__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
       <a href="{% url 'quiz' %}" class="site-header__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     </nav>
