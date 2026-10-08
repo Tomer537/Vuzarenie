@@ -35,7 +35,11 @@
     let ticking = false;
     const update = () => {
       const y = window.scrollY;
-      figs.forEach(({ el, k }) => { el.style.transform = `translate3d(0, ${y * k}px, 0)`; });
+      const lite = html.classList.contains('lite');  // дальние и средние фигуры скрыты (layers.css), двигать их незачем
+      figs.forEach(({ el, k }) => {
+        if (lite && (el.dataset.depth === 'far' || el.dataset.depth === 'mid')) return;
+        el.style.transform = `translate3d(0, ${y * k}px, 0)`;
+      });
       ticking = false;
     };
     addEventListener('scroll', () => {

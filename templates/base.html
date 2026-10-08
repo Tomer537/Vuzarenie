@@ -12,10 +12,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Navigator{% endblock %}</title>
   <script>document.documentElement.classList.add('js')</script>
-  <script>{# Слабое устройство (мало памяти и ядер, экономия трафика, «уменьшить прозрачность»): html.lite отключает размытие стекла. Остальным ничего не меняется. #}
+  <script>{# Слабое устройство (мало памяти и ядер, экономия трафика, «уменьшить прозрачность» или уверенный замер кадров в perf.js, он запоминается на сутки): html.lite облегчает сайт, остальным ничего не меняется. #}
     (function () {
-      var n = navigator, c = n.connection || {}, h = document.documentElement;
-      if ((n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
+      var n = navigator, c = n.connection || {}, h = document.documentElement, saved = 0;
+      try { saved = Date.now() < Number(localStorage.getItem('navigator:lite-until')); } catch (e) { /* без хранилища — просто без памяти */ }
+      if (saved || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
           c.saveData || matchMedia('(prefers-reduced-transparency: reduce)').matches) h.classList.add('lite');
     })();
   </script>
@@ -36,6 +37,7 @@
   <script src="{% static 'js/like.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/motion.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/select.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/perf.js' %}?v={{ asset_v }}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
