@@ -117,9 +117,9 @@ def register_resend(request):
         try:
             verification.registration.send_new_code(request)
         except Exception:
-            messages.error(request, "Не получилось отправить письмо. Попробуйте чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
         else:
-            messages.success(request, "Отправили новый код. Старый больше не действует.")
+            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
     return redirect("register_confirm")
 
 
@@ -181,9 +181,9 @@ def password_reset_resend(request):
         try:
             verification.password_reset.send_new_code(request)
         except Exception:
-            messages.error(request, "Не получилось отправить письмо. Попробуйте чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
         else:
-            messages.success(request, "Отправили новый код. Старый больше не действует.")
+            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
     return redirect("password_reset_confirm")
 
 
@@ -330,9 +330,9 @@ def profile_email_resend(request):
         try:
             verification.email_change.send_new_code(request)
         except Exception:
-            messages.error(request, "Не получилось отправить письмо. Попробуйте чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
         else:
-            messages.success(request, "Отправили новый код. Старый больше не действует.")
+            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
     return redirect("profile_email_confirm")
 
 

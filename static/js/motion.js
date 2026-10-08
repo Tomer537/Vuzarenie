@@ -35,7 +35,11 @@
     let ticking = false;
     const update = () => {
       const y = window.scrollY;
-      figs.forEach(({ el, k }) => { el.style.transform = `translate3d(0, ${y * k}px, 0)`; });
+      const lite = html.classList.contains('lite');  // дальние и средние фигуры скрыты (layers.css), двигать их незачем
+      figs.forEach(({ el, k }) => {
+        if (lite && (el.dataset.depth === 'far' || el.dataset.depth === 'mid')) return;
+        el.style.transform = `translate3d(0, ${y * k}px, 0)`;
+      });
       ticking = false;
     };
     addEventListener('scroll', () => {
@@ -46,6 +50,19 @@
     }, { passive: true });
     update();
   }
+
+  // ----- Пауза вне экрана -----
+  // Фигуры, лента новостей и прочие вечные анимации не крутятся там, где их не видно (layers.css, .is-idle).
+  // Запас 200 px: движение возобновляется до того, как блок въедет в экран. Параллакс не трогаем: позиция должна быть верной.
+  const idleIO = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-idle', !entry.isIntersecting));
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('.fig, .qfig, .ticker, .reel, .scale, .keep, .story-route').forEach((el) => idleIO.observe(el));
+  const storyEl = document.querySelector('[data-story]');
+  if (storyEl) new MutationObserver((_, mo) => {
+    const route = storyEl.querySelector('.story-route');
+    if (route) { idleIO.observe(route); mo.disconnect(); }
+  }).observe(storyEl, { childList: true, subtree: true });
 
   // ----- Всплытие блоков (11.5) -----
   // Всплывают блоки, а не строки: явно помеченные .reveal и типовые блоки ниже.

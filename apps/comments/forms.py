@@ -13,5 +13,5 @@ class CommentForm(forms.ModelForm):
     def clean_text(self):
         text = self.cleaned_data["text"].strip()
         if len(text) < 10:
-            raise forms.ValidationError("Слишком коротко: напишите хотя бы пару слов по делу.")
+            raise forms.ValidationError("Комментарий слишком короткий: добавьте хотя бы пару слов по делу.")
         return text
