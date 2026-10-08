@@ -61,7 +61,7 @@ class RegisterForm(UserCreationForm):
 
     consent = forms.BooleanField(
         required=True,
-        error_messages={"required": "Без согласия зарегистрироваться нельзя."},
+        error_messages={"required": "Для регистрации нужно ваше согласие."},
     )
 
     class Meta:
@@ -178,7 +178,7 @@ class EmailChangeForm(forms.Form):
     def clean_email(self):
         email = User.objects.normalize_email(self.cleaned_data["email"])
         if email.lower() == self.user.email.lower():
-            raise forms.ValidationError("Это и так ваша почта.")
+            raise forms.ValidationError("Эта почта уже указана в вашем аккаунте.")
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Эта почта уже занята другим аккаунтом.")
         return email
@@ -196,7 +196,7 @@ class AccountDeleteForm(forms.Form):
     password = forms.CharField(label="Пароль", strip=False)
     confirm = forms.BooleanField(
         label="Понимаю, что лайки, мой список, баллы, результат теста и отзывы удалятся навсегда",
-        error_messages={"required": "Поставьте галочку, чтобы удалить аккаунт."},
+        error_messages={"required": "Отметьте галочку, чтобы подтвердить удаление аккаунта."},
     )
 
     def __init__(self, *args, user, **kwargs):

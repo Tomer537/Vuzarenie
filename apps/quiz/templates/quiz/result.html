@@ -33,7 +33,7 @@
       <div class="span-xl start-2 result-head">
         {% if outdated %}
           <h1 class="display">Тест обновился</h1>
-          <p class="lead result-head__lead">Тест обновился — пройдите заново. Теперь он сравнивает занятия парами и точнее определяет ваши типы интересов, это около 5 минут.</p>
+          <p class="lead result-head__lead">Теперь он сравнивает занятия парами и точнее определяет ваши типы интересов. Пройдите его заново: это около 5 минут.</p>
         {% elif confidence == "mixed" and top|length >= 3 %}
           <h1 class="display">Широкие типы интересов</h1>
           <p class="lead result-head__lead">Сильнее всего: {% for t in top %}{% if forloop.first %}{{ t.name|lower }}{% elif forloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endfor %}. Это подсказка, с чего начать поиск, а не диагноз: интересы меняются, и это нормально.</p>
