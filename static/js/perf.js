@@ -5,7 +5,7 @@
 //     50 мс — выше 33 мс экономичного режима экрана на 30 Гц, чтобы тот не принимался за слабое устройство;
 //   — нужно NEED плохих окон подряд; любое хорошее окно, скрытая вкладка или прокрутка в окне сбрасывают счёт;
 //   — замер не дольше LIMIT мс, дальше цикл кадров не крутится вовсе.
-// Решение запоминается на сутки (navigator:lite-until), чтобы не мерить на каждой странице; base.html читает его
+// Решение запоминается на сутки (vuzorenie:lite-until), чтобы не мерить на каждой странице; base.html читает его
 // в inline-скрипте. Больше ничего здесь не делается: сам режим целиком в CSS (layers.css).
 (() => {
   const html = document.documentElement;
@@ -31,7 +31,7 @@
 
   const decide = () => {
     html.classList.add('lite');
-    try { localStorage.setItem('navigator:lite-until', String(Date.now() + KEEP)); } catch (e) { /* без хранилища — на этой странице */ }
+    try { localStorage.setItem('vuzorenie:lite-until', String(Date.now() + KEEP)); } catch (e) { /* без хранилища — на этой странице */ }
   };
 
   const tick = (now) => {
