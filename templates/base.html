@@ -12,6 +12,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Вузорение{% endblock %}</title>
   <meta name="description" content="{% block description %}Вузорение помогает выбрать вуз и программу: баллы ЕГЭ, интересы и шансы на поступление в одном месте.{% endblock %}">
+  {% block robots %}{% endblock %}
+  {% comment %}Поисковики: canonical без параметров (подбор с фильтрами — это та же страница), превью для соцсетей и мессенджеров, иконки.
+    og_title и og_description страницы переопределяют, если у них своя подпись; иначе — общая.{% endcomment %}
+  {% if request %}
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.png' %}">
+  {% endif %}
+  <meta property="og:site_name" content="Вузорение">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}Вузорение — куда поступить с вашими баллами{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Введите баллы ЕГЭ и отметьте интересы: программы по областям и городу, от надёжных вариантов до мечты.{% endblock %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
+  {% if yandex_verification %}<meta name="yandex-verification" content="{{ yandex_verification }}">{% endif %}
+  {% block head_extra %}{% endblock %}
   <script>document.documentElement.classList.add('js')</script>
   <script>{# Слабое устройство (мало памяти и ядер, экономия трафика, «уменьшить прозрачность» или уверенный замер кадров в perf.js, он запоминается на сутки): html.lite облегчает сайт, остальным ничего не меняется. #}
     (function () {

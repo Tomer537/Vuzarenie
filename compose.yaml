@@ -73,6 +73,7 @@ services:
       - "443:443/udp"
     environment:
       SITE_ADDRESS: ${DOMAIN:-:80}
+      WWW_ADDRESS: ${DOMAIN:+www.}${DOMAIN:-:8081}   # с доменом — www.<домен> (редирект на основной), без — заглушка
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

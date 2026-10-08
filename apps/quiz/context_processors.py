@@ -10,4 +10,9 @@ def site(request):
     if theme not in THEMES:
         theme = "dark"
     # TODO: удалить diag_enabled после проверки дёргания шапки в Safari (templates/includes/_diag.html): только при DEBUG
-    return {"theme": theme, "diag_enabled": settings.DEBUG}
+    return {
+        "theme": theme,
+        "diag_enabled": settings.DEBUG,
+        "google_verification": settings.GOOGLE_SITE_VERIFICATION,
+        "yandex_verification": settings.YANDEX_VERIFICATION,
+    }

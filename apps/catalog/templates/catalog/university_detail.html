@@ -20,7 +20,16 @@
 {% endcomment %}
 {% load static recs_tags %}
 
-{% block title %}{{ university.short_name|default:university.name }} — Вузорение{% endblock %}
+{% block title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузорение{% endblock %}
+{% block description %}{{ university.short_name|default:university.name }}{% if university.city %}, {{ university.city }}{% endif %}: программы, проходные баллы и места по годам, новости и отзывы. {{ university.description|striptags|truncatechars:110 }}{% endblock %}
+{% block og_title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузорение{% endblock %}
+{% block og_description %}{{ university.short_name|default:university.name }}{% if university.city %}, {{ university.city }}{% endif %}: программы, проходные баллы и места по годам, новости и отзывы. {{ university.description|striptags|truncatechars:110 }}{% endblock %}
+{% block head_extra %}
+  {# Для Google: что это за организация. escapejs даёт экранирование, допустимое и в JSON #}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"CollegeOrUniversity","name":"{{ university.name|escapejs }}"{% if university.short_name %},"alternateName":"{{ university.short_name|escapejs }}"{% endif %}{% if university.website %},"sameAs":"{{ university.website|escapejs }}"{% endif %}{% if university.city %},"address":{"@type":"PostalAddress","addressLocality":"{{ university.city|escapejs }}","addressCountry":"RU"}{% endif %}}
+  </script>
+{% endblock %}
 
 {% block figures %}{% include "components/_figures.html" with page="university" %}{% endblock %}
 
