@@ -24,6 +24,8 @@ body, h1, h2, h3, h4, p, ul, ol, figure, fieldset { margin: 0; padding: 0; }
 fieldset { border: 0; }
 img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* Без синего прямоугольника при касании на мобильных (клавиатурный фокус остаётся через :focus-visible) */
+html { -webkit-tap-highlight-color: transparent; }
 
 /* 3. Основа */
 body {
