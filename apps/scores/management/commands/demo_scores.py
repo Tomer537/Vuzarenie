@@ -18,7 +18,7 @@ from django.core.management.base import BaseCommand, CommandError
 from apps.catalog.models import Program
 from apps.scores.models import PassingScore, ProgramSubject, Subject
 
-DEMO_SOURCE = "https://navigator.example/demo-data"
+DEMO_SOURCE = "https://vuzorenie.example/demo-data"
 
 # Предметы: обязательные строкой, «один на выбор» — кортежем
 IT = ["russian", "math", ("informatics", "physics")]

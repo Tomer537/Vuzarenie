@@ -35,7 +35,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY") or (
 if not SECRET_KEY:
     raise ImproperlyConfigured("Задайте SECRET_KEY в окружении (при DEBUG=0 он обязателен)")
 
-# DOMAIN — адрес сайта на сервере, например navigator.ru. Пусто — локальный запуск.
+# DOMAIN — адрес сайта на сервере, например vuzorenie.ru. Пусто — локальный запуск.
 DOMAIN = os.environ.get("DOMAIN", "").strip()
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
@@ -206,7 +206,7 @@ if not DEBUG:
 # Письма с кодом подтверждения. Если в .env есть EMAIL_HOST — отправляем по-настоящему
 # через SMTP (почта Яндекса, Mail.ru, Unisender и т.п.). Если нет — письмо просто
 # печатается в терминале, где запущен runserver: для разработки этого хватает.
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Navigator <noreply@localhost>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Вузорение <noreply@localhost>")
 
 if os.environ.get("EMAIL_HOST"):
     MAILERS = {

@@ -40,7 +40,7 @@
     const first = key && buttons(key)[0];
     if (!first) return;
     event.preventDefault();
-    try { sessionStorage.removeItem('navigator:scroll'); } catch (error) { /* keep-scroll.js: страница не перезагружается */ }
+    try { sessionStorage.removeItem('vuzorenie:scroll'); } catch (error) { /* keep-scroll.js: страница не перезагружается */ }
     paint(key, first.getAttribute('aria-pressed') !== 'true', true); // сразу, не дожидаясь сервера
 
     const send = async () => {

@@ -19,8 +19,8 @@ logger = logging.getLogger(__name__)
 
 # Представляемся честно: админ сайта вуза видит, кто к нему ходит.
 # Только латиница: HTTP-заголовки не умеют в кириллицу (будет UnicodeEncodeError).
-# TODO: когда будет домен, добавить его сюда (например, +https://navigator.ru/bot)
-USER_AGENT = "NavigatorNewsBot/0.1 (university news for applicants)"
+# TODO: когда будет домен, добавить его сюда (например, +https://vuzorenie.ru/bot)
+USER_AGENT = "VuzorenieNewsBot/0.1 (university news for applicants)"
 # Для сайтов, которые блокируют незнакомых ботов (включается галочкой у источника)
 BROWSER_USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
