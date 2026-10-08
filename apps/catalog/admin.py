@@ -10,7 +10,7 @@
 """
 import datetime
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Count, Max
 from django.urls import reverse
 from django.utils.html import format_html
@@ -169,6 +169,7 @@ class UniversityAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     inlines = [FacultyInline, ProgramInline, UniversityPhotoInline]
     save_on_top = True
+    actions = ["delete_photos"]
     fieldsets = (
         (None, {"fields": ("name", "short_name", "slug", "city")}),
         ("О вузе", {"fields": ("website", "description", "map_point", "yandex_maps_url")}),
@@ -180,6 +181,15 @@ class UniversityAdmin(admin.ModelAdmin):
     @admin.display(description="Программ", ordering="programs_total")
     def programs_count(self, obj):
         return obj.programs_total
+
+    @admin.action(description="Удалить фото у выбранных вузов")
+    def delete_photos(self, request, queryset):
+        # по одному, чтобы сработал post_delete и файлы убрались из media/
+        photos = UniversityPhoto.objects.filter(university__in=queryset)
+        count = photos.count()
+        for photo in photos:
+            photo.delete()
+        self.message_user(request, f"Удалено фото: {count}.", messages.SUCCESS)
 
     @admin.display(description="На сайте")
     def site_link(self, obj):
