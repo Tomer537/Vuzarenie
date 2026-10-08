@@ -17,18 +17,18 @@
 
     <nav class="site-header__nav" aria-label="Основное меню">
       <a href="{% url 'podbor' %}" class="site-header__link" data-tip="Программы по вашим баллам"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
-      <a href="{% url 'feed' %}" class="site-header__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
-      <a href="{% url 'quiz' %}" class="site-header__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
+      <a href="{% url 'feed' %}" class="site-header__link" data-tip="Каталог вузов и новости"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
+      <a href="{% url 'quiz' %}" class="site-header__link" data-tip="Узнайте свои интересы"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     </nav>
 
     <div class="site-header__actions">
-      <button type="button" class="btn btn--icon theme-toggle site-header__wide" data-theme-toggle
+      <button type="button" class="btn btn--icon theme-toggle site-header__wide" data-theme-toggle data-tip="Сменить тему"
               aria-label="{% if theme == 'light' %}Включить тёмную тему{% else %}Включить светлую тему{% endif %}">
         {% include "components/_icon_theme.html" %}
       </button>
 
       {% if user.is_authenticated %}
-        <a href="{% url 'profile' %}" class="btn btn--icon site-header__wide" aria-label="Профиль"
+        <a href="{% url 'profile' %}" class="btn btn--icon site-header__wide" aria-label="Профиль" data-tip="Профиль и избранное" data-tip-end
            {% if section == 'profile' or section|slice:':8' == 'profile_' %}aria-current="page"{% endif %}>
           {# Tabler Icons (MIT): user #}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

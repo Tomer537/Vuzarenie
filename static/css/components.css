@@ -1182,16 +1182,25 @@ a.tag:hover { color: var(--text); }
 .site-header__link:hover,
 .site-header__link[aria-current] { color: var(--text); }
 
-/* Подсказка ссылки меню (data-tip): своя вместо системной. Выезжает снизу: проявляется, чуть сдвигается и
-   «вырастает» от 96%. Появление с небольшой задержкой (чтобы не мигала при проходе курсора), уход быстрее.
-   Только там, где есть наведение, и при фокусе с клавиатуры. При «уменьшить движение» — только проявление. */
-.site-header__link[data-tip] { position: relative; }
-.site-header__link[data-tip]::after {
-  content: attr(data-tip);
+/* Подсказка в шапке (data-tip): своя вместо системной, со стрелкой к элементу.
+   Выезжает снизу: проявляется, чуть сдвигается и «вырастает» от 96 %. Появляется не сразу (--dur-tip-wait),
+   чтобы не мигала при проходе курсора, уходит быстрее. Только там, где есть наведение, и при фокусе с клавиатуры.
+   Стрелка — повёрнутый квадрат того же цвета: ::before под плашкой ::after, видна только выпуклая часть.
+   По умолчанию по центру элемента; data-tip-end — по правому краю (крайняя кнопка, чтобы не вылезать за экран),
+   стрелка тогда над серединой кнопки. При «уменьшить движение» — только проявление. */
+.site-header [data-tip] { position: relative; }
+.site-header [data-tip]::before,
+.site-header [data-tip]::after {
   position: absolute;
+  z-index: var(--z-header);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.site-header [data-tip]::after {
+  content: attr(data-tip);
   top: calc(100% + var(--sp-3));
   left: 50%;
-  z-index: var(--z-header);
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
   background: var(--surface-4);
@@ -1200,29 +1209,51 @@ a.tag:hover { color: var(--text); }
   line-height: var(--lh-small);
   font-weight: var(--fw-regular);
   white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
   transform: translate(-50%, calc(var(--sp-1) * -1)) scale(0.96);
   transform-origin: 50% 0;
-  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.site-header [data-tip]::before {
+  content: "";
+  top: calc(100% + var(--sp-3) - var(--tip-arrow) / 2);
+  left: 50%;
+  width: var(--tip-arrow);
+  height: var(--tip-arrow);
+  border-radius: 2px;
+  background: var(--surface-4);
+  transform: translate(-50%, calc(var(--sp-1) * -1)) rotate(45deg);
+}
+.site-header [data-tip-end]::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, calc(var(--sp-1) * -1)) scale(0.96);
+  transform-origin: 100% 0;
+}
+.site-header [data-tip-end]::before {
+  left: auto;
+  right: calc(var(--icon-btn) / 2 - var(--tip-arrow) / 2);
+  transform: translate(0, calc(var(--sp-1) * -1)) rotate(45deg);
 }
 @media (hover: hover) {
-  .site-header__link[data-tip]:hover::after {
+  .site-header [data-tip]:hover::before,
+  .site-header [data-tip]:hover::after {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-    transition-duration: var(--dur-base);
-    transition-delay: var(--dur-step);
+    transition-duration: var(--dur-tip);
+    transition-delay: var(--dur-tip-wait);
   }
+  .site-header [data-tip]:hover::after { transform: translate(-50%, 0) scale(1); }
+  .site-header [data-tip]:hover::before { transform: translate(-50%, 0) rotate(45deg); }
+  .site-header [data-tip-end]:hover::after { transform: translate(0, 0) scale(1); }
+  .site-header [data-tip-end]:hover::before { transform: translate(0, 0) rotate(45deg); }
 }
-.site-header__link[data-tip]:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-  transition-duration: var(--dur-base);
-}
+.site-header [data-tip]:focus-visible::before,
+.site-header [data-tip]:focus-visible::after { opacity: 1; transition-duration: var(--dur-tip); }
+.site-header [data-tip]:focus-visible::after { transform: translate(-50%, 0) scale(1); }
+.site-header [data-tip]:focus-visible::before { transform: translate(-50%, 0) rotate(45deg); }
+.site-header [data-tip-end]:focus-visible::after { transform: translate(0, 0) scale(1); }
+.site-header [data-tip-end]:focus-visible::before { transform: translate(0, 0) rotate(45deg); }
 @media (prefers-reduced-motion: reduce) {
-  .site-header__link[data-tip]::after,
-  .site-header__link[data-tip]:hover::after,
-  .site-header__link[data-tip]:focus-visible::after { transform: translate(-50%, 0); transition-property: opacity; }
+  .site-header [data-tip]::before,
+  .site-header [data-tip]::after { transition-property: opacity; }
 }
 
 .site-header__actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
