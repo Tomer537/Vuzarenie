@@ -34,7 +34,7 @@
                autocomplete="nickname" required value="{{ form.name.value|default:'' }}"
                aria-describedby="name-hint{% if form.name.errors %} id_name_error{% endif %}"
                {% if form.name.errors %}aria-invalid="true"{% endif %}>
-        <p id="name-hint" class="field__hint">Видно у ваших отзывов. Можно никнейм, email другим не показываем.</p>
+        <p id="name-hint" class="field__hint">Это имя увидят под вашими отзывами. Подойдёт и никнейм: email мы не показываем.</p>
         {% for error in form.name.errors %}<p class="field__error" id="id_name_error">{{ error }}</p>{% endfor %}
       </div>
 

@@ -63,7 +63,7 @@
       {% else %}
         <article class="card card--primary podbor-exams" data-live="exams">
           <h2 class="card__title">Введите баллы ЕГЭ</h2>
-          <p>Посчитаем шансы на каждую программу. Можно примерные, потом поправите.</p>
+          <p>Посчитаем шансы на каждую программу. Подойдут и примерные баллы.</p>
           <div class="card__footer">
             <span>Без баллов покажем программы, но не шансы</span>
             <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--primary btn--lg">Ввести баллы ЕГЭ</a>
@@ -224,7 +224,7 @@
             <span>Шансы пока не посчитать <span class="num group-head__count">{{ result.unknown_count }}</span></span>
           </h2>
           <p class="group-head__hint">
-            {% if has_exams %}У этих программ пока нет проходных баллов прошлых лет или вуз не указал предметы ЕГЭ. Показываем их без оценки.{% else %}Введите баллы ЕГЭ, и мы посчитаем шансы там, где известны проходные баллы.{% endif %}
+            {% if has_exams %}Для этих программ нет проходных баллов прошлых лет или вуз не указал предметы ЕГЭ, поэтому оценки нет.{% else %}Введите баллы ЕГЭ, и мы посчитаем шансы там, где известны проходные баллы.{% endif %}
           </p>
         </div>
         <div class="card unknown-list">
