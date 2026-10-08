@@ -14,7 +14,7 @@
 {% endcomment %}
 
 {% block title %}Вузорение — куда поступить с вашими баллами{% endblock %}
-{% block description %}Введите баллы ЕГЭ и узнайте, куда они ведут: программы по областям и городу, от надёжных вариантов до мечты.{% endblock %}
+{% block description %}Введите баллы ЕГЭ и отметьте интересы: программы по областям и городу, которые вам по силам и по душе, от надёжных вариантов до мечты.{% endblock %}
 
 {% block figures %}{% include "components/_figures.html" with page="home" %}{% endblock %}
 
@@ -22,8 +22,8 @@
   <section class="section home-head">
     <div class="compose">
       <div class="span-xl start-3">
-        <h1 class="display">У ваших баллов уже есть адрес</h1>
-        <p class="lead">Введите баллы ЕГЭ, и мы покажем, куда они ведут: программы по областям и городу, от надёжных вариантов до мечты.</p>
+        <h1 class="display">Найдите вуз, который вас зажжёт</h1>
+        <p class="lead">Введите баллы ЕГЭ и отметьте интересы: мы покажем программы, которые вам по силам и по душе, от надёжных вариантов до мечты.</p>
       </div>
     </div>
   </section>
@@ -245,7 +245,7 @@
     <div class="compose">
       <article class="card card--primary span-xl start-3 home-loop">
         <h2 class="card__title">Дальше по кругу</h2>
-        <p>Баллы изменились или появился новый вуз? Обновите баллы, и подбор пересчитается: маршрут можно пройти снова.</p>
+        <p>Баллы изменились или появился новый вуз? Обновите баллы, и подбор пересчитается: все шаги можно пройти снова.</p>
         <div class="card__footer">
           <span></span>
           <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
