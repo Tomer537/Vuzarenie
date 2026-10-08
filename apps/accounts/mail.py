@@ -3,9 +3,13 @@
 Шаблоны лежат парами: <имя>.txt и <имя>.html (templates/accounts/emails/).
 Клиенты, которые не показывают HTML, увидят текст.
 """
+import logging
+
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)
 
 
 def send_site_mail(subject, template, context, recipient):
@@ -16,6 +20,15 @@ def send_site_mail(subject, template, context, recipient):
         "site_url": f"https://{settings.DOMAIN}" if settings.DOMAIN else "",
         "site_host": settings.DOMAIN,
     }
-    message = EmailMultiAlternatives(subject, render_to_string(f"{template}.txt", context), None, [recipient])
-    message.attach_alternative(render_to_string(f"{template}.html", context), "text/html")
-    message.send()
+    text = render_to_string(f"{template}.txt", context)
+    html = render_to_string(f"{template}.html", context)
+
+    message = EmailMultiAlternatives(subject, text, None, [recipient])
+    message.attach_alternative(html, "text/html")
+    try:
+        message.send()
+    except Exception:
+        # Почтовый антиспам (Яндекс: 554) может отклонить именно HTML.
+        # Код важнее красоты: повторяем простым текстом. Если и он не уйдёт — ошибка пойдёт выше.
+        logger.exception("HTML-письмо не отправилось, пробуем текстом")
+        EmailMultiAlternatives(subject, text, None, [recipient]).send()
