@@ -11,7 +11,7 @@ from django.contrib.sitemaps import Sitemap
 from django.http import FileResponse, Http404, HttpResponse
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from .models import University
 
@@ -74,7 +74,7 @@ class UniversitySitemap(Sitemap):
 sitemaps = {"pages": StaticPagesSitemap, "universities": UniversitySitemap}
 
 
-@require_GET
+@require_safe
 @cache_control(max_age=3600, public=True)
 def robots_txt(request):
     lines = ["User-agent: *", *(f"Disallow: {path}" for path in DISALLOW), ""]
@@ -90,7 +90,7 @@ ICONS = {
 }
 
 
-@require_GET
+@require_safe
 @cache_control(max_age=7 * 24 * 3600, public=True)
 def site_icon(request, name):
     """Иконка по «старому» адресу в корне сайта; сами файлы лежат в static/img."""
