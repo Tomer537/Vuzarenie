@@ -47,6 +47,19 @@
     update();
   }
 
+  // ----- Пауза вне экрана -----
+  // Фигуры, лента новостей и прочие вечные анимации не крутятся там, где их не видно (layers.css, .is-idle).
+  // Запас 200 px: движение возобновляется до того, как блок въедет в экран. Параллакс не трогаем: позиция должна быть верной.
+  const idleIO = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-idle', !entry.isIntersecting));
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('.fig, .qfig, .ticker, .reel, .scale, .keep, .story-route').forEach((el) => idleIO.observe(el));
+  const storyEl = document.querySelector('[data-story]');
+  if (storyEl) new MutationObserver((_, mo) => {
+    const route = storyEl.querySelector('.story-route');
+    if (route) { idleIO.observe(route); mo.disconnect(); }
+  }).observe(storyEl, { childList: true, subtree: true });
+
   // ----- Всплытие блоков (11.5) -----
   // Всплывают блоки, а не строки: явно помеченные .reveal и типовые блоки ниже.
   // Видимое при загрузке (первый экран) показывается сразу, без мигания [допущение].
