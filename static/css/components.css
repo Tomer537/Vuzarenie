@@ -1326,6 +1326,115 @@ a.tag:hover { color: var(--text); }
 
 .nav-panel__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
+/* Мобильная переработка Глеба: < 600 px. Полная версия сохраняет правила выше.
+   Меню остаётся полноэкранным стеклом; пункты справа, ближе к нижней части окна.
+   Широкая область нажатия доступна обеим рукам (согласовано в чате). */
+@media (max-width: 599.98px) {
+  .btn:not(.btn--lg) { min-height: var(--tap); }
+  .btn { max-width: 100%; white-space: normal; }
+  .chip { min-height: var(--tap); }
+  .checkbox { min-height: var(--tap); }
+  .select__option { min-height: var(--tap); }
+  .js .site-header__bar { padding-block: calc((var(--header-h) - var(--tap)) / 2); }
+  .site-header__logo { min-height: var(--tap); }
+  .program-detail__close { width: var(--tap); height: var(--tap); }
+  .site-header__link,
+  .footer__inner a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .comment__reply summary { min-height: var(--tap); padding-block: var(--sp-3); }
+  .comment__who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .comment__edit { flex: none; }
+  .comment__text { overflow-wrap: anywhere; }
+  .card__footer { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
+  .card__title, .card__meta { overflow-wrap: anywhere; }
+
+  .nav-panel {
+    justify-content: safe flex-end;
+    gap: var(--sp-5);
+    padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+  }
+  .nav-panel__nav { align-items: stretch; gap: var(--sp-2); }
+  .nav-panel__link {
+    display: block;
+    width: 100%;
+    min-height: var(--tap);
+    padding-block: var(--sp-2);
+    text-align: right;
+  }
+  .nav-panel__footer { justify-content: flex-end; }
+
+  /* Ряд вкладок по 12.7: прокручивается внутри страницы, кегль не сжимается. */
+  .tabs {
+    flex-wrap: nowrap;
+    gap: var(--sp-5);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a, .tabs [role="tab"] { min-height: var(--tap); margin-bottom: 0; font-size: var(--fs-tab); }
+  .program-card__how-summary { min-height: var(--tap); }
+
+  .mobile-card__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--tap);
+    gap: var(--sp-2) var(--sp-3);
+    border-top: var(--border) solid var(--divider);
+    padding-top: var(--sp-1);
+  }
+  .mobile-card__footer > .tag { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  .mobile-card__footer > .program-card__how { grid-column: 1; grid-row: 1; min-width: 0; }
+  .mobile-card__footer > .program-card__actions { grid-column: 2; grid-row: 1; margin: 0; }
+  .mobile-card__footer:has(> .tag) > .program-card__how,
+  .mobile-card__footer:has(> .tag) > .program-card__actions { grid-row: 2; }
+  .mobile-card__footer .program-card__how-summary { border-top: 0; }
+
+  /* mobile.js добавляет details только на телефоне и возвращает исходный h2
+     при расширении окна. Содержимое не скрывается, пока скрипт не запущен. */
+  .mobile-fold__details { min-width: 0; }
+  .mobile-fold__toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--icon-size);
+    align-items: center;
+    gap: var(--sp-1) var(--sp-3);
+    width: 100%;
+    min-height: var(--tap);
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    list-style: none;
+    cursor: pointer;
+  }
+  .mobile-fold__toggle::-webkit-details-marker { display: none; }
+  .mobile-fold__toggle > :first-child { min-width: 0; grid-column: 1; }
+  .mobile-fold__body { display: flow-root; }
+  .mobile-fold__chevron {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--text-2);
+    grid-column: 2;
+    grid-row: 1;
+    transition: transform var(--dur-slow) var(--ease);
+  }
+  .is-expanded .mobile-fold__chevron { transform: rotate(180deg); }
+  .mobile-fold__state { grid-column: 1 / -1; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+}
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  .mobile-fold__chevron { transition: none; }
+}
+
 /* ===== Уменьшенное движение: без подъёма и сжатия ===== */
 @media (prefers-reduced-motion: reduce) {
   .btn:active,

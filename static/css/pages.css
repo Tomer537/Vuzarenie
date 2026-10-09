@@ -1615,3 +1615,125 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .uni-card--featured.is-result .uni-card__program,
 .uni-card--featured.is-result .uni-card__score,
 .uni-card--featured.is-result .uni-card__no-score { display: none; }
+
+/* Согласованная мобильная компоновка: только телефон (< 600 px).
+   Цвета, шрифт, сетка одного потока и --section-gap остаются по v3.
+   Компактные сцены и сводки — допущения, согласованные Глебом в чате. */
+@media (max-width: 599.98px) {
+  .main { --card-pad: var(--sp-4); padding-block: var(--sp-5); }
+  .main > .section:first-child { margin-top: var(--sp-4); }
+
+  /* Баллы видны до результатов; полные фильтры открываются своим заголовком. */
+  .podbor-exams__head .card__title { width: 100%; }
+  .podbor-exams .stats { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .podbor-exams .stat { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+  .podbor-exams .stat dt { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: normal; }
+  .podbor-exams .stat dd { flex: none; font-size: var(--fs-h4); line-height: var(--lh-h4); }
+  .filters__head { align-items: center; }
+  .filters__head .filters__title { flex: 1 0 100%; }
+  .filters__form { gap: var(--sp-4); margin-top: var(--sp-3); }
+  .filters .chips { flex-direction: column; }
+  .filters .chip { width: 100%; }
+  .filters .form__actions { justify-content: flex-end; gap: var(--sp-2); }
+  .filters [data-live="reset"] { flex: none; max-width: 100%; }
+  .filters [data-live="reset"] .btn { margin: 0; padding-inline: var(--sp-3); white-space: nowrap; }
+  .filters [data-live-status] { flex-basis: 100%; }
+  .where { gap: var(--sp-3); }
+  .where__fields { gap: var(--sp-3); }
+
+  /* Карточка программы: вся информация и раскрытие сохраняются. */
+  .program-card { gap: var(--sp-2); }
+  .program-card .card__title { flex: none; }
+  .program-card__nums { gap: var(--sp-3); margin-top: var(--sp-1); }
+  .program-card__nums .stat dd { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+  .program-card__how-summary { padding-block: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+  .program-card .card__footer { margin-top: 0; }
+  .program-detail__title { overflow-wrap: anywhere; }
+  .results__more { justify-content: space-between; }
+
+  .uni-head__title h1,
+  .uni-head__title .lead,
+  .profile-head h1,
+  .profile-head .lead { overflow-wrap: anywhere; }
+  .settings-side .list__name { overflow-wrap: anywhere; }
+  .settings-side .list__row > .btn { flex: none; }
+  /* 12.4: у текстовой кнопки после другой кнопки нет левой компенсации.
+     Здесь между кнопками находится форма выхода, поэтому нужен отдельный селектор. */
+  .profile-head__actions > .btn + form > .btn--text { margin-inline-start: 0; }
+  .uni-head__cards { margin-top: var(--sp-5); }
+  .uni-head__actions { justify-content: flex-end; }
+  .uni-tile__arrow { opacity: 1; }
+  .uni-photo-tile__chip { display: flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); }
+  .program-row { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
+  .program-row__name { overflow-wrap: anywhere; }
+  .faculty__summary { padding-block: var(--sp-2); gap: var(--sp-1) var(--sp-2); }
+  .program-row__summary { padding-block: var(--sp-2); row-gap: var(--sp-1); }
+  .program-row__summary:not(:has(.program-row__subjects)) {
+    grid-template-areas: "name name name" "meta meta save" "score aside aside";
+  }
+  .program-row__summary:not(:has(.program-row__score)):not(:has(.program-row__subjects)) {
+    grid-template-areas: "name name name" "meta meta save" "aside aside aside";
+  }
+  .program-row__chevron { top: var(--sp-2); }
+  .program-row__body { gap: var(--sp-3); padding-bottom: var(--sp-3); }
+  .program-row__pairs { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .program-row__pairs > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+  .program-row__pairs dd { min-width: 0; overflow-wrap: anywhere; }
+  .program-row__cols { gap: var(--sp-3); }
+
+  /* Сводки остаются перед вкладками профиля, но подробности раскрываются. */
+  .my-result .card__footer,
+  .my-exams .card__footer { justify-content: flex-end; }
+  .my-exams__head .card__title { width: 100%; }
+  .my-list__counts .list__row { padding-block: var(--sp-2); }
+  .my-list__hints li { padding: var(--sp-2) var(--sp-3); }
+  .my-news .list__row { flex-wrap: wrap; gap: var(--sp-1); }
+  .my-news .list__value { width: 100%; text-align: left; }
+
+  /* Формы и тест: читаемый текст, постоянная высота вопроса, место под фигуры. */
+  .exams-actions { align-items: stretch; }
+  .quiz-page { gap: var(--sp-4); }
+  .quiz-head__lead { margin-top: var(--sp-2); }
+  .question { padding: var(--sp-4); }
+  .question__text { margin-bottom: var(--sp-4); }
+  .question__none { margin-top: var(--sp-3); }
+  .result-actions { align-items: stretch; }
+  .result-actions .btn { flex: 1 1 auto; }
+
+  /* Пять глав остаются на месте; сцены занимают меньше высоты. */
+  .chapter { gap: var(--sp-5); padding-block: var(--sp-5); }
+  .chapter__actions { margin-top: var(--sp-4); }
+  .reel { height: calc(var(--sp-9) + var(--sp-8)); }
+  .type-tile {
+    display: grid;
+    grid-template-columns: var(--fig-mid) minmax(0, 1fr);
+    column-gap: var(--sp-4);
+    row-gap: var(--sp-2);
+    align-content: start;
+  }
+  .type-tile__figure {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: var(--fig-mid);
+    height: var(--fig-mid);
+    margin: 0;
+  }
+  .type-tile > :not(.type-tile__figure) { grid-column: 2; min-width: 0; }
+  .type-tile.is-chosen {
+    --pick-x: calc(var(--card-pad) + var(--fig-mid) + var(--sp-4) + var(--dot) / 2);
+    --pick-y: calc(var(--card-pad) + var(--fs-h4) * var(--lh-h4) / 2);
+  }
+  .deck { height: calc(var(--sp-8) * 2 + var(--sp-9) + var(--sp-4)); }
+  .deck__item { top: calc(var(--i) * var(--sp-8)); }
+  .deck__card { height: calc(var(--sp-9) + var(--sp-4)); }
+  .deck__name { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+  .keep__item { display: grid; grid-template-columns: var(--sp-7) minmax(0, 1fr); column-gap: var(--sp-4); }
+  .keep__icon { grid-row: 1 / span 2; width: var(--sp-7); height: var(--sp-7); margin: 0; }
+  .keep__text { grid-column: 2; }
+}
+
+/* На 320–359 px длина текста банка требует дополнительной строки.
+   Высота одинакова у всех вопросов на этой ширине, кегль остаётся 16 px. */
+@media (max-width: 359.98px) {
+  .question { --quiz-scene-lines: 3; --quiz-plate-lines: 4; }
+}
