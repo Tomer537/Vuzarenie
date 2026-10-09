@@ -120,7 +120,10 @@ class LoginThrottleMiddleware:
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         match = request.resolver_match
-        if request.method != "POST" or match.url_name != "login":
+        if request.method != "POST" or match.url_name not in (
+            "login", "login_two_factor", "login_two_factor_resend",
+            "profile_two_factor", "profile_two_factor_confirm", "profile_two_factor_resend",
+        ):
             return None
         if match.namespace not in ("", "admin"):
             return None

@@ -90,6 +90,19 @@
         </article>
 
         <article class="card">
+          <h2 class="card__title">Двухфакторная аутентификация</h2>
+          {% if user.two_factor_enabled %}
+            <p>Включена. После пароля мы попросим код из письма на вашу почту.</p>
+          {% else %}
+            <p>Добавьте защиту аккаунта: после пароля потребуется код из письма на вашу почту.</p>
+          {% endif %}
+          <form method="post" action="{% url 'profile_two_factor' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn" aria-label="{% if user.two_factor_enabled %}Отключить{% else %}Подключить{% endif %} двухфакторную аутентификацию">{% if user.two_factor_enabled %}Отключить{% else %}Подключить{% endif %}</button>
+          </form>
+        </article>
+
+        <article class="card">
           <h2 class="card__title">Удаление аккаунта</h2>
           <p>Вместе с аккаунтом удалятся список программ, избранные вузы и результат теста.</p>
           <div class="card__footer">

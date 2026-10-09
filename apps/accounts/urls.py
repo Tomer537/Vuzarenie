@@ -1,8 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
-from .forms import LoginForm
+from . import views, two_factor_views
 
 urlpatterns = [
     path("register/", views.register, name="register"),
@@ -10,13 +9,14 @@ urlpatterns = [
     path("register/confirm/resend/", views.register_resend, name="register_resend"),
     path(
         "login/",
-        auth_views.LoginView.as_view(
-            template_name="registration/login.html",
-            authentication_form=LoginForm,
-            redirect_authenticated_user=True,
-        ),
+        two_factor_views.TwoFactorLoginView.as_view(),
         name="login",
     ),
+    path("login/code/", two_factor_views.login_confirm, name="login_two_factor"),
+    path("login/code/resend/", two_factor_views.login_resend, name="login_two_factor_resend"),
+    path("profile/two-factor/", two_factor_views.settings_start, name="profile_two_factor"),
+    path("profile/two-factor/confirm/", two_factor_views.settings_confirm, name="profile_two_factor_confirm"),
+    path("profile/two-factor/resend/", two_factor_views.settings_resend, name="profile_two_factor_resend"),
     path("password/reset/", views.password_reset, name="password_reset"),
     path("password/reset/confirm/", views.password_reset_confirm, name="password_reset_confirm"),
     path("password/reset/confirm/resend/", views.password_reset_resend, name="password_reset_resend"),
