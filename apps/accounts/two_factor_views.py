@@ -78,7 +78,6 @@ def _confirm(request, purpose):
                     target = reverse("profile")
                 return redirect(target or reverse("profile"))
             update_session_auth_hash(request, user)
-            request._login_throttle_success = True
             messages.success(request, "Двухфакторная аутентификация включена." if purpose == "enable"
                              else "Двухфакторная аутентификация отключена.")
             return redirect("profile_edit")

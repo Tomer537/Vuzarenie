@@ -110,10 +110,11 @@ class LoginThrottleMiddleware:
                     int(getattr(request, "_login_throttle_success", False)), LIMIT, WINDOW,
                 )
                 if not finished:
+                    logger.warning("Login throttle reservation expired before completion")
                     return unavailable()
-            except redis.RedisError:
+            except redis.RedisError as error:
                 # The reservation still consumes a slot until its short lease expires.
-                logger.warning("Could not finish login throttle reservation")
+                logger.warning("Could not finish login throttle reservation (%s)", type(error).__name__)
                 # Never return an unaccounted successful login cookie to the client.
                 return unavailable()
         return response
@@ -122,21 +123,23 @@ class LoginThrottleMiddleware:
         match = request.resolver_match
         if request.method != "POST" or match.url_name not in (
             "login", "login_two_factor", "login_two_factor_resend",
-            "profile_two_factor", "profile_two_factor_confirm", "profile_two_factor_resend",
         ):
             return None
+        # Authenticated 2FA settings use the account's atomic challenge budget
+        # and mail cooldown. They must not depend on the login IP/Redis gateway.
         if match.namespace not in ("", "admin"):
             return None
         key = client_key(request)
         if key is None:
+            logger.warning("Login throttle missing or invalid client IP (trusted_proxy=%s)", settings.LOGIN_TRUST_PROXY)
             return unavailable()
         client = redis_client(settings.LOGIN_REDIS_URL)
         keys = (key, key + ":pending")
         token = secrets.token_hex(16)
         try:
             wait = client.eval(RESERVE, 2, *keys, token, LIMIT, LEASE)
-        except redis.RedisError:
-            logger.warning("Login throttle Redis unavailable; refusing login")
+        except redis.RedisError as error:
+            logger.warning("Login throttle Redis unavailable; refusing login (%s)", type(error).__name__)
             return unavailable()
         if wait:
             minutes = (wait + 59) // 60
