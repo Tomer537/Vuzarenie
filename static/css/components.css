@@ -1181,7 +1181,7 @@ a.tag:hover { color: var(--text); }
   font-weight: var(--fw-semibold);
 }
 .site-header__logo:hover { color: var(--text); }
-.site-header__mark { width: var(--icon-size); height: var(--icon-size); }
+.site-header__mark { flex: none; width: var(--logo-size); height: var(--logo-size); }
 
 .site-header__nav { display: flex; align-items: center; gap: var(--sp-5); }
 .site-header__link { color: var(--text-2); font-size: var(--fs-tab); transition: color var(--dur-fast) var(--ease); }

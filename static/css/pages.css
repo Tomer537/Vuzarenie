@@ -182,7 +182,7 @@
   .qfig__float { animation: none; }
 }
 
-/* ----- Маршрут прогресса (3): кривая, 4 остановки, ромб с кругом. Разметка — quiz/_route.html -----
+/* ----- Маршрут прогресса (3): кривая, 4 остановки, логотип. Разметка — quiz/_route.html -----
    До 1024 px — компактный над счётчиком (ширина колонки), от 1024 px — широкий во всю ширину окна.
    Пройденная часть и путь впереди вырезаются масками по --progress (0–100). */
 .route { position: relative; display: flex; align-items: center; color: var(--c, var(--text-2)); pointer-events: none; transition: color var(--dur-slow) var(--ease); }
@@ -214,16 +214,12 @@
   flex: none;
   width: var(--route-mark);
   height: var(--route-mark);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--route-line);
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+  fill: currentColor;
+  stroke: none;
   opacity: var(--route-op-ahead);
   transition: opacity var(--dur-slow) var(--ease);
 }
-.route__finish * { vector-effect: non-scaling-stroke; }
-.route.is-finished .route__finish { opacity: 1; }  /* финал: линия дошла до ромба */
+.route.is-finished .route__finish { opacity: 1; }  /* финал: линия дошла до логотипа */
 .route--compact .route__track { height: var(--route-compact-h); }
 .route--compact .route__finish { width: var(--route-mark-compact); height: var(--route-mark-compact); }
 .route--wide { display: none; }
@@ -1356,7 +1352,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .story-route__head { fill: currentColor; filter: drop-shadow(0 0 6px currentColor); transition: opacity var(--dur-base) var(--ease); }
 .story-route__pulse { fill: none; stroke: currentColor; stroke-width: 1.5px; transform-box: fill-box; transform-origin: center; transition: opacity var(--dur-base) var(--ease); }
 .story-route__head.is-hidden, .story-route__pulse.is-hidden { opacity: 0; }
-.story-route__finish { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linejoin: round; opacity: .45; transition: opacity var(--dur-slow) var(--ease); }
+.story-route__finish { fill: currentColor; stroke: none; opacity: .45; transition: opacity var(--dur-slow) var(--ease); }
 .story-route__finish.is-finished { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
 @media (prefers-reduced-motion: no-preference) {
   /* пунктир впереди бежит вперёд по маршруту; 11 px за 1.4 с — доли пикселя за кадр, поэтому ступеньки по 0.5 px (≈16 перерисовок в секунду вместо 60) */
