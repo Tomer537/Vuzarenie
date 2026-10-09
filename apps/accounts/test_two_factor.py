@@ -62,6 +62,39 @@ class TwoFactorTests(TestCase):
         self.assertEqual(self.client.get(reverse("profile_edit")).status_code, 200)
         self.assertContains(self.client.get(reverse("profile_edit")), "Включена.")
 
+    @override_settings(LOGIN_TRUST_PROXY=True)
+    def test_settings_work_without_proxy_header_or_redis(self):
+        self.client.force_login(self.user)
+        with patch.object(login_throttle, "redis_client", side_effect=AssertionError("Settings must not use Redis")):
+            self.assertRedirects(self.post("profile_two_factor"), reverse("profile_two_factor_confirm"))
+            old = self.code()
+            self.post("profile_two_factor_resend")
+            self.assertEqual(len(mail.outbox), 1)  # account cooldown still applies
+            self.age()
+            with patch.object(two_factor.EmailCode, "_new_code", return_value="111111" if old != "111111" else "222222"):
+                self.post("profile_two_factor_resend")
+            self.assertEqual(len(mail.outbox), 2)
+            self.assertRedirects(self.post("profile_two_factor_confirm", {"code": self.code()}), reverse("profile_edit"))
+            self.user.refresh_from_db()
+            self.assertTrue(self.user.two_factor_enabled)
+            self.age()
+            self.post("profile_two_factor")
+            self.post("profile_two_factor_confirm", {"code": self.code()})
+            self.user.refresh_from_db()
+            self.assertFalse(self.user.two_factor_enabled)
+
+    @override_settings(LOGIN_TRUST_PROXY=True)
+    def test_settings_code_budget_still_blocks_without_login_gateway(self):
+        self.client.force_login(self.user)
+        with patch.object(login_throttle, "redis_client", side_effect=AssertionError("Settings must not use Redis")):
+            self.post("profile_two_factor")
+            correct = self.code()
+            for _ in range(5):
+                self.post("profile_two_factor_confirm", {"code": "invalid"})
+            self.assertContains(self.post("profile_two_factor_confirm", {"code": correct}), "Слишком много попыток")
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.two_factor_enabled)
+
     def test_enable_logs_out_other_existing_sessions(self):
         other = Client()
         other.force_login(self.user)
