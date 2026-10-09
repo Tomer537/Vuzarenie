@@ -74,9 +74,11 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'config.middleware.AdminAccessMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.accounts.login_throttle.LoginThrottleMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -140,6 +142,11 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 AUTH_USER_MODEL = "accounts.User"
+
+# Shared across gunicorn workers. Docker supplies its private Redis URL and
+# enables the IP header overwritten by Caddy. Direct runserver uses REMOTE_ADDR.
+LOGIN_REDIS_URL = os.environ.get("LOGIN_REDIS_URL", "redis://127.0.0.1:6379/1")
+LOGIN_TRUST_PROXY = os.environ.get("LOGIN_TRUST_PROXY", "0") == "1"
 
 # Куда отправлять на вход и после входа/выхода
 LOGIN_URL = "login"

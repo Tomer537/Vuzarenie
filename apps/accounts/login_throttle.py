@@ -1,0 +1,151 @@
+"""Shared, atomic login budget. Never trust client-supplied forwarding headers."""
+
+import ipaddress
+import logging
+import secrets
+from functools import lru_cache
+
+import redis
+from django.conf import settings
+from django.contrib.auth.signals import user_logged_in
+from django.dispatch import receiver
+from django.http import HttpResponse
+from django.utils.crypto import salted_hmac
+
+logger = logging.getLogger(__name__)
+LIMIT = 15
+WINDOW = 30 * 60
+LEASE = 60  # abandoned requests release their slots automatically
+
+# Reserve before password hashing. Pending requests share the same 15-slot budget,
+# so simultaneous requests cannot race past the limit.
+RESERVE = """
+local state, pending = KEYS[1], KEYS[2]
+local now = tonumber(redis.call('TIME')[1])
+if redis.call('HGET', state, 'blocked') == '1' then
+    return math.max(1, redis.call('TTL', state))
+end
+redis.call('ZREMRANGEBYSCORE', pending, '-inf', now)
+local failures = tonumber(redis.call('HGET', state, 'failures') or '0')
+if failures + redis.call('ZCARD', pending) >= tonumber(ARGV[2]) then
+    return 1
+end
+redis.call('ZADD', pending, now + tonumber(ARGV[3]), ARGV[1])
+redis.call('EXPIRE', pending, ARGV[3])
+return 0
+"""
+
+FINISH = """
+local state, pending = KEYS[1], KEYS[2]
+local deadline = tonumber(redis.call('ZSCORE', pending, ARGV[1]) or '0')
+local now = tonumber(redis.call('TIME')[1])
+if redis.call('ZREM', pending, ARGV[1]) == 0 then return 0 end
+if deadline <= now then return 0 end
+if redis.call('HGET', state, 'blocked') == '1' then return 1 end
+if ARGV[2] == '1' then
+    redis.call('HSET', state, 'failures', 0)
+else
+    local failures = redis.call('HINCRBY', state, 'failures', 1)
+    if failures >= tonumber(ARGV[3]) then
+        redis.call('HSET', state, 'blocked', 1)
+    end
+end
+redis.call('EXPIRE', state, ARGV[4])
+return 1
+"""
+
+
+@lru_cache(maxsize=4)
+def redis_client(url):
+    return redis.Redis.from_url(
+        url, socket_connect_timeout=0.3, socket_timeout=0.3,
+        max_connections=32,
+    )
+
+
+def client_key(request):
+    # Caddy overwrites this dedicated header; Docker does not expose Django's port.
+    # For runserver/direct deployments use the actual socket peer instead.
+    address = request.META.get(
+        "HTTP_X_LOGIN_CLIENT_IP" if settings.LOGIN_TRUST_PROXY else "REMOTE_ADDR", ""
+    )
+    try:
+        ip = ipaddress.ip_address(address)
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+    except ValueError:
+        return None
+    digest = salted_hmac("login-ip", str(ip)).hexdigest()
+    return f"login-throttle:{{{digest}}}"
+
+
+@receiver(user_logged_in, dispatch_uid="login_throttle_success")
+def login_succeeded(sender, request, **kwargs):
+    if request is not None:
+        request._login_throttle_success = True
+
+
+def unavailable():
+    response = HttpResponse(
+        "Вход временно недоступен. Попробуйте через минуту.",
+        status=503, content_type="text/plain; charset=utf-8",
+    )
+    response["Retry-After"] = "60"
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+class LoginThrottleMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        reservation = getattr(request, "_login_throttle_reservation", None)
+        if reservation:
+            client, keys, token = reservation
+            try:
+                finished = client.eval(
+                    FINISH, 2, *keys, token,
+                    int(getattr(request, "_login_throttle_success", False)), LIMIT, WINDOW,
+                )
+                if not finished:
+                    return unavailable()
+            except redis.RedisError:
+                # The reservation still consumes a slot until its short lease expires.
+                logger.warning("Could not finish login throttle reservation")
+                # Never return an unaccounted successful login cookie to the client.
+                return unavailable()
+        return response
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        match = request.resolver_match
+        if request.method != "POST" or match.url_name not in (
+            "login", "login_two_factor", "login_two_factor_resend",
+            "profile_two_factor", "profile_two_factor_confirm", "profile_two_factor_resend",
+        ):
+            return None
+        if match.namespace not in ("", "admin"):
+            return None
+        key = client_key(request)
+        if key is None:
+            return unavailable()
+        client = redis_client(settings.LOGIN_REDIS_URL)
+        keys = (key, key + ":pending")
+        token = secrets.token_hex(16)
+        try:
+            wait = client.eval(RESERVE, 2, *keys, token, LIMIT, LEASE)
+        except redis.RedisError:
+            logger.warning("Login throttle Redis unavailable; refusing login")
+            return unavailable()
+        if wait:
+            minutes = (wait + 59) // 60
+            response = HttpResponse(
+                f"Слишком много попыток входа. Попробуйте через {minutes} мин.",
+                status=429, content_type="text/plain; charset=utf-8",
+            )
+            response["Retry-After"] = str(wait)
+            response["Cache-Control"] = "no-store"
+            return response
+        request._login_throttle_reservation = (client, keys, token)
+        return None
