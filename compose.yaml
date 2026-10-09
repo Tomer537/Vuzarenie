@@ -24,14 +24,32 @@ x-app: &app
     DB_NAME: ${DB_NAME:-navigator}
     DB_USER: ${DB_USER:-navigator}
     DB_PASSWORD: ${DB_PASSWORD:-navigator}
+    LOGIN_REDIS_URL: redis://redis:6379/1
+    LOGIN_TRUST_PROXY: "1"
   volumes:
     - appdata:/app/var
     - media:/app/media   # фото вузов (fetch_photos)
   depends_on:
     db:
       condition: service_healthy
+    redis:
+      condition: service_healthy
 
 services:
+  # Only reachable on the internal Docker network; no published port.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: ["redis-server", "--maxmemory", "32mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # Django + gunicorn. При каждом старте сам применяет миграции.
   server:
     <<: *app
@@ -83,6 +101,7 @@ services:
       - server
 
 volumes:
+  redis_data:   # счётчики и блокировки входа сохраняются при перезапуске
   pgdata:       # база данных
   appdata:      # SECRET_KEY, если он не задан в .env
   media:        # фото вузов
