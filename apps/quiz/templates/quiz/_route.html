@@ -11,7 +11,7 @@
   в пикселях экрана, и pathLength на самой линии даёт неверную длину — проверено.]
   Остановки — на 20, 40, 60 и 80% длины кривой; координаты посчитаны один раз по этой кривой
   (в процентах холста 1600 × 140), пройденные отмечает сервер классом is-passed.
-  Ромб с кругом на конце — как знак логотипа (_header.html).
+  На конце — тот же знак логотипа, что в шапке.
 {% endcomment %}
 {% with d="M0 104 C180 104 260 48 440 52 C620 56 700 112 880 100 C1060 88 1160 36 1340 48 C1520 60 1520 70 1600 70" %}
 <div class="route route--{{ route }}" style="--progress: {{ progress }};" aria-hidden="true" data-quiz-route>
@@ -31,9 +31,6 @@
     <span class="route__stop{% if progress >= 60 %} is-passed{% endif %}" style="--x: 59.97%; --y: 65.57%;" data-at="60"></span>
     <span class="route__stop{% if progress >= 80 %} is-passed{% endif %}" style="--x: 79.91%; --y: 33.05%;" data-at="80"></span>
   </div>
-  <svg class="route__finish" viewBox="0 0 24 24" focusable="false">
-    <path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/>
-    <circle cx="12" cy="12" r="3.5"/>
-  </svg>
+  {% include "components/_logo.html" with logo_class="route__finish" %}
 </div>
 {% endwith %}

@@ -4,7 +4,7 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="89" %}
+{% with asset_v="92" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
@@ -28,9 +28,9 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}?v=2" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}?v=2">
   {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
   {% if yandex_verification %}<meta name="yandex-verification" content="{{ yandex_verification }}">{% endif %}
   {% block head_extra %}{% endblock %}
