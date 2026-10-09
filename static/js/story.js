@@ -1,5 +1,5 @@
 // Главная-экскурсия: маршрут на фоне (визуальный план v3, 13), как маршрут теста: кривая вдоль глав,
-// остановка у «Шаг N» каждой главы и ромб с кругом в конце; пройденная часть дорисовывается по прокрутке.
+// остановка у «Шаг N» каждой главы и логотип в конце; пройденная часть дорисовывается по прокрутке.
 // Кривая — змейка вдоль левой полосы глав, строится по реальным позициям глав (пересчёт при изменении размера),
 // на конце пройденной части светится точка-путник. От 1024 px. Без JS маршрута нет.
 (() => {
@@ -132,10 +132,17 @@
     });
     pulse = el('circle', { class: 'story-route__pulse', r: 6 });
     head = el('circle', { class: 'story-route__head', r: 5 });
-    // Ромб с кругом, как знак логотипа (_header.html): 24 × 24, центр в конце кривой
-    finish = el('g', { class: 'story-route__finish', transform: `translate(${end.x - 12} ${end.y - 12})` });
-    el('path', { d: 'M12 2.5 21.5 12 12 21.5 2.5 12z' }, finish);
-    el('circle', { cx: 12, cy: 12, r: 3.5 }, finish);
+    // Тот же SVG, что в шапке; размер из токена маршрута, центр в конце кривой.
+    const markSize = parseFloat(getComputedStyle(story).getPropertyValue('--route-mark'));
+    finish = el('g', { class: 'story-route__finish', transform: `translate(${end.x - markSize / 2} ${end.y - markSize / 2})` });
+    const logo = document.querySelector('.site-header__mark');
+    if (logo) {
+      const mark = logo.cloneNode(true);
+      mark.removeAttribute('class');
+      mark.setAttribute('width', markSize);
+      mark.setAttribute('height', markSize);
+      finish.appendChild(mark);
+    }
     update(true);  // после построения сразу на месте, без «доезда»
   }
 
