@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} — Вузорение{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block figures %}{% include "components/_figures.html" with page="auth" %}{% endblock %}
+{% block content %}
+  <div class="auth">
+    <h1>{{ heading }}</h1>
+    <p class="note">Мы отправили 6-значный код на <strong>{{ email }}</strong>. Код действует 10 минут. Если письма нет, проверьте папку «Спам».</p>
+    {% for message in messages %}<p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>{% endfor %}
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_code" class="field__label">Код из письма</label>
+        <input type="text" name="code" id="id_code" class="input" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="6" autofocus required placeholder="000000" value="{{ form.code.value|default:'' }}"
+               {% if form.code.errors %}aria-invalid="true" aria-describedby="code-error"{% endif %}>
+        {% for error in form.code.errors %}<p class="field__error" id="code-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">{% if purpose == 'login' %}Войти{% else %}Подтвердить{% endif %}</button>
+        <a href="{{ cancel_url }}" class="btn">Отмена</a>
+      </div>
+    </form>
+    <form method="post" action="{{ resend_url }}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--text"{% if resend_wait %} disabled{% endif %}>Отправить код ещё раз{% if resend_wait %} через {{ resend_wait }} сек.{% endif %}</button>
+    </form>
+  </div>
+{% endblock %}

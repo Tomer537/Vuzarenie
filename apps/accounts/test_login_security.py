@@ -77,12 +77,14 @@ class LoginSecurityTests(TestCase):
 
     def test_admin_uses_same_ip_budget(self):
         self.block()
+        self.client.force_login(self.staff)
         response = self.post(
             "Correct-password-42", email=self.staff.email, path=reverse("admin:login"),
         )
         self.assertEqual(response.status_code, 429)
 
     def test_admin_errors_also_count(self):
+        self.client.force_login(self.staff)
         for _ in range(15):
             self.assertEqual(self.post(path=reverse("admin:login")).status_code, 200)
         self.assertEqual(self.post().status_code, 429)

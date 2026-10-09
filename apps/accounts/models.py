@@ -1,7 +1,10 @@
+import uuid
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import MaxValueValidator
 from django.db import models
 from django.conf import settings
+from django.utils.crypto import salted_hmac
 
 
 class UserManager(BaseUserManager):
@@ -31,6 +34,8 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
+    two_factor_enabled = models.BooleanField("Вход с кодом по почте", default=False)
+    two_factor_version = models.PositiveIntegerField(default=0, editable=False)
     username = None  # убираем поле логина
     email = models.EmailField("Email", unique=True)
     name = models.CharField(
@@ -49,6 +54,15 @@ class User(AbstractUser):
 
     objects = UserManager()
 
+    def _get_session_auth_hash(self, secret=None):
+        original = super()._get_session_auth_hash(secret=secret)
+        # Preserve existing sessions for users who have never enabled 2FA.
+        # Changing the setting invalidates other sessions just like a password change.
+        if not self.two_factor_enabled and self.two_factor_version == 0:
+            return original
+        value = f"{original}:{self.two_factor_version}:{int(self.two_factor_enabled)}"
+        return salted_hmac("accounts.email_2fa", value, secret=secret, algorithm="sha256").hexdigest()
+
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
@@ -60,6 +74,21 @@ class User(AbstractUser):
     def display_name(self):
         """Имя для показа на сайте. Если имя не задано, первые буквы почты: «da***»."""
         return self.name or f"{self.email.split('@')[0][:2]}***"
+
+
+class TwoFactorChallenge(models.Model):
+    """One short-lived challenge per user; verification is locked and single-use."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token = models.UUIDField(default=uuid.uuid4, unique=True)
+    purpose = models.CharField(max_length=10)
+    email = models.EmailField()
+    auth_hash = models.CharField(max_length=64)
+    code_hash = models.CharField(max_length=64)
+    sent_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed = models.BooleanField(default=False)
 
 
 class Favorite(models.Model):
