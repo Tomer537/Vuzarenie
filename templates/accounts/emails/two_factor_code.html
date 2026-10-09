@@ -1,0 +1,9 @@
+{% extends "accounts/emails/base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block body %}
+<p style="margin:0;color:#A3A3A0;">{% if purpose == 'login' %}Введите этот код, чтобы войти в Вузорение.{% elif purpose == 'enable' %}Введите этот код, чтобы подключить вход с подтверждением по почте.{% else %}Введите этот код, чтобы отключить подтверждение входа по почте.{% endif %}</p>
+<p style="margin:16px 0 8px 0;font-size:14px;line-height:1.45;color:#A3A3A0;">Код действует {{ minutes }} минут. Никому его не сообщайте.</p>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#A3A3A0;">Если это были не вы, не вводите код. Если письмо пришло для входа, смените пароль аккаунта.</p>
+{% endblock %}
+{% block code_tile %}{% include "accounts/emails/_code.html" %}{% endblock %}
