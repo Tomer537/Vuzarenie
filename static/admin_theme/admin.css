@@ -27,6 +27,7 @@ html[data-theme="light"] {
   --nv-surface-2: #E3E3DE;
   --nv-field: #FFFFFF;
   --nv-on-accent: #FFFFFF;
+  --nv-brand: #1E1E1D; /* --text светлой темы, визуальный план v3, 4.1 */
   --nv-ring: rgba(74, 134, 194, 0.28);
   --nv-warn-tint: #F6EDD3;   --nv-warn-ink: #7A5C14;
   --nv-ok-ink: #23694E;
@@ -94,6 +95,7 @@ html[data-theme="light"] {
   :root:not([data-theme="light"]) {
     --nv-bg: #121214; --nv-surface: #1A1A1D; --nv-surface-2: #222226; --nv-field: #1A1A1D;
     --nv-on-accent: #121214;
+    --nv-brand: #E2E2DF; /* --text тёмной темы */
     --nv-ring: rgba(142, 197, 240, 0.30);
     --nv-warn-tint: rgba(235, 203, 139, 0.14); --nv-warn-ink: #EBCB8B;
     --nv-ok-ink: #8FD6B8;
@@ -121,6 +123,7 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
   --nv-bg: #121214; --nv-surface: #1A1A1D; --nv-surface-2: #222226; --nv-field: #1A1A1D;
   --nv-on-accent: #121214;
+  --nv-brand: #E2E2DF;
   --nv-ring: rgba(142, 197, 240, 0.30);
   --nv-warn-tint: rgba(235, 203, 139, 0.14); --nv-warn-ink: #EBCB8B;
   --nv-ok-ink: #8FD6B8;
@@ -170,7 +173,7 @@ a:hover { text-decoration-color: currentColor; }
 #site-name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 .nav-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--header-branding-color) !important; }
 .nav-brand:hover { text-decoration: none; }
-.nav-brand__mark { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.nav-brand__mark { width: 22px; height: 22px; fill: currentColor; stroke: none; color: var(--nv-brand); }
 .nav-brand__tag {
   padding: 2px 8px; border-radius: 999px; background: var(--nv-surface-2);
   font-size: 12px; font-weight: 400; color: var(--body-quiet-color);
