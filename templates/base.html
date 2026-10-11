@@ -4,9 +4,9 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="95" %}
+{% with asset_v="96" %}
 <!DOCTYPE html>
-<html lang="ru" data-theme="{{ theme|default:'dark' }}">
+<html lang="ru" data-theme="{{ theme|default:'light' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="{% static 'css/layers.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'css/refresh.css' %}?v={{ asset_v }}">
   {% if diag_enabled %}{# TODO: удалить после проверки шапки в Safari #}
   <link rel="stylesheet" href="{% static 'css/diag.css' %}?v={{ asset_v }}">
   {% include "includes/_diag.html" %}

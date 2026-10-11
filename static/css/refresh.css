@@ -1,0 +1,113 @@
+/* Обновление вида (ветка claude/practical-lovelace-i452du): спокойнее и понятнее для обычного абитуриента.
+   Подключается последним и только переопределяет: убирает «эффектный» декор (плавающие фигуры, зерно,
+   стекло с размытием, гигантские заголовки), добавляет читаемые рамки и один понятный акцент для главных действий.
+   Чтобы вернуть прежний вид, достаточно убрать подключение refresh.css в base.html. */
+
+/* ---------- Палитра: светлая по умолчанию, единственный акцент — синий ---------- */
+:root,
+[data-theme="light"] {
+  --bg: #F6F6F3;
+  --surface-1: #FFFFFF;
+  --surface-2: #F0F0EC;
+  --surface-3: #E8E8E3;
+  --surface-4: #DEDED8;
+  --surface-5: #D4D4CD;
+  --line: #D6D6CF;
+  --line-strong: #8A8A84;
+  --text: #1B1B1A;
+  --text-2: #4A4A47;
+  --text-3: #5C5C58;
+  --accent: #2456D6;
+  --accent-hover: #1B45B3;
+  --on-accent: #FFFFFF;
+  --field-bg: #FFFFFF;
+  --glass-bg: #FFFFFF;
+  --glass-bg-hover: #FFFFFF;
+  --glass-fallback: #FFFFFF;
+  --glass-blur: 0px;
+}
+[data-theme="dark"] {
+  --bg: #121315;
+  --surface-1: #1A1B1E;
+  --surface-2: #212226;
+  --surface-3: #292A2F;
+  --surface-4: #313238;
+  --surface-5: #393A41;
+  --line: #34353B;
+  --accent: #6D93FF;
+  --accent-hover: #86a5ff;
+  --on-accent: #0E1220;
+  --field-bg: #1A1B1E;
+  --glass-bg: #1A1B1E;
+  --glass-bg-hover: #1A1B1E;
+  --glass-fallback: #1A1B1E;
+  --glass-blur: 0px;
+}
+
+/* ---------- Без декора ---------- */
+.figures,
+.qfig,
+.story-route,
+body::before { display: none !important; }
+
+/* ---------- Типографика: обычные размеры, без гигантских заголовков ---------- */
+:root {
+  --fs-display: clamp(32px, 4vw + 0.5rem, 52px);
+  --fs-h1: clamp(28px, 3vw + 0.5rem, 40px);
+  --fs-h2: clamp(22px, 1.5vw + 0.75rem, 28px);
+  --ls-display: -0.015em;
+  --ls-h1: -0.01em;
+  --ls-h2: -0.005em;
+  --ls-h3: 0;
+  --ls-h4: 0;
+  --lh-display: 1.12;
+  --lh-h1: 1.15;
+  --r-lg: 12px;
+  --r-md: 8px;
+  --section-gap: clamp(40px, 6vw, 80px);
+}
+.display { text-wrap: balance; }
+
+/* ---------- Карточки и поля: заливка плюс тонкая рамка, без свечения ---------- */
+.card,
+.glass { border: 1px solid var(--line); box-shadow: none; }
+.card--primary { background: var(--surface-1); }
+.input,
+.select__button,
+select,
+textarea { border: 1px solid var(--line-strong); }
+
+/* ---------- Шапка: обычная плашка вместо парящего стекла ---------- */
+.site-header { top: 0; margin-top: 0; padding-inline: 0; background: var(--surface-1); border-bottom: 1px solid var(--line); }
+.site-header__bar {
+  background: none;
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-header__link { font-weight: var(--fw-semibold); }
+.site-header__link[aria-current] { box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* ---------- Кнопки ---------- */
+.btn:not(.btn--text):not(.btn--primary):not(.btn--icon) { border: 1px solid var(--line-strong); }
+:focus-visible { outline-color: var(--accent); }
+
+/* ---------- Главная: без «глав» с маршрутом ---------- */
+.chapter__step { color: var(--accent); font-weight: var(--fw-semibold); }
+@media (min-width: 1024px) { .story__chapters { padding-left: 0; } }
+
+/* ---------- Телефон ---------- */
+@media (max-width: 599.98px) {
+  :root { --section-gap: 36px; --card-pad: 16px; }
+  .btn--lg:not(.btn--text) { width: 100%; }
+  .chapter__actions .btn:not(.btn--text) { width: 100%; }
+  .site-header__bar { padding-inline: var(--sp-3); }
+}
+
+/* Заголовок главной — по левому краю, как остальное содержимое; кнопки внутри ссылок без рамки */
+.home-head .start-3 { grid-column-start: 1; }
+.home-head .lead { max-width: 56ch; margin-top: var(--sp-3); }
+
+/* Верх страницы: заголовок ближе к шапке */
+.main { padding-top: var(--sp-5); }
+.main > .section:first-child { padding-top: 0; margin-top: 0; }
