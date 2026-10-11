@@ -43,9 +43,9 @@
           <p class="lead">Подойдут и примерные: их можно поправить позже. Баллы сохранятся в этом браузере, а после регистрации останутся в профиле.</p>
           <div class="chapter__actions">
             {% if has_exams %}
-              <a href="{% url 'exams' %}" class="btn btn--lg">Изменить баллы</a>
+              <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--lg">Изменить баллы</a>
             {% else %}
-              <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">Ввести баллы</a>
+              <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--primary btn--lg">Ввести баллы</a>
             {% endif %}
           </div>
         </div>
@@ -106,7 +106,7 @@
             {% if has_exams %}
               <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
             {% else %}
-              <a href="{% url 'exams' %}" class="btn btn--lg">Сначала введите баллы</a>
+              <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--lg">Сначала введите баллы</a>
             {% endif %}
           </div>
         </div>
@@ -252,7 +252,7 @@
         <p>Баллы изменились или появился новый вуз? Обновите баллы, и подбор пересчитается: маршрут можно пройти снова.</p>
         <div class="card__footer">
           <span></span>
-          <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
+          <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
         </div>
       </article>
     </div>

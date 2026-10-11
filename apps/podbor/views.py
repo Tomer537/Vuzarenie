@@ -1,7 +1,10 @@
+from urllib.parse import urlsplit
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.accounts.views import _safe_next
@@ -24,6 +27,24 @@ def _saved_ids(request):
     return set()
 
 
+def _exams_return_url(request):
+    """Куда вернуть после ввода баллов: ?next=, иначе страница, с которой пришли (Referer), иначе подбор.
+
+    Referer берём, только если он на нашем сайте и это не сама страница баллов.
+    """
+    explicit = request.POST.get("next") or request.GET.get("next")
+    if explicit:
+        return _safe_next(request, reverse("podbor"))
+    referer = request.headers.get("Referer", "")
+    if referer:
+        parts = urlsplit(referer)
+        if parts.netloc == request.get_host() and parts.path != reverse("exams"):
+            target = parts.path + (f"?{parts.query}" if parts.query else "")
+            if url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+                return target
+    return reverse("podbor")
+
+
 def exams(request):
     """Ввод баллов ЕГЭ. Для гостя — в сессию, для вошедшего — в профиль.
 
@@ -39,7 +60,7 @@ def exams(request):
             services.save_exams(request, data["scores"], data["bonus"])
             if fetched:
                 return JsonResponse({"ok": True})
-            return redirect(_safe_next(request, reverse("podbor")))
+            return redirect(_exams_return_url(request))
         if fetched:
             return JsonResponse({
                 "ok": False,
@@ -48,10 +69,12 @@ def exams(request):
             })
     else:
         form = ExamsForm(initial=ExamsForm.initial_from(current))
+    back_url = _exams_return_url(request)
     return render(request, "podbor/exams.html", {
         "form": form,
-        "next": request.GET.get("next", ""),
-        "back_url": _safe_next(request, reverse("podbor")),
+        # «next» уходит в форму: Referer при отправке будет уже страница баллов, поэтому фиксируем адрес сейчас
+        "next": back_url,
+        "back_url": back_url,
         "has_exams": bool(current["scores"]),
     })
 

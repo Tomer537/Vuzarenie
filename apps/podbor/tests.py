@@ -385,3 +385,33 @@ class ExportScoresTests(PodborTestCase):
             call_command("loaddata", str(path), verbosity=0)
             self.assertEqual(PassingScore.objects.count(), 5)
             self.assertEqual(Program.objects.count(), 2)
+
+
+class ExamsReturnTests(TestCase):
+    """После ввода баллов человека возвращают туда, откуда он пришёл."""
+
+    fixtures = ["subjects"]
+    data = {"subject_russian": "80", "bonus": "0"}
+
+    def _post(self, **extra):
+        return self.client.post("/exams/", {**self.data, **extra})
+
+    def test_next_wins(self):
+        response = self._post(next="/feed/")
+        self.assertRedirects(response, "/feed/", fetch_redirect_response=False)
+
+    def test_referer_used_without_next(self):
+        response = self.client.get("/exams/", HTTP_REFERER="http://testserver/university/spbu/?tab=programs")
+        self.assertContains(response, 'value="/university/spbu/?tab=programs"')
+
+    def test_foreign_referer_ignored(self):
+        response = self.client.get("/exams/", HTTP_REFERER="http://evil.example/x/")
+        self.assertContains(response, 'href="/podbor/"')
+
+    def test_exams_page_referer_ignored(self):
+        response = self.client.post("/exams/", self.data, HTTP_REFERER="http://testserver/exams/")
+        self.assertRedirects(response, "/podbor/", fetch_redirect_response=False)
+
+    def test_unsafe_next_falls_back_to_podbor(self):
+        response = self._post(next="http://evil.example/")
+        self.assertRedirects(response, "/podbor/", fetch_redirect_response=False)
