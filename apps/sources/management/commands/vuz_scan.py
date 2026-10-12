@@ -93,7 +93,15 @@ class Command(BaseCommand):
             pages += [{**p, "explicit": False} for p in result["pages"]]
             docs += [{**d, "explicit": False} for d in result["docs"]]
             self.summary.append(f"Обход: страниц {len(result['pages'])}, документов {len(result['docs'])}, "
-                                f"пропущено адресов {result['skipped']}, ошибок {len(result['errors'])}")
+                                f"пропущено адресов {result['skipped']}, запрещено robots.txt {len(result['robots_blocked'])}, "
+                                f"ошибок {len(result['errors'])}")
+            if not result["pages"] and result["robots_blocked"]:
+                self.summary.append(
+                    f"  ↳ robots.txt сайта запрещает роботам заходить на эти страницы "
+                    f"(например, {result['robots_blocked'][0]}), поэтому обход их не открывал. Варианты: "
+                    f"обойти без учёта robots.txt (--ignore-robots — решение за командой), указать нужные страницы "
+                    f"самим (--no-crawl --page …) или сохранить их из браузера (--file …)"
+                )
             self.write_csv("errors.csv", [{"url": u, "error": e} for u, e in result["errors"]], ["url", "error"])
             for url, error in result["errors"][:5]:
                 self.summary.append(f"  ✗ {url}: {error}")

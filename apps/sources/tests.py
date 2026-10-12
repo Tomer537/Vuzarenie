@@ -360,6 +360,7 @@ class CrawlerTests(SimpleTestCase):
         self.assertIn("https://uni.ru/kafedra-yandex", urls)      # из sitemap.xml
         self.assertNotIn("https://uni.ru/news/1", urls)           # новости пропускаем
         self.assertNotIn("https://uni.ru/private/x", urls)        # запрещено в robots.txt
+        self.assertEqual(result["robots_blocked"], ["https://uni.ru/private/x"])
         self.assertFalse(any("other.ru" in u or u.endswith(".jpg") for u in urls))
         # Интересное раньше неинтересного
         self.assertLess(urls.index("https://priem.uni.ru/points"), urls.index("https://uni.ru/about"))
@@ -429,3 +430,17 @@ class VuzScanCrawlTests(SimpleTestCase):
             call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
             self.assertIn("CERTIFICATE_VERIFY_FAILED", out.getvalue())
             self.assertIn("сертификату", out.getvalue())
+
+
+    @mock.patch("apps.news.services.fetch")
+    def test_site_closed_by_robots_explains_why(self, fetch):
+        fetch.side_effect = lambda url, as_browser=False: (
+            b"User-agent: *\nDisallow: /" if url.endswith("robots.txt") else fake_fetch(url)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
+            self.assertIn("robots.txt сайта запрещает", out.getvalue())
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", "--out", tmp, "--ignore-robots", stdout=out)
+            self.assertIn("программ 4", out.getvalue())

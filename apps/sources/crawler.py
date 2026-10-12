@@ -103,7 +103,8 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
     """Обходит сайт. fetch(url) → байты или исключение.
 
     → {"pages": [{"url", "depth", "interest", "content"}], "docs": [{"url", "content"}],
-       "skipped": число пропущенных адресов, "errors": [(url, ошибка)]}
+       "skipped": число пропущенных адресов, "robots_blocked": [адреса, запрещённые robots.txt],
+       "errors": [(url, ошибка)]}
     Скачивается не больше limit страниц и max_docs документов (PDF с правилами приёма и т. п.).
     """
     site = site if "://" in site else f"https://{site}"
@@ -129,13 +130,13 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
             result["skipped"] += 1
             return
         if robots is not None and not robots.can_fetch("*", url):
-            result["skipped"] += 1
+            result["robots_blocked"].append(url)
             return
         order += 1
         # Меньше — раньше: сначала интересные, при равенстве — ближе к главной, потом по порядку
         heapq.heappush(queue, (-interest(url, text), depth, order, url))
 
-    result = {"pages": [], "docs": [], "skipped": 0, "errors": []}
+    result = {"pages": [], "docs": [], "skipped": 0, "robots_blocked": [], "errors": []}
     push(root, 0)
     push(urljoin(root, "sveden/education/"), 1, "сведения образование")
     for sitemap in [urljoin(root, "sitemap.xml")]:
