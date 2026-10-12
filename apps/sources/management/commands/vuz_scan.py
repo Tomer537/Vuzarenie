@@ -36,6 +36,20 @@ DEFAULT_OUT = Path(settings.BASE_DIR) / "data" / "parsed"
 FOUND_COLUMNS = ["feature", "codes", "location", "source", "quote"]
 
 
+def advice(error):
+    """Что делать по тексту ошибки скачивания."""
+    text = error.lower()
+    if "certificate" in text or "ssl" in text:
+        return ("Python не доверяет сертификату сайта. Часто это сертификат российского удостоверяющего центра "
+                "(Минцифры): его нужно добавить в доверенные — см. docs/Сбор-данных.md, раздел про сертификаты. "
+                "Или сохраните страницы в браузере и передайте --file")
+    if any(word in text for word in ("403", "forbidden", "reset", "remotedisconnected", "aborted", "429")):
+        return "Сайт не пускает программу. Сохраните страницы в браузере («Исходный код страницы») и передайте --file"
+    if any(word in text for word in ("timed out", "timeout", "name or service", "nodename", "resolve", "connection")):
+        return "Сайт не отвечает: проверьте адрес и интернет, попробуйте позже или включите/выключите VPN"
+    return "Сохраните страницы в браузере («Исходный код страницы») и передайте --file"
+
+
 class Command(BaseCommand):
     help = "Собрать всё о вузе: сам обходит сайт, достаёт программы, результаты приёма, таблицы, особенности, партнёров"
 
@@ -81,6 +95,10 @@ class Command(BaseCommand):
             self.summary.append(f"Обход: страниц {len(result['pages'])}, документов {len(result['docs'])}, "
                                 f"пропущено адресов {result['skipped']}, ошибок {len(result['errors'])}")
             self.write_csv("errors.csv", [{"url": u, "error": e} for u, e in result["errors"]], ["url", "error"])
+            for url, error in result["errors"][:5]:
+                self.summary.append(f"  ✗ {url}: {error}")
+            if not result["pages"] and result["errors"]:
+                self.summary.append("  ↳ " + advice(result["errors"][0][1]))
         elif not options["file"]:
             url = urljoin(site + "/", "sveden/education/")
             if (content := self.download(url)) is not None:
@@ -110,15 +128,25 @@ class Command(BaseCommand):
     # ---------- скачивание ----------
 
     def fetch(self, url):
-        from apps.news.services import fetch  # вежливо: пауза 2 с между запросами к сайту, таймаут
-        return fetch(url, as_browser=self.as_browser)
+        """Скачать страницу. Многие сайты вузов (bmstu.ru) обрывают соединение с незнакомым ботом:
+        если запрос от бота не прошёл, а от «браузера» прошёл — дальше весь обход идёт как браузер."""
+        from apps.news.services import FetchError, fetch  # вежливо: пауза 2 с между запросами к сайту, таймаут
+        try:
+            return fetch(url, as_browser=self.as_browser)
+        except FetchError:
+            if self.as_browser:
+                raise
+            content = fetch(url, as_browser=True)  # не прошло и так — ошибка уйдёт наверх
+            self.as_browser = True
+            self.stdout.write(self.style.WARNING("Сайт не пускает бота — дальше представляюсь браузером"))
+            return content
 
     def download(self, url):
         from apps.news.services import FetchError
         try:
             content = self.fetch(url)
         except FetchError as e:
-            self.stdout.write(self.style.ERROR(f"✗ {url}: {e} — сохраните в браузере и передайте --file"))
+            self.stdout.write(self.style.ERROR(f"✗ {url}: {e}\n  ↳ {advice(str(e))}"))
             return None
         self.stdout.write(f"✓ {url}")
         return content

@@ -401,3 +401,31 @@ class VuzScanCrawlTests(SimpleTestCase):
             call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=StringIO())
             with open(folder / "partners.csv", encoding="utf-8-sig") as f:
                 self.assertEqual(len(list(csv.DictReader(f))), len(partners))
+
+
+    @mock.patch("apps.news.services.fetch")
+    def test_site_that_blocks_bots_is_crawled_as_browser(self, fetch):
+        from apps.news.services import FetchError
+
+        def picky(url, as_browser=False):
+            if not as_browser:
+                raise FetchError("('Connection aborted.', RemoteDisconnected())")
+            return fake_fetch(url)
+
+        fetch.side_effect = picky
+        with tempfile.TemporaryDirectory() as tmp:
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
+            self.assertIn("представляюсь браузером", out.getvalue())
+            self.assertIn("программ 4", out.getvalue())
+
+    @mock.patch("apps.news.services.fetch")
+    def test_errors_are_shown_with_advice(self, fetch):
+        from apps.news.services import FetchError
+
+        fetch.side_effect = FetchError("SSLError: CERTIFICATE_VERIFY_FAILED")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
+            self.assertIn("CERTIFICATE_VERIFY_FAILED", out.getvalue())
+            self.assertIn("сертификату", out.getvalue())
