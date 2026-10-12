@@ -2,10 +2,12 @@
 
 Сайты вузов не трогаем: страницы — маленькие копии настоящих (bmstu.ru, октябрь 2026).
 """
+import csv
 import json
 import tempfile
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
 
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
@@ -13,7 +15,7 @@ from django.test import SimpleTestCase, TestCase
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import PassingScore
 
-from . import bmstu, features, sveden
+from . import bmstu, features, sveden, tables
 from .models import Feature, ProgramFeature
 
 
@@ -237,3 +239,76 @@ class FindFeaturesCommandTests(TestCase):
 
     def test_features_dictionary_matches_rules(self):
         self.assertEqual(set(Feature.objects.values_list("code", flat=True)), set(features.RULES))
+
+
+ADMISSION = """
+<p>Информация о результатах приема</p>
+<table itemprop="eduPriemEl">
+ <tr><td rowspan="2">Код и наименование</td><td rowspan="2">Уровень</td><td rowspan="2">Формы</td>
+     <td colspan="4">Результаты приёма</td><td rowspan="2">Средняя сумма</td></tr>
+ <tr><td>федеральный</td><td>субъекта</td><td>местный</td><td>договоры</td></tr>
+ <tr><td>09.02.01 Компьютерные системы</td><td>СПО</td><td>очная</td><td>20</td><td>-</td><td>-</td><td>30</td><td>4,5/3,8</td></tr>
+ <tr><td>10.05.01 Компьютерная безопасность</td><td>Высшее образование - специалитет</td><td>очная</td>
+     <td>18</td><td>-</td><td>-</td><td>25</td><td>90,7/71,1</td></tr>
+ <tr><td>38.03.01 Экономика</td><td>Высшее образование - бакалавриат</td><td>очная</td>
+     <td>-</td><td>-</td><td>-</td><td>90</td><td>0/225,3</td></tr>
+</table>
+<p>Трудоустройство: <a itemprop="eduGraduateJob" href="/upload/job.pdf">Информация о трудоустройстве</a></p>
+"""
+
+
+class StandardSectionsTests(SimpleTestCase):
+    def test_admission_results(self):
+        rows = sveden.admission_results(ADMISSION)
+        self.assertEqual([r["direction"] for r in rows], ["10.05.01", "38.03.01"])  # без СПО
+        self.assertEqual((rows[0]["federal"], rows[0]["paid"], rows[0]["avg_budget"], rows[0]["avg_paid"]),
+                         ("18", "25", "90.7", "71.1"))
+        self.assertEqual((rows[1]["avg_budget"], rows[1]["avg_paid"]), ("", "225.3"))  # 0 — бюджетных не было
+
+    def test_documents(self):
+        [doc] = sveden.documents(ADMISSION, "https://uni.ru/sveden/education/")
+        self.assertEqual((doc["kind"], doc["url"]), ("eduGraduateJob", "https://uni.ru/upload/job.pdf"))
+
+
+class TablesTests(SimpleTestCase):
+    def test_spans_are_unfolded(self):
+        [table] = tables.find_tables(ADMISSION)
+        self.assertEqual(table["title"], "Информация о результатах приема")
+        self.assertEqual(table["rows"][0][3:7], ["Результаты приёма"] * 4)  # colspan
+        self.assertEqual(table["rows"][1][:3], ["Код и наименование", "Уровень", "Формы"])  # rowspan
+        self.assertEqual(table["rows"][1][3], "федеральный")
+        self.assertEqual(table["codes"], 2)
+
+    def test_table_hidden_in_json(self):
+        [table] = tables.find_tables(POINTS)
+        self.assertEqual(len(table["rows"]), 4)
+        self.assertEqual(table["rows"][0][:3], ["10.05.01 Компьютерная безопасность", "ИУ8", "290"])
+
+
+class VuzScanCommandTests(SimpleTestCase):
+    def test_everything_into_one_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = []
+            for name, text in [("education.html", EDUCATION), ("points.html", POINTS),
+                               ("rules.html", "<p>Направление 10.05.01: допуск к сведениям, составляющим "
+                                              "государственную тайну.</p>")]:
+                path = Path(tmp) / name
+                path.write_text(text, encoding="utf-8")
+                files += ["--file", str(path)]
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", *files, "--out", tmp, stdout=out)
+            [folder] = (Path(tmp) / "uni.ru").iterdir()
+
+            with open(folder / "programs.csv", encoding="utf-8-sig") as f:
+                programs = list(csv.DictReader(f))
+            self.assertEqual(len(programs), 4)
+            self.assertTrue(programs[0]["plan_url"].startswith("http://195.19.40.226/"))
+            with open(folder / "page1_table1.csv", encoding="utf-8-sig") as f:
+                self.assertEqual(next(csv.reader(f))[1], "ИУ8")
+            # Сохранённую страницу без «Образования» и без PDF считаем обычной страницей
+            self.assertTrue((folder / "page2.html").exists())
+            self.assertTrue((folder / "education.html").exists())
+            self.assertIn("программ 4", out.getvalue())
+            with open(folder / "features.csv", encoding="utf-8-sig") as f:
+                [found] = list(csv.DictReader(f))
+            self.assertEqual((found["feature"], found["codes"]), ("secrecy", "10.05.01"))

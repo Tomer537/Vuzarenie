@@ -106,3 +106,83 @@ def _program(op, department_column):
         "duration": _text(op.find(attrs={"itemprop": "learningTerm"})),
         "plan_url": plan.get("href", "") if plan is not None else "",
     }
+
+
+# ---------- результаты приёма ----------
+
+# Колонки таблицы «Информация о результатах приёма» по порядку стандарта, если вуз не разметил ячейки
+ADMISSION_COLUMNS = ["direction", "level", "form", "federal", "regional", "local", "paid", "avg"]
+ADMISSION_ITEMPROPS = {
+    "eduCode": "direction", "eduLevel": "level", "eduForm": "form", "numberBF": "federal",
+    "numberBR": "regional", "numberBM": "local", "numberP": "paid", "score": "avg",
+}
+
+
+def admission_results(html):
+    """«Информация о результатах приёма»: сколько зачислено на бюджет и платное и средний балл.
+    → [{"direction", "direction_name", "level", "form", "federal", "regional", "local", "paid",
+        "avg", "avg_budget", "avg_paid"}, …] — только бакалавриат, специалитет, магистратура.
+
+    avg — как написал вуз («296,07/260,52»: бюджет/платное). Вузы пишут его по-разному: сумму баллов
+    или средний балл за один экзамен, поэтому сравнивать числа разных вузов можно только посмотрев на них.
+    """
+    rows = []
+    for piece in embedded_html(html):
+        for row in piece.find_all(attrs={"itemprop": "eduPriem"}):  # размечены ячейки
+            values = {}
+            for cell in row.find_all(attrs={"itemprop": True}):
+                key = ADMISSION_ITEMPROPS.get(cell["itemprop"])
+                if key and key not in values:
+                    values[key] = _text(cell)
+            if "eduName" not in values and row.find(attrs={"itemprop": "eduName"}):
+                values["direction"] = f"{values.get('direction', '')} {_text(row.find(attrs={'itemprop': 'eduName'}))}"
+            rows.append(values)
+        for table in piece.find_all(attrs={"itemprop": "eduPriemEl"}):  # таблица целиком (Бауманка)
+            if table.name != "table":
+                table = table.find("table")
+            if table is None:
+                continue
+            for tr in table.find_all("tr"):
+                cells = [_text(c) for c in tr.find_all(["td", "th"], recursive=False)]
+                if len(cells) >= len(ADMISSION_COLUMNS) and DIRECTION.match(cells[0]):
+                    rows.append(dict(zip(ADMISSION_COLUMNS, cells)))
+    result = []
+    for values in rows:
+        match = re.match(r"(\d{2}\.\d{2}\.\d{2})\s*(.*)", values.get("direction", ""))
+        if not match or match.group(1)[3:5] not in ("03", "04", "05"):
+            continue
+        budget, paid = _split_avg(values.get("avg", ""))
+        result.append({
+            "direction": match.group(1), "direction_name": match.group(2),
+            **{k: values.get(k, "") for k in ("level", "form", "federal", "regional", "local", "paid", "avg")},
+            "avg_budget": budget, "avg_paid": paid,
+        })
+    return result
+
+
+def _split_avg(text):
+    """«296,07/260,52» → ("296.07", "260.52"); «0/225,3» → ("", "225.3"): 0 — значит, зачисленных не было."""
+    parts = [p.strip().replace(",", ".") for p in text.split("/")]
+    numbers = [p if re.fullmatch(r"\d+(?:\.\d+)?", p) and float(p) > 0 else "" for p in parts]
+    return (numbers + ["", ""])[:2] if len(parts) == 2 else ((numbers[0] if numbers else ""), "")
+
+
+# ---------- документы ----------
+
+def documents(html, base_url=""):
+    """Ссылки на документы раздела: всё, у чего itemprop кончается на El, DocLink, а также
+    трудоустройство выпускников. → [{"kind": itemprop, "title", "url"}, …]"""
+    from urllib.parse import urljoin
+
+    found, seen = [], set()
+    for piece in embedded_html(html):
+        for element in piece.find_all(attrs={"itemprop": re.compile(r"(El|DocLink|GraduateJob)$")}):
+            if element.name == "table":
+                continue
+            links = [element] if element.name == "a" else element.find_all("a", href=True)
+            for a in links:
+                url = urljoin(base_url, a.get("href", ""))
+                if url and url not in seen:
+                    seen.add(url)
+                    found.append({"kind": element["itemprop"], "title": _text(a) or _text(element), "url": url})
+    return found

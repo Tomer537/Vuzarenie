@@ -1,0 +1,116 @@
+"""Любые таблицы со страницы → строки. Для страниц, у которых нет стандарта (проходные баллы, конкурсы).
+
+Два места, где сайты держат таблицы:
+  - обычный <table>: объединённые ячейки (rowspan/colspan) раскладываем, чтобы у каждой строки
+    было одинаковое число колонок и значение стояло под своим заголовком;
+  - JSON внутри страницы (Next.js, <script id="__NEXT_DATA__">): список списков строк —
+    так Бауманка отдаёт проходные баллы.
+Что значат колонки, здесь не угадываем: это решает человек, глядя на CSV.
+"""
+import json
+import re
+
+from bs4 import BeautifulSoup
+
+from .sveden import embedded_html
+
+DIRECTION = re.compile(r"\b\d{2}\.0[345]\.\d{2}\b")
+MIN_JSON_ROWS = 3
+
+
+def find_tables(html):
+    """→ [{"title": заголовок или подпись, "rows": [[ячейки]], "codes": сколько строк с кодом направления}, …]"""
+    tables = []
+    for piece in embedded_html(html):
+        for table in piece.find_all("table"):
+            if table.find("table"):  # таблица-обёртка: внутренние таблицы попадут сами
+                continue
+            rows = _grid(table)
+            if rows:
+                tables.append(_table(_title(table), rows))
+    tables += _json_tables(html)
+    return tables
+
+
+def _table(title, rows):
+    codes = sum(1 for row in rows if any(DIRECTION.search(cell) for cell in row))
+    return {"title": title, "rows": rows, "codes": codes}
+
+
+def _clean(text):
+    return re.sub(r"\s+", " ", text.replace("\xad", "")).strip()
+
+
+def _title(table):
+    caption = table.find("caption")
+    if caption is not None:
+        return _clean(caption.get_text(" "))
+    heading = table.find_previous(["h1", "h2", "h3", "h4", "h5", "p", "strong", "b"])
+    return _clean(heading.get_text(" "))[:200] if heading is not None else ""
+
+
+def _span(cell, name):
+    try:
+        return max(1, min(int(cell.get(name, 1)), 100))
+    except ValueError:
+        return 1
+
+
+def _grid(table):
+    """Строки таблицы с разложенными rowspan/colspan."""
+    grid, pending = [], {}  # pending: колонка → (сколько строк ещё занята, текст)
+    for tr in table.find_all("tr"):
+        if tr.find_parent("table") is not table:
+            continue
+        row, col = [], 0
+        cells = tr.find_all(["td", "th"], recursive=False)
+        for cell in cells:
+            while col in pending:
+                col = _take(pending, col, row)
+            text = _clean(cell.get_text(" "))
+            rowspan, colspan = _span(cell, "rowspan"), _span(cell, "colspan")
+            for _ in range(colspan):
+                row.append(text)
+                if rowspan > 1:
+                    pending[col] = (rowspan - 1, text)
+                col += 1
+        while col in pending:
+            col = _take(pending, col, row)
+        if any(row):
+            grid.append(row)
+    width = max((len(r) for r in grid), default=0)
+    return [r + [""] * (width - len(r)) for r in grid]
+
+
+def _take(pending, col, row):
+    left, text = pending[col]
+    row.append(text)
+    if left > 1:
+        pending[col] = (left - 1, text)
+    else:
+        del pending[col]
+    return col + 1
+
+
+def _json_tables(html):
+    script = BeautifulSoup(html, "html.parser").find("script", id="__NEXT_DATA__")
+    if script is None or not script.string:
+        return []
+    found = []
+    _walk(json.loads(script.string), "", found)
+    return found
+
+
+def _walk(obj, path, found):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            _walk(value, f"{path}.{key}" if path else key, found)
+    elif isinstance(obj, list):
+        rows = [r for r in obj if isinstance(r, list)]
+        if len(rows) >= MIN_JSON_ROWS and len(rows) == len(obj) and all(
+            all(c is None or isinstance(c, (str, int, float)) for c in r) for r in rows
+        ):
+            found.append(_table(f"JSON: {path}", [["" if c is None else _clean(str(c)) for c in r] for r in rows]))
+            return
+        for index, value in enumerate(obj):
+            _walk(value, f"{path}[{index}]", found)
