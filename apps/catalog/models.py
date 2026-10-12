@@ -270,6 +270,42 @@ class Program(models.Model):
     natural_key.dependencies = ["catalog.university", "catalog.direction", "catalog.faculty"]
 
 
+class Track(models.Model):
+    """Программа обучения (профиль, «направленность») внутри конкурса.
+
+    Program — это конкурс: то, куда подают документы и у чего проходной балл.
+    У Бауманки конкурс — направление + кафедра, а внутри может быть несколько профилей:
+    у ФН11 на 02.03.01 их три, и проходной у них общий. Профили берутся
+    из раздела вуза «Сведения об образовательной организации» → «Образование».
+    """
+
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="tracks", verbose_name="Конкурс")
+    code = models.CharField("Код у вуза", max_length=40, help_text="Например, 09.03.04-01 у Бауманки")
+    name = models.CharField("Название", max_length=500)
+    department = models.CharField("Кафедра", max_length=50, blank=True, help_text="Код кафедры, например ИУ7")
+    duration = models.CharField("Срок обучения", max_length=50, blank=True, help_text="Как у вуза: «5 лет 10 месяцев»")
+    is_pilot = models.BooleanField(
+        "Пилотный проект", default=False,
+        help_text="Новая система высшего образования (базовое высшее), в которой участвует вуз",
+    )
+    is_industry = models.BooleanField("Отраслевая", default=False, help_text="Вуз пометил программу «(отраслевая)»")
+    is_adapted = models.BooleanField(
+        "Адаптационный план", default=False, help_text="Вуз пометил программу «(адаптационный план)»",
+    )
+    plan_url = models.URLField("Учебный план", max_length=500, blank=True)
+    source_url = models.URLField("Источник", max_length=500)
+    checked_at = models.DateField("Дата проверки")
+
+    class Meta:
+        verbose_name = "программа обучения (профиль)"
+        verbose_name_plural = "программы обучения (профили)"
+        ordering = ["program", "is_adapted", "code"]
+        constraints = [models.UniqueConstraint(fields=["program", "code"], name="track_unique_code")]
+
+    def __str__(self):
+        return f"{self.code} {self.name}"
+
+
 def photo_upload_to(photo, filename):
     """media/universities/<slug вуза>/<имя файла>"""
     return f"universities/{photo.university.slug}/{filename}"

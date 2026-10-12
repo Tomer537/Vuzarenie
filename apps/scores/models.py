@@ -29,6 +29,12 @@ class PassingScore(models.Model):
         BUDGET = "budget", "Бюджет"
         PAID = "paid", "Платное"
 
+    class Mark(models.TextChoices):
+        """Почему вместо проходного балла пусто — со слов самого вуза."""
+        BENEFIT = "benefit", "Все места заняли льготники (БВИ, квоты)"
+        NOT_FILLED = "not_filled", "Заняты не все места"
+        NO_PLACES = "no_places", "Мест не было"
+
     program = models.ForeignKey(
         "catalog.Program",
         on_delete=models.CASCADE,
@@ -39,6 +45,14 @@ class PassingScore(models.Model):
     place_type = models.CharField("Тип места", max_length=10, choices=PlaceType.choices)
     score = models.PositiveSmallIntegerField("Проходная сумма баллов", null=True, blank=True)
     places = models.PositiveSmallIntegerField("Число мест", null=True, blank=True)
+    mark = models.CharField(
+        "Вместо балла", max_length=12, choices=Mark.choices, blank=True,
+        help_text="Если проходного балла нет — почему, со слов вуза",
+    )
+    avg_score = models.DecimalField(
+        "Средний балл зачисленных", max_digits=5, decimal_places=2, null=True, blank=True,
+        help_text="Не путать с проходным (минимальным): средний всегда выше",
+    )
     source_url = models.URLField("Источник")
     checked_at = models.DateField("Дата проверки")
 

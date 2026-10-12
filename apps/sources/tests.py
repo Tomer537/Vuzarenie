@@ -1,0 +1,239 @@
+"""Тесты сбора данных: python manage.py test apps.sources
+
+Сайты вузов не трогаем: страницы — маленькие копии настоящих (bmstu.ru, октябрь 2026).
+"""
+import json
+import tempfile
+from decimal import Decimal
+from io import StringIO
+
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
+
+from apps.catalog.models import Direction, Faculty, Program, Track, University
+from apps.scores.models import PassingScore
+
+from . import bmstu, features, sveden
+from .models import Feature, ProgramFeature
+
+
+def next_page(state):
+    """HTML страницы на Next.js: всё содержимое — JSON в __NEXT_DATA__."""
+    data = {"props": {"initialState": state}, "page": "/typical"}
+    return f'<html><body><script id="__NEXT_DATA__" type="application/json">{json.dumps(data, ensure_ascii=False)}</script></body></html>'
+
+
+def points_page(rows, statistics=("ОК", "Средний балл", "ПО")):
+    block = {
+        "properties": {"sub_type": "oldPoints"},
+        "thead": {"lastYear": 2026, "countYears": 2, "statistics": list(statistics)},
+        "content": rows,
+    }
+    return next_page({"typical": {"data": {"universalBlock": {"UB-380": block}}}})
+
+
+POINTS = points_page([
+    ["10.05.01 Компьютерная безопасность", "ИУ8", "290", "294", "183", "275", "282.1", "206"],
+    ["10.05.03 Информационная безопасность автоматизированных систем", "ИУ8", "*", "*", "229", "н/д", "н/д", "н/д"],
+    ["27.03.05 Инноватика", "ИБМ", "280", "287,2", "-", "267", "277,18", "нет"],
+    ["13.03.02 Электроэнергетика", "ФН7", "—", "—", "—", "250", "260", "200"],
+])
+
+TABLE = """
+<p>Образовательные программы высшего образования - пилотный проект (Свернуть/развернуть)</p>
+<table>
+ <tr><td rowspan="2">Код и наименование</td><td>Направленность (профиль)</td><td>Код в ЭУ</td><td>Кафедра</td>
+     <td>Форма обучения</td><td>Нормативный срок обучения</td><td>Описание</td></tr>
+ <tr itemprop="eduOp">
+  <td><span itemprop="eduCode">10.05.01</span> <span itemprop="eduName">Компьютерная безопасность</span></td>
+  <td itemprop="eduProf">Анализ безопасности (отраслевая)</td><td itemprop="eduCode">10.05.01-02</td>
+  <td itemprop="eduLevel">ИУ8</td><td itemprop="eduForm">очная</td><td itemprop="learningTerm">6 лет</td>
+  <td><a itemprop="educationPlan" href="http://195.19.40.226/uchplan/plan/УП/10.05.01-02 ИУ8.pdf">УП</a></td>
+ </tr>
+ <tr itemprop="eduOp">
+  <td><span itemprop="eduCode">27.03.05</span> <span itemprop="eduName">Инноватика</span></td>
+  <td itemprop="eduProf">Управление инновациями</td><td itemprop="eduCode">27.03.05-10</td>
+  <td itemprop="eduLevel">ИБМ3</td><td itemprop="eduForm">очная</td><td itemprop="learningTerm">5 лет</td><td></td>
+ </tr>
+</table>
+<p>Образовательные программы высшего образования - программы специалитета (Свернуть/развернуть)</p>
+<table>
+ <tr><td>Код и наименование</td><td>Направленность (профиль)</td><td>Код в ЭУ</td><td>Кафедра</td></tr>
+ <tr itemprop="eduOp">
+  <td><span itemprop="eduCode">10.05.01</span> <span itemprop="eduName">Компьютерная безопасность</span></td>
+  <td itemprop="eduProf">Анализ безопасности (адаптационный план №1)</td><td itemprop="eduCode">10.05.01/62</td>
+  <td itemprop="eduLevel">ИУ8-Ц</td><td itemprop="eduForm">очная</td><td itemprop="learningTerm">6 лет 10 месяцев</td>
+ </tr>
+ <tr itemprop="eduOp">
+  <td><span itemprop="eduCode">09.02.01</span> <span itemprop="eduName">Компьютерные системы</span></td>
+  <td itemprop="eduProf">СПО — не наш приём</td><td itemprop="eduCode">09.02.01/00</td><td itemprop="eduLevel"></td>
+ </tr>
+</table>
+"""
+# Бауманка отдаёт таблицы HTML-строкой внутри JSON
+EDUCATION = next_page({"typical": {"data": {"content": [{}, {"data": {"text": TABLE}}]}}})
+
+
+class PointsParserTests(SimpleTestCase):
+    def test_scores_avg_and_marks(self):
+        page = bmstu.parse_points(POINTS)
+        self.assertEqual(page["years"], [2026, 2025])
+        ib, ib3, innov, fn7 = page["competitions"]
+        self.assertEqual((ib["direction"], ib["department"]), ("10.05.01", "ИУ8"))
+        self.assertEqual(ib["scores"][2026], {
+            "budget": 290, "budget_mark": "", "avg": Decimal("294.00"), "paid": 183, "paid_mark": "",
+        })
+        # «*» — все места заняли льготники; «н/д» — ничего
+        self.assertEqual(ib3["scores"][2026]["budget"], None)
+        self.assertEqual(ib3["scores"][2026]["budget_mark"], "benefit")
+        self.assertEqual(ib3["scores"][2025], {"budget": None, "budget_mark": "", "avg": None, "paid": None, "paid_mark": ""})
+        # Конкурс на весь факультет, средний с запятой, «-» и «нет»
+        self.assertEqual(innov["department"], "ИБМ")
+        self.assertEqual(innov["scores"][2026]["avg"], Decimal("287.20"))
+        self.assertEqual(innov["scores"][2026]["paid_mark"], "not_filled")
+        self.assertEqual(innov["scores"][2025]["paid_mark"], "no_places")
+
+    def test_unknown_sign_is_not_guessed(self):
+        page = bmstu.parse_points(POINTS)
+        fn7 = page["competitions"][3]["scores"][2026]
+        self.assertEqual((fn7["budget"], fn7["budget_mark"], fn7["avg"]), (None, "", None))  # «—» нет в легенде
+        self.assertTrue(any("ФН7, 2026, ОК: «—»" in w for w in page["warnings"]))
+
+    def test_changed_columns_stop_parser(self):
+        with self.assertRaises(bmstu.PageError):
+            bmstu.parse_points(points_page([], statistics=("ОК", "ПО", "Средний балл")))
+        with self.assertRaises(bmstu.PageError):
+            bmstu.parse_points("<html>не та страница</html>")
+
+
+class SvedenParserTests(SimpleTestCase):
+    def test_programs_from_json_embedded_tables(self):
+        rows = sveden.education_programs(EDUCATION)
+        self.assertEqual(len(rows), 4)
+        first = rows[0]
+        self.assertEqual(first["section"], "пилотный проект")
+        self.assertEqual((first["direction"], first["code"], first["department"]), ("10.05.01", "10.05.01-02", "ИУ8"))
+        self.assertEqual(first["name"], "Анализ безопасности (отраслевая)")
+        self.assertEqual(first["duration"], "6 лет")
+        self.assertTrue(first["plan_url"].endswith("10.05.01-02 ИУ8.pdf"))
+        self.assertEqual(rows[2]["section"], "программы специалитета")
+
+    def test_bmstu_tracks_flags(self):
+        tracks = bmstu.tracks(sveden.education_programs(EDUCATION))
+        self.assertEqual([t["code"] for t in tracks], ["10.05.01-02", "27.03.05-10", "10.05.01/62"])  # без СПО
+        pilot, innov, adapted = tracks
+        self.assertTrue(pilot["is_pilot"] and pilot["is_industry"] and not pilot["is_adapted"])
+        self.assertEqual(innov["faculty"], "ИБМ")
+        self.assertEqual(adapted["department"], "ИУ8")  # «ИУ8-Ц» → кафедра ИУ8
+        self.assertTrue(adapted["is_adapted"] and not adapted["is_pilot"])
+
+
+class FeatureSearchTests(SimpleTestCase):
+    def test_secrecy_with_codes(self):
+        text = ("10. Общие положения.\nПри приёме на обучение по специальностям 10.05.01, 10.05.03 "
+                "проводится оформление допуска к сведениям, составляющим государственную тайну.")
+        [found] = features.find([("стр. 4", text)])
+        self.assertEqual(found["feature"], "secrecy")  # две фразы рядом — одна находка
+        self.assertEqual(found["codes"], ["10.05.01", "10.05.03"])
+        self.assertEqual(found["location"], "стр. 4")
+        self.assertIn("государственную тайну", found["quote"])
+
+    def test_other_features_and_no_false_hits(self):
+        found = features.find([("", "В университете работает военный учебный центр. Допуск к экзамену — по паспорту.")])
+        self.assertEqual([f["feature"] for f in found], ["military"])
+        self.assertEqual(found[0]["codes"], [])
+
+    def test_html_document(self):
+        pages = features.document_pages("<p>Целевое обучение: 24.05.01</p>".encode(), "rules.html")
+        self.assertEqual(features.find(pages)[0]["codes"], ["24.05.01"])
+
+
+class ParseBmstuCommandTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.uni = University.objects.create(name="МГТУ им. Н. Э. Баумана", short_name="МГТУ", slug="bmstu", city="Москва")
+        cls.iu = Faculty.objects.create(university=cls.uni, short_name="ИУ", name="Информатика и системы управления")
+        cls.ibm = Faculty.objects.create(university=cls.uni, short_name="ИБМ", name="Инженерный бизнес и менеджмент")
+        for code, name in [("10.05.01", "Компьютерная безопасность"), ("10.05.03", "Информационная безопасность АС"),
+                           ("27.03.05", "Инноватика"), ("13.03.02", "Электроэнергетика")]:
+            Direction.objects.create(code=code, name=name)
+        cls.ib = Program.objects.create(
+            university=cls.uni, direction=Direction.objects.get(code="10.05.01"), faculty=cls.iu,
+            department="ИУ8 - Информационная безопасность",
+        )
+        # Старый балл из ИИ-таблицы, на сайте 2025 другой
+        PassingScore.objects.create(program=cls.ib, year=2025, place_type="budget", score=270,
+                                    source_url="https://vuzopedia.ru", checked_at="2026-10-01")
+        cls.old = Program.objects.create(
+            university=cls.uni, direction=Direction.objects.get(code="27.03.05"), faculty=cls.ibm,
+            department="ИБМ2 - Экономика и организация производства",
+        )
+
+    def run_command(self, *args):
+        with tempfile.NamedTemporaryFile("w", suffix=".html") as points, \
+                tempfile.NamedTemporaryFile("w", suffix=".html") as education:
+            points.write(POINTS)
+            points.flush()
+            education.write(EDUCATION)
+            education.flush()
+            out = StringIO()
+            call_command("parse_bmstu", "--points", points.name, "--education", education.name, *args, stdout=out)
+            return out.getvalue()
+
+    def test_sync(self):
+        out = self.run_command()
+        score = self.ib.scores.get(year=2025, place_type="budget")
+        self.assertEqual((score.score, score.avg_score, score.source_url), (275, Decimal("282.10"), bmstu.POINTS_URL))
+        self.assertIn("10.05.01 ИУ8, 2025, бюджет: было 270, стало 275", out)
+
+        # Новые конкурсы: ИУ8 на 10.05.03 (полное название кафедры — как у соседнего конкурса), ИБМ на весь факультет
+        ib3 = Program.objects.get(direction__code="10.05.03")
+        self.assertEqual((ib3.department, ib3.faculty), ("ИУ8 - Информационная безопасность", self.iu))
+        self.assertEqual(ib3.scores.get(year=2026, place_type="budget").mark, "benefit")
+        innov = Program.objects.get(direction__code="27.03.05", department="ИБМ")
+        self.assertEqual(innov.faculty, self.ibm)
+        self.assertEqual(innov.scores.get(year=2026, place_type="paid").mark, "not_filled")
+
+        # Старый конкурс ИБМ2 не удалён, но попал в отчёт
+        self.assertTrue(Program.objects.filter(pk=self.old.pk).exists())
+        self.assertIn("27.03.05 ИБМ2 - Экономика", out)
+
+        # Программы: ИБМ3 — в конкурс факультета, адаптационный план — в конкурс ИУ8
+        self.assertEqual(Track.objects.get(code="27.03.05-10").program, innov)
+        self.assertEqual(sorted(self.ib.tracks.values_list("code", flat=True)), ["10.05.01-02", "10.05.01/62"])
+        self.assertTrue(Track.objects.get(code="10.05.01/62").is_adapted)
+        self.assertIn("%20", Track.objects.get(code="10.05.01-02").plan_url)  # пробел в ссылке закодирован
+
+    def test_second_run_changes_nothing_and_dry_run_saves_nothing(self):
+        self.run_command("--dry-run")
+        self.assertFalse(Track.objects.exists())
+        self.assertEqual(self.ib.scores.get(year=2025).score, 270)
+        self.run_command()
+        counts = (Program.objects.count(), PassingScore.objects.count(), Track.objects.count())
+        out = self.run_command()
+        self.assertEqual((Program.objects.count(), PassingScore.objects.count(), Track.objects.count()), counts)
+        self.assertIn("новых 0", out)
+
+
+class FindFeaturesCommandTests(TestCase):
+    def test_candidates_wait_for_human(self):
+        uni = University.objects.create(name="МГТУ", slug="bmstu", city="Москва")
+        program = Program.objects.create(university=uni, direction=Direction.objects.create(code="10.05.01", name="КБ"))
+        html = "<p>По специальности 10.05.01 оформляется допуск к сведениям, составляющим государственную тайну.</p>"
+        with tempfile.NamedTemporaryFile("w", suffix=".html") as f:
+            f.write(html)
+            f.flush()
+            call_command("find_features", "bmstu", "https://bmstu.ru/rules.pdf", "--file", f.name, stdout=StringIO())
+            pf = ProgramFeature.objects.get(program=program)
+            self.assertEqual((pf.feature.code, pf.status), ("secrecy", "pending"))
+            self.assertIn("государственную тайну", pf.quote)
+
+            # Человек отклонил — повторный запуск не возвращает «на проверку»
+            pf.status = ProgramFeature.Status.REJECTED
+            pf.save()
+            call_command("find_features", "bmstu", "https://bmstu.ru/rules.pdf", "--file", f.name, stdout=StringIO())
+            pf.refresh_from_db()
+            self.assertEqual(pf.status, "rejected")
+
+    def test_features_dictionary_matches_rules(self):
+        self.assertEqual(set(Feature.objects.values_list("code", flat=True)), set(features.RULES))

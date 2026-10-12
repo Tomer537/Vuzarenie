@@ -17,7 +17,9 @@ from django.utils.html import format_html
 
 from apps.scores.models import PassingScore, ProgramSubject
 
-from .models import Direction, Faculty, Program, University, UniversityPhoto
+from apps.sources.models import ProgramFeature
+
+from .models import Direction, Faculty, Program, Track, University, UniversityPhoto
 
 
 # ---------- фильтры «заполнено / не заполнено» ----------
@@ -122,6 +124,21 @@ class FacultyInline(admin.TabularInline):
     fields = ("short_name", "name", "position")
 
 
+class TrackInline(admin.TabularInline):
+    """Программы обучения внутри конкурса. Заполняет parse_bmstu с раздела вуза «Образование»."""
+    model = Track
+    extra = 0
+    fields = ("code", "name", "department", "duration", "is_pilot", "is_industry", "is_adapted", "plan_url", "checked_at")
+    verbose_name_plural = "Программы обучения внутри конкурса (профили)"
+
+
+class ProgramFeatureInline(admin.TabularInline):
+    model = ProgramFeature
+    extra = 0
+    fields = ("feature", "status", "quote", "location", "source_url", "checked_at")
+    verbose_name_plural = "Особенности (гостайна, ВУЦ…) — находит find_features, подтверждает человек по цитате"
+
+
 class ProgramSubjectInline(admin.TabularInline):
     model = ProgramSubject
     extra = 0
@@ -132,7 +149,7 @@ class ProgramSubjectInline(admin.TabularInline):
 class PassingScoreInline(TodayCheckedMixin, admin.TabularInline):
     model = PassingScore
     extra = 0
-    fields = ("year", "place_type", "score", "places", "source_url", "checked_at")
+    fields = ("year", "place_type", "score", "mark", "avg_score", "places", "source_url", "checked_at")
     ordering = ("-year", "place_type")
 
 
@@ -228,7 +245,7 @@ class ProgramAdmin(TodayCheckedMixin, admin.ModelAdmin):
         "university__name", "university__short_name", "direction__code", "direction__name",
     )
     autocomplete_fields = ("university", "direction")
-    inlines = [ProgramSubjectInline, PassingScoreInline]
+    inlines = [ProgramSubjectInline, PassingScoreInline, TrackInline, ProgramFeatureInline]
     save_as = True        # «Сохранить как новый объект» — копия программы
     save_on_top = True    # кнопки сохранения и сверху, не листать вниз
     list_per_page = 50
