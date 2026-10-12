@@ -1,0 +1,184 @@
+"""Обход сайта вуза: сам находит страницы про приём, программы, баллы, кафедры и партнёров. Без ИИ.
+
+Как выбирает, куда идти: у каждой ссылки считается «интерес» по словам в адресе и в тексте ссылки
+(«проходные баллы», «priem», «кафедра»…). Сначала скачиваются самые интересные. Новости, события,
+фото, английская версия и т. п. пропускаются. Поддомены вуза (priem.bmstu.ru) тоже обходятся.
+Откуда брать ссылки: главная, /sveden/education/, sitemap.xml, обычные <a> и меню, которое
+сайты на Next.js держат в JSON.
+
+Здесь нет Django: функция скачивания передаётся снаружи, поэтому обход проверяется тестами
+на выдуманном сайте без интернета.
+"""
+import heapq
+import json
+import re
+import xml.etree.ElementTree as ET
+from urllib.parse import urldefrag, urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
+
+from bs4 import BeautifulSoup
+
+# Слова в адресе или тексте ссылки → насколько интересна страница
+GOOD = [
+    (r"проходн|previous_points|passing|ball|балл", 10),
+    (r"при[её]м|priem|priyom|admission|абитуриент|abitur|поступ|postup|pk\.", 8),
+    (r"бакалавр|bachelor|bakalavr|специалитет|specialitet|majors|направлени|napravlen", 6),
+    (r"программ|program|образовани|education|sveden", 5),
+    (r"кафедр|kafedr|department|факультет|faculty|школ|school|институт|institute", 4),
+    (r"партн[её]р|partner|базов\w* кафедр|bazov|яндекс|yandex|т-банк|tbank|тинькофф|сбер|sber|ai\s?360|ии\s?360", 6),
+    (r"правила|pravila|rules|конкурс|konkurs|квот|kvot|целев|celev|военн|vuc|вуц", 6),
+]
+# Такие страницы не обходим: их много, а нужного там нет
+SKIP = re.compile(
+    r"/(news|novosti|events?|sobytiya|media|photo|foto|video|gallery|galereya|person|persons|staff|people|"
+    r"sotrudniki|employees|archive|arhiv|library|biblioteka|search|login|auth|cabinet|lk|en|eng|english|"
+    r"tag|tags|calendar|afisha|press|smi|blog)(/|$|\?)|\?(page|sort|print)=|/page/\d+",
+    re.IGNORECASE,
+)
+SKIP_FILES = re.compile(r"\.(jpe?g|png|gif|svg|webp|ico|mp4|mp3|avi|mov|zip|rar|7z|docx?|xlsx?|pptx?|css|js|xml|json)$", re.I)
+DOC_WORDS = re.compile(r"правила|pravila|при[её]м|priem|перечень|конкурс|баллы|ball", re.IGNORECASE)
+
+
+def site_hosts(domain):
+    """bmstu.ru → проверка «наш ли это адрес»: сам домен и любые его поддомены."""
+    domain = domain.lower().removeprefix("www.")
+    return lambda host: (h := host.lower().split(":")[0]) == domain or h.endswith("." + domain)
+
+
+def interest(url, text=""):
+    haystack = f"{url} {text}".lower()
+    return sum(weight for pattern, weight in GOOD if re.search(pattern, haystack))
+
+
+def clean_url(url):
+    url, _ = urldefrag(url.strip())
+    return url.rstrip("/") + "/" if urlsplit(url).path in ("", "/") else url
+
+
+def links(html, base_url):
+    """→ [(адрес, текст ссылки)] из <a href> и из JSON страницы (меню Next.js: поля url/href/link)."""
+    soup = BeautifulSoup(html, "html.parser")
+    found = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if href and not href.startswith(("mailto:", "tel:", "javascript:")):
+            found.append((urljoin(base_url, href), a.get_text(" ", strip=True)[:200]))
+    script = soup.find("script", id="__NEXT_DATA__")
+    if script is not None and script.string:
+        try:
+            _json_links(json.loads(script.string), base_url, found)
+        except ValueError:
+            pass
+    return found
+
+
+def _json_links(obj, base_url, found):
+    if isinstance(obj, dict):
+        url = next((obj[k] for k in ("url", "href", "link", "slug_url") if isinstance(obj.get(k), str)), "")
+        if url.startswith(("/", "http")):
+            found.append((urljoin(base_url, url), str(obj.get("title") or obj.get("name") or "")[:200]))
+        for value in obj.values():
+            _json_links(value, base_url, found)
+    elif isinstance(obj, list):
+        for value in obj:
+            _json_links(value, base_url, found)
+
+
+def sitemap_urls(content):
+    """sitemap.xml или индекс sitemap → (адреса страниц, адреса вложенных sitemap)."""
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError:
+        return [], []
+    pages, nested = [], []
+    for loc in root.iter():
+        if loc.tag.rsplit("}", 1)[-1] == "loc" and loc.text:
+            (nested if root.tag.endswith("sitemapindex") else pages).append(loc.text.strip())
+    return pages, nested
+
+
+def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True, log=lambda *_: None):
+    """Обходит сайт. fetch(url) → байты или исключение.
+
+    → {"pages": [{"url", "depth", "interest", "content"}], "docs": [{"url", "content"}],
+       "skipped": число пропущенных адресов, "errors": [(url, ошибка)]}
+    Скачивается не больше limit страниц и max_docs документов (PDF с правилами приёма и т. п.).
+    """
+    site = site if "://" in site else f"https://{site}"
+    root = clean_url(site)
+    ours = site_hosts(urlsplit(root).netloc)
+    robots = _robots(root, fetch) if respect_robots else None
+
+    queue, seen, order = [], set(), 0
+    docs_queue = []
+
+    def push(url, depth, text=""):
+        nonlocal order
+        url = clean_url(url)
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or not ours(parts.netloc) or url in seen:
+            return
+        seen.add(url)
+        if parts.path.lower().endswith(".pdf"):
+            if DOC_WORDS.search(f"{url} {text}"):
+                docs_queue.append((-interest(url, text), url))
+            return
+        if SKIP_FILES.search(parts.path) or SKIP.search(url) or depth > max_depth:
+            result["skipped"] += 1
+            return
+        if robots is not None and not robots.can_fetch("*", url):
+            result["skipped"] += 1
+            return
+        order += 1
+        # Меньше — раньше: сначала интересные, при равенстве — ближе к главной, потом по порядку
+        heapq.heappush(queue, (-interest(url, text), depth, order, url))
+
+    result = {"pages": [], "docs": [], "skipped": 0, "errors": []}
+    push(root, 0)
+    push(urljoin(root, "sveden/education/"), 1, "сведения образование")
+    for sitemap in [urljoin(root, "sitemap.xml")]:
+        for url in _sitemap_pages(sitemap, fetch, ours):
+            push(url, 1)
+
+    while queue and len(result["pages"]) < limit:
+        score, depth, _, url = heapq.heappop(queue)
+        try:
+            content = fetch(url)
+        except Exception as e:  # одна битая страница не должна ронять обход
+            result["errors"].append((url, str(e)[:200]))
+            continue
+        if content[:5] == b"%PDF-":
+            result["docs"].append({"url": url, "content": content})
+            continue
+        result["pages"].append({"url": url, "depth": depth, "interest": -score, "content": content})
+        log(f"[{len(result['pages'])}/{limit}] {url}")
+        for link, text in links(content, url):
+            push(link, depth + 1, text)
+
+    for _, url in sorted(docs_queue)[:max_docs]:
+        try:
+            result["docs"].append({"url": url, "content": fetch(url)})
+            log(f"[документ] {url}")
+        except Exception as e:
+            result["errors"].append((url, str(e)[:200]))
+    return result
+
+
+def _robots(root, fetch):
+    parser = RobotFileParser()
+    try:
+        parser.parse(fetch(urljoin(root, "robots.txt")).decode("utf-8", "replace").splitlines())
+    except Exception:
+        return None  # robots.txt нет — ограничений нет
+    return parser
+
+
+def _sitemap_pages(url, fetch, ours, depth=0):
+    try:
+        pages, nested = sitemap_urls(fetch(url))
+    except Exception:
+        return []
+    pages = [p for p in pages if ours(urlsplit(p).netloc)]
+    for child in nested[:20] if depth < 2 else []:
+        pages += _sitemap_pages(child, fetch, ours, depth + 1)
+    return pages

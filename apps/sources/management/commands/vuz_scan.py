@@ -1,24 +1,24 @@
 """Всё, что можно достать о вузе без ИИ, — в одну папку. Ничего не пишет в базу.
 
-    python manage.py vuz_scan bmstu.ru
-    python manage.py vuz_scan bmstu.ru --page https://bmstu.ru/bachelor/previous_points \\
-                                       --doc https://…/pravila_priema_2026.pdf
-    python manage.py vuz_scan bmstu.ru --file образование.html --file баллы.html --file правила.pdf
+    python manage.py vuz_scan bmstu.ru                   # сам обойдёт сайт и найдёт нужные страницы
+    python manage.py vuz_scan bmstu.ru --limit 600       # обойти больше страниц (по умолчанию 300)
+    python manage.py vuz_scan bmstu.ru --page https://bmstu.ru/bachelor/previous_points --doc https://…/pravila.pdf
+    python manage.py vuz_scan bmstu.ru --file образование.html --file баллы.html --file правила.pdf   # без интернета
 
-Что собирает:
-  1. /sveden/education/ — раздел, который по закону есть у каждого вуза и размечен одинаково:
-       programs.csv   программы: код, профиль, кафедра, форма, срок, учебный план
-       admission.csv  результаты приёма: сколько зачислено на бюджет и платное, средний балл
-       documents.csv  ссылки на документы раздела (численность, трудоустройство, аккредитация…)
-  2. --page — любые страницы (проходные баллы, конкурсы, кафедры): каждая таблица — свой CSV
-     page1_table1.csv… В tables.csv видно, в каких таблицах есть коды направлений (такие обычно и нужны).
-  3. --doc — документы (правила приёма, PDF или HTML). В них и во всех страницах ищутся
-     особенности: features.csv — места про гостайну и выезд, ВУЦ, медосмотр, целевое обучение,
-     с цитатой и кодами направлений рядом.
-Сохраняет и сами страницы — это доказательство, откуда взялись данные.
+Как ищет страницы (apps/sources/crawler.py): начинает с главной, /sveden/education/ и sitemap.xml,
+дальше идёт по ссылкам — сначала туда, где в адресе или тексте ссылки «приём», «проходные баллы»,
+«программы», «кафедра», «партнёры»; новости, события, фото пропускает. Поддомены (priem.bmstu.ru) — тоже.
+300 страниц с паузой 2 секунды — около 10–15 минут.
 
-Сайт не пускает сервер — сохраните страницы в браузере («Исходный код страницы») и передайте --file:
-команда сама поймёт, где «Образование», где документ, а где обычная страница.
+Что кладёт в data/parsed/<домен>/<дата>/:
+  programs.csv    программы из /sveden/education/ (раздел есть у всех вузов и размечен одинаково)
+  admission.csv   результаты приёма оттуда же: зачислено на бюджет и платное, средний балл
+  documents.csv   ссылки на документы раздела (численность, трудоустройство, аккредитация…)
+  pages.csv       все обойдённые страницы и что на каждой нашлось — с него удобно начинать
+  pageN_tableM.csv  таблицы с кодами направлений (проходные баллы, конкурсы…); tables.csv — их список
+  features.csv    гостайна и выезд, ВУЦ, медосмотр, целевое — цитата и коды направлений рядом
+  partners.csv    упоминания партнёров: базовые кафедры, Яндекс, Т-Банк, Сбер, AI360… — с цитатой
+  *.html, *.pdf, sources.json — сами полезные страницы и откуда они: доказательство
 """
 import csv
 import json
@@ -29,20 +29,24 @@ from urllib.parse import urljoin, urlsplit
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.sources import features, sveden, tables
+from apps.sources import crawler, features, sveden, tables
 
 DEFAULT_OUT = Path(settings.BASE_DIR) / "data" / "parsed"
+FOUND_COLUMNS = ["feature", "codes", "location", "source", "quote"]
 
 
 class Command(BaseCommand):
-    help = "Собрать всё о вузе (программы, результаты приёма, таблицы страниц, особенности из документов) в CSV"
+    help = "Собрать всё о вузе: сам обходит сайт, достаёт программы, результаты приёма, таблицы, особенности, партнёров"
 
     def add_arguments(self, parser):
         parser.add_argument("site", help="Домен или адрес сайта вуза: bmstu.ru")
-        parser.add_argument("--page", action="append", default=[], help="Страница с таблицами (можно несколько)")
-        parser.add_argument("--doc", action="append", default=[], help="Документ: правила приёма и т. п. (можно несколько)")
-        parser.add_argument("--file", action="append", default=[], help="Сохранённая страница или документ вместо скачивания")
-        parser.add_argument("--no-sveden", action="store_true", help="Не скачивать /sveden/education/")
+        parser.add_argument("--limit", type=int, default=300, help="Сколько страниц обойти (по умолчанию 300)")
+        parser.add_argument("--no-crawl", action="store_true", help="Не обходить сайт: только /sveden/education/ и --page/--doc")
+        parser.add_argument("--ignore-robots", action="store_true", help="Не смотреть robots.txt сайта")
+        parser.add_argument("--page", action="append", default=[], help="Ещё страница (можно несколько)")
+        parser.add_argument("--doc", action="append", default=[], help="Ещё документ: правила приёма и т. п.")
+        parser.add_argument("--file", action="append", default=[],
+                            help="Сохранённая страница или документ (тогда сайт не обходится)")
         parser.add_argument("--out", default=str(DEFAULT_OUT), help="Куда сохранить (папка)")
         parser.add_argument("--as-browser", action="store_true", help="Представиться браузером, если сайт не пускает бота")
 
@@ -51,60 +55,90 @@ class Command(BaseCommand):
         domain = urlsplit(site).netloc.removeprefix("www.")
         if not domain:
             raise CommandError(f"Не понял адрес сайта: {options['site']}")
+        self.site = site
         self.out = Path(options["out"]) / domain / date.today().isoformat()
         self.out.mkdir(parents=True, exist_ok=True)
+        for old in self.out.glob("*.csv"):  # повторный запуск в тот же день — без дублей
+            old.unlink()
         self.as_browser = options["as_browser"]
-        self.summary = []
+        self.summary, self.page_rows, self.pages_saved = [], [], 0
 
-        sources = []  # (тип, адрес-источник, байты)
+        pages, docs = [], []  # {"url", "content", "explicit", "depth", "interest"}
         for path in options["file"]:
             content = Path(path).read_bytes()
-            sources.append((self.kind_of(content, path), f"file:{Path(path).name}", content))
-        if not options["no_sveden"] and not any(kind == "education" for kind, _, _ in sources):
-            url = urljoin(site + "/", "sveden/education/")
-            content = self.download(url)
-            if content is not None:
-                sources.append(("education", url, content))
-        sources += [("page", url, c) for url in options["page"] if (c := self.download(url)) is not None]
-        sources += [("doc", url, c) for url in options["doc"] if (c := self.download(url)) is not None]
+            item = {"url": f"file:{Path(path).name}", "content": content, "explicit": True}
+            (docs if self.is_document(content, path) else pages).append(item)
 
-        pages = docs = 0
-        for kind, url, content in sources:
-            if kind == "education":
-                self.education(url, content, site)
-            elif kind == "doc":
-                docs += 1
-                self.document(docs, url, content)
-            else:
-                pages += 1
-                self.page(pages, url, content)
+        if not options["file"] and not options["no_crawl"]:
+            self.stdout.write(f"Обхожу {site}, не больше {options['limit']} страниц…")
+            result = crawler.crawl(
+                site, self.fetch, limit=options["limit"], respect_robots=not options["ignore_robots"],
+                log=self.stdout.write,
+            )
+            pages += [{**p, "explicit": False} for p in result["pages"]]
+            docs += [{**d, "explicit": False} for d in result["docs"]]
+            self.summary.append(f"Обход: страниц {len(result['pages'])}, документов {len(result['docs'])}, "
+                                f"пропущено адресов {result['skipped']}, ошибок {len(result['errors'])}")
+            self.write_csv("errors.csv", [{"url": u, "error": e} for u, e in result["errors"]], ["url", "error"])
+        elif not options["file"]:
+            url = urljoin(site + "/", "sveden/education/")
+            if (content := self.download(url)) is not None:
+                pages.append({"url": url, "content": content, "explicit": True})
+        pages += [{"url": u, "content": c, "explicit": True} for u in options["page"] if (c := self.download(u)) is not None]
+        docs += [{"url": u, "content": c, "explicit": True} for u in options["doc"] if (c := self.download(u)) is not None]
+
+        education = self.pick_education(pages)
+        if education is not None:
+            self.education(education)
+        else:
+            self.summary.append("«Образование» (/sveden/education/) не найдено или сайт строит его скриптом — "
+                                "сохраните страницу из браузера и передайте --file")
+        for page in pages:
+            if page is not education:
+                self.page(page)
+        self.write_csv("pages.csv", self.page_rows,
+                       ["url", "depth", "interest", "tables_with_codes", "features", "partners", "saved_as"])
+        self.summary.append(f"Страниц с находками сохранено: {self.pages_saved} из {len(pages)} — смотрите pages.csv")
+        for n, doc in enumerate(docs, start=1):
+            self.document(n, doc)
 
         self.stdout.write(self.style.SUCCESS(f"\nГотово: {self.out}"))
         for line in self.summary:
             self.stdout.write(f"  {line}")
 
-    # ---------- источники ----------
+    # ---------- скачивание ----------
 
-    def kind_of(self, content, path):
-        if content[:5] == b"%PDF-" or path.lower().endswith(".pdf"):
-            return "doc"
-        return "education" if b"eduOp" in content else "page"
+    def fetch(self, url):
+        from apps.news.services import fetch  # вежливо: пауза 2 с между запросами к сайту, таймаут
+        return fetch(url, as_browser=self.as_browser)
 
     def download(self, url):
-        from apps.news.services import FetchError, fetch
+        from apps.news.services import FetchError
         try:
-            content = fetch(url, as_browser=self.as_browser)
+            content = self.fetch(url)
         except FetchError as e:
             self.stdout.write(self.style.ERROR(f"✗ {url}: {e} — сохраните в браузере и передайте --file"))
             return None
         self.stdout.write(f"✓ {url}")
         return content
 
+    @staticmethod
+    def is_document(content, path):
+        return content[:5] == b"%PDF-" or path.lower().endswith(".pdf")
+
+    @staticmethod
+    def pick_education(pages):
+        """Страница с таблицей программ /sveden/: по разметке eduOp, адрес с sveden/education — в приоритете."""
+        candidates = [p for p in pages if b"eduOp" in p["content"]]
+        candidates.sort(key=lambda p: "sveden/education" not in p["url"])
+        return candidates[0] if candidates else None
+
     # ---------- разбор ----------
 
-    def education(self, url, content, site):
+    def education(self, page):
+        url, content = page["url"], page["content"]
         self.save_raw("education", url, content)
-        base = url if url.startswith("http") else site + "/sveden/education/"
+        base = url if url.startswith("http") else self.site + "/sveden/education/"
         programs = sveden.education_programs(content)
         for p in programs:
             p["plan_url"] = urljoin(base, p["plan_url"]) if p["plan_url"] else ""
@@ -121,55 +155,77 @@ class Command(BaseCommand):
         self.summary.append(f"«Образование» ({url}): программ {len(programs)} "
                             f"({', '.join(f'{k} {v}' for k, v in sections.items())}), "
                             f"строк результатов приёма {len(admission)}, документов {len(documents)}")
-        if not programs:
-            self.summary.append("  ↳ программ нет: возможно, сайт строит страницу скриптом — сохраните её из браузера")
 
-    def page(self, n, url, content):
-        self.save_raw(f"page{n}", url, content)
-        found = tables.find_tables(content)
-        index = []
-        for i, table in enumerate(found, start=1):
-            name = f"page{n}_table{i}.csv"
-            with open(self.out / name, "w", encoding="utf-8-sig", newline="") as f:
-                csv.writer(f).writerows(table["rows"])
-            index.append({"file": name, "source": url, "title": table["title"], "rows": len(table["rows"]),
-                          "rows_with_direction_code": table["codes"]})
-        self.append_csv("tables.csv", index, ["file", "source", "title", "rows", "rows_with_direction_code"])
-        useful = [t for t in index if t["rows_with_direction_code"]]
-        found_features = self.find_features(url, features.document_pages(content, url))
-        self.summary.append(f"Страница {n} ({url}): таблиц {len(found)}, с кодами направлений {len(useful)}"
-                            + (f" — {', '.join(t['file'] for t in useful)}" if useful else "")
-                            + (f"; особенностей {found_features}" if found_features else ""))
+    def page(self, page):
+        url, content = page["url"], page["content"]
+        found_tables = tables.find_tables(content)
+        useful_tables = [t for t in found_tables if t["codes"]]
+        try:
+            text_pages = features.document_pages(content, url)
+        except ValueError:
+            text_pages = []
+        found_features = self.mark(features.find(text_pages), url)
+        found_partners = self.mark(features.find(text_pages, features.PARTNER_RULES), url)
 
-    def document(self, n, url, content):
+        saved = ""
+        if page["explicit"] or useful_tables or found_features or found_partners:
+            self.pages_saved += 1
+            n = self.pages_saved
+            saved = self.save_raw(f"page{n}", url, content)
+            # Свою страницу — все таблицы; найденную обходом — только с кодами направлений
+            index = []
+            for i, table in enumerate(found_tables if page["explicit"] else useful_tables, start=1):
+                name = f"page{n}_table{i}.csv"
+                with open(self.out / name, "w", encoding="utf-8-sig", newline="") as f:
+                    csv.writer(f).writerows(table["rows"])
+                index.append({"file": name, "source": url, "title": table["title"], "rows": len(table["rows"]),
+                              "rows_with_direction_code": table["codes"]})
+            self.append_csv("tables.csv", index, ["file", "source", "title", "rows", "rows_with_direction_code"])
+            self.append_csv("features.csv", found_features, FOUND_COLUMNS)
+            self.append_csv("partners.csv", found_partners, FOUND_COLUMNS)
+
+        self.page_rows.append({
+            "url": url, "depth": page.get("depth", ""), "interest": page.get("interest", ""),
+            "tables_with_codes": len(useful_tables), "features": self.count(found_features),
+            "partners": self.count(found_partners), "saved_as": saved,
+        })
+
+    def document(self, n, doc):
+        url, content = doc["url"], doc["content"]
         self.save_raw(f"doc{n}", url, content)
         try:
             pages = features.document_pages(content, url)
         except ValueError as e:
             self.summary.append(f"Документ {n} ({url}): не прочитан — {e}")
             return
-        self.summary.append(f"Документ {n} ({url}): страниц {len(pages)}, находок {self.find_features(url, pages)}")
+        found_features = self.mark(features.find(pages), url)
+        found_partners = self.mark(features.find(pages, features.PARTNER_RULES), url)
+        self.append_csv("features.csv", found_features, FOUND_COLUMNS)
+        self.append_csv("partners.csv", found_partners, FOUND_COLUMNS)
+        self.summary.append(f"Документ {n} ({url}): страниц {len(pages)}, особенностей: "
+                            f"{self.count(found_features) or 'нет'}, партнёров: {self.count(found_partners) or 'нет'}")
 
-    def find_features(self, url, pages):
-        """Гостайна и выезд, ВУЦ, медосмотр, целевое → features.csv. → описание находок для итога."""
-        found = [{**c, "codes": " ".join(c["codes"]), "source": url} for c in features.find(pages)]
-        if not found:
-            return ""
-        self.append_csv("features.csv", found, ["feature", "codes", "location", "source", "quote"])
+    @staticmethod
+    def mark(found, url):
+        return [{**c, "codes": " ".join(c["codes"]), "source": url} for c in found]
+
+    @staticmethod
+    def count(found):
         counts = {}
         for c in found:
             counts[c["feature"]] = counts.get(c["feature"], 0) + 1
-        return f"{len(found)} ({', '.join(f'{k} {v}' for k, v in counts.items())})"
+        return ", ".join(f"{k} {v}" for k, v in counts.items())
 
     # ---------- файлы ----------
 
     def save_raw(self, name, url, content):
-        extension = ".pdf" if content[:5] == b"%PDF-" else ".html"
-        (self.out / f"{name}{extension}").write_bytes(content)
+        filename = f"{name}{'.pdf' if content[:5] == b'%PDF-' else '.html'}"
+        (self.out / filename).write_bytes(content)
         sources = self.out / "sources.json"
         data = json.loads(sources.read_text(encoding="utf-8")) if sources.exists() else {}
-        data[f"{name}{extension}"] = url
+        data[filename] = url
         sources.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return filename
 
     def write_csv(self, name, rows, columns):
         # utf-8-sig — чтобы Excel открыл кириллицу без вопросов
@@ -179,9 +235,11 @@ class Command(BaseCommand):
             writer.writerows(rows)
 
     def append_csv(self, name, rows, columns):
+        if not rows:
+            return
         path = self.out / name
         exists = path.exists()
-        with open(path, "a", encoding="utf-8-sig" if not exists else "utf-8", newline="") as f:
+        with open(path, "a", encoding="utf-8" if exists else "utf-8-sig", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
             if not exists:
                 writer.writeheader()

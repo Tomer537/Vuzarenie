@@ -7,6 +7,7 @@ import json
 import tempfile
 from decimal import Decimal
 from io import StringIO
+from unittest import mock
 from pathlib import Path
 
 from django.core.management import call_command
@@ -15,7 +16,7 @@ from django.test import SimpleTestCase, TestCase
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import PassingScore
 
-from . import bmstu, features, sveden, tables
+from . import bmstu, crawler, features, sveden, tables
 from .models import Feature, ProgramFeature
 
 
@@ -312,3 +313,79 @@ class VuzScanCommandTests(SimpleTestCase):
             with open(folder / "features.csv", encoding="utf-8-sig") as f:
                 [found] = list(csv.DictReader(f))
             self.assertEqual((found["feature"], found["codes"]), ("secrecy", "10.05.01"))
+
+
+# Выдуманный сайт вуза: адрес → страница
+SITE = {
+    "https://uni.ru/": """<a href="/news/1">Новость</a> <a href="/about">О вузе</a>
+        <a href="/abitur/">Абитуриентам</a> <a href="https://priem.uni.ru/points">Проходные баллы</a>
+        <a href="https://other.ru/">Чужой сайт</a> <a href="/photo.jpg">Фото</a>""",
+    "https://uni.ru/sveden/education/": EDUCATION,
+    "https://uni.ru/robots.txt": "User-agent: *\nDisallow: /private/",
+    "https://uni.ru/sitemap.xml": """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        <url><loc>https://uni.ru/kafedra-yandex</loc></url><url><loc>https://uni.ru/private/x</loc></url></urlset>""",
+    "https://uni.ru/abitur/": """<a href="/docs/pravila_priema.pdf">Правила приёма</a> <a href="/docs/menu.pdf">Меню столовой</a>""",
+    "https://priem.uni.ru/points": POINTS,
+    "https://uni.ru/kafedra-yandex": "<p>Базовая кафедра Яндекса: направление 01.03.02. Трек AI360.</p>",
+    "https://uni.ru/about": "<p>О вузе</p>",
+    "https://uni.ru/news/1": "<p>Новость</p>",
+}
+
+
+def fake_fetch(url, as_browser=False):
+    if url == "https://uni.ru/docs/pravila_priema.pdf":
+        return b"%PDF-1.4 not a real pdf"
+    if url not in SITE:
+        raise OSError("404")
+    return SITE[url].encode()
+
+
+class CrawlerTests(SimpleTestCase):
+    def test_finds_useful_pages_first_and_skips_noise(self):
+        result = crawler.crawl("uni.ru", fake_fetch, limit=50)
+        urls = [p["url"] for p in result["pages"]]
+        self.assertIn("https://priem.uni.ru/points", urls)        # поддомен вуза
+        self.assertIn("https://uni.ru/kafedra-yandex", urls)      # из sitemap.xml
+        self.assertNotIn("https://uni.ru/news/1", urls)           # новости пропускаем
+        self.assertNotIn("https://uni.ru/private/x", urls)        # запрещено в robots.txt
+        self.assertFalse(any("other.ru" in u or u.endswith(".jpg") for u in urls))
+        # Интересное раньше неинтересного
+        self.assertLess(urls.index("https://priem.uni.ru/points"), urls.index("https://uni.ru/about"))
+        # Документ — только похожий на правила приёма
+        self.assertEqual([d["url"] for d in result["docs"]], ["https://uni.ru/docs/pravila_priema.pdf"])
+
+    def test_limit(self):
+        self.assertEqual(len(crawler.crawl("uni.ru", fake_fetch, limit=2)["pages"]), 2)
+
+    def test_menu_links_from_next_json(self):
+        html = next_page({"header": {"data": [{"title": "Проходные баллы", "url": "/bachelor/previous_points"}]}})
+        self.assertIn(("https://uni.ru/bachelor/previous_points", "Проходные баллы"), crawler.links(html, "https://uni.ru/"))
+
+    def test_partners(self):
+        found = features.find([("", "Базовая кафедра Яндекса, направление 01.03.02. Трек AI360.")], features.PARTNER_RULES)
+        self.assertEqual({f["feature"] for f in found}, {"базовая кафедра", "Яндекс", "AI360"})
+
+
+class VuzScanCrawlTests(SimpleTestCase):
+    @mock.patch("apps.news.services.fetch", side_effect=fake_fetch)
+    def test_crawl_and_collect(self, _):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
+            [folder] = (Path(tmp) / "uni.ru").iterdir()
+
+            with open(folder / "programs.csv", encoding="utf-8-sig") as f:
+                self.assertEqual(len(list(csv.DictReader(f))), 4)
+            with open(folder / "partners.csv", encoding="utf-8-sig") as f:
+                partners = {r["feature"]: r for r in csv.DictReader(f)}
+            self.assertEqual(partners["Яндекс"]["source"], "https://uni.ru/kafedra-yandex")
+            with open(folder / "pages.csv", encoding="utf-8-sig") as f:
+                pages = {r["url"]: r for r in csv.DictReader(f)}
+            self.assertEqual(pages["https://priem.uni.ru/points"]["tables_with_codes"], "1")
+            self.assertEqual(pages["https://uni.ru/about"]["saved_as"], "")  # без находок — не сохраняем
+            self.assertIn("не прочитан", out.getvalue())  # «PDF» без текста — честно сказали
+
+            # Второй запуск в тот же день — без дублей
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=StringIO())
+            with open(folder / "partners.csv", encoding="utf-8-sig") as f:
+                self.assertEqual(len(list(csv.DictReader(f))), len(partners))
