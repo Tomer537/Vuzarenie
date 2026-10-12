@@ -1,5 +1,5 @@
-"""Ищет в документе вуза особенности конкурсов: допуск к гостайне (ограничение выезда), военный учебный центр,
-обязательный медосмотр, целевое обучение. Без ИИ: по словам (правила — apps/sources/features.py).
+"""Ищет в документе вуза особенности конкурсов: допуск к гостайне (ограничение выезда), военный учебный центр
+или военная кафедра, обязательный медосмотр, целевое обучение, двойной диплом, программы с зарубежными вузами. Без ИИ: по словам (правила — apps/sources/features.py).
 
     python manage.py find_features bmstu https://…/pravila_priema_2026.pdf --dry-run
     python manage.py find_features bmstu https://…/pravila_priema_2026.pdf
@@ -25,7 +25,7 @@ from apps.sources.models import Feature, ProgramFeature
 
 
 class Command(BaseCommand):
-    help = "Найти в документе вуза особенности конкурсов (гостайна, ВУЦ, медосмотр, целевое) — на проверку"
+    help = "Найти в документе вуза особенности конкурсов (гостайна, ВУЦ, медосмотр, целевое, двойной диплом, зарубежные программы)"
 
     def add_arguments(self, parser):
         parser.add_argument("university", help="slug вуза, например bmstu")

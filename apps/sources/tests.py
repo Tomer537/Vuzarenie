@@ -146,6 +146,18 @@ class FeatureSearchTests(SimpleTestCase):
         self.assertEqual([f["feature"] for f in found], ["military"])
         self.assertEqual(found[0]["codes"], [])
 
+    def test_military_double_degree_international(self):
+        text = ("09.03.04 Программная инженерия. Студенты проходят военную подготовку на военной кафедре. "
+                "Есть программа двойного диплома с Политехническим университетом Милана "
+                "и семестр обучения за рубежом.")
+        found = {f["feature"]: f for f in features.find([("", text)])}
+        self.assertEqual(set(found), {"military", "double_degree", "international"})
+        self.assertEqual(found["double_degree"]["codes"], ["09.03.04"])
+
+    def test_no_false_hits_on_similar_words(self):
+        text = "Международные олимпиады, военно-патриотический клуб, диплом победителя, зарубежные СМИ о нас."
+        self.assertEqual(features.find([("", text)]), [])
+
     def test_html_document(self):
         pages = features.document_pages("<p>Целевое обучение: 24.05.01</p>".encode(), "rules.html")
         self.assertEqual(features.find(pages)[0]["codes"], ["24.05.01"])

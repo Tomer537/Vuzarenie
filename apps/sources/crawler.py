@@ -26,7 +26,9 @@ GOOD = [
     (r"программ|program|образовани|education|sveden", 5),
     (r"кафедр|kafedr|department|факультет|faculty|школ|school|институт|institute", 4),
     (r"партн[её]р|partner|базов\w* кафедр|bazov|яндекс|yandex|т-банк|tbank|тинькофф|сбер|sber|ai\s?360|ии\s?360", 6),
-    (r"правила|pravila|rules|конкурс|konkurs|квот|kvot|целев|celev|военн|vuc|вуц", 6),
+    (r"правила|pravila|rules|конкурс|konkurs|квот|kvot|целев|celev", 6),
+    (r"военн|voen|military|vuc|вуц", 6),
+    (r"двойн\w* диплом|double|dual|международн|international|зарубеж|abroad|мобильност|mobility|сетев\w* программ", 6),
 ]
 # Такие страницы не обходим: их много, а нужного там нет
 SKIP = re.compile(
