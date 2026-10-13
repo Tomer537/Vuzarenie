@@ -15,6 +15,7 @@
       <a href="{% url 'podbor' %}" class="site-header__link" data-tip="Подобрать программы"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
       <a href="{% url 'feed' %}" class="site-header__link" data-tip="Найти вуз"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
       <a href="{% url 'quiz' %}" class="site-header__link" data-tip="Подобрать направления"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
+      <a href="{% url 'guide' %}" class="site-header__link" aria-label="Как пользоваться"{% if section == 'guide' %} aria-current="page"{% endif %}><span class="site-header__guide-full">Как пользоваться</span><span class="site-header__guide-short" aria-hidden="true">Инструкция</span></a>
     </nav>
 
     <div class="site-header__actions">
@@ -55,6 +56,7 @@
     <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор<span class="nav-panel__hint">Подобрать программы</span></a>
     <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы<span class="nav-panel__hint">Найти вуз</span></a>
     <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест<span class="nav-panel__hint">Подобрать направления</span></a>
+    <a href="{% url 'guide' %}" class="nav-panel__link"{% if section == 'guide' %} aria-current="page"{% endif %}>Как пользоваться<span class="nav-panel__hint">Баллы, подбор и сохранение</span></a>
     {% if user.is_authenticated %}
       <a href="{% url 'profile' %}" class="nav-panel__link"{% if section == 'profile' or section|slice:':8' == 'profile_' %} aria-current="page"{% endif %}>Профиль<span class="nav-panel__hint">Баллы и избранное</span></a>
     {% endif %}
