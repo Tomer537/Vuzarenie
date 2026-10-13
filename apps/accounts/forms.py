@@ -35,12 +35,12 @@ class LoginForm(AuthenticationForm):
     # self.error_messages напрямую, текст поменяется и во входе в админку.
     error_messages = {
         **AuthenticationForm.error_messages,
-        "invalid_login": "Неверный email или пароль. Проверьте раскладку и попробуйте ещё раз.",
+        "invalid_login": "Не удалось войти. Проверьте почту и пароль.",
     }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].label = "Email"
+        self.fields["username"].label = "Почта"
         self.fields["username"].widget = forms.EmailInput(
             attrs={"autocomplete": "email", "autofocus": True}
         )
@@ -50,7 +50,7 @@ def clean_display_name(value):
     """Общая проверка имени для регистрации и профиля."""
     value = " ".join(value.split())  # убираем лишние пробелы
     if len(value) < 2:
-        raise forms.ValidationError("Имя должно быть не короче 2 символов.")
+        raise forms.ValidationError("Введите имя длиной от 2 символов.")
     if "@" in value or "http" in value.lower():
         raise forms.ValidationError("Не указывайте в имени почту или ссылки.")
     return value
@@ -67,6 +67,7 @@ class RegisterForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("email", "name")
+        labels = {"email": "Почта"}
         widgets = {"email": forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True})}
 
     def __init__(self, *args, **kwargs):
@@ -99,7 +100,7 @@ class CodeForm(forms.Form):
 class PasswordResetRequestForm(forms.Form):
     """«Забыли пароль», шаг 1: почта."""
 
-    email = forms.EmailField(label="Email")
+    email = forms.EmailField(label="Почта")
 
 
 class PasswordResetCodeForm(CodeForm):
@@ -137,10 +138,10 @@ class ProfileForm(forms.ModelForm):
 
     PLACE_CHOICES = [("any", "Бюджет и платное"), ("budget", "Только бюджет"), ("paid", "Только платное")]
 
-    city = forms.ChoiceField(label="Город, где хотите учиться", required=False)
-    place = forms.ChoiceField(label="Места", choices=PLACE_CHOICES, initial="any")
+    city = forms.ChoiceField(label="Город", required=False)
+    place = forms.ChoiceField(label="Бюджет или платное", choices=PLACE_CHOICES, initial="any")
     max_fee = forms.IntegerField(
-        label="Платное: не дороже, ₽ в год", min_value=0, required=False,
+        label="Стоимость до, ₽ в год", min_value=0, required=False,
         widget=forms.NumberInput(attrs={"step": 10000, "placeholder": "без ограничения"}),
     )
     class Meta:
@@ -168,7 +169,7 @@ class ProfileForm(forms.ModelForm):
 class EmailChangeForm(forms.Form):
     """Смена почты: новая почта + текущий пароль (чтобы чужой не сменил почту с открытого ноутбука)."""
 
-    email = forms.EmailField(label="Новый email")
+    email = forms.EmailField(label="Новая почта")
     password = forms.CharField(label="Текущий пароль", strip=False)
 
     def __init__(self, *args, user, **kwargs):
@@ -180,7 +181,7 @@ class EmailChangeForm(forms.Form):
         if email.lower() == self.user.email.lower():
             raise forms.ValidationError("Эта почта уже указана в вашем аккаунте.")
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("Эта почта уже занята другим аккаунтом.")
+            raise forms.ValidationError("Эта почта уже используется. Укажите другую.")
         return email
 
     def clean_password(self):

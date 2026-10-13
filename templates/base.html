@@ -4,14 +4,14 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="95" %}
+{% with asset_v="96" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Вузорение{% endblock %}</title>
-  <meta name="description" content="{% block description %}Вузорение помогает выбрать вуз и программу: баллы ЕГЭ, интересы и шансы на поступление в одном месте.{% endblock %}">
+  <meta name="description" content="{% block description %}Подберите программы вузов по баллам ЕГЭ и интересам. Сравните проходные баллы и оценку шансов.{% endblock %}">
   {% block robots %}{% endblock %}
   {% comment %}Поисковики: canonical без параметров (подбор с фильтрами — это та же страница), превью для соцсетей и мессенджеров, иконки.
     og_title и og_description страницы переопределяют, если у них своя подпись; иначе — общая.{% endcomment %}
@@ -24,7 +24,7 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:title" content="{% block og_title %}Вузорение — куда поступить с вашими баллами{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Введите баллы ЕГЭ и отметьте интересы: программы по областям и городу, от надёжных вариантов до мечты.{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">

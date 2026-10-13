@@ -294,7 +294,7 @@ class PodborTests(PodborTestCase):
         items = [{"group": "dream", "university": self.uni}, {"group": "real", "university": self.uni}]
         summary = services.list_summary(items)
         self.assertEqual(summary["counts"]["dream"], 1)
-        self.assertTrue(any("надёжного" in h for h in summary["hints"]))
+        self.assertIn("Нет программ в группе «Надёжно». Добавьте вариант с запасом баллов относительно проходного прошлого года.", summary["hints"])
 
 
 class ViewTests(PodborTestCase):

@@ -36,7 +36,7 @@ class FeedTests(PagesTestCase):
         # Без сигналов: больше программ с проходными — выше; витрина — единственная с проходными
         self.assertEqual(self.slugs(response.context["universities"]), ["b", "a"])
         self.assertEqual(response.context["featured"]["program"].name, "Экономика")
-        self.assertContains(response, "После теста покажем выше")
+        self.assertContains(response, "Пройдите тест, чтобы увидеть")
         self.assertNotContains(response, "Подобрано по вашим интересам и баллам")
 
     def test_15_order_by_university_score(self):
@@ -49,7 +49,7 @@ class FeedTests(PagesTestCase):
         self.login({"physics": ("on", "manual")})
         response = self.client.get(reverse("feed"))
         self.assertEqual(self.slugs(response.context["universities"])[:2], ["small", "b"])
-        self.assertContains(response, "Подобрано по вашим областям и баллам.")
+        self.assertContains(response, "Подходящие по вашим областям и баллам вузы показаны первыми.")
         self.assertFalse(response.context["personalized"])  # теста нет — полос «Ваш результат» нет
 
     def test_featured_university_first(self):
@@ -531,7 +531,7 @@ class UniversityAreasTests(PagesTestCase):
         ])
         self.assertRegex(block, r'<p class="more-note">ещё <span class="num">4</span></p>')
         self.assertNotRegex(block, r"<a [^>]*>ещё")
-        self.assertIn("Число — программ", block)
+        self.assertIn("Количество программ в области", block)
 
     def test_tile_guest_all_colored_none_chosen(self):
         self.big()
@@ -554,7 +554,7 @@ class UniversityAreasTests(PagesTestCase):
     def test_no_areas(self):
         response = self.client.get(reverse("university_detail", args=["a"]))
         self.assertEqual(response.context["university_areas"], [])
-        self.assertContains(response, "Пока не определены.")
+        self.assertContains(response, "Области пока не указаны.")
         self.assertNotIn("card__tags", self.client.get(reverse("feed")).content.decode())
 
     def test_podbor_colored_for_all_without_chosen_mark(self):
@@ -589,7 +589,7 @@ class WordingTests(PagesTestCase):
         self.login({"physics": ("on", "manual")})
         html = self.client.get(reverse("podbor")).content.decode()
         self.assertIn(">Области</legend>", html)
-        self.assertIn("Отметьте области, которые вам интересны, — покажем программы только по ним.", html)
+        self.assertIn("Выберите интересующие области.", html)
         self.assertRegex(html, r"Области: <span class=\"num\">1</span>")
         self.assertNotIn("Интересы</legend>", html)
         self.assertNotIn("Отметьте, что интересно", html)
@@ -605,7 +605,7 @@ class WordingTests(PagesTestCase):
 
     def test_home_texts(self):
         html = self.client.get(reverse("home")).content.decode()
-        self.assertIn('id="step-interests-title">Что вам по душе', html)
+        self.assertIn('id="step-interests-title">Выберите интересующие направления', html)
         self.assertNotIn('Мои области', html)
         self.assertNotIn("Мои интересы", html)
 

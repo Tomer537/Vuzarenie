@@ -65,7 +65,7 @@ def register(request):
             except Exception:  # почтовый сервер недоступен, неверный пароль от SMTP и т.п.
                 logger.exception("Не отправилось письмо с кодом регистрации")
                 verification.registration.finish(request)
-                form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+                form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
             else:
                 return redirect("register_confirm")
     else:
@@ -92,7 +92,7 @@ def register_confirm(request):
             data = verification.registration.finish(request)
             # Пока человек ждал письмо, почту мог занять кто-то другой
             if User.objects.filter(email__iexact=data["email"]).exists():
-                messages.error(request, "Этот email уже зарегистрирован. Войдите.")
+                messages.error(request, "Эта почта уже зарегистрирована. Войдите в аккаунт.")
                 return redirect("login")
             user = User(email=data["email"], name=data["name"])
             user.password = data["password_hash"]  # уже хеш, set_password не нужен
@@ -121,9 +121,9 @@ def register_resend(request):
         try:
             verification.registration.send_new_code(request)
         except Exception:
-            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         else:
-            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+            messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect("register_confirm")
 
 
@@ -141,7 +141,7 @@ def password_reset(request):
         except Exception:
             logger.exception("Не отправилось письмо для сброса пароля")
             verification.password_reset.finish(request)
-            form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+            form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
         else:
             return redirect("password_reset_confirm")
     return render(request, "accounts/password_reset.html", {"form": form})
@@ -186,9 +186,9 @@ def password_reset_resend(request):
         try:
             verification.password_reset.send_new_code(request)
         except Exception:
-            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         else:
-            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+            messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect("password_reset_confirm")
 
 
@@ -279,7 +279,7 @@ def profile_email(request):
         except Exception:
             logger.exception("Не отправилось письмо для смены почты")
             verification.email_change.finish(request)
-            form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+            form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
         else:
             return redirect("profile_email_confirm")
     return render(request, "accounts/profile_email.html", {"form": form})
@@ -299,7 +299,7 @@ def profile_email_confirm(request):
             data = verification.email_change.finish(request)
             new_email = data["email"]
             if User.objects.filter(email__iexact=new_email).exclude(pk=request.user.pk).exists():
-                messages.error(request, "Пока вы ждали письмо, эту почту занял другой аккаунт.")
+                messages.error(request, "Эта почта уже используется. Укажите другую.")
                 return redirect("profile_email")
             old_email = request.user.email
             request.user.email = new_email
@@ -335,9 +335,9 @@ def profile_email_resend(request):
         try:
             verification.email_change.send_new_code(request)
         except Exception:
-            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         else:
-            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+            messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect("profile_email_confirm")
 
 

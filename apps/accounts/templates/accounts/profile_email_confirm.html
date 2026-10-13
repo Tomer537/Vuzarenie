@@ -10,7 +10,7 @@
 {% block content %}
   <div class="auth">
     <h1>Проверьте почту</h1>
-    <p class="note">Отправили 6-значный код на <strong>{{ email }}</strong>. Если письма нет, загляните в «Спам».</p>
+    <p class="note">Введите 6-значный код, отправленный на <strong>{{ email }}</strong>. Если письма нет, проверьте папку «Спам».</p>
 
     {% for message in messages %}
       <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>

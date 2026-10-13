@@ -5,7 +5,7 @@
 {% block content %}
   <div class="auth">
     <h1>{{ heading }}</h1>
-    <p class="note">Мы отправили 6-значный код на <strong>{{ email }}</strong>. Код действует 10 минут. Если письма нет, проверьте папку «Спам».</p>
+    <p class="note">Введите 6-значный код, отправленный на <strong>{{ email }}</strong>. Код действует 10 минут. Если письма нет, проверьте папку «Спам».</p>
     {% for message in messages %}<p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>{% endfor %}
     <form method="post" class="form" novalidate>
       {% csrf_token %}
