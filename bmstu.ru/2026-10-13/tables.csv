@@ -1,0 +1,5 @@
+﻿file,source,title,rows,rows_with_direction_code
+page1_table1.csv,https://bmstu.ru/bachelor/previous_points,JSON: props.initialState.typical.data.universalBlock.UB-380.content,114,114
+page2_table1.csv,https://isot.bmstu.ru/edu/abiturient/,"Оплата обучения вносится в сроки, установленные договором о предоставлении платных образовательных услуг:",54,53
+page2_table2.csv,https://isot.bmstu.ru/edu/abiturient/,"Оплата обучения вносится в сроки, установленные договором о предоставлении платных образовательных услуг:",45,44
+page2_table3.csv,https://isot.bmstu.ru/edu/abiturient/,Баллы поступивших на платную основу обучения,194,57

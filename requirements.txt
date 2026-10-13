@@ -15,5 +15,5 @@ urllib3==2.8.0
 gunicorn>=23.0
 whitenoise>=6.9
 pillow>=11.0
-pypdf>=5.0  # текст из PDF правил приёма (find_features)
+pypdf>=5.0
 redis>=6.4,<7
