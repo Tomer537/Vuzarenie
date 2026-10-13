@@ -1145,48 +1145,52 @@ a.tag:hover { color: var(--text); }
 .comment-form { max-width: var(--measure); }
 .comment-form .btn { align-self: flex-start; }
 
-/* ===== Шапка-стекло (12.2) =====
-   Закреплена сверху и «парит»: отступ 8 px от краёв экрана, а на широком экране
-   край стекла стоит так, что логотип совпадает с краем контента.
-   Стекло без рамки; высота 64 px, на телефоне 56 px (--header-h). */
+/* ===== Шапка (12.2): сплошная поверхность обычной карточки =====
+   Закреплена у верхнего края; внутренний контейнер совпадает с .container.
+   Высота 64 px, на телефоне 56 px (--header-h). Фон не зависит от html.lite. */
 .site-header {
   position: sticky;
   top: var(--header-offset);
   z-index: var(--z-header);
-  margin-top: var(--header-offset);
-  padding-inline: max(var(--header-offset), calc(var(--gutter) - var(--sp-4)));
+  background: var(--surface-1);
+  transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
 }
 .site-header__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-6);
-  max-width: calc(var(--container) - 2 * var(--gutter) + 2 * var(--sp-4));
+  width: 100%;
+  max-width: var(--container);
   min-height: var(--header-h);
   margin-inline: auto;
-  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border-radius: var(--r-lg);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header__bar { background: var(--glass-fallback); }
+  padding: calc((var(--header-h) - var(--tap)) / 2) var(--gutter);
 }
 
 .site-header__logo {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  min-height: var(--tap);
   font-weight: var(--fw-semibold);
 }
 .site-header__logo:hover { color: var(--text); }
 .site-header__mark { flex: none; width: var(--logo-size); height: var(--logo-size); }
 
 .site-header__nav { display: flex; align-items: center; gap: var(--sp-5); }
-.site-header__link { color: var(--text-2); font-size: var(--fs-tab); transition: color var(--dur-fast) var(--ease); }
+.site-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-block: var(--sp-2);
+  border-bottom: var(--border-strong) solid transparent;
+  color: var(--text-2);
+  font-size: var(--fs-tab);
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
 .site-header__link:hover,
 .site-header__link[aria-current] { color: var(--text); }
+.site-header__link[aria-current="page"] { border-bottom-color: currentColor; }
 
 /* Подсказка в шапке (data-tip): своя вместо системной, со стрелкой к элементу.
    Выезжает снизу: проявляется, чуть сдвигается и «вырастает» от 96 %. Появляется не сразу (--dur-tip-wait),
@@ -1271,13 +1275,23 @@ a.tag:hover { color: var(--text); }
 .burger[aria-expanded="true"] .burger__close { display: block; }
 
 @media (max-width: 599.98px) {
+  .js .site-header.is-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+  /* Вернуть до прокрутки браузером к элементу, получившему клавиатурный фокус. */
+  .js .site-header.is-hidden:has(:focus-visible) {
+    transform: none;
+    transition-property: background-color;
+    pointer-events: auto;
+  }
   .js .site-header__bar { flex-wrap: nowrap; }
   .js .site-header__nav,
   .js .site-header__wide { display: none; }
   .js .burger { display: inline-flex; }
 }
 
-/* ===== Меню телефона (12.3): полноэкранное стекло ===== */
+/* ===== Меню телефона (12.3): сплошной фон, общий с шапкой ===== */
 .nav-panel {
   position: fixed;
   inset: 0;
@@ -1288,21 +1302,26 @@ a.tag:hover { color: var(--text); }
   gap: var(--sp-7);
   overflow-y: auto;
   padding:
-    calc(var(--header-offset) * 2 + var(--header-h) + var(--sp-6))
+    calc(var(--header-offset) + var(--header-h) + var(--sp-6))
     var(--gutter)
     var(--sp-6);
-  /* Плотное стекло: крупные пункты лежат прямо над страницей и должны читаться [допущение] */
-  background: var(--glass-fallback);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  background: var(--surface-1);
   opacity: 0;
   transition: opacity var(--dur-slow) var(--ease);
 }
 .nav-panel.is-open { opacity: 1; }
 
+@media (prefers-reduced-motion: reduce) {
+  .site-header { transition-property: background-color; }
+}
+
 /* Пока меню открыто: шапка поверх панели (там крестик), страница не прокручивается */
 .nav-open { overflow: hidden; }
-.nav-open .site-header { z-index: calc(var(--z-nav) + 1); }
+.nav-open .site-header {
+  z-index: calc(var(--z-nav) + 1);
+  transform: none;
+  pointer-events: auto;
+}
 
 .nav-panel__nav { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
 .nav-panel__link {
@@ -1327,7 +1346,7 @@ a.tag:hover { color: var(--text); }
 .nav-panel__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
 /* Мобильная переработка Глеба: < 600 px. Полная версия сохраняет правила выше.
-   Меню остаётся полноэкранным стеклом; пункты справа, ближе к нижней части окна.
+   Меню полноэкранное, со сплошным фоном; пункты справа, ближе к нижней части окна.
    Широкая область нажатия доступна обеим рукам (согласовано в чате). */
 @media (max-width: 599.98px) {
   .btn:not(.btn--lg) { min-height: var(--tap); }
