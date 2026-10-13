@@ -7,7 +7,7 @@
        [ Где учиться: город | вузы ]
        [   места | не дороже       ]   одна форма на обе колонки (.podbor-form, display: contents);
     3) результаты: группы «Надёжно / Реально / Мечта» — карточки M, первая в группе главная;
-    «Шансы пока не посчитать» — тихий список строк, а не карточки.
+    «Без оценки шансов» — тихий список строк, а не карточки.
   Показать ещё: в группе сразу видны первые 9 карточек, остальные помечены data-extra,
   а у группы стоит data-more. С JS (static/js/podbor-more.js) лишние скрываются, кнопка «Показать ещё» открывает
   по 12; без JS видны все, кнопка скрыта (hidden). Живой подбор подменяет results целиком — счётчик начинается заново.
@@ -20,9 +20,9 @@
 {% load static recs_tags %}
 
 {% block title %}Подбор программ по баллам ЕГЭ и интересам — Вузорение{% endblock %}
-{% block description %}Введите баллы ЕГЭ и отметьте интересы: покажем программы вузов по областям и городу, от надёжных вариантов до мечты.{% endblock %}
+{% block description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}
 {% block og_title %}Подбор программ по баллам ЕГЭ и интересам — Вузорение{% endblock %}
-{% block og_description %}Введите баллы ЕГЭ и отметьте интересы: покажем программы вузов по областям и городу, от надёжных вариантов до мечты.{% endblock %}
+{% block og_description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}
 
 {% block figures %}{% include "components/_figures.html" with page="podbor" %}{% endblock %}
 
@@ -30,10 +30,10 @@
   <section class="section podbor-head">
     <div class="compose">
       <div class="span-xl">
-        <h1 class="display">Куда поступить</h1>
-        <p class="lead podbor-head__lead">Программы по вашим баллам, областям и городу</p>
+        <h1 class="display">Подбор программ</h1>
+        <p class="lead podbor-head__lead">Укажите баллы ЕГЭ и выберите фильтры, чтобы найти подходящие программы.</p>
         {% if not has_quiz %}
-          <p class="podbor-head__quiz"><a href="{% url 'quiz' %}" class="btn btn--text">Пройти тест, чтобы подобрать области</a></p>
+          <p class="podbor-head__quiz"><a href="{% url 'quiz' %}" class="btn btn--text">Пройти тест по интересам</a></p>
         {% endif %}
       </div>
     </div>
@@ -59,14 +59,14 @@
             {% endif %}
           </dl>
           <div class="card__footer">
-            <span>Шансы считаем по предметам, которые нужны каждой программе</span>
+            <span>Для каждой программы учитываем нужные предметы ЕГЭ</span>
             <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn">Изменить баллы</a>
           </div>
         </article>
       {% else %}
         <article class="card card--primary podbor-exams" data-live="exams">
           <h2 class="card__title">Введите баллы ЕГЭ</h2>
-          <p>Посчитаем шансы на каждую программу. Подойдут и примерные баллы.</p>
+          <p>Укажите свои баллы для оценки шансов. Можно ввести примерные.</p>
           <div class="card__footer">
             <span>Без баллов покажем программы, но не шансы</span>
             <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--primary btn--lg">Ввести баллы ЕГЭ</a>
@@ -134,7 +134,7 @@
                 </li>
               {% endfor %}
             </ul>
-            <p class="note" data-unis-empty hidden>Ничего не нашли</p>
+            <p class="note" data-unis-empty hidden>Вузы не найдены</p>
             <div class="unis-dialog__actions">
               <button type="button" class="btn btn--text" data-unis-clear>Снять выбор</button>
               <button type="button" class="btn btn--primary" data-unis-apply>Применить</button>
@@ -156,7 +156,7 @@
       <div class="filters__form">
         <fieldset class="filters__areas">
           <legend class="field__label">{{ form.areas.label }}</legend>
-          <p class="field__hint">Отметьте области, которые вам интересны, — покажем программы только по ним. Ничего не отмечено — все области.</p>
+          <p class="field__hint">Выберите интересующие области. Если ничего не выбрано, покажем все программы.</p>
           <div class="chips">
             {% for a in area_choices %}
               <label class="chip{% if a.type_code %} c--{{ a.type_code }}{% endif %}">
@@ -190,8 +190,8 @@
   <section class="section results" aria-label="Программы" data-live="results" data-total="{{ result.total }}">
     {% if not result.total %}
       <div class="empty">
-        <p class="empty__title">По этим фильтрам программ нет</p>
-        <p>Отметьте больше областей или выберите другой город.</p>
+        <p class="empty__title">Программы не найдены</p>
+        <p>Измените город, области или другие фильтры.</p>
         <form method="post" action="{% url 'interests_reset' %}" data-keep-scroll>
           {% csrf_token %}
           <button type="submit" class="btn">Сбросить фильтры</button>
@@ -224,10 +224,10 @@
         <div class="group-head">
           <h2 id="group-unknown" class="group-head__title">
             <span class="chance chance--unknown" aria-hidden="true"></span>
-            <span>Шансы пока не посчитать <span class="num group-head__count">{{ result.unknown_count }}</span></span>
+            <span>Без оценки шансов <span class="num group-head__count">{{ result.unknown_count }}</span></span>
           </h2>
           <p class="group-head__hint">
-            {% if has_exams %}Для этих программ нет проходных баллов прошлых лет или вуз не указал предметы ЕГЭ, поэтому оценки нет.{% else %}Введите баллы ЕГЭ, и мы посчитаем шансы там, где известны проходные баллы.{% endif %}
+            {% if has_exams %}Оценка недоступна: нет проходных баллов прошлых лет или списка предметов ЕГЭ.{% else %}Введите баллы ЕГЭ для оценки шансов по программам с известными проходными баллами.{% endif %}
           </p>
         </div>
         <div class="card unknown-list">
@@ -255,7 +255,7 @@
         </div>
         {% include "podbor/_more.html" with total=result.unknown|length %}
         {% if result.unknown_count > result.unknown|length %}
-          <p class="note">Показаны первые <span class="num">{{ result.unknown|length }}</span> из <span class="num">{{ result.unknown_count }}</span>. Отметьте нужные области или выберите город, чтобы сузить список.</p>
+          <p class="note">Показаны первые <span class="num">{{ result.unknown|length }}</span> из <span class="num">{{ result.unknown_count }}</span>. Выберите области или город, чтобы сократить список.</p>
         {% endif %}
       </section>
     {% endif %}

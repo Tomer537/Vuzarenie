@@ -44,7 +44,7 @@ class TwoFactorTests(TestCase):
     def test_settings_offer_enable_and_do_not_send_on_get(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("profile_edit"))
-        self.assertContains(response, "Подключить двухфакторную аутентификацию")
+        self.assertContains(response, "Подключить вход с кодом из письма")
         self.assertEqual(self.client.get(reverse("profile_two_factor")).status_code, 405)
         self.assertEqual(len(mail.outbox), 0)
 
@@ -60,7 +60,7 @@ class TwoFactorTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.two_factor_enabled)
         self.assertEqual(self.client.get(reverse("profile_edit")).status_code, 200)
-        self.assertContains(self.client.get(reverse("profile_edit")), "Включена.")
+        self.assertContains(self.client.get(reverse("profile_edit")), "Включён.")
 
     @override_settings(LOGIN_TRUST_PROXY=True)
     def test_settings_work_without_proxy_header_or_redis(self):
@@ -184,7 +184,7 @@ class TwoFactorTests(TestCase):
         self.client.logout()
         self.begin_login()
         TwoFactorChallenge.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
-        self.assertContains(self.post("login_two_factor", {"code": self.code()}), "Код устарел")
+        self.assertContains(self.post("login_two_factor", {"code": self.code()}), "Срок действия кода истёк")
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_resend_cooldown_and_previous_code_invalidation(self):

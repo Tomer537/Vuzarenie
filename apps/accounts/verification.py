@@ -111,9 +111,9 @@ class EmailCode:
         if not pending:
             return False, "Время вышло. Начните заново."
         if time.time() > pending["expires_at"]:
-            return False, "Код устарел. Отправьте новый."
+            return False, "Срок действия кода истёк. Запросите новый код."
         if pending["attempts"] >= MAX_ATTEMPTS:
-            return False, "Слишком много попыток. Отправьте новый код."
+            return False, "Слишком много попыток. Запросите новый код."
 
         # constant_time_compare сравнивает за одинаковое время, чтобы по скорости
         # ответа нельзя было угадывать код по символам
@@ -124,7 +124,7 @@ class EmailCode:
         request.session.modified = True
         left = MAX_ATTEMPTS - pending["attempts"]
         if left == 0:
-            return False, "Слишком много попыток. Отправьте новый код."
+            return False, "Слишком много попыток. Запросите новый код."
         return False, f"Неверный код. Осталось попыток: {left}."
 
     def finish(self, request):

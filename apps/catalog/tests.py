@@ -291,8 +291,8 @@ class FacultyProgramsTests(TestCase):
         self.assertEqual([g["faculty"] for g in groups], [iu, mt, None])  # по position, «Другие» в конце
         self.assertContains(response, 'class="faculty"', count=3)
         self.assertContains(response, "Другие программы")
-        # В строке код кафедры, полное название с длинным тире — в подсказке (строка без подробностей)
-        self.assertContains(response, 'title="ИУ7 — Программное обеспечение ЭВМ и ИТ">ИУ7<')
+        # Полное название кафедры с длинным тире видно в заголовке программы.
+        self.assertContains(response, '<span class="program-row__name">ИУ7 — Программное обеспечение ЭВМ и ИТ</span>')
         self.assertNotContains(response, "ИУ7 - ")
         # Без баллов и областей папки закрыты (открывает только клик или #program-<id>)
         self.assertNotContains(response, 'class="faculty" open')

@@ -102,9 +102,9 @@
             {% endfor %}
           </ul>
           {% if university_areas_more %}<p class="more-note">ещё <span class="num">{{ university_areas_more }}</span></p>{% endif %}
-          <p class="uni-areas__hint">Число — программ</p>
+          <p class="uni-areas__hint">Количество программ в области</p>
         {% else %}
-          <p>Пока не определены.</p>
+          <p>Области пока не указаны.</p>
         {% endif %}
       </article>
 
@@ -163,7 +163,7 @@
                 {% endif %}
                 <h3 class="uni-news-tile__title">{{ item.title }}</h3>
                 {% if item.summary %}<p class="uni-news-tile__summary">{{ item.summary }}</p>{% endif %}
-                <span class="uni-news-tile__more">Все новости →</span>
+                <span class="uni-news-tile__more">Все новости</span>
               </article>
             {% endwith %}
           {% endif %}
@@ -217,12 +217,12 @@
       <h2 id="programs-title" class="uni-panel__title">Программы <span class="num uni-panel__count">{{ programs|length }}</span></h2>
       {% if programs %}
         {% if interests_empty %}
-          <p class="note uni-programs__note">По выбранным вами областям здесь пока ничего нет.</p>
+          <p class="note uni-programs__note">В этом вузе нет программ по выбранным областям.</p>
         {% elif has_scores and not any_fit %}
-          <p class="note uni-programs__note">С вашими баллами здесь пока нет программ, куда вы проходите или почти проходите. Проходной и шанс — у каждой программы ниже.</p>
+          <p class="note uni-programs__note">По вашим баллам и интересам подходящих программ не найдено. Проходные баллы и оценки шансов указаны ниже.</p>
         {% endif %}
         {% if not has_scores %}
-          <p class="note uni-programs__note"><a href="{% url 'exams' %}?next={{ request.path|add:'#programs'|urlencode }}">Введите баллы ЕГЭ</a> — покажем шансы на каждую программу</p>
+          <p class="note uni-programs__note"><a href="{% url 'exams' %}?next={{ request.path|add:'#programs'|urlencode }}">Введите баллы ЕГЭ</a> для оценки шансов</p>
         {% endif %}
 
         {% if scores_year %}
@@ -268,7 +268,7 @@
       <h2 id="news-title" class="uni-panel__title">Новости</h2>
       {% if news %}
         {% include "components/_news_grid.html" %}
-        <p class="note uni-news__source">Новости собираются с сайта вуза{% if university.website %}. Все новости — на <a href="{{ university.website }}" target="_blank" rel="noopener">сайте вуза</a>{% endif %}.</p>
+        <p class="note uni-news__source">Источник новостей — сайт вуза{% if university.website %}. Все новости — на <a href="{{ university.website }}" target="_blank" rel="noopener">сайте вуза</a>{% endif %}.</p>
       {% else %}
         <p class="note">Новостей пока нет.</p>
       {% endif %}
@@ -323,13 +323,13 @@
               <button type="submit" class="btn btn--primary">Отправить</button>
             </form>
           {% else %}
-            <p class="note"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить комментарий.</p>
+            <p class="note"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить отзыв.</p>
           {% endif %}
 
           {% for comment in comments %}
             <article class="comment" id="comment-{{ comment.pk }}">
               {% if comment.status == "deleted" %}
-                <p class="comment__meta">Комментарий удалён автором</p>
+                <p class="comment__meta">Отзыв удалён автором</p>
               {% else %}
                 {% include "comments/_comment_body.html" %}
               {% endif %}

@@ -70,7 +70,7 @@ class RegisterCodeTests(TestCase):
         session[verification.registration.session_key]["expires_at"] = time.time() - 1
         session.save()
         response = self.client.post(reverse("register_confirm"), {"code": code_from_mail(mail.outbox[0])})
-        self.assertContains(response, "Код устарел")
+        self.assertContains(response, "Срок действия кода истёк")
 
     def test_resend_waits_a_minute_then_sends_new_code(self):
         self.start()
@@ -205,8 +205,8 @@ class ProfileSettingsTests(TestCase):
         User.objects.create_user(email="taken@mail.ru", password="x")
         url = reverse("profile_email")
         self.assertContains(self.client.post(url, {"email": "new@mail.ru", "password": "wrong"}), "Неверный пароль")
-        self.assertContains(self.client.post(url, {"email": "TAKEN@mail.ru", "password": self.PASSWORD}), "уже занята")
-        self.assertContains(self.client.post(url, {"email": "user@mail.ru", "password": self.PASSWORD}), "и так ваша")
+        self.assertContains(self.client.post(url, {"email": "TAKEN@mail.ru", "password": self.PASSWORD}), "Эта почта уже используется. Укажите другую.")
+        self.assertContains(self.client.post(url, {"email": "user@mail.ru", "password": self.PASSWORD}), "Эта почта уже указана в вашем аккаунте.")
         self.assertEqual(len(mail.outbox), 0)
 
     def test_change_password_keeps_session(self):

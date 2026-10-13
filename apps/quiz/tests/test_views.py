@@ -227,29 +227,29 @@ class ResultPageTests(TestCase):
 
     def test_mixed_with_three_types_is_broad(self):
         response = self.page(["artistic", "social", "realistic"], "mixed")
-        self.assertContains(response, "Широкие типы интересов</h1>")
-        self.assertContains(response, "Сильнее всего: творец, социальный и практик")
+        self.assertContains(response, "Несколько типов интересов</h1>")
+        self.assertContains(response, "По ответам вам ближе: творец, социальный и практик")
 
     def test_mixed_with_one_or_two_types_names_them_softly(self):
         response = self.page(["artistic"], "mixed")
         self.assertContains(response, "Творец</h1>")
-        self.assertContains(response, "Похоже, это ваш ведущий тип, но ответы не во всём однозначны")
-        self.assertNotContains(response, "Широкие типы интересов")
+        self.assertContains(response, "По ответам вам ближе этот тип интересов. Результат неоднозначный.")
+        self.assertNotContains(response, "Несколько типов интересов")
         response = self.page(["artistic", "social"], "mixed")
         self.assertContains(response, "Творец и социальный</h1>")
-        self.assertContains(response, "Похоже, это ваши ведущие типы, но ответы не во всём однозначны")
+        self.assertContains(response, "По ответам вам ближе эти типы интересов. Результат неоднозначный.")
 
     def test_unclear_texts_by_reason(self):
         response = self.page([], "unclear", reason="too_fast")
-        self.assertContains(response, "Явного типа нет</h1>")
-        self.assertContains(response, "Вы отвечали очень быстро")
-        self.assertNotContains(response, "Ответы получились противоречивыми")
-        self.assertNotContains(response, "Похоже на:")  # все типы 50% — сильных нет
+        self.assertContains(response, "Не удалось определить тип интересов</h1>")
+        self.assertContains(response, "Ответы были слишком быстрыми")
+        self.assertNotContains(response, "Ответы не дали однозначного результата")
+        self.assertNotContains(response, "Предварительный результат:")  # все типы 50% — сильных нет
         response = self.page([], "unclear", reason="inconsistent")
-        self.assertContains(response, "Ответы получились противоречивыми")
-        self.assertNotContains(response, "Вы отвечали очень быстро")
+        self.assertContains(response, "Ответы не дали однозначного результата")
+        self.assertNotContains(response, "Ответы были слишком быстрыми")
         response = self.page([], "unclear", reason="undecided")
-        self.assertContains(response, "Тест не может выбрать за вас")
+        self.assertContains(response, "Выберите интересующие области в подборе")
         self.assertEqual(response.context["areas"], [])
 
     # Случай #55: Практик 78, Предприниматель 74, Организатор 56 — по 5.3 два сильных типа
@@ -258,7 +258,7 @@ class ResultPageTests(TestCase):
 
     def test_too_fast_names_likely_types_without_marking(self):
         response = self.page([], "unclear", reason="too_fast", scores=self.SCORES_55)
-        self.assertContains(response, "Похоже на: Практик, Предприниматель</p>")
+        self.assertContains(response, "Предварительный результат: Практик, Предприниматель</p>")
         self.assertEqual(response.context["top"], [])
         self.assertEqual(response.context["areas"], [])
         self.assertNotContains(response, "result-desc")      # без описаний типов
@@ -268,14 +268,14 @@ class ResultPageTests(TestCase):
 
     def test_likely_only_for_too_fast(self):
         response = self.page([], "unclear", reason="inconsistent", scores=self.SCORES_55)
-        self.assertNotContains(response, "Похоже на:")
+        self.assertNotContains(response, "Предварительный результат:")
         self.assertEqual(response.context["likely"], [])
 
     def test_too_fast_with_four_strong_types_names_none(self):
         scores = {"realistic": 70, "enterprising": 68, "conventional": 66, "investigative": 64,
                   "social": 30, "artistic": 20}
         response = self.page([], "unclear", reason="too_fast", scores=scores)
-        self.assertNotContains(response, "Похоже на:")
+        self.assertNotContains(response, "Предварительный результат:")
 
 
 class UnclearInterestsTextTests(TestCase):
@@ -290,7 +290,7 @@ class UnclearInterestsTextTests(TestCase):
 
     def test_no_interests_shows_all(self):
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "Тест не выделил областей — в подборе показываем все.")
+        self.assertContains(response, "По тесту подходящие области не определены. В подборе доступны все области.")
 
     def test_manual_interests_named(self):
         from apps.recs.store import UserStore
@@ -300,7 +300,7 @@ class UnclearInterestsTextTests(TestCase):
         store.set("math", "on", "manual")
         store.set("design", "off", "manual")  # «не моё» — не называем
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "Тест не выделил областей. В подборе отмечены ваши: "
+        self.assertContains(response, "По тесту подходящие области не определены. В подборе сохранён ваш выбор: "
                                       "Программирование и IT, Математика и анализ данных.")
         self.assertNotContains(response, "показываем все")
 
@@ -309,7 +309,7 @@ class UnclearInterestsTextTests(TestCase):
 
         UserStore(self.user).set_all_areas(True)
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "в подборе показываем все.")
+        self.assertContains(response, "В подборе доступны все области.")
 
     def test_guest_after_unclear_quiz_keeps_manual(self):
         from apps.quiz.testing import finish_quiz
@@ -322,4 +322,4 @@ class UnclearInterestsTextTests(TestCase):
         session.save()
         finish_quiz(self.client, [], [], "unclear")  # потом прошёл тест без явного типа
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "В подборе отмечены ваши: Дизайн и искусство.")
+        self.assertContains(response, "В подборе сохранён ваш выбор: Дизайн и искусство.")

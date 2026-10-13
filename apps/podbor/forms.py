@@ -11,7 +11,7 @@ class ExamsForm(forms.Form):
     bonus = forms.IntegerField(
         label="Баллы за достижения", min_value=0, max_value=services.MAX_BONUS,
         required=False, initial=0,
-        help_text="ГТО, аттестат с отличием, итоговое сочинение и др. — вместе не больше 10.",
+        help_text="До 10 баллов за достижения: например, ГТО или аттестат с отличием.",
     )
 
     def __init__(self, *args, **kwargs):
@@ -65,9 +65,9 @@ class PodborForm(forms.Form):
     only_areas = forms.BooleanField(label="Только выбранные области", required=False)
     city = forms.ChoiceField(label="Город", required=False)
     unis = forms.MultipleChoiceField(label="Вузы", required=False)
-    place = forms.ChoiceField(label="Места", choices=PLACE_CHOICES, required=False, initial="any")
+    place = forms.ChoiceField(label="Бюджет или платное", choices=PLACE_CHOICES, required=False, initial="any")
     max_fee = forms.IntegerField(
-        label="Не дороже, ₽/год", min_value=0, required=False,
+        label="Стоимость до, ₽ в год", min_value=0, required=False,
         widget=forms.NumberInput(attrs={"step": 10000, "placeholder": "без ограничения"}),
     )
 

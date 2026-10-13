@@ -36,7 +36,7 @@ class TwoFactorLoginView(LoginView):
             return self.form_invalid(form)
         except Exception:
             logger.exception("Could not send second-factor login email")
-            form.add_error(None, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
             return self.form_invalid(form)
         # No login(), session auth keys or user_logged_in signals until the code is verified.
         return redirect("login_two_factor")
@@ -53,7 +53,7 @@ def settings_start(request):
         return redirect("profile_edit")
     except Exception:
         logger.exception("Could not send second-factor settings email")
-        messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+        messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         return redirect("profile_edit")
     return redirect("profile_two_factor_confirm")
 
@@ -78,8 +78,8 @@ def _confirm(request, purpose):
                     target = reverse("profile")
                 return redirect(target or reverse("profile"))
             update_session_auth_hash(request, user)
-            messages.success(request, "Двухфакторная аутентификация включена." if purpose == "enable"
-                             else "Двухфакторная аутентификация отключена.")
+            messages.success(request, "Вход с кодом из письма включён." if purpose == "enable"
+                             else "Вход с кодом из письма отключён.")
             return redirect("profile_edit")
         if not form.errors:
             form.add_error("code", error)
@@ -121,10 +121,10 @@ def _resend(request, purpose):
         messages.error(request, str(error))
     except Exception:
         logger.exception("Could not resend second-factor email")
-        messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+        messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         return redirect(fallback)
     else:
-        messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+        messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect(confirm)
 
 

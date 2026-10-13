@@ -12,7 +12,7 @@
   Контекст: universities, result, quiz_outdated (только старый тест), types, lead_types, exams, bonus,
   saved, saved_ids, saved_summary (counts, universities, hints), news, figure_areas.
   У избранных вузов .recs_stats — строка «В списке: N · подходящих: M» в карточке.
-  «Результат теста»: под датой строка-итог (названия result.top_types или «Широкие типы интересов»/«Явного типа нет»);
+  «Результат теста»: под датой строка-итог (названия result.top_types или «Несколько типов интересов»/«Не удалось определить тип интересов»);
   главные полосы (lead_types) на полной яркости, остальные приглушены (.bar--dim); главных нет — все яркие.
 {% endcomment %}
 
@@ -41,7 +41,7 @@
         <h2 class="card__title">Результат теста</h2>
         {% if result %}
           <p class="my-result__date">Пройден <time datetime="{{ result.created_at|date:'Y-m-d' }}">{{ result.created_at|date:"d.m.Y" }}</time></p>
-          <p class="my-result__summary">{% if result.confidence == "mixed" and result.top_types|length >= 3 %}Широкие типы интересов{% elif result.top_types %}{% for code in result.top_types %}{% for t in types %}{% if t.code == code %}{% if forloop.parentloop.first %}{{ t.name }}{% elif forloop.parentloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}{% endfor %}{% else %}Явного типа нет{% endif %}</p>
+          <p class="my-result__summary">{% if result.confidence == "mixed" and result.top_types|length >= 3 %}Несколько типов интересов{% elif result.top_types %}{% for code in result.top_types %}{% for t in types %}{% if t.code == code %}{% if forloop.parentloop.first %}{{ t.name }}{% elif forloop.parentloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}{% endfor %}{% else %}Не удалось определить тип интересов{% endif %}</p>
           <ul class="bars">
             {% for t in types %}
               <li class="bar c--{{ t.code }}{% if lead_types and t.code not in lead_types %} bar--dim{% endif %}">
@@ -52,14 +52,14 @@
             {% endfor %}
           </ul>
           <div class="card__footer">
-            <a href="{% url 'quiz_result' %}" class="btn btn--text">Весь результат</a>
+            <a href="{% url 'quiz_result' %}" class="btn btn--text">Результат теста</a>
             <a href="{% url 'quiz' %}?again=1" class="btn">Пройти заново</a>
           </div>
         {% elif quiz_outdated %}
           <p>Тест обновился — пройдите заново.</p>
           <div class="card__footer"><span></span><a href="{% url 'quiz' %}?again=1" class="btn">Пройти тест</a></div>
         {% else %}
-          <p>Тест подскажет области, а подбор поднимет подходящие программы выше.</p>
+          <p>Пройдите тест, чтобы подобрать программы по интересам.</p>
           <div class="card__footer"><span></span><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
         {% endif %}
       </article>
@@ -78,7 +78,7 @@
             </dl>
             <div class="card__footer"><span></span><a href="{% url 'exams' %}?next={% url 'profile' %}" class="btn btn--text">Изменить баллы</a></div>
           {% else %}
-            <p>По баллам посчитаем шансы на каждую программу из списка.</p>
+            <p>Введите баллы ЕГЭ для оценки шансов по сохранённым программам.</p>
             <div class="card__footer"><span></span><a href="{% url 'exams' %}?next={% url 'profile' %}" class="btn">Ввести баллы</a></div>
           {% endif %}
         </article>
@@ -107,7 +107,7 @@
               <a href="{% url 'podbor' %}" class="btn">Добавить из подбора</a>
             </div>
           {% else %}
-            <p>Добавляйте программы из подбора: здесь будет видно, хватает ли надёжных вариантов.</p>
+            <p>Сохраните программы из подбора, чтобы сравнить их в профиле.</p>
             <div class="card__footer">
               <span></span>
               <a href="{% url 'podbor' %}" class="btn btn--primary">Подобрать программы</a>
@@ -134,8 +134,8 @@
         </div>
       {% else %}
         <div class="empty">
-          <p class="empty__title">Здесь будут программы из вашего списка</p>
-          <p>Отметьте программу в подборе, и она появится здесь с шансами.</p>
+          <p class="empty__title">Нет сохранённых программ</p>
+          <p>Нажмите на закладку у программы в подборе.</p>
         </div>
       {% endif %}
     </div>
@@ -149,7 +149,7 @@
         </div>
       {% else %}
         <div class="empty">
-          <p class="empty__title">Здесь будут вузы, которые вы отметили</p>
+          <p class="empty__title">Нет избранных вузов</p>
           <p>Нажмите на сердечко в карточке вуза.</p>
           <a href="{% url 'feed' %}" class="btn">Смотреть вузы</a>
         </div>

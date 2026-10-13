@@ -14,7 +14,7 @@
 {% block content %}
   <div class="auth">
     <h1>Проверьте почту</h1>
-    <p class="note">Мы отправили 6-значный код на <strong>{{ email }}</strong>. Если письма нет, проверьте папку «Спам».</p>
+    <p class="note">Введите 6-значный код, отправленный на <strong>{{ email }}</strong>. Если письма нет, проверьте папку «Спам».</p>
 
     {% for message in messages %}
       <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
@@ -42,6 +42,6 @@
       {% endif %}
     </form>
 
-    <p class="note">Ошиблись в почте? <a href="{% url 'register' %}">Заполнить форму заново</a></p>
+    <p class="note">Другая почта? <a href="{% url 'register' %}">Изменить почту</a></p>
   </div>
 {% endblock %}
