@@ -34,6 +34,8 @@ from apps.sources import crawler, features, sveden, tables
 
 DEFAULT_OUT = Path(settings.BASE_DIR) / "data" / "parsed"
 FOUND_COLUMNS = ["feature", "codes", "location", "source", "quote"]
+PARTNER_COLUMNS = ["feature", "count", "codes", "location", "source", "quote"]
+DOC_MAX_SIZE = 30_000_000  # правила приёма бывают больше 5 МБ (у Бауманки — да)
 
 
 def advice(error):
@@ -88,7 +90,7 @@ class Command(BaseCommand):
             self.stdout.write(f"Обхожу {site}, не больше {options['limit']} страниц…")
             result = crawler.crawl(
                 site, self.fetch, limit=options["limit"], respect_robots=not options["ignore_robots"],
-                log=self.stdout.write,
+                log=self.stdout.write, fetch_doc=self.fetch_doc,
             )
             pages += [{**p, "explicit": False} for p in result["pages"]]
             docs += [{**d, "explicit": False} for d in result["docs"]]
@@ -112,7 +114,7 @@ class Command(BaseCommand):
             if (content := self.download(url)) is not None:
                 pages.append({"url": url, "content": content, "explicit": True})
         pages += [{"url": u, "content": c, "explicit": True} for u in options["page"] if (c := self.download(u)) is not None]
-        docs += [{"url": u, "content": c, "explicit": True} for u in options["doc"] if (c := self.download(u)) is not None]
+        docs += [{"url": u, "content": c, "explicit": True} for u in options["doc"] if (c := self.download(u, doc=True)) is not None]
 
         education = self.pick_education(pages)
         if education is not None:
@@ -135,24 +137,28 @@ class Command(BaseCommand):
 
     # ---------- скачивание ----------
 
-    def fetch(self, url):
+    def fetch_doc(self, url):
+        return self.fetch(url, max_size=DOC_MAX_SIZE)
+
+    def fetch(self, url, max_size=None):
         """Скачать страницу. Многие сайты вузов (bmstu.ru) обрывают соединение с незнакомым ботом:
         если запрос от бота не прошёл, а от «браузера» прошёл — дальше весь обход идёт как браузер."""
         from apps.news.services import FetchError, fetch  # вежливо: пауза 2 с между запросами к сайту, таймаут
+        size = {"max_size": max_size} if max_size else {}
         try:
-            return fetch(url, as_browser=self.as_browser)
+            return fetch(url, as_browser=self.as_browser, **size)
         except FetchError:
             if self.as_browser:
                 raise
-            content = fetch(url, as_browser=True)  # не прошло и так — ошибка уйдёт наверх
+            content = fetch(url, as_browser=True, **size)  # не прошло и так — ошибка уйдёт наверх
             self.as_browser = True
             self.stdout.write(self.style.WARNING("Сайт не пускает бота — дальше представляюсь браузером"))
             return content
 
-    def download(self, url):
+    def download(self, url, doc=False):
         from apps.news.services import FetchError
         try:
-            content = self.fetch(url)
+            content = self.fetch_doc(url) if doc else self.fetch(url)
         except FetchError as e:
             self.stdout.write(self.style.ERROR(f"✗ {url}: {e}\n  ↳ {advice(str(e))}"))
             return None
@@ -202,7 +208,7 @@ class Command(BaseCommand):
         except ValueError:
             text_pages = []
         found_features = self.mark(features.find(text_pages), url)
-        found_partners = self.mark(features.find(text_pages, features.PARTNER_RULES), url)
+        found_partners = self.mark(features.find_partners(text_pages), url)
 
         saved = ""
         if page["explicit"] or useful_tables or found_features or found_partners:
@@ -219,7 +225,7 @@ class Command(BaseCommand):
                               "rows_with_direction_code": table["codes"]})
             self.append_csv("tables.csv", index, ["file", "source", "title", "rows", "rows_with_direction_code"])
             self.append_csv("features.csv", found_features, FOUND_COLUMNS)
-            self.append_csv("partners.csv", found_partners, FOUND_COLUMNS)
+            self.append_csv("partners.csv", found_partners, PARTNER_COLUMNS)
 
         self.page_rows.append({
             "url": url, "depth": page.get("depth", ""), "interest": page.get("interest", ""),
@@ -236,9 +242,9 @@ class Command(BaseCommand):
             self.summary.append(f"Документ {n} ({url}): не прочитан — {e}")
             return
         found_features = self.mark(features.find(pages), url)
-        found_partners = self.mark(features.find(pages, features.PARTNER_RULES), url)
+        found_partners = self.mark(features.find_partners(pages), url)
         self.append_csv("features.csv", found_features, FOUND_COLUMNS)
-        self.append_csv("partners.csv", found_partners, FOUND_COLUMNS)
+        self.append_csv("partners.csv", found_partners, PARTNER_COLUMNS)
         self.summary.append(f"Документ {n} ({url}): страниц {len(pages)}, особенностей: "
                             f"{self.count(found_features) or 'нет'}, партнёров: {self.count(found_partners) or 'нет'}")
 

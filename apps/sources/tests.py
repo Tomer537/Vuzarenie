@@ -331,7 +331,8 @@ class VuzScanCommandTests(SimpleTestCase):
 SITE = {
     "https://uni.ru/": """<a href="/news/1">Новость</a> <a href="/about">О вузе</a>
         <a href="/abitur/">Абитуриентам</a> <a href="https://priem.uni.ru/points">Проходные баллы</a>
-        <a href="https://other.ru/">Чужой сайт</a> <a href="/photo.jpg">Фото</a>""",
+        <a href="https://other.ru/">Чужой сайт</a> <a href="/photo.jpg">Фото</a>
+        <a href="https://do.uni.ru/courses">Курсы для взрослых</a>""",
     "https://uni.ru/sveden/education/": EDUCATION,
     "https://uni.ru/robots.txt": "User-agent: *\nDisallow: /private/",
     "https://uni.ru/sitemap.xml": """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -344,7 +345,7 @@ SITE = {
 }
 
 
-def fake_fetch(url, as_browser=False):
+def fake_fetch(url, as_browser=False, **kwargs):
     if url == "https://uni.ru/docs/pravila_priema.pdf":
         return b"%PDF-1.4 not a real pdf"
     if url not in SITE:
@@ -361,7 +362,7 @@ class CrawlerTests(SimpleTestCase):
         self.assertNotIn("https://uni.ru/news/1", urls)           # новости пропускаем
         self.assertNotIn("https://uni.ru/private/x", urls)        # запрещено в robots.txt
         self.assertEqual(result["robots_blocked"], ["https://uni.ru/private/x"])
-        self.assertFalse(any("other.ru" in u or u.endswith(".jpg") for u in urls))
+        self.assertFalse(any("other.ru" in u or u.endswith(".jpg") or "do.uni.ru" in u for u in urls))
         # Интересное раньше неинтересного
         self.assertLess(urls.index("https://priem.uni.ru/points"), urls.index("https://uni.ru/about"))
         # Документ — только похожий на правила приёма
@@ -375,8 +376,28 @@ class CrawlerTests(SimpleTestCase):
         self.assertIn(("https://uni.ru/bachelor/previous_points", "Проходные баллы"), crawler.links(html, "https://uni.ru/"))
 
     def test_partners(self):
-        found = features.find([("", "Базовая кафедра Яндекса, направление 01.03.02. Трек AI360.")], features.PARTNER_RULES)
-        self.assertEqual({f["feature"] for f in found}, {"базовая кафедра", "Яндекс", "AI360"})
+        text = "Базовая кафедра Яндекса, направление 01.03.02. Трек AI360. Стажировка в Яндексе."
+        found = {f["feature"]: f for f in features.find_partners([("", text)])}
+        self.assertEqual(set(found), {"базовая кафедра", "Яндекс", "AI360"})
+        self.assertEqual((found["Яндекс"]["count"], found["Яндекс"]["codes"]), (2, ["01.03.02"]))  # одна строка
+
+    def test_company_olympiad_is_not_partnership(self):
+        text = "Отраслевая физико-математическая олимпиада школьников «Росатом» — 100 баллов."
+        self.assertEqual(features.find_partners([("", text)]), [])
+
+    def test_next_page_text_without_menu(self):
+        html = next_page({
+            "burger": {"data": [{"title": "Военный учебный центр", "url": "/vuc"}]},
+            "typical": {"data": {"text": "<p>Поступление на <b>военную кафедру</b>: 10.05.01</p>"}},
+        })
+        text = features.page_text(html)
+        self.assertIn("военную кафедру", text)
+        self.assertNotIn("Военный учебный центр", text)  # меню на каждой странице — не находка
+
+    def test_clean_url_and_skipped_hosts(self):
+        self.assertEqual(crawler.clean_url("https://uni.ru/a/?utm_source=tg&id=5#top"), "https://uni.ru/a/?id=5")
+        self.assertTrue(crawler.SKIP_HOSTS.match("do.bmstu.ru"))
+        self.assertFalse(crawler.SKIP_HOSTS.match("priem.bmstu.ru"))
 
 
 class VuzScanCrawlTests(SimpleTestCase):
@@ -408,7 +429,7 @@ class VuzScanCrawlTests(SimpleTestCase):
     def test_site_that_blocks_bots_is_crawled_as_browser(self, fetch):
         from apps.news.services import FetchError
 
-        def picky(url, as_browser=False):
+        def picky(url, as_browser=False, **kwargs):
             if not as_browser:
                 raise FetchError("('Connection aborted.', RemoteDisconnected())")
             return fake_fetch(url)
@@ -434,7 +455,7 @@ class VuzScanCrawlTests(SimpleTestCase):
 
     @mock.patch("apps.news.services.fetch")
     def test_site_closed_by_robots_explains_why(self, fetch):
-        fetch.side_effect = lambda url, as_browser=False: (
+        fetch.side_effect = lambda url, as_browser=False, **kwargs: (
             b"User-agent: *\nDisallow: /" if url.endswith("robots.txt") else fake_fetch(url)
         )
         with tempfile.TemporaryDirectory() as tmp:

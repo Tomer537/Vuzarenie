@@ -44,12 +44,13 @@ class FetchError(Exception):
     pass
 
 
-def fetch(url, as_browser=False):
+def fetch(url, as_browser=False, max_size=MAX_SIZE):
     """Скачивает страницу вежливо: пауза между запросами к сайту, таймаут. Возвращает байты.
 
     robots.txt не проверяем (решение команды 02.10.2026), поэтому особенно важно
     ходить редко: пауза DELAY и запуск fetch_news не чаще раза в несколько часов.
     as_browser=True — подписываемся как Safari.
+    max_size — больше скольких байт не качаем (документам вузов можно разрешить больше).
     """
     headers = {"User-Agent": BROWSER_USER_AGENT} if as_browser else {}
 
@@ -64,7 +65,7 @@ def fetch(url, as_browser=False):
         response.raise_for_status()  # 404, 500 и т. п. → исключение
     except (requests.RequestException, ValueError) as e:  # ValueError — например, кривой адрес
         raise FetchError(str(e)) from e
-    if len(response.content) > MAX_SIZE:
+    if len(response.content) > max_size:
         raise FetchError("слишком большой ответ")
     return response.content
 

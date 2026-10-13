@@ -37,6 +37,10 @@ SKIP = re.compile(
     r"tag|tags|calendar|afisha|press|smi|blog)(/|$|\?)|\?(page|sort|print)=|/page/\d+",
     re.IGNORECASE,
 )
+# Поддомены, где нет приёма на бакалавриат: дополнительное образование для взрослых, библиотека, музей, почта…
+SKIP_HOSTS = re.compile(r"^(?:www\.)?(?:do|dpo|dop|cdo|lib|library|museum|mail|webmail|lk|cabinet|portal|sport|shop|store|"
+                        r"forum|wiki|git|gitlab|jira|cloud|disk|video|tv|media|press|en|eng)\.", re.IGNORECASE)
+TRACKING = re.compile(r"^(?:utm_\w+|yclid|gclid|fbclid|from|ref)$", re.IGNORECASE)
 SKIP_FILES = re.compile(r"\.(jpe?g|png|gif|svg|webp|ico|mp4|mp3|avi|mov|zip|rar|7z|docx?|xlsx?|pptx?|css|js|xml|json)$", re.I)
 DOC_WORDS = re.compile(r"правила|pravila|при[её]м|priem|перечень|конкурс|баллы|ball", re.IGNORECASE)
 
@@ -53,7 +57,12 @@ def interest(url, text=""):
 
 
 def clean_url(url):
+    """Один адрес — одна страница: без #якоря и меток рекламы (utm_*), с «/» у корня сайта."""
     url, _ = urldefrag(url.strip())
+    parts = urlsplit(url)
+    if parts.query:
+        query = "&".join(q for q in parts.query.split("&") if q and not TRACKING.match(q.split("=", 1)[0]))
+        url = parts._replace(query=query).geturl()
     return url.rstrip("/") + "/" if urlsplit(url).path in ("", "/") else url
 
 
@@ -99,8 +108,10 @@ def sitemap_urls(content):
     return pages, nested
 
 
-def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True, log=lambda *_: None):
-    """Обходит сайт. fetch(url) → байты или исключение.
+def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True, log=lambda *_: None,
+          fetch_doc=None):
+    """Обходит сайт. fetch(url) → байты или исключение; fetch_doc — то же для документов
+    (им можно разрешить файлы побольше), по умолчанию fetch.
 
     → {"pages": [{"url", "depth", "interest", "content"}], "docs": [{"url", "content"}],
        "skipped": число пропущенных адресов, "robots_blocked": [адреса, запрещённые robots.txt],
@@ -120,6 +131,10 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
         url = clean_url(url)
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not ours(parts.netloc) or url in seen:
+            return
+        if SKIP_HOSTS.match(parts.netloc):
+            seen.add(url)
+            result["skipped"] += 1
             return
         seen.add(url)
         if parts.path.lower().endswith(".pdf"):
@@ -160,7 +175,7 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
 
     for _, url in sorted(docs_queue)[:max_docs]:
         try:
-            result["docs"].append({"url": url, "content": fetch(url)})
+            result["docs"].append({"url": url, "content": (fetch_doc or fetch)(url)})
             log(f"[документ] {url}")
         except Exception as e:
             result["errors"].append((url, str(e)[:200]))

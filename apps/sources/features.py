@@ -92,6 +92,34 @@ def find(pages, rules=None):
     return found
 
 
+PARTNER_NOISE = re.compile(r"олимпиад|турнир|чемпионат|конкурс\w*\s+(?:школьник|проект)", re.IGNORECASE)
+PARTNER_BEFORE, PARTNER_AFTER = 150, 350
+
+
+def find_partners(pages):
+    """Упоминания партнёров. → [{"feature": партнёр, "count", "codes", "quote", "location"}] —
+    одна строка на партнёра и документ: цитата вокруг первого упоминания, коды — со всех.
+    Упоминание рядом со словами «олимпиада», «турнир», «чемпионат» не считаем: это олимпиада
+    компании (например, «Росатом»), а не программа с ней."""
+    found = {}
+    for location, text in pages:
+        text = re.sub(r"[ \t\xa0]+", " ", text)
+        for partner, patterns in PARTNER_RULES.items():
+            for pattern in patterns:
+                for m in re.finditer(pattern, text, re.IGNORECASE):
+                    if PARTNER_NOISE.search(text[max(m.start() - 120, 0):m.end() + 120]):
+                        continue
+                    window = text[max(m.start() - PARTNER_BEFORE, 0):m.end() + PARTNER_AFTER]
+                    item = found.get(partner)
+                    if item is None:
+                        found[partner] = {"feature": partner, "count": 1, "codes": set(DIRECTION_CODE.findall(window)),
+                                          "quote": _quote(window), "location": location}
+                    else:
+                        item["count"] += 1
+                        item["codes"] |= set(DIRECTION_CODE.findall(window))
+    return [{**item, "codes": sorted(item["codes"])} for item in found.values()]
+
+
 def _merge(spans):
     merged = []
     for start, end in spans:
@@ -125,7 +153,45 @@ def document_pages(content, name=""):
             raise ValueError("в PDF нет текста — это скан, нужен OCR")
         return pages
 
+    return [("", page_text(content))]
+
+
+# Части JSON страницы Next.js, где лежат меню, подвал и переводы интерфейса — одинаковые на всех страницах.
+# Их не читаем: иначе «Военный учебный центр» из меню находился бы на каждой странице сайта
+JSON_SKIP_KEYS = {"header", "footer", "burger", "menu", "nav", "navigation", "breadcrumbs", "initialI18nStore",
+                  "i18n", "submenu", "sidebar", "social", "contacts"}
+
+
+def page_text(html):
+    """Текст страницы: видимый HTML + содержимое из JSON (сайты на Next.js — bmstu.ru — держат текст там)."""
+    import json
+
     from bs4 import BeautifulSoup
 
-    text = BeautifulSoup(content, "html.parser").get_text("\n")
-    return [("", text)]
+    soup = BeautifulSoup(html, "html.parser")
+    script = soup.find("script", id="__NEXT_DATA__")
+    data = None
+    if script is not None and script.string:
+        try:
+            data = json.loads(script.string)
+        except ValueError:
+            pass
+    for tag in soup(["script", "style", "noscript", "header", "footer", "nav"]):
+        tag.decompose()
+    parts = [soup.get_text("\n")]
+    if data is not None:
+        for text in _json_texts(data):
+            parts.append(BeautifulSoup(text, "html.parser").get_text("\n") if "<" in text else text)
+    return "\n".join(parts)
+
+
+def _json_texts(obj):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key not in JSON_SKIP_KEYS:
+                yield from _json_texts(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from _json_texts(value)
+    elif isinstance(obj, str) and len(obj) > 2 and not obj.startswith(("http", "/")):
+        yield obj
