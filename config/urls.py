@@ -35,6 +35,7 @@ urlpatterns = [
     path("apple-touch-icon.png", seo.site_icon, {"name": "apple-touch-icon.png"}),
     path("apple-touch-icon-precomposed.png", seo.site_icon, {"name": "apple-touch-icon-precomposed.png"}),
     path("", views.home, name="home"),
+    path("guide/", views.guide, name="guide"),
     path("", include("apps.catalog.urls")),
     path("", include("apps.accounts.urls")),
     path("", include("apps.quiz.urls")),

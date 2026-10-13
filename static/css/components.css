@@ -1191,6 +1191,14 @@ a.tag:hover { color: var(--text); }
 .site-header__link:hover,
 .site-header__link[aria-current] { color: var(--text); }
 .site-header__link[aria-current="page"] { border-bottom-color: currentColor; }
+.site-header__guide-short { display: none; }
+/* Четвёртый пункт помещается в шапку планшета без уменьшения областей нажатия. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .site-header__bar { column-gap: var(--sp-3); }
+  .site-header__nav { gap: var(--sp-3); }
+  .site-header__guide-full { display: none; }
+  .site-header__guide-short { display: inline; }
+}
 
 /* Подсказка в шапке (data-tip): своя вместо системной, со стрелкой к элементу.
    Выезжает снизу: проявляется, чуть сдвигается и «вырастает» от 96 %. Появляется не сразу (--dur-tip-wait),
@@ -1342,6 +1350,7 @@ a.tag:hover { color: var(--text); }
 .nav-panel__link:nth-child(2) { transition-delay: var(--stagger); }
 .nav-panel__link:nth-child(3) { transition-delay: calc(var(--stagger) * 2); }
 .nav-panel__link:nth-child(4) { transition-delay: calc(var(--stagger) * 3); }
+.nav-panel__link:nth-child(5) { transition-delay: calc(var(--stagger) * 4); }
 
 .nav-panel__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 
