@@ -24,7 +24,10 @@
 // Колесо, касание, клавиши прокрутки и нажатие мыши (полоса прокрутки) во время анимации отключают автопрокрутку.
 (() => {
   const root = getComputedStyle(document.documentElement);
-  const token = (name, fallback) => parseFloat(root.getPropertyValue(name)) || fallback;
+  const token = (name, fallback) => {
+    const value = parseFloat(root.getPropertyValue(name));
+    return Number.isFinite(value) ? value : fallback;
+  };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const SELECTOR = 'details.faculty, details.program-row, details.program-card__how';
 
@@ -32,7 +35,7 @@
   const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
   const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
   const summaryOf = (details) => details.querySelector(':scope > summary');
-  const topInset = () => token('--header-offset', 8) + token('--header-h', 56) + SCROLL_GAP;
+  const topInset = () => token('--header-offset', 0) + token('--header-h', 56) + SCROLL_GAP;
 
   // Покадровый цикл: update(progress) каждый кадр, пока идёт animation; в конце — update(1).
   // Возвращает stop() — прекратить без финального кадра (cancel, прокрутка пользователем).
