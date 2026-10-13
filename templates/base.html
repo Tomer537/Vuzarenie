@@ -4,7 +4,7 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="96" %}
+{% with asset_v="99" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
@@ -56,6 +56,7 @@
   {% endif %}
   <script src="{% static 'js/theme.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/nav.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/header.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/keep-scroll.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/like.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/motion.js' %}?v={{ asset_v }}" defer></script>

@@ -871,6 +871,8 @@
    сверху и снизу (нижний — линия-псевдоэлемент, проявляется прозрачностью, поэтому высоту не меняет);
    наведение по-прежнему подсвечивает */
 .program { position: relative; }
+/* Прямая ссылка на программу: название остаётся под закреплённой шапкой на всех ширинах. */
+.program-row { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
 .program::after {
   content: "";
   position: absolute;
@@ -1664,7 +1666,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .uni-head__actions { justify-content: flex-end; }
   .uni-tile__arrow { opacity: 1; }
   .uni-photo-tile__chip { display: flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); }
-  .program-row { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
   .program-row__name { overflow-wrap: anywhere; }
   .faculty__summary { padding-block: var(--sp-2); gap: var(--sp-1) var(--sp-2); }
   .program-row__summary { padding-block: var(--sp-2); row-gap: var(--sp-1); }

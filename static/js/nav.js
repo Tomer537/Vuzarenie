@@ -10,6 +10,7 @@
   const html = document.documentElement;
   const phone = matchMedia('(max-width: 599.98px)');
   let hideTimer;
+  let showFrame;
 
   const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
 
@@ -22,17 +23,26 @@
 
   function open() {
     clearTimeout(hideTimer);
+    cancelAnimationFrame(showFrame);
     panel.hidden = false;
     html.classList.add('nav-open');
     setInert(true);
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Закрыть меню');
     // Два кадра: браузер успевает отрисовать панель прозрачной, и переход запускается
-    requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+    showFrame = requestAnimationFrame(() => {
+      showFrame = requestAnimationFrame(() => {
+        showFrame = null;
+        if (isOpen() && phone.matches) panel.classList.add('is-open');
+      });
+    });
     document.addEventListener('keydown', onKeydown);
   }
 
   function close({ returnFocus = true } = {}) {
+    // Быстрый повторный клик или смена ширины могут закрыть панель до второго кадра.
+    cancelAnimationFrame(showFrame);
+    showFrame = null;
     panel.classList.remove('is-open');
     html.classList.remove('nav-open');
     setInert(false);
