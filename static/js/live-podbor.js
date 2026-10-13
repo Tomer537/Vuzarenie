@@ -69,7 +69,7 @@
     controller?.abort();
     const mine = new AbortController();
     controller = mine;
-    say('Обновляем…');
+    say('Обновляем программы…');
     try {
       const response = await fetch(form.action, {
         method: 'POST',

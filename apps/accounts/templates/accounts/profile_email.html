@@ -9,7 +9,7 @@
 {% block content %}
   <div class="auth">
     <h1>Смена почты</h1>
-    <p class="note">Сейчас: <strong>{{ user.email }}</strong>. На новую почту придёт код — почта сменится, когда вы его введёте.</p>
+    <p class="note">Текущая почта: <strong>{{ user.email }}</strong>. Укажите новую почту и подтвердите её кодом из письма.</p>
 
     {% for message in messages %}
       <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
@@ -20,7 +20,7 @@
       {% for error in form.non_field_errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
 
       <div class="field">
-        <label for="id_email" class="field__label">Новый email</label>
+        <label for="id_email" class="field__label">Новая почта</label>
         <input type="email" name="email" id="id_email" class="input" autocomplete="email" autofocus required
                value="{{ form.email.value|default:'' }}" {% if form.email.errors %}aria-invalid="true"{% endif %}>
         {% for error in form.email.errors %}<p class="field__error">{{ error }}</p>{% endfor %}

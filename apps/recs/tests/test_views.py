@@ -197,7 +197,7 @@ class QuizResultTests(ViewsTestCase):
         # Тест ничего не различает: явного типа нет
         response = self.take_quiz_types([], confidence="unclear")
         self.assertEqual(response.context["top"], [])
-        self.assertContains(response, "Явного типа нет")
+        self.assertContains(response, "Не удалось определить тип интересов")
         html = response.content.decode()
         self.assertEqual(len(re.findall(r'class="bar c--\w+"', html)), 6)  # все полосы цветные и яркие
         self.assertNotIn("bar--dim", html)

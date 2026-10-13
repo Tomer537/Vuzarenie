@@ -6,7 +6,7 @@
     Заголовок --fs-display (колонки 3–10), фраза --fs-lead (кнопок нет: они в главах)
     Маршрут на фоне (js/story.js, от 1024 px) + [ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы (+ бегущая лента новостей) · 5 Мой список ]
     Три числа базы
-    «Дальше по кругу» — вернуться к баллам
+    «Обновить подбор» — вернуться к баллам
   Главы: текст слева, сцена справа (глава «Интересы» — текст сверху, сцена шире). Маршрут — декоративная кривая на фоне
   с остановкой у каждой главы, дорисовывается при прокрутке (js/story.js); без JS его нет, страница читается сверху вниз.
   Контекст: summary (None или counts + top), subject_cols, groups, samples, type_tiles, news, stats, has_exams, has_quiz,
@@ -14,7 +14,7 @@
 {% endcomment %}
 
 {% block title %}Вузорение — куда поступить с вашими баллами{% endblock %}
-{% block description %}Введите баллы ЕГЭ и отметьте интересы: программы по областям и городу, от надёжных вариантов до мечты.{% endblock %}
+{% block description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}
 {% block head_extra %}
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","name":"Вузорение","alternateName":"Vuzorenie","url":"{{ request.scheme }}://{{ request.get_host }}/","inLanguage":"ru"}
@@ -27,8 +27,8 @@
   <section class="section home-head">
     <div class="compose">
       <div class="span-xl start-3">
-        <h1 class="display">Найдите вуз, где всё сходится</h1>
-        <p class="lead">Введите баллы ЕГЭ и отметьте интересы. Мы покажем программы по шансам: от «Надёжно» до «Мечта».</p>
+        <h1 class="display">Подберите вуз по баллам ЕГЭ</h1>
+        <p class="lead">Укажите баллы ЕГЭ и интересующие области. Сравните программы по проходным баллам и оценке шансов.</p>
       </div>
     </div>
   </section>
@@ -40,7 +40,7 @@
         <div class="chapter__text reveal">
           <p class="chapter__step">Шаг <span class="num">1</span></p>
           <h2 id="step-points-title">Начните с баллов</h2>
-          <p class="lead">Подойдут и примерные: их можно поправить позже. Баллы сохранятся в этом браузере, а после регистрации останутся в профиле.</p>
+          <p class="lead">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом браузере, а после регистрации — в профиле.</p>
           <div class="chapter__actions">
             {% if has_exams %}
               <a href="{% url 'exams' %}" class="btn btn--lg">Изменить баллы</a>
@@ -64,7 +64,7 @@
               </div>
             {% endfor %}
           </div>
-          <p class="chapter__note">От 0 до 100 за предмет и до 10 за достижения. Предмет, который вы не сдаёте, оставьте пустым: достаточно и одного.</p>
+          <p class="chapter__note">Укажите от 0 до 100 баллов за предмет и до 10 за достижения. Можно начать с одного предмета.</p>
         </div>
       </section>
 
@@ -72,8 +72,8 @@
       <section class="chapter chapter--wide" id="step-interests" aria-labelledby="step-interests-title" data-chapter>
         <div class="chapter__text reveal">
           <p class="chapter__step">Шаг <span class="num">2</span></p>
-          <h2 id="step-interests-title">Что вам по душе</h2>
-          <p class="lead">Шесть типов интересов, у каждого свой цвет. Выберите близкий, и подбор покажет его программы. Не уверены? Тест примерно из <span class="num">{{ questions_count }}</span> вопросов поможет определиться.</p>
+          <h2 id="step-interests-title">Выберите интересующие направления</h2>
+          <p class="lead">Выберите тип интересов, чтобы посмотреть его программы. Тест примерно из <span class="num">{{ questions_count }}</span> вопросов поможет определить подходящие области.</p>
           <div class="chapter__actions">
             {% if has_quiz %}
               <a href="{% url 'quiz' %}?again=1" class="btn btn--lg">Пройти тест заново</a>
@@ -100,8 +100,8 @@
       <section class="chapter" id="step-list" aria-labelledby="step-list-title" data-chapter>
         <div class="chapter__text reveal">
           <p class="chapter__step">Шаг <span class="num">3</span></p>
-          <h2 id="step-list-title">Список по шансам</h2>
-          <p class="lead">Программы делятся на надёжные, реальные и мечту: рядом проходной балл, места, цена и причина оценки. Всё считается по вашим баллам и данным вузов.</p>
+          <h2 id="step-list-title">Программы по шансам</h2>
+          <p class="lead">Сравните проходные баллы, места и стоимость программ. Группы «Надёжно», «Реально», «Мечта» — оценка по вашим баллам и данным вузов.</p>
           <div class="chapter__actions">
             {% if has_exams %}
               <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
@@ -152,7 +152,7 @@
       <section class="chapter" id="step-unis" aria-labelledby="step-unis-title" data-chapter>
         <div class="chapter__text reveal">
           <p class="chapter__step">Шаг <span class="num">4</span></p>
-          <h2 id="step-unis-title">Вуз — не только название</h2>
+          <h2 id="step-unis-title">Программы и проходные баллы</h2>
           <p class="lead">У каждого вуза своя страница: программы, проходные баллы с датой проверки, новости и отзывы студентов. Подходящие вам вузы идут в ленте первыми.</p>
           <div class="chapter__actions">
             <a href="{% url 'feed' %}" class="btn btn--lg">Смотреть вузы</a>
@@ -208,7 +208,7 @@
         <div class="chapter__text reveal">
           <p class="chapter__step">Шаг <span class="num">5</span></p>
           <h2 id="step-saved-title">Соберите свой список</h2>
-          <p class="lead">Закладка у программы и сердечко у вуза сохраняют ваш выбор в профиле: список с шансами, сводку и новости избранных вузов.</p>
+          <p class="lead">Сохраняйте программы закладкой, а вузы — сердечком. В профиле будут ваш список, оценки шансов и новости избранных вузов.</p>
           <div class="chapter__actions">
             {% if user.is_authenticated %}
               <a href="{% url 'profile' %}" class="btn btn--lg">Открыть профиль</a>
@@ -222,12 +222,12 @@
             <div class="keep__item keep__item--mark">
               <svg class="keep__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg>
               <p class="keep__title">Закладка</p>
-              <p class="keep__text">Программа попадает в «Мой список» с шансом и причиной.</p>
+              <p class="keep__text">Сохраняет программу в «Мой список».</p>
             </div>
             <div class="keep__item keep__item--heart">
               <svg class="keep__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/></svg>
               <p class="keep__title">Сердечко</p>
-              <p class="keep__text">Новости вуза появятся в профиле, а лента подберёт похожие.</p>
+              <p class="keep__text">Сохраняет вуз и его новости в профиле.</p>
             </div>
           </div>
         </div>
@@ -245,11 +245,11 @@
     </div>
   </section>
 
-  <section class="section" aria-label="Дальше по кругу">
+  <section class="section" aria-label="Обновить подбор">
     <div class="compose">
       <article class="card card--primary span-xl start-3 home-loop">
-        <h2 class="card__title">Дальше по кругу</h2>
-        <p>Баллы изменились или появился новый вуз? Обновите баллы, и подбор пересчитается: маршрут можно пройти снова.</p>
+        <h2 class="card__title">Обновить подбор</h2>
+        <p>Измените баллы ЕГЭ, и подбор пересчитается. Можно проверить варианты с другим результатом.</p>
         <div class="card__footer">
           <span></span>
           <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
