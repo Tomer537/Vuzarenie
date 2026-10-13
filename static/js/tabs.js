@@ -143,5 +143,24 @@
   // Начальная вкладка — из адреса
   const initial = resolve(location.hash);
   select(initial.index, { history: initial.alias ? 'replace' : false });
-  if (initial.target) reveal(initial.target);
+  if (initial.target) {
+    reveal(initial.target);
+    // При первом открытии адреса браузер может прокрутить к якорю ещё раз после
+    // раскрытия деталей и загрузки страницы. Выравниваем по итоговой вёрстке;
+    // ручная прокрутка или другое действие пользователя отменяют повтор.
+    const initialHash = location.hash;
+    let interrupted = false;
+    const stop = () => { interrupted = true; };
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    inputs.forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+    const settleInitial = () => {
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      fontsReady.then(() => requestAnimationFrame(() => {
+        inputs.forEach((type) => window.removeEventListener(type, stop));
+        if (!interrupted && location.hash === initialHash && initial.target.isConnected) reveal(initial.target);
+      }));
+    };
+    if (document.readyState === 'complete') settleInitial();
+    else window.addEventListener('load', settleInitial, { once: true });
+  }
 })();
