@@ -135,10 +135,10 @@ class SaveViewTests(ViewsTestCase):
         podbor = self.client.get(reverse("podbor"))
         self.assertEqual(podbor.context["selected_areas"], [])
         self.assertTrue(podbor.context["can_reset"])  # есть что вернуть к тесту
-        # Лента и главная — без «Моих интересов» и без подсветки
+        # Лента и инструкция — без «Моих интересов» и без подсветки
         feed = self.client.get(reverse("feed"))
         self.assertEqual(feed.context["lead_types"], [])
-        self.assertEqual([t for t in self.client.get(reverse("home")).context["type_tiles"] if t["marked"]], [])
+        self.assertEqual([t for t in self.client.get(reverse("guide")).context["type_tiles"] if t["marked"]], [])
 
         # «Сбросить фильтры» возвращает к тесту
         self.client.post(reverse("interests_reset"))

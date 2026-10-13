@@ -1,4 +1,4 @@
-"""Лента «Вузы» и главная на профиле (этап 5). Номера сценариев — из плана, 12.1."""
+"""Лента «Вузы», стартовая главная и инструкция. Номера сценариев — из плана, 12.1."""
 import re
 
 from django.urls import reverse
@@ -103,10 +103,93 @@ class FeedTests(PagesTestCase):
             self.client.get(reverse("feed"))
 
 
-class HomeTests(PagesTestCase):
+class HomeStartTests(PagesTestCase):
+    def test_new_guest_has_start_action_and_guide_without_tutorial_scenes(self):
+        response = self.client.get(reverse("home"))
+        self.assertFalse(response.context["returning"])
+        self.assertContains(response, f'href="{reverse("exams")}" class="btn btn--primary btn--lg">Подобрать программы')
+        self.assertContains(response, f'href="{reverse("guide")}" class="btn btn--text">Как пользоваться')
+        self.assertContains(response, "Каталог вузов")
+        self.assertContains(response, "Пройти тест")
+        self.assertNotContains(response, "data-story")
+        self.assertNotContains(response, 'class="figures')
+        self.assertNotContains(response, "js/story.js")
+
+    def test_guest_saved_exams_can_resume_without_account(self):
+        self.client.post(reverse("exams"), {"subject_russian": 80, "subject_math": 70, "bonus": 3})
+        response = self.client.get(reverse("home"))
+        self.assertTrue(response.context["returning"])
+        self.assertTrue(response.context["has_exams"])
+        self.assertEqual({e["code"]: e["score"] for e in response.context["exams"]}, {"russian": 80, "math": 70})
+        self.assertEqual(response.context["bonus"], 3)
+        self.assertContains(response, f'href="{reverse("podbor")}" class="btn btn--primary btn--lg">Продолжить подбор')
+        self.assertContains(response, "Создать профиль")
+        self.assertNotContains(response, 'class="home-saved__row"')
+
+    def test_account_shows_only_own_saved_counts_and_exams(self):
+        program = self.program(self.a, self.phys, "Физика", SAFE)
+        user = self.login()
+        SavedProgram.objects.create(user=user, program=program)
+        Favorite.objects.create(user=user, university=self.b)
+        save_user_exams(user, EXAMS["scores"], 2)
+        other = User.objects.create_user(email="other@example.com", password="pass12345!")
+        SavedProgram.objects.create(user=other, program=self.program(self.b, self.design, "Дизайн"))
+        response = self.client.get(reverse("home"))
+        self.assertEqual((response.context["saved_count"], response.context["liked_count"]), (1, 1))
+        self.assertEqual(response.context["bonus"], 2)
+        self.assertContains(response, f'{reverse("profile")}#my-programs')
+        self.assertContains(response, f'{reverse("profile")}#my-unis')
+        self.client.logout()
+        guest = self.client.get(reverse("home"))
+        self.assertEqual((guest.context["saved_count"], guest.context["liked_count"]), (0, 0))
+        self.assertFalse(guest.context["has_exams"])
+
+    def test_empty_account_is_new_but_has_access_to_own_list(self):
+        self.login()
+        response = self.client.get(reverse("home"))
+        self.assertFalse(response.context["returning"])
+        self.assertContains(response, "Добавьте баллы ЕГЭ")
+        self.assertContains(response, "Ваш список")
+        self.assertNotContains(response, "Ваши баллы сохранены.")
+
+    def test_test_result_without_exams_can_be_resumed(self):
+        from apps.quiz.testing import make_quiz_result
+
+        user = self.login()
+        make_quiz_result(user, ["investigative"], ["physics"])
+        response = self.client.get(reverse("home"))
+        self.assertTrue(response.context["returning"])
+        self.assertFalse(response.context["has_exams"])
+        self.assertTrue(response.context["has_quiz"])
+        self.assertContains(response, reverse("quiz_result"))
+        self.assertNotContains(response, "Ваши баллы сохранены.")
+
+    def test_guide_is_public_and_keeps_original_steps_and_scripts(self):
+        response = self.client.get(reverse("guide"))
+        self.assertTemplateUsed(response, "guide.html")
+        for step in ("points", "interests", "list", "unis", "saved"):
+            self.assertContains(response, f'id="step-{step}"')
+        self.assertContains(response, "js/story.js")
+        self.assertContains(response, "js/pick-light.js")
+        self.assertContains(response, 'href="/guide/" class="nav-panel__link" aria-current="page"')
+
+    def test_home_query_count_does_not_grow_with_catalog(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as initial:
+            self.client.get(reverse("home"))
+        for n in range(12):
+            self.program(self.a, self.phys, f"Физика {n}", SAFE)
+        with CaptureQueriesContext(connection) as populated:
+            self.client.get(reverse("home"))
+        self.assertEqual(len(initial), len(populated))
+
+
+class GuideTests(PagesTestCase):
     def test_no_summary_without_exams(self):
         self.program(self.a, self.phys, "Физика", SAFE)
-        context = self.client.get(reverse("home")).context
+        context = self.client.get(reverse("guide")).context
         self.assertIsNone(context["summary"])
         self.assertFalse(context["has_exams"])
 
@@ -116,7 +199,7 @@ class HomeTests(PagesTestCase):
         self.program(self.b, self.phys, "Физика Б", SAFE)
         user = self.login({"physics": ("on", "manual")})
         save_user_exams(user, EXAMS["scores"], EXAMS.get("bonus", 0))
-        context_response = self.client.get(reverse("home"))
+        context_response = self.client.get(reverse("guide"))
         context = context_response.context
         summary = context["summary"]
         self.assertIsNotNone(summary)
@@ -134,7 +217,7 @@ class HomeTests(PagesTestCase):
         for n in range(3):
             self.program(self.a, self.econ, f"Экономика {n}")
         self.program(self.a, self.phys, "Физика")
-        tiles = {t["code"]: t for t in self.client.get(reverse("home")).context["type_tiles"]}
+        tiles = {t["code"]: t for t in self.client.get(reverse("guide")).context["type_tiles"]}
         self.assertEqual(set(tiles), {"conventional", "investigative"})  # только типы, у которых есть программы
         self.assertEqual(tiles["conventional"]["programs_count"], 3)
         self.assertEqual(tiles["investigative"]["programs_count"], 1)
@@ -145,7 +228,7 @@ class HomeTests(PagesTestCase):
     def test_stats(self):
         self.program(self.a, self.phys, "Физика")
         self.program(self.b, self.econ, "Экономика")
-        stats = self.client.get(reverse("home")).context["stats"]
+        stats = self.client.get(reverse("guide")).context["stats"]
         self.assertEqual((stats["programs"], stats["universities"], stats["areas"]), (2, University.objects.count(), 2))
 
 
@@ -177,7 +260,7 @@ class LeadTypesTests(PagesTestCase):
         # Социальный — 90%, но его областей не отмечено: не ведущий
         self.assertEqual(p.lead_types, ["conventional", "investigative", "enterprising", "realistic"])
 
-    def test_home_tiles_marked_from_lead_types(self):
+    def test_guide_tiles_marked_from_lead_types(self):
         for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
                                 (self.design, "Дизайн")]:
             self.program(self.a, direction, name, SAFE)
@@ -186,7 +269,7 @@ class LeadTypesTests(PagesTestCase):
         self.program(self.b, self.design, "Дизайн Б")
         self.login(self.FIVE)
 
-        home = self.client.get(reverse("home"))
+        home = self.client.get(reverse("guide"))
         marked = {t["code"]: t["marked"] for t in home.context["type_tiles"]}
         # Плитка «ваш тип» — у четырёх типов выбранных областей; дизайн (творец) не выбран
         self.assertEqual(marked, {"investigative": True, "realistic": True, "conventional": True,
@@ -229,7 +312,7 @@ class LeadTypesTests(PagesTestCase):
 
     def test_guest_without_interests_tiles_without_mark(self):
         self.program(self.a, self.phys, "Физика", SAFE)
-        home = self.client.get(reverse("home"))
+        home = self.client.get(reverse("guide"))
         html = home.content.decode()
         self.assertTrue(home.context["type_tiles"])
         # Выбранных нет — ни одной плитки с отметкой «ваш тип», а цвет типа у всех
@@ -264,7 +347,7 @@ class ScreenColorsTests(PagesTestCase):
     def test_manual_interests_without_quiz_keep_quiz_link(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.login({"physics": ("on", "manual")})
-        response = self.client.get(reverse("home"))
+        response = self.client.get(reverse("guide"))
         self.assertEqual(response.context["figure_areas"], ["physics"])  # фигуры по интересам
         self.assertFalse(response.context["has_quiz"])
         self.assertContains(response, "Пройти тест")  # но тест всё ещё предлагается
@@ -291,7 +374,7 @@ class ScreenColorsTests(PagesTestCase):
         self.assertEqual(self.bars(feed), {
             "investigative": False, "realistic": False, "conventional": False, "enterprising": False,
             "artistic": True, "social": True})  # все шесть цветные; творец не ведущий — приглушён
-        for url in [reverse("home"), reverse("feed")]:
+        for url in [reverse("home"), reverse("guide"), reverse("feed")]:
             html = self.client.get(url).content.decode()
             with self.subTest(url=url):
                 figures = set(re.findall(r'class="fig [^"]*c--(\w+)', html))
@@ -603,8 +686,8 @@ class WordingTests(PagesTestCase):
         self.assertIn('<h2 class="card__title">Ваши типы интересов</h2>', html)
         self.assertNotIn('<h2 class="card__title">Ваши интересы</h2>', html)
 
-    def test_home_texts(self):
-        html = self.client.get(reverse("home")).content.decode()
+    def test_guide_texts(self):
+        html = self.client.get(reverse("guide")).content.decode()
         self.assertIn('id="step-interests-title">Выберите интересующие направления', html)
         self.assertNotIn('Мои области', html)
         self.assertNotIn("Мои интересы", html)
