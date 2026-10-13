@@ -233,7 +233,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(response.context["any_fit"], True)
         self.assertEqual(fit_names(response), ["С ДВИ"])
         self.assertEqual([(p, p.item["group"]) for p in response.context["programs"]], [(dvi, "dvi")])
-        self.assertNotContains(response, "С вашими баллами здесь пока нет программ")
+        self.assertNotContains(response, "По вашим баллам и интересам подходящих программ не найдено")
         # Коротко «С ДВИ · от 30» (значок .chance--dvi) — в строке и плитке «Проходной»;
         # полный текст — в подробностях
         self.assertContains(response, 'chance--dvi" aria-hidden="true"></span><span>С ДВИ · от <span class="num">30</span>', count=2)
@@ -264,9 +264,9 @@ class ProgramsTabTests(ProfilePagesTestCase):
     def test_no_fit_phrase_only_when_nothing_fits(self):
         self.program(self.a, self.phys, "Физика низко", LOW)
         self.login(exams=EXAMS)
-        self.assertContains(self.page(), "С вашими баллами здесь пока нет программ")
+        self.assertContains(self.page(), "По вашим баллам и интересам подходящих программ не найдено")
         self.dvi_program(190)
-        self.assertNotContains(self.page(), "С вашими баллами здесь пока нет программ")
+        self.assertNotContains(self.page(), "По вашим баллам и интересам подходящих программ не найдено")
 
     def test_short_reasons_in_row(self):
         unfit = self.program(self.a, self.phys, "Нужна физика", SAFE)
@@ -323,7 +323,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.login(exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), [])
-        self.assertContains(response, "С вашими баллами здесь пока нет программ")
+        self.assertContains(response, "По вашим баллам и интересам подходящих программ не найдено")
 
     def test_interests_without_scores(self):
         phys = self.program(self.a, self.phys, "Физика")
@@ -512,13 +512,13 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), [])
-        self.assertContains(response, "По выбранным вами областям здесь пока ничего нет")
-        self.assertNotContains(response, "С вашими баллами здесь пока нет программ")
+        self.assertContains(response, "В этом вузе нет программ по выбранным областям")
+        self.assertNotContains(response, "По вашим баллам и интересам подходящих программ не найдено")
         # без баллов — то же
         self.client.logout()
         User.objects.all().delete()
         self.login({"physics": ("on", "manual")})
-        self.assertContains(self.page(), "По выбранным вами областям здесь пока ничего нет")
+        self.assertContains(self.page(), "В этом вузе нет программ по выбранным областям")
 
     def test_about_tile_is_always_a_link(self):
         self.a.description = ""
@@ -592,8 +592,8 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
 class ProgramsTabPhrasesTests(ProfilePagesTestCase):
     """Фразы над списком программ не путаются: «С вашими баллами…» и «По вашим интересам…» не бывают вместе."""
 
-    SCORES = "С вашими баллами здесь пока нет программ"
-    INTERESTS = "По выбранным вами областям здесь пока ничего нет"
+    SCORES = "По вашим баллам и интересам подходящих программ не найдено"
+    INTERESTS = "В этом вузе нет программ по выбранным областям"
 
     def page(self):
         return self.client.get(reverse("university_detail", args=["a"]))

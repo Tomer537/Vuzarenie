@@ -78,9 +78,9 @@
   {% endif %}
   {% if item.exam_parts and item.diff is not None or item.exam_parts and item.dvi %}
     <div class="program-card__part">
-    <p class="program-card__chart-label">Из чего сложилась сумма</p>
+    <p class="program-card__chart-label">Сумма баллов по предметам</p>
     {# «Чек»: из чего сложилась сумма — предмет слева, балл справа, итог под чертой #}
-    <dl class="program-card__sum" aria-label="Из чего сложилась сумма">
+    <dl class="program-card__sum" aria-label="Сумма баллов по предметам">
       {% for part in item.exam_parts %}
         <div class="program-card__sum-row"><dt>{{ part.name }}</dt><dd class="num">{{ part.score }}</dd></div>
       {% endfor %}
@@ -94,7 +94,7 @@
 
   {% if item.notes %}
     <div class="program-card__part">
-    <p class="program-card__chart-label">Почему в подборе</p>
+    <p class="program-card__chart-label">Что учтено в подборе</p>
     <ul class="list program-card__reasons">
       {% for note in item.notes %}<li class="list__row">{{ note }}</li>{% endfor %}
     </ul>

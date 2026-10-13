@@ -34,7 +34,7 @@
               <input type="text" name="name" id="id_name" class="input" maxlength="30" required
                      value="{{ form.name.value|default:'' }}" aria-describedby="name-hint"
                      {% if form.name.errors %}aria-invalid="true"{% endif %}>
-              <p id="name-hint" class="field__hint">Видно у ваших отзывов. Можно никнейм.</p>
+              <p id="name-hint" class="field__hint">Имя видно рядом с отзывами. Можно указать псевдоним.</p>
               {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
             </div>
 
@@ -48,7 +48,7 @@
                 </select>
                 <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </span>
-              <p class="field__hint">Подбор и лента вузов покажут сначала этот город.</p>
+              <p class="field__hint">Подбор и каталог учитывают выбранный город.</p>
             </div>
 
             <div class="field">
@@ -90,15 +90,15 @@
         </article>
 
         <article class="card">
-          <h2 class="card__title">Двухфакторная аутентификация</h2>
+          <h2 class="card__title">Вход с кодом из письма</h2>
           {% if user.two_factor_enabled %}
-            <p>Включена. После пароля мы попросим код из письма на вашу почту.</p>
+            <p>Включён. Для входа нужны пароль и код из письма.</p>
           {% else %}
-            <p>Добавьте защиту аккаунта: после пароля потребуется код из письма на вашу почту.</p>
+            <p>Для входа будут нужны пароль и код из письма.</p>
           {% endif %}
           <form method="post" action="{% url 'profile_two_factor' %}">
             {% csrf_token %}
-            <button type="submit" class="btn" aria-label="{% if user.two_factor_enabled %}Отключить{% else %}Подключить{% endif %} двухфакторную аутентификацию">{% if user.two_factor_enabled %}Отключить{% else %}Подключить{% endif %}</button>
+            <button type="submit" class="btn" aria-label="{% if user.two_factor_enabled %}Отключить{% else %}Подключить{% endif %} вход с кодом из письма">{% if user.two_factor_enabled %}Отключить{% else %}Подключить{% endif %}</button>
           </form>
         </article>
 
