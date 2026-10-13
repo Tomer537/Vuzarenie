@@ -688,12 +688,12 @@ class ChosenStylesTests(TestCase):
         self.assertIn("  .chip,\n  .chip::before {", components)
 
     def test_dot_position_is_measured_where_it_varies(self):
-        """Плитка типа (главная) и строка программы (страница вуза): центр света замеряет pick-light.js."""
+        """Плитка типа (инструкция) и строка программы (страница вуза): центр света замеряет pick-light.js."""
         import pathlib
         script = pathlib.Path("static/js/pick-light.js").read_text()
         for needle in ("--pick-x", "--pick-y", ".program.is-chosen", ".type-tile.is-chosen"):
             self.assertIn(needle, script)
-        for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/home.html"):
+        for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/guide.html"):
             self.assertIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
         pages = self.css()["pages.css"]
         self.assertIn("--pick-y: 3.1rem;", pages)  # запасные значения без JS

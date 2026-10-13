@@ -318,7 +318,7 @@ def _subject_columns(n=3):
 
 
 def _result_summary(items):
-    """Итог для главной тем, кто ввёл баллы: сколько программ надёжно / реально / мечта и три лучших варианта
+    """Итог для инструкции тем, кто ввёл баллы: сколько программ надёжно / реально / мечта и три лучших варианта
     (из разных вузов). items — evaluate_programs, уже по счёту."""
     counts = {code: 0 for code in ("safe", "real", "dream")}
     top, used = [], set()
@@ -332,21 +332,36 @@ def _result_summary(items):
     return {"counts": counts, "top": top}
 
 
-HOME_UNIVERSITIES = 3  # карточек в главе «Вузы»
-HOME_POOL = 12  # из скольких лучших по профилю вузов выбираем случайные
+GUIDE_UNIVERSITIES = 3  # карточек в главе «Вузы»
+GUIDE_POOL = 12  # из скольких лучших по профилю вузов выбираем случайные
 
 
-def _home_universities(profile):
-    """Вузы для главы «Вузы» на главной: каждый раз случайные, чтобы не показывать одни и те же.
-    Есть тест или баллы — выбираем из HOME_POOL лучших по профилю, иначе из всех вузов с программами."""
+def _guide_universities(profile):
+    """Вузы для главы «Вузы» в инструкции: каждый раз случайные, чтобы не показывать одни и те же.
+    Есть тест или баллы — выбираем из GUIDE_POOL лучших по профилю, иначе из всех вузов с программами."""
     universities = list(_with_counts(University.objects.all()).filter(programs_count__gt=0))
     if profile.type_scores or profile.has_exams:
         items = recs_scoring.evaluate_programs(profile)
-        universities = recs_scoring.rank_universities(universities, items, profile)[:HOME_POOL]
-    return random.sample(universities, min(HOME_UNIVERSITIES, len(universities)))
+        universities = recs_scoring.rank_universities(universities, items, profile)[:GUIDE_POOL]
+    return random.sample(universities, min(GUIDE_UNIVERSITIES, len(universities)))
 
 
 def home(request):
+    """Стартовая страница: действия сервиса и сохранённые данные текущего человека."""
+    profile = get_profile(request)
+    return render(request, "home.html", {
+        "returning": profile.has_signals,
+        "has_exams": profile.has_exams,
+        "has_quiz": bool(profile.type_scores),
+        "exams": podbor_services.exams_list(profile.exams) if profile.has_exams else [],
+        "bonus": profile.exams.get("bonus", 0),
+        "saved_count": len(profile.saved_program_ids),
+        "liked_count": len(profile.liked_university_ids),
+        "stats": {"programs": Program.objects.count(), "universities": University.objects.count()},
+    })
+
+
+def guide(request):
     profile = get_profile(request)
     direction_codes = list(Program.objects.values_list("direction__code", flat=True))
     areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None, marked=profile.interests_on)
@@ -355,9 +370,9 @@ def home(request):
     summary = None
     if profile.has_exams:
         summary = _result_summary(recs_scoring.evaluate_programs(profile))
-    samples = _home_universities(profile)
+    samples = _guide_universities(profile)
 
-    return render(request, "home.html", {
+    return render(request, "guide.html", {
         "summary": summary,  # None, пока баллы не введены
         "subject_cols": _subject_columns(),  # глава «Баллы»: три колонки названий для вращающихся лент
         "groups": [g for g in podbor_services.GROUPS if g[0] != "dvi"],  # глава «Подбор» для гостя: (код, название, подсказка)

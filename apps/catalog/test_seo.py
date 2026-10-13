@@ -35,7 +35,7 @@ class SitemapTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("xml", response["Content-Type"])
         body = response.content.decode()
-        for path in ("/", "/feed/", "/podbor/", "/test/", "/university/tu/", "/university/second/"):
+        for path in ("/", "/guide/", "/feed/", "/podbor/", "/test/", "/university/tu/", "/university/second/"):
             self.assertIn(f"<loc>http://testserver{path}</loc>", body)
 
     def test_private_pages_are_not_listed(self):
