@@ -1,3 +1,4 @@
 ﻿url,error
 https://api.www.bmstu.ru/file/122986/download,слишком большой ответ
 https://api.www.bmstu.ru/file/123409/download,слишком большой ответ
+https://api.www.bmstu.ru/upload/document/1097/6a0eb8b2eaf8b.pdf,"HTTPSConnectionPool(host='api.www.bmstu.ru', port=443): Read timed out."

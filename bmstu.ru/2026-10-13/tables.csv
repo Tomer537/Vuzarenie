@@ -1,5 +1,10 @@
 ﻿file,source,title,rows,rows_with_direction_code
-page1_table1.csv,https://bmstu.ru/bachelor/previous_points,JSON: props.initialState.typical.data.universalBlock.UB-380.content,114,114
-page2_table1.csv,https://isot.bmstu.ru/edu/abiturient/,"Оплата обучения вносится в сроки, установленные договором о предоставлении платных образовательных услуг:",54,53
-page2_table2.csv,https://isot.bmstu.ru/edu/abiturient/,"Оплата обучения вносится в сроки, установленные договором о предоставлении платных образовательных услуг:",45,44
-page2_table3.csv,https://isot.bmstu.ru/edu/abiturient/,Баллы поступивших на платную основу обучения,194,57
+page3_table1.csv,https://bmstu.ru/bachelor/previous_points,JSON: props.initialState.typical.data.universalBlock.UB-380.content,114,114
+page9_table1.csv,https://isot.bmstu.ru/edu/abiturient/,"Оплата обучения вносится в сроки, установленные договором о предоставлении платных образовательных услуг:",54,53
+page9_table2.csv,https://isot.bmstu.ru/edu/abiturient/,"Оплата обучения вносится в сроки, установленные договором о предоставлении платных образовательных услуг:",45,44
+page9_table3.csv,https://isot.bmstu.ru/edu/abiturient/,Баллы поступивших на платную основу обучения,194,57
+page16_table1.csv,https://bmstu.ru/sveden/education,Образовательные программы высшего образования - пилотный проект ( Свернуть/развернуть ),115,113
+page16_table2.csv,https://bmstu.ru/sveden/education,Образовательные программы высшего образования - программы бакалавриата ( Свернуть/развернуть ),111,109
+page16_table3.csv,https://bmstu.ru/sveden/education,Образовательные программы высшего образования - программы специалитета ( Свернуть/развернуть ),104,102
+page16_table4.csv,https://bmstu.ru/sveden/education,Образовательные программы высшего образования - программы магистратуры ( Свернуть/развернуть ),137,135
+page16_table5.csv,https://bmstu.ru/sveden/education,Информация о результатах приема,155,90
