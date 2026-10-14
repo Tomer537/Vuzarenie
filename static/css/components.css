@@ -98,91 +98,76 @@
   .auth { background: var(--glass-fallback); }
 }
 
-/* ===== Кнопки (12.4) =====
-   .btn без модификатора = .btn--secondary. На экране не больше одной .btn--primary.
-   Фон вторичной всегда на ступень дальше от фона, чем подложка (--raise карточки). */
+/* ===== Кнопки (PROMPT 3.6) =====
+   .btn — пилюля с заливкой чернилами (основная). .btn--ghost — прозрачная с рамкой, .btn--sm — 38 px,
+   .btn--text — без рамки и фона, цвет --text-2. .btn--primary и .btn--lg — прежние имена, теперь то же, что .btn. */
 .btn {
-  --btn-bg: var(--raise, var(--surface-2));
-  --btn-bg-hover: var(--raise-hover, var(--surface-3));
+  --btn-bg: var(--accent);
+  --btn-fg: var(--on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: var(--control-h);
-  padding: var(--btn-pad-y) var(--btn-pad-x);
-  border: 0;
-  border-radius: var(--r-md);
+  height: 46px;
+  padding: 0 22px;
+  border: 1.5px solid var(--btn-bg);
+  border-radius: 99px;
   background: var(--btn-bg);
-  color: var(--text);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  font-weight: var(--fw-regular);
+  color: var(--btn-fg);
+  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease),
     transform var(--dur-press) var(--ease);
 }
-.btn:hover { background: var(--btn-bg-hover); color: var(--text); }
+.btn:hover { --btn-bg: var(--accent-hover); color: var(--btn-fg); }
 .btn:active { transform: scale(var(--press-scale)); }
 
-.btn--primary {
-  --btn-bg: var(--accent);
-  --btn-bg-hover: var(--accent-hover);
-  color: var(--on-accent);
-  font-weight: var(--fw-semibold);
-}
-.btn--primary:hover { color: var(--on-accent); }
+.btn--primary,
+.btn--lg { /* прежние имена: вид основной кнопки */ }
 
-/* Текстовая кнопка (12.4): без подчёркивания, цвет --text-2; при наведении подложка --raise и цвет --text.
-   Поля внутрь (подложке есть где лечь) компенсированы отрицательным margin: текст стоит там же, где стоял
-   бы без полей, и не прыгает рядом с другим текстом. Свой margin у кнопки — компенсировать там же. */
+.btn--ghost { --btn-fg: var(--text); background: transparent; border-color: var(--text); }
+.btn--ghost:hover { background: var(--surface-1); }
+
+.btn--sm { height: 38px; padding: 0 16px; font-size: 14px; }
+
 .btn--text {
-  --btn-bg: transparent;
-  --btn-bg-hover: var(--raise, var(--surface-2));
-  min-height: auto;
-  margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3));
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  color: var(--text-2);
-  transition:
-    background-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+  --btn-fg: var(--text-2);
+  border: 0;
+  background: none;
+  padding: 0 8px;
 }
+.btn--text:hover { --btn-fg: var(--text); background: none; }
 .btn--text:active { transform: none; }
-/* Сразу за другой кнопкой в ряду («Войти» → «Регистрация», «Пройти заново» → «Смотреть вузы»)
-   левую компенсацию не делаем: иначе подложка при наведении встаёт вплотную к соседней кнопке */
-.btn + .btn--text { margin-inline-start: 0; }
 
-.btn--lg {
-  min-height: var(--control-h-lg);
-  padding: var(--btn-pad-y-lg) var(--btn-pad-x-lg);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-}
+/* Удаление: прозрачная, рамка и текст цвета ошибки */
+.btn--danger { --btn-bg: var(--danger); --btn-fg: var(--danger); background: transparent; }
+.btn--danger:hover { --btn-bg: var(--danger); background: transparent; }
+/* Опасная главная (удаление аккаунта): заливка --danger, текст --on-danger */
+.btn--primary.btn--danger { --btn-fg: var(--on-danger); background: var(--danger); }
+.btn--primary.btn--danger:hover { --btn-bg: var(--danger-hover); background: var(--danger-hover); }
 
-/* Удаление: вторичная, текст цвета ошибки */
-.btn--danger { color: var(--danger); }
-.btn--danger:hover { color: var(--danger); }
-/* Опасная главная (удаление аккаунта): заливка --danger вместо --accent, текст --on-danger */
-.btn--primary.btn--danger { --btn-bg: var(--danger); --btn-bg-hover: var(--danger-hover); color: var(--on-danger); }
-.btn--primary.btn--danger:hover { color: var(--on-danger); }
-
-/* Недоступно: лучше избегать (12) */
-.btn:disabled { --btn-bg-hover: var(--btn-bg); color: var(--text-3); cursor: not-allowed; transform: none; }
+/* Недоступно: лучше избегать */
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
 /* Кнопка-иконка: тема, лайк, бургер. 40×40, на телефоне 44×44. Без фона и рамки */
 .btn--icon {
-  --btn-bg: transparent;
-  --btn-bg-hover: var(--raise, var(--surface-2));
+  --btn-fg: var(--text-2);
   width: var(--icon-btn);
   height: var(--icon-btn);
-  min-height: 0;
   padding: 0;
+  border: 0;
+  background: none;
 }
+.btn--icon:hover { --btn-fg: var(--text); background: none; }
 .btn--icon svg { width: var(--icon-size); height: var(--icon-size); }
-.btn--icon[aria-current] { --btn-bg: var(--surface-2); }
+.btn--icon[aria-current] { --btn-fg: var(--text); }
 
 /* Переключатель темы: в тёмной видно солнце, в светлой — луну */
 .theme-toggle__moon,
@@ -216,22 +201,21 @@
 /* Подписи */
 .note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 
-/* ===== Формы (12.6) ===== */
+/* ===== Формы (PROMPT 3.6): поле 48 px на --field-bg, рамка 1 px --line, радиус 12; фокус — рамка --text ===== */
 .form { display: flex; flex-direction: column; gap: var(--sp-5); }
 .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
 
 .field { display: flex; flex-direction: column; gap: var(--sp-2); }
-.field__label { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text); }
+.field__label { font-size: 13px; font-weight: var(--fw-medium); line-height: var(--lh-small); color: var(--text-2); }
 .field__hint { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
 
-/* Поле ввода — единственная постоянная рамка на сайте */
 .input,
 .form textarea {
   width: 100%;
-  min-height: var(--field-h);
+  min-height: 48px;
   padding: var(--field-pad-y) var(--field-pad-x);
   border: var(--border) solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: 12px;
   background: var(--field-bg);
   color: var(--text);
   font-size: var(--fs-body);
@@ -246,7 +230,9 @@
 .input::placeholder,
 .form textarea::placeholder { color: var(--text-3); }
 .input:hover,
-.form textarea:hover { border-color: var(--line-strong); }
+.form textarea:hover { border-color: var(--text-3); }
+.input:focus,
+.form textarea:focus { border-color: var(--text); }
 
 /* Ошибка: рамка поля, значок «!» в круге и текст. Смысл не только цветом */
 .field:has(.field__error) .input,
@@ -975,41 +961,44 @@ a.tag:hover { color: var(--text); }
 .program-card .card__footer { flex-wrap: wrap; }
 .program-card__actions { margin-left: auto; }
 
-/* ===== Вкладки (12.7) =====
-   Ряд не прокручивается: ни overflow, ни полосы прокрутки. Раньше стояло overflow-x: auto — из-за отрицательного
-   margin-bottom у вкладок (подчёркивание ложится на линию ряда) содержимое выше ряда на 1 px, и ряд прокручивался
-   по вертикали колесом, а в браузерах без scrollbar-width (Safari до 18.2) у правого края ряда появлялась тонкая
-   вертикальная полоса прокрутки. На узких экранах все вкладки помещаются в одну строку: зазор и кегль уменьшаются
-   через clamp (на 360 px кегль 13 px и зазор 8 px, от ~420 px — 15 px и растущий зазор до 24 px); если названия длиннее и всё равно не помещаются — вкладки
-   переносятся на вторую строку, а не уходят за край. */
+/* ===== Вкладки (PROMPT 3.5): 600 18 px, невыбранная --text-3, выбранная --text с линией 2 px снизу =====
+   Ряд не прокручивается (в Safari до 18.2 overflow давал полосу прокрутки): длинный ряд переносится на вторую строку. */
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  column-gap: clamp(var(--sp-2), calc(4.5vw - 8px), var(--sp-5));
-  border-bottom: var(--border) solid var(--divider);
+  column-gap: 28px;
+  border-bottom: 1px solid var(--line);
 }
 .tabs a,
 .tabs [role="tab"] {
   flex: none;
-  margin-bottom: calc(-1 * var(--border));   /* подчёркивание ложится на линию ряда */
-  padding: var(--sp-3) 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: -1px;                       /* линия выбранной ложится на линию ряда */
+  padding: 0 0 12px;
   border: 0;
-  border-bottom: var(--border-strong) solid transparent;
+  border-bottom: 2px solid transparent;
   background: none;
-  color: var(--text-2);
-  font-size: clamp(13px, 3.55vw, var(--fs-tab));
+  color: var(--text-3);
+  font-size: 18px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -.02em;
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
+/* число в вкладке: «Надёжно 12» */
+.tabs a span,
+.tabs [role="tab"] span { font-size: 15px; font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
 .tabs a:hover,
-.tabs [role="tab"]:hover { color: var(--text); }
+.tabs [role="tab"]:hover { color: var(--text-2); }
 .tabs a[aria-current],
 .tabs [aria-selected="true"] { border-bottom-color: var(--text); color: var(--text); }
-/* Внутри тематического блока подчёркивание — цветом типа (4.4) */
-.tabs[class*="c--"] [aria-selected="true"] { border-bottom-color: var(--c); }
 .tabs a:focus-visible,
-.tabs [role="tab"]:focus-visible { outline-offset: calc(-1 * var(--border-strong)); }
+.tabs [role="tab"]:focus-visible { outline-offset: 2px; }
+/* подсказка под вкладками */
+.tabnote { margin: 14px 0 4px; font-size: 15px; color: var(--text-2); }
 
 /* ===== Лайк (12.5): кнопка-иконка, контур → заливка цветом текста =====
    Тот же приём у закладки программы («В мой список»): сердечко — вуз, закладка — программа */
@@ -1482,3 +1471,120 @@ a.tag:hover { color: var(--text); }
   .chip::before,
   .chip .dot { transition-duration: 0.01ms; transition-delay: 0s; }
 }
+
+/* ===== Озарение (PROMPT 4): вспышка, заливка слова, проявление абзаца — единственные выразительные приёмы ===== */
+
+/* Вспышка (static/js/flash.js, components/_flash.html): логотип из шести лучей, луч = тип.
+   Размер задаёт место (заголовок, тест, результат); без JS — серый логотип. */
+.flash { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Заливка слова цветом типа (4.2): граница идёт по буквам слева направо, как полоса света.
+   Цвет — класс .c--<тип> на том же элементе; --off — цвет невыбранного (по умолчанию --text-3). */
+.fill {
+  --t: var(--c-ink, var(--text));
+  background: linear-gradient(90deg, var(--t) 0 50%, var(--off, var(--text-3)) 50% 100%) 100% 0 / 200% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position .7s cubic-bezier(.3, .8, .3, 1);
+}
+.fill.is-on,
+.fill.is-chosen,
+.fill[aria-pressed="true"],
+.fill:has(input:checked) { background-position: 0 0; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+@media (forced-colors: active) { .fill { background: none; color: CanvasText; } }
+
+/* Абзац проявляется при прокрутке (4.3, static/js/lightup.js): слова серого продолжения .g загораются чернилами.
+   Без JS продолжение просто серое. */
+.lightup .g .w { transition: color .45s ease; }
+.lightup .g .w.on { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .lightup .g .w { transition: none; } }
+
+/* ===== Строки на бумаге (PROMPT 3.5, 6.5): программа, вуз. Имя крупно, пояснение мелко, число справа ===== */
+.prog { padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 28px; align-items: start; }
+.row--2 { grid-template-columns: minmax(0, 1fr) auto; }
+.pname { font-size: 24px; font-weight: var(--fw-semibold); line-height: 1.15; letter-spacing: -.03em; }
+.pname a { text-decoration: none; }
+.pname a:hover { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pname small { margin-left: 8px; font-size: 15px; font-weight: var(--fw-medium); letter-spacing: -.01em; color: var(--text-2); }
+.pmeta { margin-top: 6px; font-size: 15px; color: var(--text-2); }
+.pmeta b { font-weight: var(--fw-medium); color: var(--text); }
+.pmeta .a { font-weight: var(--fw-semibold); }
+.pscore { text-align: right; }
+.pscore b {
+  display: block;
+  font-size: 46px;
+  font-weight: var(--fw-bold);
+  line-height: .95;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+.pscore span { display: block; margin-top: 6px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.pscore em { font-style: normal; font-weight: var(--fw-semibold); color: var(--text); }
+@media (max-width: 700px) {
+  .row,
+  .row--2 { grid-template-columns: 1fr; }
+  .pscore { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; text-align: left; }
+  .pscore b { font-size: 36px; }
+  .pscore span { margin: 0; white-space: normal; }
+  .row .save { justify-self: start; }
+  .pname small { display: block; margin: 4px 0 0; }
+}
+
+/* «В список»: пилюля с тонкой рамкой; в списке — заливка чернилами (aria-pressed="true") */
+.save {
+  height: 36px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: none;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.save:hover { border-color: var(--text-3); color: var(--text); }
+.save[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+
+/* Заголовок блока: линия 1.5 px чернилами сверху (.fac) или снизу (.block__h) */
+.block { margin-top: 56px; }
+.block__h {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-4);
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--text);
+}
+.block__h h3,
+.fac h3 { font-size: 22px; font-weight: var(--fw-bold); letter-spacing: -.025em; }
+.fac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 44px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--text);
+}
+.fac span { font-size: 15px; color: var(--text-2); }
+
+/* Числа с подписью (профиль): число 46 px, подпись 15 px, строки через тонкую линию */
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 24px; }
+.nums > div { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.nums b {
+  display: block;
+  font-size: 46px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+.nums span { display: block; margin-top: 6px; font-size: 15px; color: var(--text-2); }
+.nums .sum b { color: var(--text-3); }

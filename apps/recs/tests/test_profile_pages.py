@@ -729,12 +729,14 @@ class StoryAnimationsTests(TestCase):
 
 
 class GrainTests(TestCase):
-    """Шум на фоне: на тёмной теме тише, на светлой громче прежнего, чтобы на глаз выглядели одинаково (замер, раздел 8.1)."""
+    """Зерно бумаги: у каждой темы свой SVG-шум (docs/redesign-v5/PROMPT.md, 3.4) — на тёмной светлый и тише,
+    на светлой тёплый тёмный; фон body берёт его из --grain."""
 
-    def test_grain_opacity_per_theme(self):
+    def test_grain_per_theme(self):
         import pathlib
         tokens = pathlib.Path("static/css/tokens.css").read_text()
         dark = tokens[tokens.index(':root,\n[data-theme="dark"] {'):tokens.index("/* ---------- светлая тема")]
         light = tokens[tokens.index("/* ---------- светлая тема"):]
-        self.assertIn("--grain-opacity: 0.0175;", dark)
-        self.assertIn("--grain-opacity: 0.02;", light)
+        self.assertIn("0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.82  0 0 0 .05 0", dark)
+        self.assertIn("0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 .08 0", light)
+        self.assertIn("background: var(--grain) repeat;", pathlib.Path("static/css/base.css").read_text())

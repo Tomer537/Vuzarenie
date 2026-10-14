@@ -4,12 +4,12 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="103" %}
+{% with asset_v="104" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}Вузорение{% endblock %}</title>
   <meta name="description" content="{% block description %}Подберите программы вузов по баллам ЕГЭ и интересам. Сравните проходные баллы и оценку шансов.{% endblock %}">
   {% block robots %}{% endblock %}
@@ -43,7 +43,8 @@
           c.saveData || matchMedia('(prefers-reduced-transparency: reduce)').matches) h.classList.add('lite');
     })();
   </script>
-  <link rel="preload" href="{% static 'fonts/golos-text-600.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/inter-tight-cyrillic-800.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/inter-tight-cyrillic-400.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/layout.css' %}?v={{ asset_v }}">
@@ -63,6 +64,8 @@
   <script src="{% static 'js/select.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/mobile.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/perf.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/flash.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/lightup.js' %}?v={{ asset_v }}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>

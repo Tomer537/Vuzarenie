@@ -1,66 +1,116 @@
 {% extends "base.html" %}
 {% comment %}
-  Проверочная страница фигур (визуальный план v3, 9.2). Только при DEBUG, view — apps/quiz/views.dev_figures.
-  Приходит areas: [{code, name, type_code, figures: [{name, path, svg}, …]}, …].
-  Каждая фигура показана на тёмном и светлом фоне в размерах 88 и 40 px.
-  Фоновый слой ниже — демо слоя фигур: все фигуры по кругу из 10 слотов.
-  Позиции и глубины здесь заданы вручную только для проверки; на настоящих страницах
-  их выбирает сервер (раздел 9.5, этап 7).
+  Проверочная страница основы редизайна (docs/redesign-v5/PROMPT.md, этап 1). Только при DEBUG,
+  view — apps/quiz/views.dev_figures. Приходят areas [{code, name, type_code}], types [InterestType], themes.
+  Каждая колонка — своя тема (data-theme на блоке включает её токены локально): вспышка, заливка слова,
+  проявление абзаца, роли текста, кнопки, поле, вкладки, строка программы.
+  Скрипт внизу — только для этой страницы: клик по области заливает её и зажигает луч её типа в заголовке.
 {% endcomment %}
 
-{% block title %}Фигуры — проверка{% endblock %}
+{% block title %}Основа редизайна — проверка{% endblock %}
+{% block figures %}{% endblock %}
 
-{% block figures %}
-  <div class="figures" aria-hidden="true">
-    {% comment %}
-      Гигантская: одна, у правого края первого экрана, частично срезана (9.3).
-      Выводится у каждой области с фигурами, видна только первая (pages.css, .fig-check-giant).
-    {% endcomment %}
-    {% for area in areas %}{% if area.figures %}
-      <div class="fig fig--giant fig-check-giant c--{{ area.type_code }}" data-depth="giant" style="--x: 72%; --y: 1%; --float-delay: -7s;">
-        <div class="fig__inner">{{ area.figures.0.svg }}</div>
-      </div>
-    {% endif %}{% endfor %}
-    {% for area in areas %}
-      {% for f in area.figures %}
-        <div class="fig c--{{ area.type_code }} fig--{% cycle 'near' 'mid' 'far' 'mid' 'far' 'near' 'far' 'mid' 'near' 'far' as depth silent %}{{ depth }}"
-             data-depth="{{ depth }}"
-             style="--x: {% cycle '4%' '82%' '12%' '68%' '88%' '6%' '46%' '76%' '24%' '90%' %}; --y: {% cycle '6%' '10%' '30%' '24%' '48%' '58%' '70%' '80%' '88%' '36%' %}; --float-delay: {% cycle '-3s' '-9s' '-1s' '-12s' '-6s' '-15s' '-4s' '-8s' '-11s' '-2s' %};">
-          <div class="fig__inner">{{ f.svg }}</div>
+{% block content %}
+  <div class="dev-themes">
+    {% for theme, theme_name in themes %}
+      <section class="dev-theme" data-theme="{{ theme }}" aria-label="{{ theme_name }} тема">
+        <p class="label">{{ theme_name }} тема</p>
+
+        <h1 class="display">Поймите, кем хотите стать{% include "components/_flash.html" with play="load" lit="investigative social" start="500" step="120" %}</h1>
+        <p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. <span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>
+
+        <h2 class="dev-h">Заливка: нажмите на область</h2>
+        <p class="cloud" data-dev-cloud>
+          {% for a in areas %}<span class="item"><span class="fill c--{{ a.type_code }}" role="button" tabindex="0" aria-pressed="{% if a.code == 'biology' or a.code == 'psychology' %}true{% else %}false{% endif %}" data-type="{{ a.type_code }}">{{ a.name }}</span>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
+        </p>
+
+        <h2 class="dev-h">Вспышка: каждый тип и все шесть</h2>
+        <div class="dev-flashes">
+          {% for t in types %}
+            <figure>{% include "components/_flash.html" with lit=t.code label=t.name %}<figcaption class="svc">{{ t.name }}</figcaption></figure>
+          {% endfor %}
+          <figure>{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" label="Все шесть" %}<figcaption class="svc">все, при появлении</figcaption></figure>
+          <figure>{% include "components/_flash.html" with levels='{"realistic": 0.17, "investigative": 0.5, "social": 0.33, "artistic": 1}' label="Доли" %}<figcaption class="svc">доли ответов</figcaption></figure>
         </div>
-      {% endfor %}
+
+        <div class="dev-result">
+          {% include "components/_flash.html" with play="view" lit="investigative social" order="investigative social" class="dev-result__flash" label="Вспышка результата" %}
+          <div>
+            <h2 class="giant"><span class="fill c--investigative is-on" style="--off: var(--text)">Исследователь</span><br><span class="dev-and">и</span> <span class="fill c--social is-on" style="--off: var(--text)">Социальный</span></h2>
+            <button type="button" class="btn btn--ghost btn--sm" data-dev-replay>Зажечь заново</button>
+          </div>
+        </div>
+
+        <p class="comp lightup">Вам интересно разбираться, как всё устроено, и помогать людям. <span class="g">Эти два луча вашей вспышки горят сильнее всего, и это видно по программам.</span></p>
+
+        <h2 class="dev-h">Кнопки и поле</h2>
+        <div class="dev-row">
+          <a class="btn" href="#">Показать 73 программы</a>
+          <a class="btn btn--ghost" href="#">Не знаю, пройти тест</a>
+          <a class="btn btn--ghost btn--sm" href="#">Показать ещё 9</a>
+          <a class="btn btn--text btn--sm" href="#">Войти</a>
+        </div>
+        <div class="field dev-field">
+          <label class="field__label" for="dev-input-{{ theme }}">Русский язык</label>
+          <input class="input num" id="dev-input-{{ theme }}" type="number" placeholder="Балл">
+        </div>
+
+        <p class="sentence">Программы по <button type="button">медицине и психологии</button> в <button type="button">Москве</button> для суммы <button type="button">286</button></p>
+
+        <div class="tabs dev-tabs" role="tablist">
+          <button type="button" class="tab" role="tab" aria-selected="true">Надёжно <span>12</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Реально <span>8</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Мечта <span>5</span></button>
+        </div>
+        <p class="tabnote">Ваши баллы заметно выше проходного прошлого года.</p>
+        <div class="prog"><div class="row">
+          <div><p class="pname"><a href="#">Почвоведение</a></p><p class="pmeta"><b>МГУ</b> · бакалавриат · <span class="a fill is-on c--investigative">Биология</span></p></div>
+          <div class="pscore"><b>274</b><span>проходной 2025 · <em>запас +12</em></span></div>
+          <button type="button" class="save" aria-pressed="false">В список</button>
+        </div></div>
+        <div class="prog"><div class="row">
+          <div><p class="pname"><a href="#">Психология</a></p><p class="pmeta"><b>МГППУ</b> · бакалавриат · <span class="a fill is-on c--social">Психология</span></p></div>
+          <div class="pscore"><b>268</b><span>проходной 2025 · <em>запас +18</em></span></div>
+          <button type="button" class="save" aria-pressed="true">В списке</button>
+        </div></div>
+        <p class="svc">06.03.02 · баллы с сайта вуза, проверено 05.10.2026</p>
+
+        <p class="wordmark" aria-label="Вузорение">Вузорение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>
+      </section>
     {% endfor %}
   </div>
 {% endblock %}
 
-{% block content %}
-  <div class="section">
-    <div>
-      <h1>Фигуры</h1>
-      <p class="lead">Проверка по разделу 8 плана: узнаётся ли фигура за полсекунду на 40 px, не слипаются ли линии, одинаково ли выглядит на тёмном и светлом фоне.</p>
-    </div>
-  </div>
-
-  {% for area in areas %}
-    <section class="section">
-      <h2>{{ area.name }} <span class="note">{{ area.code }}, {{ area.figures|length }} из 8</span></h2>
-      {% if area.figures %}
-        <div class="fig-check">
-          {% for f in area.figures %}
-            <figure class="fig-check__item">
-              <figcaption class="caption">{{ f.name }}</figcaption>
-              <div class="fig-check__swatches">
-                <div class="fig-check__swatch c--{{ area.type_code }}" data-theme="dark">{{ f.svg }}</div>
-                <div class="fig-check__swatch fig-check__swatch--sm c--{{ area.type_code }}" data-theme="dark">{{ f.svg }}</div>
-                <div class="fig-check__swatch c--{{ area.type_code }}" data-theme="light">{{ f.svg }}</div>
-                <div class="fig-check__swatch fig-check__swatch--sm c--{{ area.type_code }}" data-theme="light">{{ f.svg }}</div>
-              </div>
-            </figure>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="empty">Фигур пока нет: static/figures/{{ area.code }}/</p>
-      {% endif %}
-    </section>
-  {% endfor %}
+{% block scripts %}
+  <script>
+    /* Только для проверки: области заливаются по клику, вспышка заголовка своей колонки горит их типами. */
+    document.querySelectorAll('.dev-theme').forEach(function (panel) {
+      var cloud = panel.querySelector('[data-dev-cloud]');
+      var head = panel.querySelector('.display svg[data-flash]');
+      var types = ['realistic', 'investigative', 'artistic', 'social', 'enterprising', 'conventional'];
+      function light() {
+        var on = {};
+        cloud.querySelectorAll('[aria-pressed="true"]').forEach(function (b) { on[b.dataset.type] = 1; });
+        if (head.vzFlash) types.forEach(function (t) { head.vzFlash(t, !!on[t]); });
+      }
+      function toggle(b) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); light(); }
+      cloud.addEventListener('click', function (e) { var b = e.target.closest('[role="button"]'); if (b) toggle(b); });
+      cloud.addEventListener('keydown', function (e) {
+        var b = e.target.closest('[role="button"]');
+        if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(b); }
+      });
+      panel.querySelector('[data-dev-replay]').addEventListener('click', function () {
+        var svg = panel.querySelector('.dev-result__flash'), names = panel.querySelectorAll('.giant .fill');
+        names.forEach(function (n) { n.classList.remove('is-on'); });
+        ['investigative', 'social'].forEach(function (t, i) { svg.vzFlash(t, false, 0, true); svg.vzFlash(t, true, 300 + i * 350); });
+        setTimeout(function () { names.forEach(function (n) { n.classList.add('is-on'); }); }, 300);
+      });
+      panel.querySelectorAll('.save').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var on = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', on); b.textContent = on ? 'В списке' : 'В список';
+        });
+      });
+    });
+  </script>
 {% endblock %}
