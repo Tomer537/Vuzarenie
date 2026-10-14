@@ -281,35 +281,33 @@
 .feed-result .bars { margin-top: var(--sp-1); }
 .feed-quiz > p:not([class]) { color: var(--text-2); }
 
-/* ===== Проверочная страница фигур (/dev/figures/, только DEBUG) ===== */
-.fig-check-giant ~ .fig-check-giant { display: none; }
-.fig-check {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--fig-check-cell), 1fr));
-  gap: var(--sp-4);
-}
-.fig-check__item {
+/* ===== Проверочная страница основы редизайна (/dev/figures/, только DEBUG) =====
+   Две колонки — светлая и тёмная тема рядом; data-theme на колонке включает токены темы локально. */
+.dev-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 0; }
+.dev-theme {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  color: var(--text-2);
+  gap: 28px;
+  min-width: 0;
+  padding: 32px 24px 64px;
+  background: var(--bg) var(--grain);
+  background-size: var(--grain-size) var(--grain-size);
+  color: var(--text);
 }
-.fig-check__swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-/* data-theme на плашке включает токены темы локально, c--<тип> — цвет области в этой теме */
-.fig-check__swatch {
-  display: grid;
-  place-items: center;
-  padding: var(--sp-2);
-  border-radius: var(--r-md);
-  background: var(--bg);
-  color: var(--c, var(--text));
-}
-.fig-check__swatch[data-theme="light"] { color: var(--c-ink, var(--text)); }  /* как .fig на сайте */
-.fig-check__swatch svg { width: var(--fig-check-lg); height: var(--fig-check-lg); }
-.fig-check__swatch--sm svg { width: var(--fig-check-sm); height: var(--fig-check-sm); }
+.dev-theme .display { font-size: clamp(44px, 5.4vw, 76px); }
+.dev-theme .giant { font-size: clamp(36px, 4.4vw, 62px); }
+.dev-theme .cloud { font-size: clamp(22px, 2.3vw, 30px); }
+.dev-theme .wordmark { font-size: clamp(40px, 8vw, 110px); }
+.dev-h { margin-top: 24px; font-size: 22px; font-weight: var(--fw-bold); letter-spacing: -.025em; }
+.dev-and { color: var(--text-3); }
+.dev-flashes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 16px; }
+.dev-flashes figure { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dev-flashes .flash { max-width: 96px; }
+.dev-result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: center; }
+.dev-result .btn { margin-top: 20px; }
+@media (max-width: 700px) { .dev-result { grid-template-columns: 1fr; } .dev-result .flash { max-width: 240px; } }
+.dev-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dev-field { max-width: 260px; }
 
 /* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
    Три раздела: заголовок; баллы + фильтры; результаты по группам. */

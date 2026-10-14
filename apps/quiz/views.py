@@ -4,9 +4,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from . import figures
 from . import services
-from .models import InterestArea
+from .models import InterestArea, InterestType
 
 
 def see_other(name):
@@ -77,13 +76,15 @@ def result(request):
 
 
 def dev_figures(request):
-    """Проверочная страница фигур (только при DEBUG, см. config/urls.py).
+    """Проверочная страница основы редизайна (только при DEBUG, см. config/urls.py): вспышка, заливка слова,
+    проявление абзаца, кнопки и строки — в обеих темах (docs/redesign-v5/PROMPT.md, этап 1).
 
-    В шаблон templates/dev/figures.html приходит areas: список областей,
-    у каждой code, name, type_code (для класса c--<код>) и figures — [{"name", "path", "svg"}, …].
+    В шаблон templates/dev/figures.html приходят areas — [{code, name, type_code}, …] (все 16 областей)
+    и types — [InterestType] по порядку R-I-A-S-E-C.
     """
     areas = [
-        {"code": a.code, "name": a.name, "type_code": a.type_code, "figures": figures.area_figures(a.code)}
+        {"code": a.code, "name": a.name, "type_code": a.type_code}
         for a in InterestArea.objects.select_related("main_type").order_by("pk")
     ]
-    return render(request, "dev/figures.html", {"areas": areas})
+    themes = [("light", "Светлая"), ("dark", "Тёмная")]
+    return render(request, "dev/figures.html", {"areas": areas, "types": InterestType.objects.all(), "themes": themes})
