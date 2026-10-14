@@ -1273,37 +1273,45 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 .my-news .list__name { color: var(--text); }
 
-/* ===== Главная (13): начало и продолжение работы с сервисом ===== */
+/* ===== Главная (13): один блок, три входа, без карточек ===== */
 .main > .section.home-start:first-child { margin-top: 0; }
-.home-start .lead { max-width: var(--measure); margin-top: var(--sp-4); }
-.home-start__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-5); }
-.home-start__hint,
-.home-card__note,
-.home-catalog-note { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.home-start__hint { margin-top: var(--sp-3); }
-.home-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
-.home-start + .home-workspace,
-.home-start + .home-options,
-.home-workspace + .home-options { margin-top: var(--sp-7); }
-.home-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
-.home-text-link { display: inline-flex; align-items: center; gap: var(--sp-2); align-self: flex-start; min-height: var(--tap); }
-.home-scores .stats { margin-block: var(--sp-2); }
-.home-scores .stats dd { font-size: var(--fs-h2); }
-.home-saved__list { display: flex; flex-direction: column; }
-.home-saved__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: var(--tap); padding-block: var(--sp-2); }
-.home-saved__row strong { font-size: var(--fs-h3); font-weight: var(--fw-semibold); }
-.home-options h2 { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
-.home-options__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); margin-top: var(--sp-4); }
-.home-entry { color: var(--text); }
-.home-entry:hover { color: var(--text); }
-.home-entry > p { color: var(--text-2); }
-.home-entry__action { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-3); }
-.home-catalog-note { margin-top: var(--sp-4); }
-@media (min-width: 600px) {
-  .home-options__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-start {
+  display: grid;
+  grid-template-areas: "intro" "actions" "options" "guide";
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--sp-4);
 }
+.home-start > * { min-width: 0; }
+.home-start__intro { grid-area: intro; }
+.home-start h1 { max-width: 18ch; }
+.home-start .lead { max-width: 36ch; margin-top: var(--sp-4); }
+.home-start__actions {
+  grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+.home-start__hint { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.home-start__options {
+  grid-area: options;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}
+.home-start__option { min-height: var(--tap); }
+.home-start__guide { grid-area: guide; justify-self: start; min-height: var(--tap); margin-top: var(--sp-3); }
 @media (min-width: 900px) {
-  .home-workspace { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .home-start {
+    grid-template-areas: "intro options" "actions options" "guide options";
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--sp-8);
+    padding-block: var(--sp-7);
+  }
+  .home-start__options { align-self: center; margin-top: 0; }
 }
 
 /* ===== Как пользоваться (13): прежняя главная с главами и маршрутом ===== */

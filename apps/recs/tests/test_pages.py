@@ -108,11 +108,11 @@ class HomeStartTests(PagesTestCase):
         response = self.client.get(reverse("home"))
         self.assertFalse(response.context["returning"])
         self.assertContains(response, f'href="{reverse("exams")}" class="btn btn--primary btn--lg">Подобрать программы')
-        self.assertContains(response, f'href="{reverse("guide")}" class="btn btn--text">Как пользоваться')
-        self.assertContains(response, "Каталог вузов")
-        self.assertContains(response, "Пройти тест")
+        self.assertContains(response, f'href="{reverse("guide")}" class="btn btn--text home-start__guide">Как пользоваться')
+        self.assertContains(response, "Посмотреть вузы")
+        self.assertContains(response, "Определить интересы")
         self.assertNotContains(response, "data-story")
-        self.assertNotContains(response, 'class="figures')
+        self.assertContains(response, 'class="figures" aria-hidden="true"')
         self.assertNotContains(response, "js/story.js")
 
     def test_guest_saved_exams_can_resume_without_account(self):
@@ -123,10 +123,11 @@ class HomeStartTests(PagesTestCase):
         self.assertEqual({e["code"]: e["score"] for e in response.context["exams"]}, {"russian": 80, "math": 70})
         self.assertEqual(response.context["bonus"], 3)
         self.assertContains(response, f'href="{reverse("podbor")}" class="btn btn--primary btn--lg">Продолжить подбор')
-        self.assertContains(response, "Создать профиль")
-        self.assertNotContains(response, 'class="home-saved__row"')
+        self.assertContains(response, "Баллы сохранены")
+        self.assertNotContains(response, "Ваши баллы ЕГЭ")
+        self.assertNotContains(response, "Создать профиль")
 
-    def test_account_shows_only_own_saved_counts_and_exams(self):
+    def test_account_resumes_own_data_without_personal_details_on_home(self):
         program = self.program(self.a, self.phys, "Физика", SAFE)
         user = self.login()
         SavedProgram.objects.create(user=user, program=program)
@@ -137,20 +138,23 @@ class HomeStartTests(PagesTestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual((response.context["saved_count"], response.context["liked_count"]), (1, 1))
         self.assertEqual(response.context["bonus"], 2)
-        self.assertContains(response, f'{reverse("profile")}#my-programs')
-        self.assertContains(response, f'{reverse("profile")}#my-unis')
+        self.assertContains(response, "Продолжить подбор")
+        self.assertContains(response, "Баллы сохранены")
+        self.assertNotContains(response, 'class="stat"')
+        self.assertNotContains(response, f'{reverse("profile")}#my-programs')
+        self.assertNotContains(response, f'{reverse("profile")}#my-unis')
         self.client.logout()
         guest = self.client.get(reverse("home"))
         self.assertEqual((guest.context["saved_count"], guest.context["liked_count"]), (0, 0))
         self.assertFalse(guest.context["has_exams"])
 
-    def test_empty_account_is_new_but_has_access_to_own_list(self):
+    def test_empty_account_starts_without_saved_data_hint(self):
         self.login()
         response = self.client.get(reverse("home"))
         self.assertFalse(response.context["returning"])
-        self.assertContains(response, "Добавьте баллы ЕГЭ")
-        self.assertContains(response, "Ваш список")
-        self.assertNotContains(response, "Ваши баллы сохранены.")
+        self.assertContains(response, "Подобрать программы")
+        self.assertNotContains(response, "Продолжить подбор")
+        self.assertNotContains(response, "Баллы сохранены")
 
     def test_test_result_without_exams_can_be_resumed(self):
         from apps.quiz.testing import make_quiz_result
@@ -162,7 +166,8 @@ class HomeStartTests(PagesTestCase):
         self.assertFalse(response.context["has_exams"])
         self.assertTrue(response.context["has_quiz"])
         self.assertContains(response, reverse("quiz_result"))
-        self.assertNotContains(response, "Ваши баллы сохранены.")
+        self.assertContains(response, "Результат теста")
+        self.assertNotContains(response, "Баллы сохранены")
 
     def test_guide_is_public_and_keeps_original_steps_and_scripts(self):
         response = self.client.get(reverse("guide"))
