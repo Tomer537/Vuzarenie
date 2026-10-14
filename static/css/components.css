@@ -917,7 +917,7 @@ a.tag:hover { color: var(--text); }
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  scroll-margin-block: calc(var(--header-h) + var(--header-offset) + var(--sp-4)) var(--sp-4);
+  scroll-margin-block: calc(var(--header-space) + var(--header-offset) + var(--sp-4)) var(--sp-4);
   transition: grid-template-rows var(--dur-slow) var(--ease), opacity var(--dur-base) var(--ease), --notch var(--dur-slow) var(--ease);
 }
 .program-detail.is-open { grid-template-rows: 1fr; opacity: 1; }
@@ -1146,14 +1146,20 @@ a.tag:hover { color: var(--text); }
 .comment-form .btn { align-self: flex-start; }
 
 /* ===== Шапка (12.2): сплошная поверхность обычной карточки =====
-   Закреплена у верхнего края; внутренний контейнер совпадает с .container.
+   Вне .page: с JS fixed, без JS sticky у корня. Внутренний контейнер совпадает с .container.
    Высота 64 px, на телефоне 56 px (--header-h). Фон не зависит от html.lite. */
 .site-header {
   position: sticky;
   top: var(--header-offset);
   z-index: var(--z-header);
+  flex: none;
   background: var(--surface-1);
   transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+}
+.js .site-header {
+  position: fixed;
+  inset-inline: 0;
+  transform: translate3d(0, 0, 0);
 }
 .site-header__bar {
   display: flex;
@@ -1284,12 +1290,12 @@ a.tag:hover { color: var(--text); }
 
 @media (max-width: 599.98px) {
   .js .site-header.is-hidden {
-    transform: translateY(-100%);
+    transform: translate3d(0, -100%, 0);
     pointer-events: none;
   }
   /* Вернуть до прокрутки браузером к элементу, получившему клавиатурный фокус. */
   .js .site-header.is-hidden:has(:focus-visible) {
-    transform: none;
+    transform: translate3d(0, 0, 0);
     transition-property: background-color;
     pointer-events: auto;
   }
@@ -1310,7 +1316,7 @@ a.tag:hover { color: var(--text); }
   gap: var(--sp-7);
   overflow-y: auto;
   padding:
-    calc(var(--header-offset) + var(--header-h) + var(--sp-6))
+    calc(var(--header-offset) + var(--header-space) + var(--sp-6))
     var(--gutter)
     var(--sp-6);
   background: var(--surface-1);
@@ -1327,7 +1333,7 @@ a.tag:hover { color: var(--text); }
 .nav-open { overflow: hidden; }
 .nav-open .site-header {
   z-index: calc(var(--z-nav) + 1);
-  transform: none;
+  transform: translate3d(0, 0, 0);
   pointer-events: auto;
 }
 

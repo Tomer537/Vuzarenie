@@ -358,7 +358,7 @@
 
 /* Результаты: группы внутри одного раздела, между ними меньше воздуха, чем между разделами */
 .results > * + * { margin-top: var(--sp-8); }
-.results__group { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
+.results__group { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .results__group > * + * { margin-top: var(--sp-5); }
 
 .group-head { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -872,7 +872,7 @@
    наведение по-прежнему подсвечивает */
 .program { position: relative; }
 /* Прямая ссылка на программу: название остаётся под закреплённой шапкой на всех ширинах. */
-.program-row { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
+.program-row { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .program::after {
   content: "";
   position: absolute;
@@ -1403,7 +1403,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   align-content: center;
   gap: var(--sp-6);
   padding-block: var(--sp-7);
-  scroll-margin-top: calc(var(--header-h) + var(--header-offset));
+  scroll-margin-top: calc(var(--header-space) + var(--header-offset));
 }
 @media (min-width: 1024px) {
   .chapter { min-height: 60vh; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--sp-7); }

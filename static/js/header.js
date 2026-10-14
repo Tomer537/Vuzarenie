@@ -15,6 +15,15 @@
   let topZone = header.offsetHeight * 2;
   let width = window.innerWidth;
   let menuOpen = html.classList.contains('nav-open');
+  let measuredHeight = 0;
+
+  function measure() {
+    const height = header.offsetHeight;
+    if (height === measuredHeight) return;
+    measuredHeight = height;
+    html.style.setProperty('--header-space', `${height}px`);
+    topZone = height * 2;
+  }
 
   const show = () => header.classList.remove('is-hidden');
   const editing = () => document.activeElement?.matches('input, textarea, select') || document.activeElement?.isContentEditable;
@@ -58,7 +67,7 @@
     frame = null;
     window.removeEventListener('scroll', onScroll);
     if (phone.matches) window.addEventListener('scroll', onScroll, { passive: true });
-    topZone = header.offsetHeight * 2;
+    measure();
     reset();
   }
 
@@ -91,5 +100,7 @@
   });
   window.addEventListener('pageshow', configure);
   window.addEventListener('hashchange', reset);
+  // Фиксированная шапка сохраняет место и при загрузке шрифта/увеличении текста.
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(header);
   configure();
 })();

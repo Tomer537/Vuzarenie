@@ -14,8 +14,8 @@
 
   const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
 
-  // Всё, кроме шапки (там бургер-крестик) и самой панели
-  const behind = () => document.querySelectorAll('.skip-link, .page > :not(.site-header):not(#nav-panel)');
+  // Шапка и панель — соседи .page, поэтому скрываем от фокуса всю страницу.
+  const behind = () => document.querySelectorAll('.skip-link, .page');
   const setInert = (on) => behind().forEach((el) => { el.inert = on; });
 
   // Длительность перехода панели из CSS (0.4s; при «уменьшить движение» почти 0)
@@ -29,6 +29,8 @@
     setInert(true);
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Закрыть меню');
+    // Safari не всегда фокусирует кнопку по клику; Tab должен начинаться в меню.
+    burger.focus({ preventScroll: true });
     // Два кадра: браузер успевает отрисовать панель прозрачной, и переход запускается
     showFrame = requestAnimationFrame(() => {
       showFrame = requestAnimationFrame(() => {
@@ -50,7 +52,7 @@
     burger.setAttribute('aria-label', 'Открыть меню');
     document.removeEventListener('keydown', onKeydown);
     hideTimer = setTimeout(() => { panel.hidden = true; }, panelDuration());
-    if (returnFocus) burger.focus();
+    if (returnFocus) burger.focus({ preventScroll: true });
   }
 
   // Esc закрывает; Tab не выпускает фокус за пределы бургера и панели

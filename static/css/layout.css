@@ -6,7 +6,7 @@
    Порядок карточек в разметке = порядок важности: на телефоне они идут именно так. */
 
 /* ===== Разделы страницы ===== */
-.section { scroll-margin-top: calc(var(--header-h) + var(--header-offset) + var(--sp-4)); }
+.section { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .section + .section { margin-top: var(--section-gap); }
 
 /* ===== Композиция: телефон — 1 поток, планшет — 6 колонок, десктоп — 12 ===== */

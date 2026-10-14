@@ -10,6 +10,13 @@
   flex-direction: column;
   overflow-x: clip;
 }
+/* С JS шапка fixed и вынесена из .page. Место в потоке сохраняет геометрию
+   контента и фоновых фигур; без JS сама шапка остаётся в потоке. */
+.js .page::before {
+  content: "";
+  flex: none;
+  height: var(--header-space);
+}
 .main,
 .footer { position: relative; z-index: var(--z-content); }
 
