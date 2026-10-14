@@ -15,7 +15,7 @@
 //
 // Прокрутка страницы идёт синхронно с анимацией и по её же кривой: каждый кадр читаем eased-прогресс самой
 // WAAPI-анимации (effect.getComputedTiming().progress) — ни своей длительности, ни своего easing нет.
-// Верхняя граница видимой области — низ липкой шапки (--header-offset + --header-h) + SCROLL_GAP.
+// Верхняя граница видимой области — низ закреплённой шапки (--header-offset + --header-space) + SCROLL_GAP.
 //   Открытие: блок помещается в окно — докручиваем на минимум, чтобы низ был виден (видно и так — не крутим);
 //   не помещается — верх summary встаёт под шапку, дальше не крутим.
 //   Закрытие: summary остаётся на месте окна, пока блок сворачивается; оказался бы под шапкой или ниже окна —
@@ -35,7 +35,7 @@
   const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
   const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
   const summaryOf = (details) => details.querySelector(':scope > summary');
-  const topInset = () => token('--header-offset', 0) + token('--header-h', 56) + SCROLL_GAP;
+  const topInset = () => token('--header-offset', 0) + token('--header-space', token('--header-h', 56)) + SCROLL_GAP;
 
   // Покадровый цикл: update(progress) каждый кадр, пока идёт animation; в конце — update(1).
   // Возвращает stop() — прекратить без финального кадра (cancel, прокрутка пользователем).
