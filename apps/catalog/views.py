@@ -294,11 +294,13 @@ def feed(request):
     def name(university):
         return (university.short_name or university.name).lower()
 
+    # Вузы без программ — в конце списка при обеих сортировках
     if sort == "score":
         # Больше программ в ваших областях, где баллов хватает, потом ниже самый низкий проходной
-        universities.sort(key=lambda u: (-u.fit, u.min_score if u.min_score is not None else float("inf"), name(u)))
+        universities.sort(key=lambda u: (
+            not u.programs_count, -u.fit, u.min_score if u.min_score is not None else float("inf"), name(u)))
     else:
-        universities.sort(key=name)
+        universities.sort(key=lambda u: (not u.programs_count, name(u)))
 
     def link(**changes):
         params = {"city": city, "mine": "" if mine or not has_areas else "0", "sort": sort if sortable else "", **changes}
