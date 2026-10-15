@@ -1,19 +1,18 @@
 // Поиск вузов в ленте: поле поиска в шапке (форма [data-site-search], docs/redesign-v5/PROMPT.md 6.1). На других
 // страницах форма просто открывает /feed/?q=…, здесь фильтрует ленту на лету. Ищем по короткому и обычному названию и городу,
 // без учёта регистра и «ё», с поправкой на раскладку (layout-fix.js) и мелкие опечатки; все слова запроса должны найтись.
-// Пока запрос не пуст, лента превращается в ровную сетку одинаковых карточек (вуз-фаворит — одна из них, график интересов
-// и приглашение теста скрыты), результаты идут по релевантности, совпадения подсвечены. Карточки не «переезжают»:
-// сетка подменяется сразу, без анимации. Запрос хранится в адресе (?q=). Клавиши: «/» — в поиск, Esc — очистить.
+// Пока запрос не пуст, вместо ленты — список подходящих строк вузов по релевантности, совпадения в названии подсвечены;
+// список подменяется сразу, без анимации. Запрос хранится в адресе (?q=). Клавиши: «/» — в поиск, Esc — очистить.
 // Без JS форма в шапке отправляется, и сервер отдаёт ленту с тем же ?q= (фильтрует уже этот скрипт после загрузки).
 (() => {
   const box = document.querySelector('[data-site-search]');
   if (!box) return;
   const input = box.querySelector('input');
   const counter = document.querySelector('[data-search-count]');
-  const cards = [...document.querySelectorAll('article[data-search]')];
+  const cards = [...document.querySelectorAll('[data-search-grid] [data-search]')];  // строки вузов
   const extras = [...document.querySelectorAll('[data-search-hide]')];
   const empty = document.querySelector('[data-search-empty]');
-  const sections = [...document.querySelectorAll('section[aria-label]')].filter((s) => s.querySelector('article[data-search]'));
+  const sections = [...document.querySelectorAll('[data-search-grid]')];
   if (!cards.length) return;
 
   const lower = (s) => s.toLowerCase().replace(/ё/g, 'е');
@@ -22,7 +21,7 @@
   const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const index = cards.map((card, order) => {
-    const title = card.querySelector('.card__title a');
+    const title = card.querySelector('.pname a');
     return {
       card, order, title, titleText: title ? title.textContent : '',
       short: norm(card.dataset.short || ''), name: norm(card.dataset.name || ''), city: norm(card.dataset.city || ''),
@@ -98,34 +97,27 @@
     item.title.innerHTML = html + escapeHtml(text.slice(pos));
   };
 
-  // Сетка результатов: все подходящие карточки одинакового размера. Создаётся один раз, пустая — скрыта.
+  // Список результатов: подходящие строки по релевантности. Создаётся один раз, пустой — скрыт.
   const results = document.createElement('section');
-  results.className = 'section';
+  results.className = 'unis__list';
   results.setAttribute('aria-label', 'Результаты поиска');
   results.hidden = true;
-  const grid = document.createElement('div');
-  grid.className = 'compose';
-  results.append(grid);
   sections[0].before(results);
 
   const toResults = (item) => {
-    item.card.classList.add('span-m', 'is-result');
     item.card.hidden = false;  // свёрнутые «Показать ещё» (data-extra) тоже ищутся
-    grid.append(item.card);
+    results.append(item.card);
   };
   const toHome = (item) => {
     item.card.className = item.home.className;
     if (item.title) item.title.textContent = item.titleText;
   };
-  // Вернуть карточки на свои места в исходном порядке (вуз-фаворит — первым в своей композиции)
+  // Вернуть строки на свои места в исходном порядке — перед блоком «Показать ещё»
   const restore = () => {
     index.forEach((item) => {
       toHome(item);
       item.card.hidden = item.wasHidden;  // лента снова свёрнута, как до поиска
-    });
-    index.forEach((item) => {
-      if (item.order === 0) item.home.parent.prepend(item.card);
-      else item.home.parent.append(item.card);
+      item.home.parent.insertBefore(item.card, item.home.parent.querySelector(':scope > [data-more-box]'));
     });
   };
 
@@ -177,7 +169,7 @@
       document.documentElement.classList.add('is-searching');
     }
     index.forEach((item) => toHome(item));
-    grid.replaceChildren();
+    results.replaceChildren();
     ranked.forEach(({ item }) => {
       toResults(item);
       highlight(item, words);
