@@ -13,7 +13,8 @@
   Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
   Живой подбор (live-podbor.js): форма применяется сама, ответ подменяет только области data-live="…":
   тексты кнопок фразы (s-areas, s-city), reset, fee-errors, results (у results data-total); после подмены
-  вкладки переинициализируются и остаются на выбранной группе.
+  вкладки переинициализируются и остаются на выбранной группе. data-total — сумма программ во вкладках (result.shown):
+  её пишет статус «Найдено N».
   Контекст: form, area_choices, selected_areas, sentence_areas, sentence_city, best_sum, exams, bonus, has_exams,
   uni_options, selected_unis, result, saved_ids, can_reset.
 {% endcomment %}
@@ -137,8 +138,9 @@
       </div>
     </form>
 
-    <div class="results" aria-label="Программы" data-live="results" data-total="{{ result.total }}">
-      {% if not result.total %}
+    <div class="results" aria-label="Программы" data-live="results" data-total="{{ result.shown }}">
+      {# shown — программы во вкладках: «Найдено N» совпадает с суммой вкладок #}
+      {% if not result.shown %}
         <div class="results__empty">
           <p class="results__empty-title">Программы не найдены</p>
           <p>Измените город, области или другие фильтры.</p>
