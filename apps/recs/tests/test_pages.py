@@ -126,6 +126,20 @@ class FeedTests(PagesTestCase):
         self.assertContains(alpha, '<a href="/feed/?sort=alpha" aria-current="page">По алфавиту</a>')
         self.assertContains(self.feed("?city=Томск&sort=alpha"), 'href="/feed/?city=%D0%A2%D0%BE%D0%BC%D1%81%D0%BA&amp;sort=score"')
 
+    def test_empty_universities_last_and_no_zero_areas_tail(self):
+        University.objects.create(name="А пустой", slug="empty", city="Владивосток")  # по алфавиту первый
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        user = self.login({"physics": ("on", "manual")})
+        save_user_exams(user, EXAMS["scores"], 0)
+        for sort in ("score", "alpha"):
+            response = self.feed(f"?mine=0&sort={sort}")
+            self.assertEqual(self.slugs(response.context["universities"])[-1], "empty", sort)
+        html = response.content.decode()
+        self.assertIn('<p class="pmeta">Владивосток · 0 программ</p>', html)  # без «, 0 в ваших областях»
+        self.assertIn('<p class="pmeta">Москва · 1 программа</p>', html)  # программы есть, но не в ваших областях
+        self.assertIn('<p class="pmeta">Долгопрудный · 1 программа, <b>1</b> в ваших областях</p>', html)
+
     def test_more_button(self):
         for n in range(11):
             uni = University.objects.create(name=f"Вуз {n:02}", slug=f"u{n}", city="Томск")
