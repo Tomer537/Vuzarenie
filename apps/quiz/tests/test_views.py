@@ -283,6 +283,10 @@ class ResultPageTests(TestCase):
                                       'data-start="300" data-step="350" role="img"')
         self.assertEqual(response.context["giant_chars"], len("Социальный"))
         self.assertContains(response, 'style="--chars: 10"')
+        response = self.page(["artistic", "social", "realistic"], "clear")
+        self.assertEqual(response.context["giant_chars"], len("Социальный"))  # «Творец,» с запятой короче
+        response = self.page(["social", "artistic", "realistic"], "clear")
+        self.assertEqual(response.context["giant_chars"], len("Социальный,"))  # запятая на строке первого имени
         self.assertContains(response, "js/result.js")
 
     def test_unclear_texts_by_reason(self):
