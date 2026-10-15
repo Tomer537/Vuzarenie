@@ -984,14 +984,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 .unis-dialog__city { margin-top: auto; padding-top: var(--sp-2); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 .unis-dialog__actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
 
-/* Поиск вузов в ленте (feed-search.js): строка на всю ширину под заголовком */
-.section + .feed-searchbar { margin-top: var(--sp-6); }  /* поиск — часть шапки ленты, без большого отступа раздела */
-.feed-search { position: relative; display: flex; align-items: center; }
-.feed-search[hidden] { display: none; }
-.feed-search__input { width: 100%; padding-inline: calc(var(--field-pad-x) + 1.75rem) calc(var(--field-pad-x) + 2rem); }
-.feed-search__input::-webkit-search-cancel-button { display: none; }
-.feed-search__icon { position: absolute; left: var(--field-pad-x); width: 1.25rem; height: 1.25rem; color: var(--text-2); pointer-events: none; }
-.feed-search__clear { position: absolute; right: var(--sp-1); }
+/* Поиск вузов в ленте (feed-search.js): поле в шапке, здесь строка итога и подсветка в названиях */
 .feed-search__count { margin-top: var(--sp-3); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .feed-search__count[hidden] { display: none; }
 .uni-card mark { background: var(--line); color: inherit; border-radius: 3px; padding-inline: 1px; }

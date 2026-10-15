@@ -4,7 +4,7 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="105" %}
+{% with asset_v="106" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
@@ -77,12 +77,26 @@
       {% block content %}{% endblock %}
     </main>
 
-    <footer class="footer">
-      <div class="container footer__inner">
-        <a href="{% url 'privacy' %}">Политика обработки данных</a>
-        <a href="{% url 'terms' %}">Пользовательское соглашение</a>
-        <a href="{% url 'about' %}">Создатели</a>
-        <span>Данные о вузах: источник и дата проверки указаны на каждой странице</span>
+    {% comment %}
+      Подвал (docs/redesign-v5/PROMPT.md, 6.1): над ним линия 1.5 px чернилами, строка ссылок и справа источник
+      проходных с годом (footer_year — последний год в базе, кэш на час), ниже огромное «Вузорение» и вспышка:
+      все шесть лучей загораются по очереди, когда подвал появляется на экране.
+    {% endcomment %}
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__row">
+          <nav class="site-footer__links" aria-label="Разделы и документы">
+            <a href="{% url 'podbor' %}">Подбор</a>
+            <a href="{% url 'feed' %}">Вузы</a>
+            <a href="{% url 'quiz' %}">Тест</a>
+            <a href="{% url 'guide' %}"{% if request.resolver_match.url_name == 'guide' %} aria-current="page"{% endif %}>Как это работает</a>
+            <a href="{% url 'about' %}">О проекте</a>
+            <a href="{% url 'privacy' %}">Конфиденциальность</a>
+            <a href="{% url 'terms' %}">Условия</a>
+          </nav>
+          <p class="site-footer__source">Проходные баллы с сайтов вузов, приём {{ footer_year }}</p>
+        </div>
+        <p class="wordmark site-footer__mark">Вузорение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>
       </div>
     </footer>
   </div>

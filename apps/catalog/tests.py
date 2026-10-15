@@ -438,6 +438,8 @@ class FeedSearchTests(TestCase):
         University.objects.create(name="Московский государственный университет", short_name="МГУ", slug="msu", city="Москва")
         University.objects.create(name="Второй университет", slug="second", city="Казань")
         response = self.client.get(reverse("feed"))
-        self.assertContains(response, "data-feed-search")
+        self.assertContains(response, "data-site-search")  # поле поиска в шапке, на ленте фильтрует на лету
+        self.assertContains(response, 'name="q"')
+        self.assertContains(response, "data-search-count")
         self.assertContains(response, 'data-search="МГУ Московский государственный университет Москва"')
         self.assertContains(response, 'data-search=" Второй университет Казань"')

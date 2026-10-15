@@ -896,16 +896,16 @@ a.tag:hover { color: var(--text); }
 .comment-form { max-width: var(--measure); }
 .comment-form .btn { align-self: flex-start; }
 
-/* ===== Шапка (12.2): сплошная поверхность обычной карточки =====
-   Вне .page: с JS fixed, без JS sticky у корня. Внутренний контейнер совпадает с .container.
-   Высота 64 px, на телефоне 56 px (--header-h). Фон не зависит от html.lite. */
+/* ===== Шапка (PROMPT 6.1): одна строка на бумаге, снизу тонкая линия =====
+   Вне .page: с JS fixed, без JS sticky у корня. Фон — бумага с тем же зерном, что у страницы (плитка от окна,
+   поэтому шов не виден), иначе прокрученный текст просвечивал бы под шапкой. Линия — по ширине контейнера. */
 .site-header {
   position: sticky;
   top: var(--header-offset);
   z-index: var(--z-header);
   flex: none;
-  background: var(--surface-1);
-  transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+  background: var(--grain) 0 0 / var(--grain-size) var(--grain-size) repeat fixed, var(--bg);
+  transition: transform var(--dur-base) var(--ease);
 }
 .js .site-header {
   position: fixed;
@@ -916,129 +916,86 @@ a.tag:hover { color: var(--text); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2) var(--sp-6);
+  gap: var(--sp-2) 24px;
   width: 100%;
-  max-width: var(--container);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   min-height: var(--header-h);
   margin-inline: auto;
-  padding: calc((var(--header-h) - var(--tap)) / 2) var(--gutter);
+  padding: 20px max(var(--gutter), env(safe-area-inset-right, 0px)) 20px max(var(--gutter), env(safe-area-inset-left, 0px));
+  background: linear-gradient(var(--line), var(--line)) bottom / calc(100% - 2 * var(--gutter)) 1px no-repeat;
 }
 
 .site-header__logo {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--tap);
-  font-weight: var(--fw-semibold);
+  gap: 9px;
+  font-size: 19px;
+  font-weight: var(--fw-bold);
+  letter-spacing: -.025em;
+  white-space: nowrap;
 }
 .site-header__logo:hover { color: var(--text); }
-.site-header__mark { flex: none; width: var(--logo-size); height: var(--logo-size); }
+.site-header__mark { flex: none; width: 24px; height: 24px; }
 
-.site-header__nav { display: flex; align-items: center; gap: var(--sp-5); }
+.site-header__nav { display: flex; align-items: center; gap: 20px; }
 .site-header__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding-block: var(--sp-2);
-  border-bottom: var(--border-strong) solid transparent;
   color: var(--text-2);
-  font-size: var(--fs-tab);
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  font-size: 15px;
+  font-weight: var(--fw-medium);
+  transition: color var(--dur-fast) var(--ease);
 }
 .site-header__link:hover,
 .site-header__link[aria-current] { color: var(--text); }
-.site-header__link[aria-current="page"] { border-bottom-color: currentColor; }
-.site-header__guide-short { display: none; }
-/* Четвёртый пункт помещается в шапку планшета без уменьшения областей нажатия. */
-@media (min-width: 600px) and (max-width: 1023.98px) {
-  .site-header__bar { column-gap: var(--sp-3); }
-  .site-header__nav { gap: var(--sp-3); }
-  .site-header__guide-full { display: none; }
-  .site-header__guide-short { display: inline; }
-}
 
-/* Подсказка в шапке (data-tip): своя вместо системной, со стрелкой к элементу.
-   Выезжает снизу: проявляется, чуть сдвигается и «вырастает» от 96 %. Появляется не сразу (--dur-tip-wait),
-   чтобы не мигала при проходе курсора, уходит быстрее. Только там, где есть наведение, и при фокусе с клавиатуры.
-   Стрелка — повёрнутый квадрат того же цвета: ::before под плашкой ::after, видна только выпуклая часть.
-   По умолчанию по центру элемента; data-tip-end — по правому краю (крайняя кнопка, чтобы не вылезать за экран),
-   стрелка тогда над серединой кнопки. При «уменьшить движение» — только проявление. */
-.site-header [data-tip] { position: relative; }
-.site-header [data-tip]::before,
-.site-header [data-tip]::after {
-  position: absolute;
-  z-index: var(--z-header);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+/* Поиск-пилюля: прижат вправо, не шире 360 px. Тот же вид в меню */
+.site-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 40px;
+  border-radius: 99px;
+  background: var(--field-bg);
+  color: var(--text-3);
 }
-.site-header [data-tip]::after {
-  content: attr(data-tip);
-  top: calc(100% + var(--sp-3));
-  left: 50%;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
+.site-header__search { flex: 1; max-width: 360px; margin-left: auto; }
+.site-search__icon { position: absolute; left: 14px; width: 16px; height: 16px; pointer-events: none; }
+.site-search__input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 14px 0 38px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
   color: var(--text);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  font-weight: var(--fw-regular);
-  white-space: nowrap;
-  transform: translate(-50%, calc(var(--sp-1) * -1)) scale(0.96);
-  transform-origin: 50% 0;
+  font-size: 15px;
+  outline: none;
 }
-.site-header [data-tip]::before {
-  content: "";
-  top: calc(100% + var(--sp-3) - var(--tip-arrow) / 2);
-  left: 50%;
-  width: var(--tip-arrow);
-  height: var(--tip-arrow);
-  border-radius: 2px;
-  background: var(--surface-1);
-  transform: translate(-50%, calc(var(--sp-1) * -1)) rotate(45deg);
-}
-.site-header [data-tip-end]::after {
-  left: auto;
-  right: 0;
-  transform: translate(0, calc(var(--sp-1) * -1)) scale(0.96);
-  transform-origin: 100% 0;
-}
-.site-header [data-tip-end]::before {
-  left: auto;
-  right: calc(var(--icon-btn) / 2 - var(--tip-arrow) / 2);
-  transform: translate(0, calc(var(--sp-1) * -1)) rotate(45deg);
-}
-@media (hover: hover) {
-  .site-header [data-tip]:hover::before,
-  .site-header [data-tip]:hover::after {
-    opacity: 1;
-    transition-duration: var(--dur-tip);
-    transition-delay: var(--dur-tip-wait);
-  }
-  .site-header [data-tip]:hover::after { transform: translate(-50%, 0) scale(1); }
-  .site-header [data-tip]:hover::before { transform: translate(-50%, 0) rotate(45deg); }
-  .site-header [data-tip-end]:hover::after { transform: translate(0, 0) scale(1); }
-  .site-header [data-tip-end]:hover::before { transform: translate(0, 0) rotate(45deg); }
-}
-.site-header [data-tip]:focus-visible::before,
-.site-header [data-tip]:focus-visible::after { opacity: 1; transition-duration: var(--dur-tip); }
-.site-header [data-tip]:focus-visible::after { transform: translate(-50%, 0) scale(1); }
-.site-header [data-tip]:focus-visible::before { transform: translate(-50%, 0) rotate(45deg); }
-.site-header [data-tip-end]:focus-visible::after { transform: translate(0, 0) scale(1); }
-.site-header [data-tip-end]:focus-visible::before { transform: translate(0, 0) rotate(45deg); }
-@media (prefers-reduced-motion: reduce) {
-  .site-header [data-tip]::before,
-  .site-header [data-tip]::after { transition-property: opacity; }
-}
+.site-search__input::placeholder { color: var(--text-3); }
+.site-search__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.site-search:focus-within { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 
-.site-header__actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+.site-header__actions { display: flex; align-items: center; gap: 6px; }
+.site-header .theme-toggle { width: 38px; height: 38px; }
 
-/* Бургер: только на телефоне и только с JS */
+/* Бургер: только с JS и только до 900 px */
 .burger { display: none; }
 .burger__close,
 .burger[aria-expanded="true"] .burger__open { display: none; }
 .burger[aria-expanded="true"] .burger__close { display: block; }
 
+@media (max-width: 899.98px) {
+  .js .site-header__bar { flex-wrap: nowrap; }
+  .js .site-header__nav { display: none; }
+  .js .burger { display: inline-flex; }
+}
+@media (max-width: 619.98px) {
+  .js .site-header__search,
+  .js .site-header__wide { display: none; }
+  .js .site-header__actions { margin-left: auto; }
+}
+/* Скрытие шапки при прокрутке — только на телефоне (header.js) */
 @media (max-width: 599.98px) {
   .js .site-header.is-hidden {
     transform: translate3d(0, -100%, 0);
@@ -1047,37 +1004,34 @@ a.tag:hover { color: var(--text); }
   /* Вернуть до прокрутки браузером к элементу, получившему клавиатурный фокус. */
   .js .site-header.is-hidden:has(:focus-visible) {
     transform: translate3d(0, 0, 0);
-    transition-property: background-color;
+    transition-property: none;
     pointer-events: auto;
   }
-  .js .site-header__bar { flex-wrap: nowrap; }
-  .js .site-header__nav,
-  .js .site-header__wide { display: none; }
-  .js .burger { display: inline-flex; }
 }
 
-/* ===== Меню телефона (12.3): сплошной фон, общий с шапкой ===== */
+/* ===== Меню (до 900 px): бумага во весь экран, ссылки 28 px списком через линии, поиск, тема, вход ===== */
 .nav-panel {
   position: fixed;
   inset: 0;
   z-index: var(--z-nav);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--sp-7);
+  gap: var(--sp-6);
   overflow-y: auto;
   padding:
-    calc(var(--header-offset) + var(--header-space) + var(--sp-6))
-    var(--gutter)
-    var(--sp-6);
-  background: var(--surface-1);
+    calc(var(--header-offset) + var(--header-space) + var(--sp-5))
+    max(var(--gutter), env(safe-area-inset-right, 0px))
+    calc(var(--sp-6) + env(safe-area-inset-bottom, 0px))
+    max(var(--gutter), env(safe-area-inset-left, 0px));
+  background: var(--grain) 0 0 / var(--grain-size) var(--grain-size) repeat fixed, var(--bg);
   opacity: 0;
   transition: opacity var(--dur-slow) var(--ease);
 }
 .nav-panel.is-open { opacity: 1; }
+.nav-panel__search { flex: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header { transition-property: background-color; }
+  .site-header { transition: none; }
 }
 
 /* Пока меню открыто: шапка поверх панели (там крестик), страница не прокручивается */
@@ -1088,64 +1042,39 @@ a.tag:hover { color: var(--text); }
   pointer-events: auto;
 }
 
-.nav-panel__nav { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
+.nav-panel__nav { display: flex; flex-direction: column; border-top: 1.5px solid var(--text); }
 .nav-panel__link {
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
-  letter-spacing: var(--ls-h2);
-  font-weight: var(--fw-semibold);
+  display: block;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
   color: var(--text-2);
-  opacity: 0;
-  transform: translateY(var(--sp-4));
-  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease), color var(--dur-fast) var(--ease);
+  font-size: 28px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  transition: color var(--dur-fast) var(--ease);
 }
 .nav-panel__link[aria-current],
 .nav-panel__link:hover { color: var(--text); }
-.nav-panel__hint { display: block; margin-top: var(--sp-1); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-regular); letter-spacing: 0; color: var(--text-3); }
-.nav-panel.is-open .nav-panel__link { opacity: 1; transform: none; }
-/* Пункты всплывают по очереди */
-.nav-panel__link:nth-child(2) { transition-delay: var(--stagger); }
-.nav-panel__link:nth-child(3) { transition-delay: calc(var(--stagger) * 2); }
-.nav-panel__link:nth-child(4) { transition-delay: calc(var(--stagger) * 3); }
-.nav-panel__link:nth-child(5) { transition-delay: calc(var(--stagger) * 4); }
 
 .nav-panel__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.nav-panel__footer .theme-toggle svg { width: 18px; height: 18px; }
 
-/* Мобильная переработка Глеба: < 600 px. Полная версия сохраняет правила выше.
-   Меню полноэкранное, со сплошным фоном; пункты справа, ближе к нижней части окна.
-   Широкая область нажатия доступна обеим рукам (согласовано в чате). */
+/* Мобильная переработка Глеба: < 600 px. Полная версия сохраняет правила выше. */
 @media (max-width: 599.98px) {
   .btn:not(.btn--lg) { min-height: var(--tap); }
   .btn { max-width: 100%; white-space: normal; }
   .chip { min-height: var(--tap); }
   .checkbox { min-height: var(--tap); }
   .select__option { min-height: var(--tap); }
-  .js .site-header__bar { padding-block: calc((var(--header-h) - var(--tap)) / 2); }
-  .site-header__logo { min-height: var(--tap); }
   .program-detail__close { width: var(--tap); height: var(--tap); }
-  .site-header__link,
-  .footer__inner a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .site-footer__links a { display: inline-flex; align-items: center; min-height: var(--tap); }
   .comment__reply summary { min-height: var(--tap); padding-block: var(--sp-3); }
   .comment__who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .comment__edit { flex: none; }
   .comment__text { overflow-wrap: anywhere; }
   .card__footer { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
   .card__title, .card__meta { overflow-wrap: anywhere; }
-
-  .nav-panel {
-    justify-content: safe flex-end;
-    gap: var(--sp-5);
-    padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
-  }
-  .nav-panel__nav { align-items: stretch; gap: var(--sp-2); }
-  .nav-panel__link {
-    display: block;
-    width: 100%;
-    min-height: var(--tap);
-    padding-block: var(--sp-2);
-    text-align: right;
-  }
-  .nav-panel__footer { justify-content: flex-end; }
 
   /* Ряд вкладок по 12.7: прокручивается внутри страницы, кегль не сжимается. */
   .tabs {

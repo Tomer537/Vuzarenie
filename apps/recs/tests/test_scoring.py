@@ -34,6 +34,10 @@ class ScoringTestCase(TestCase):
 
     @classmethod
     def setUpTestData(cls):
+        # Год проходных в подвале кэшируется на час; прогреваем кэш, чтобы счёт запросов страниц не зависел
+        # от того, какой тест первым отрисовал подвал
+        from apps.scores.services import latest_year
+        latest_year()
         cls.subjects = {s.code: s for s in Subject.objects.all()}
         cls.a = University.objects.create(name="А университет", slug="a", city="Долгопрудный")
         cls.b = University.objects.create(name="Б университет", slug="b", city="Москва")

@@ -320,7 +320,8 @@ class ViewTests(PodborTestCase):
         summary = response.context["summary"]
         self.assertGreaterEqual(summary["counts"]["total"], 1)
         self.assertContains(response, "Ваш результат")  # в главе «Подбор» вместо описания групп
-        self.assertNotContains(response, "<input")  # баллы в инструкции не вводятся
+        main = response.content.decode().split('<main', 1)[1].split('</main>', 1)[0]
+        self.assertNotIn("<input", main)  # баллы в инструкции не вводятся (поле поиска — в шапке, вне main)
 
     def test_card_shows_sum_line(self):
         self.post_exams()  # русский 90, математика 80, информатика 85, достижения 3
