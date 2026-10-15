@@ -249,8 +249,9 @@ def result_context(result, interests_on=(), all_areas_mode=False):
         "top_codes_str": " ".join(t.code for t in top),  # вспышка результата: горят сильные, сильнейший первым
         # «Вам интересно разбираться, как всё устроено, и помогать людям» (PROMPT 6.4)
         "top_phrase": join_ru([TYPE_PHRASES.get(t.code, "") for t in top]),
-        # Самое длинное название в огромном заголовке: шрифт уменьшается, чтобы слово не вылезало за край
-        "giant_chars": max((len(t.name) for t in top), default=0),
+        # Самая длинная строка-слово огромного заголовка в буквах: шрифт уменьшается, чтобы слово не вылезало
+        # за край. У трёх типов за первым именем стоит запятая — она на той же строке
+        "giant_chars": max((len(t.name) + (1 if i == 0 and len(top) == 3 else 0) for i, t in enumerate(top)), default=0),
         # «Смотреть программы» — подбор с областями результата (временный фильтр)
         "podbor_url": reverse("podbor") + (
             "?" + urlencode([("areas", a.code) for a in areas] + [("only_areas", "on")]) if areas else ""

@@ -115,9 +115,10 @@
 .result__head { grid-column: 1 / -1; min-width: 0; }
 .result__head .giant { margin-top: 18px; }
 /* Имена — одним словом, переносить их нельзя: кегль не больше, чем помещается самое длинное имя
-   (--chars — его длина в буквах, ~0.55 em на букву у Inter Tight 800 с разрядкой −0.055em) */
+   (--chars — его длина в буквах; у Inter Tight 800 с разрядкой −0.055em ~0.55 em на букву, берём 0.56 с запасом:
+   «Исследователь» на 390 px остаётся размера эталона) */
 .result__names {
-  font-size: min(clamp(40px, 12.2vw, 158px), calc(min(100vw - 2 * var(--gutter), var(--container)) / (var(--chars) * .55)));
+  font-size: min(clamp(40px, 12.2vw, 158px), calc(min(100vw - 2 * var(--gutter), var(--container)) / (var(--chars) * .56)));
 }
 .result__names .fill { --off: var(--text); }
 .result__and { color: var(--text-3); }
