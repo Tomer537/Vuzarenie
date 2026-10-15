@@ -167,8 +167,15 @@
 .alist__n { margin-left: auto; font-size: 15px; font-weight: var(--fw-medium); color: var(--text-2); white-space: nowrap; }
 .result__empty { margin-top: 14px; padding-top: 14px; border-top: 1.5px solid var(--text); max-width: 60ch; color: var(--text-2); }
 
-/* ===== Лента вузов (13) ===== */
-.feed-head .lead { max-width: var(--measure); margin-top: var(--sp-3); }
+/* ===== Вузы (PROMPT 6.6, эталон screens/5-vuzy-*): подпись, фраза-фильтр, вкладки сортировки, строки вузов ===== */
+.unis { padding-bottom: 72px; }
+.unis .sentence { margin-top: 18px; max-width: 30ch; }
+.unis-form__submit { margin-top: var(--sp-4); }
+.unis-form.is-auto [data-autosubmit-button] { display: none; }   /* с JS форма уходит сама (sentence.js) */
+.unis__list .prog:first-child { padding-top: 22px; }
+.unis-mine { font-size: clamp(22px, 2.4vw, 30px); }
+/* Совпадение поиска в названии (feed-search.js) — заливка цветом линии, без браузерного жёлтого */
+.pname mark { background: var(--line); color: inherit; border-radius: 2px; padding-inline: 1px; }
 
 /* ===== Проверочная страница основы редизайна (/dev/figures/, только DEBUG) =====
    Две колонки — светлая и тёмная тема рядом; data-theme на колонке включает токены темы локально. */

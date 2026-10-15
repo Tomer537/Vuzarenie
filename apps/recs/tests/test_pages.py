@@ -14,7 +14,7 @@ from apps.scores.models import ProgramSubject
 
 from . import markup
 
-from .test_scoring import DREAM, EXAMS, LOW, SAFE, ScoringTestCase
+from .test_scoring import DREAM, EXAMS, LOW, REAL, SAFE, ScoringTestCase
 
 
 class PagesTestCase(ScoringTestCase):
@@ -28,64 +28,120 @@ class PagesTestCase(ScoringTestCase):
     def slugs(self, universities):
         return [u.slug for u in universities]
 
+    # Ведущие типы, их подпись и витрина больше не выводятся на ленте (docs/redesign-v5/PROMPT.md, 6.6):
+    # типы показывает профиль, остальное проверяем функциями apps.recs.scoring напрямую
+    def lead_types(self):
+        return self.client.get(reverse("profile")).context["lead_types"]
+
+    def lead_title(self):
+        from apps.quiz.models import InterestType
+        from apps.recs.scoring import lead_title
+        return lead_title(self.lead_types(), {t.code: t.name for t in InterestType.objects.all()})
+
+    def chips_html(self, slug, marked=()):
+        """Метки областей вуза (includes/_area_chips.html) — на ленте их больше нет, их показывает карточка вуза
+        в профиле. marked — выбранные области («Мои области»)."""
+        from django.template.loader import render_to_string
+        from apps.quiz import services as quiz_services
+        card = quiz_services.attach_areas([University.objects.get(slug=slug)], marked=list(marked))[0]
+        return render_to_string("includes/_area_chips.html", {"university": card})
+
+    def featured_of(self, interests=None):
+        profile = self.profile(interests=interests)
+        return featured(self.items(profile), profile)
+
 
 class FeedTests(PagesTestCase):
-    def test_guest_without_signals(self):
-        self.program(self.a, self.phys, "Физика")
-        self.program(self.b, self.econ, "Экономика", SAFE)
-        response = self.client.get(reverse("feed"))
-        # Без сигналов: больше программ с проходными — выше; витрина — единственная с проходными
-        self.assertEqual(self.slugs(response.context["universities"]), ["b", "a"])
-        self.assertEqual(response.context["featured"]["program"].name, "Экономика")
-        self.assertContains(response, "Пройдите тест, чтобы увидеть")
-        self.assertNotContains(response, "Подобрано по вашим интересам и баллам")
+    """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр, фильтр «по вашим областям», город, сортировка, строки."""
 
-    def test_15_order_by_university_score(self):
-        small = University.objects.create(name="Я маленький", slug="small", city="Томск")
-        for n in range(3):
-            self.program(small, self.phys, f"Физика {n}")
-        self.program(self.b, self.phys, "Физика Б")
-        for n in range(5):
-            self.program(self.b, self.econ, f"Экономика {n}")
-        self.login({"physics": ("on", "manual")})
-        response = self.client.get(reverse("feed"))
-        self.assertEqual(self.slugs(response.context["universities"])[:2], ["small", "b"])
-        self.assertContains(response, "Подходящие по вашим областям и баллам вузы показаны первыми.")
-        self.assertFalse(response.context["personalized"])  # теста нет — полос «Ваш результат» нет
+    def feed(self, query=""):
+        return self.client.get(reverse("feed") + query)
 
-    def test_featured_university_first(self):
-        # Лучший вуз по счёту — А (две отмеченные физики), но проходные есть только у программы Б
-        self.program(self.a, self.phys, "Физика А1")
-        self.program(self.a, self.phys, "Физика А2")
-        self.program(self.b, self.phys, "Физика Б", SAFE)
-        self.login({"physics": ("on", "manual")})
-        response = self.client.get(reverse("feed"))
-        self.assertEqual(response.context["featured"]["program"].name, "Физика Б")
-        self.assertEqual(self.slugs(response.context["universities"]), ["b", "a"])
+    def sentence(self, response):
+        html = response.content.decode()
+        start = html.index('<p class="sentence">')
+        return re.sub(r"<[^>]+>", "", html[start:html.index("</p>", start)])
 
-    def test_featured_never_without_passing(self):
-        self.program(self.a, self.phys, "Физика")
-        self.login({"physics": ("on", "manual")})
-        self.assertIsNone(self.client.get(reverse("feed")).context["featured"])
+    def test_guest_alphabet_without_tabs(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE - 10)
+        self.program(self.b, self.econ, "Экономика без данных")
+        response = self.feed()
+        self.assertEqual((response.context["sort"], response.context["sortable"]), ("alpha", False))
+        self.assertNotContains(response, 'aria-label="Сортировка"')  # без баллов вкладок нет
+        self.assertEqual(self.slugs(response.context["universities"]), ["a", "b"])  # по алфавиту
+        self.assertEqual(self.sentence(response), "Вузы в любом городе")  # областей нет — фраза короче
+        html = response.content.decode()
+        self.assertIn('<p class="pmeta">Москва · 2 программы</p>', html)
+        self.assertRegex(html, r"<b>130</b>\s*<span>самый низкий проходной</span>")
+        self.assertIn('data-search=" Б университет Москва" data-short="" data-name="Б университет" data-city="Москва"', html)
+        for gone in ("uni-card", 'class="card__tags"', 'class="bars"', 'class="like', "Пройдите тест", "featured"):
+            self.assertNotIn(gone, html)
 
-    def test_13_excluded_area_present_at_bottom(self):
+    def test_areas_filter_and_toggle(self):
         design_uni = University.objects.create(name="В дизайна", slug="design", city="Москва")
         self.program(design_uni, self.design, "Дизайн", SAFE)
-        self.program(self.a, self.phys, "Физика")
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.a, self.econ, "Экономика", SAFE - 20)
         self.program(self.b, self.econ, "Экономика")
         self.login({"design": ("off", "manual"), "physics": ("on", "manual")})
-        context = self.client.get(reverse("feed")).context
-        self.assertEqual(self.slugs(context["universities"])[-1], "design")
-        # Единственная программа с проходными — из исключённой области: витрины нет
-        self.assertIsNone(context["featured"])
+        mine = self.feed()
+        self.assertTrue(mine.context["mine"])
+        self.assertEqual(self.slugs(mine.context["universities"]), ["a"])  # только с программами по моим областям
+        self.assertEqual(self.sentence(mine), "Вузы в любом городе, где есть программы по вашим областям")
+        html = mine.content.decode()
+        self.assertIn('<p class="pmeta">Долгопрудный · 2 программы, <b>1</b> в ваших областях</p>', html)
+        self.assertRegex(html, r"<b>140</b>\s*<span>самый низкий проходной в ваших областях</span>")  # не 120 экономики
+        everything = self.feed("?mine=0")
+        self.assertFalse(everything.context["mine"])
+        self.assertEqual(set(self.slugs(everything.context["universities"])), {"a", "b", "design"})  # и «не моё» тоже
+        self.assertEqual(self.sentence(everything), "Все вузы в любом городе")
+        self.assertContains(everything, 'name="mine" value="0" checked')
+
+    def test_city_filter(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        moscow = self.feed("?city=Москва")
+        self.assertEqual(self.slugs(moscow.context["universities"]), ["b"])
+        self.assertEqual(self.sentence(moscow), "Вузы в Москве")
+        self.assertContains(moscow, '<option value="Москва" selected>Москва</option>')
+        self.assertEqual(self.slugs(self.feed("?city=Атлантида").context["universities"]), ["a", "b"])  # нет в базе — любой
+
+    def test_sort_by_scores_then_lowest_passing(self):
+        c = University.objects.create(name="В университет", slug="c", city="Томск")
+        self.program(self.a, self.phys, "Физика А1", SAFE)
+        self.program(self.a, self.phys, "Физика А2", SAFE)  # 2 программы, где баллов хватает
+        self.program(self.b, self.phys, "Физика Б", REAL)   # 1, самый низкий проходной 155
+        self.program(c, self.phys, "Физика В", SAFE)        # 1, самый низкий проходной 140
+        self.program(c, self.phys, "Физика В мечта", DREAM)
+        user = self.login({"physics": ("on", "manual")})
+        save_user_exams(user, EXAMS["scores"], 0)
+        response = self.feed()
+        self.assertEqual((response.context["sort"], response.context["sortable"]), ("score", True))
+        self.assertEqual(self.slugs(response.context["universities"]), ["a", "c", "b"])
+        self.assertContains(response, '<a href="/feed/?sort=score" aria-current="page">По вашим баллам</a>')
+        self.assertContains(response, '<a href="/feed/?sort=alpha">По алфавиту</a>')
+        alpha = self.feed("?sort=alpha")
+        self.assertEqual(self.slugs(alpha.context["universities"]), ["a", "b", "c"])
+        self.assertContains(alpha, '<a href="/feed/?sort=alpha" aria-current="page">По алфавиту</a>')
+        self.assertContains(self.feed("?city=Томск&sort=alpha"), 'href="/feed/?city=%D0%A2%D0%BE%D0%BC%D1%81%D0%BA&amp;sort=score"')
+
+    def test_more_button(self):
+        for n in range(11):
+            uni = University.objects.create(name=f"Вуз {n:02}", slug=f"u{n}", city="Томск")
+            self.program(uni, self.phys, "Физика", SAFE)
+        html = self.feed().content.decode()
+        self.assertIn('<button type="button" class="btn btn--ghost btn--sm" data-more-btn></button>', html)
+        self.assertEqual(html.count(" data-extra"), 4)  # 13 вузов: видно 9
 
     def test_20_no_query_per_program(self):
         """Число запросов ленты не зависит от числа программ и вузов.
 
-        Предел 18 у вошедшего: сессия и пользователь (2); профиль — тест, баллы, области, типы,
+        Предел 19 у вошедшего: сессия и пользователь (2); профиль — тест, баллы, области, типы,
         «Мой список», лайки, программы лайкнутых вузов, интересы, предпочтения (9); все программы
-        с проходными, предметами и их названиями (4); вузы со счётчиками (1); направления программ
-        для меток областей (1); уровни программ и вузов (2: проходные и предметы всех программ).
+        с проходными, предметами и их названиями (4); вузы со счётчиками (1); города для фильтра (1);
+        уровни программ и вузов (2: проходные и предметы всех программ). Числа строк вузов (программ в ваших
+        областях, самый низкий проходной) считаются из тех же оценённых программ — без запроса на вуз.
         Тест и области страница берёт из профиля, второй раз не читает.
         """
         program = self.program(self.a, self.phys, "Физика", SAFE)
@@ -305,10 +361,8 @@ class LeadTypesTests(PagesTestCase):
         self.program(self.a, self.design, "Дизайн")
         self.program(self.b, self.econ, "Экономика", SAFE)
         self.program(self.b, law, "Право", SAFE)
-        self.login(self.FIVE)  # четыре отмеченные области четырёх типов, дизайн — «не моё»
-        feed = self.client.get(reverse("feed"))
-        html = feed.content.decode()
-        chips = [c for c in markup.chips(html)]
+        marked = [code for code, (state, _) in self.FIVE.items() if state == "on"]  # дизайн — «не моё»
+        chips = markup.chips(self.chips_html("a", marked)) + markup.chips(self.chips_html("b", marked))
         self.assertTrue(chips)
         # Каждый чип цветной (тип у всех областей есть); выбраны ровно физика, IT, экономика и право, дизайн — нет
         self.assertTrue(all(cls.startswith(" c--") for cls, *_ in chips))
@@ -322,9 +376,7 @@ class LeadTypesTests(PagesTestCase):
         math = Direction.objects.create(code="01.03.01", name="Математика")
         self.program(self.a, math, "Математика", SAFE)
         self.program(self.a, self.econ, "Экономика")
-        self.login({"math": ("on", "manual")})
-        html = self.client.get(reverse("feed")).content.decode()
-        chips = {name: (cls, chosen, hidden) for cls, chosen, hidden, name in markup.chips(html)}
+        chips = {name: (cls, chosen, hidden) for cls, chosen, hidden, name in markup.chips(self.chips_html("a", ["math"]))}
         self.assertEqual(chips["Математика и анализ данных"], (" c--conventional", True, True))
         self.assertEqual(chips["Экономика и финансы"], (" c--conventional", False, False))
 
@@ -357,7 +409,7 @@ class ScreenColorsTests(PagesTestCase):
         user = self.login()  # без отметок
         make_quiz_result(user, ["realistic"], [])  # тест есть, а отмеченных областей нет — главных типов нет
         feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["lead_types"], [])
+        self.assertEqual(self.lead_types(), [])
         self.assertEqual(self.bars(feed.content.decode()), {})  # на ленте полос больше нет
         profile = self.client.get(reverse("profile")).content.decode()
         bars = self.bars(profile)
@@ -376,10 +428,10 @@ class ScreenColorsTests(PagesTestCase):
     def test_featured_even_when_area_not_marked(self):
         self.program(self.b, self.econ, "Экономика", SAFE)  # витрина — экономика (организатор), отмечена физика
         self.login({"physics": ("on", "manual")})
-        feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
-        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
-        self.assertNotContains(feed, "uni-card--featured")  # выделенной карточки на ленте больше нет
+        best = self.featured_of({"physics": ("on", "manual")})
+        self.assertEqual(best["program"].name, "Экономика")
+        self.assertEqual(best["type_code"], "conventional")
+        self.assertNotContains(self.client.get(reverse("feed")), "uni-card--featured")  # выделенной карточки нет
 
     def test_bars_all_lead_types_and_figures_three_types_max(self):
         from apps.quiz.testing import make_quiz_result
@@ -413,11 +465,11 @@ class ScreenColorsTests(PagesTestCase):
         make_quiz_result(user, ["realistic", "investigative"], ["engineering", "medicine"], scores=self.SCORES)
         feed = self.client.get(reverse("feed"))
         html = feed.content.decode()
-        self.assertEqual(feed.context["lead_types"],
+        self.assertEqual(self.lead_types(),
                          ["realistic", "investigative", "conventional", "enterprising", "artistic"])
         bars = self.bars(html)
         self.assertEqual(bars, {})  # на ленте полос больше нет
-        self.assertEqual(feed.context["lead_title"], "Практик, исследователь, организатор, предприниматель и творец")
+        self.assertEqual(self.lead_title(), "Практик, исследователь, организатор, предприниматель и творец")
         self.assertNotIn('class="fig ', html)  # фигур нет
 
         profile = self.client.get(reverse("profile")).content.decode()
@@ -432,9 +484,8 @@ class ScreenColorsTests(PagesTestCase):
 
         user = self.login({"it": ("on", "manual")})
         make_quiz_result(user, ["social"], ["psychology"], scores={**self.SCORES, "social": 95})
-        feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["lead_types"], ["realistic"])
-        self.assertEqual(feed.context["lead_title"], "Практик")
+        self.assertEqual(self.lead_types(), ["realistic"])
+        self.assertEqual(self.lead_title(), "Практик")
         bars = self.bars(self.client.get(reverse("profile")).content.decode())
         self.assertEqual(bars["social"], True)  # 95 %, но областей не отмечено: приглушён
         self.assertEqual(bars["realistic"], False)
@@ -446,27 +497,26 @@ class ScreenColorsTests(PagesTestCase):
         user = self.login({"it": ("on", "manual")})
         make_quiz_result(user, ["realistic"], ["it"])
         response = self.client.get(reverse("feed"))
-        self.assertEqual(response.context["lead_title"], "Практик")
+        self.assertEqual(self.lead_title(), "Практик")
         self.assertNotContains(response, "cycle сдвигается")  # комментарий шаблона не вылез на страницу
         self.assertNotContains(response, "{#")
 
     def test_featured_when_area_checked(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         self.login({"economics": ("on", "manual")})
-        feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
-        self.assertNotContains(feed, "uni-card--featured")
+        self.assertEqual(self.featured_of({"economics": ("on", "manual")})["type_code"], "conventional")
+        self.assertNotContains(self.client.get(reverse("feed")), "uni-card--featured")
 
     def test_guest_without_interests_featured(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["featured"]["type_code"], "investigative")  # тип есть у всех
+        self.assertEqual(self.featured_of()["type_code"], "investigative")  # тип есть у всех
         self.assertNotIn("figure_areas", feed.context)  # фигур больше нет
 
 
 class FeaturedTileTests(PagesTestCase):
-    """Витрина (лучшая программа с проходным) считается для ленты; выделенной карточки на ленте и плитки
-    «Проходной» на странице вуза больше нет (редизайн v5, раздел 5)."""
+    """Витрина (лучшая программа с проходным, apps.recs.scoring.featured) — функция осталась, а выделенной карточки
+    на ленте и плитки «Проходной» на странице вуза больше нет (редизайн v5, разделы 5 и 6.6)."""
 
     def add_year(self, program, score, year=2024):
         from apps.scores.models import PassingScore
@@ -490,8 +540,9 @@ class FeaturedTileTests(PagesTestCase):
         self.add_year(econ, SAFE - 5)
         self.login({"economics": ("on", "manual")})
         feed, detail = self.pages()
-        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
-        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
+        best = self.featured_of({"economics": ("on", "manual")})
+        self.assertEqual(best["program"].name, "Экономика")
+        self.assertEqual(best["type_code"], "conventional")
         self.assert_no_tiles(feed, detail)
 
     def test_marked_area_preferred_over_better_unmarked(self):
@@ -508,28 +559,30 @@ class FeaturedTileTests(PagesTestCase):
         self.add_year(econ, SAFE - 5)
         self.login({"physics": ("on", "manual")})  # отмечена физика, у неё проходных нет: берём лучшую вообще
         feed, detail = self.pages()
-        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
+        self.assertEqual(self.featured_of({"physics": ("on", "manual")})["program"].name, "Экономика")
         self.assert_no_tiles(feed, detail)
 
     def test_guest_featured(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         feed, detail = self.pages()
-        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
+        self.assertEqual(self.featured_of()["type_code"], "conventional")
         self.assert_no_tiles(feed, detail)
 
     def test_no_passing_no_featured(self):
         self.program(self.b, self.econ, "Экономика")
         self.login({"economics": ("on", "manual")})
         feed, detail = self.pages()
-        self.assertIsNone(feed.context["featured"])
+        self.assertIsNone(self.featured_of({"economics": ("on", "manual")}))
+        self.assertNotIn("featured", feed.context)
         self.assertNotIn("featured", detail.context)
 
     def test_one_year_featured_without_chart(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         self.login({"economics": ("on", "manual")})
         feed, detail = self.pages()
-        self.assertEqual(feed.context["featured"]["chart"]["latest"]["score"], SAFE)
-        self.assertFalse(feed.context["featured"]["chart"]["has_chart"])
+        best = self.featured_of({"economics": ("on", "manual")})
+        self.assertEqual(best["chart"]["latest"]["score"], SAFE)
+        self.assertFalse(best["chart"]["has_chart"])
         self.assertNotContains(feed, "chart--mini")
         self.assertNotContains(detail, "chart--mini")
 
@@ -539,9 +592,9 @@ class FeaturedTileTests(PagesTestCase):
         phys = self.program(self.b, self.phys, "Физика", SAFE)
         self.add_year(phys, SAFE - 5)
         self.login({"economics": ("on", "manual")})
-        feed = self.pages()[0]
-        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
-        self.assertFalse(feed.context["featured"]["chart"]["has_chart"])
+        best = self.featured_of({"economics": ("on", "manual")})
+        self.assertEqual(best["program"].name, "Экономика")
+        self.assertFalse(best["chart"]["has_chart"])
 
 
 class UniversityAreasTests(PagesTestCase):
@@ -571,10 +624,9 @@ class UniversityAreasTests(PagesTestCase):
         tie = quiz_services.top_areas(["54.03.01", "07.03.01"], quiz_services.all_areas(), n=None)
         self.assertEqual([a["name"] for a in tie], sorted(a["name"] for a in tie))
 
-    def test_feed_chips_three_colored_chosen_have_mark_and_hidden_text(self):
+    def test_card_chips_three_colored_chosen_have_mark_and_hidden_text(self):
         self.big()
-        self.login({"philology": ("on", "manual")})
-        html = self.client.get(reverse("feed")).content.decode()
+        html = self.chips_html("big", ["philology"])
         self.assertEqual(markup.chips(html), [
             (" c--artistic", True, True, "Лингвистика и филология"),  # выбранная: подложка (is-chosen) и скрытый текст
             (" c--social", False, False, "История и политология"),     # остальные: цветная точка, без подложки
@@ -582,9 +634,9 @@ class UniversityAreasTests(PagesTestCase):
         ])
         self.assertIn('<p class="more-note">ещё 4 области</p>', html)  # 7 областей, 3 чипа
 
-    def test_feed_chips_guest_all_colored_none_chosen(self):
+    def test_card_chips_guest_all_colored_none_chosen(self):
         self.big()
-        html = self.client.get(reverse("feed")).content.decode()
+        html = self.chips_html("big")
         self.assertEqual(markup.chips(html), [
             (" c--social", False, False, "История и политология"),
             (" c--artistic", False, False, "Дизайн и искусство"),
@@ -609,7 +661,7 @@ class UniversityAreasTests(PagesTestCase):
     def test_no_more_caption_when_all_fit(self):
         self.program(self.a, self.phys, "Физика")
         self.program(self.a, self.econ, "Экономика")
-        self.assertNotIn("more-note", self.client.get(reverse("feed")).content.decode())
+        self.assertNotIn("more-note", self.chips_html("a"))
 
     def test_university_rows_colored_chosen_only_marked(self):
         self.big()
@@ -635,13 +687,12 @@ class UniversityAreasTests(PagesTestCase):
         response = self.client.get(reverse("university_detail", args=["a"]))
         self.assertNotIn("university_areas", response.context)
         self.assertNotIn("more-note", response.content.decode())
-        self.assertEqual(markup.chips(self.client.get(reverse("feed")).content.decode()),
-                         [(" c--investigative", False, False, "Физика и энергетика")])
+        self.assertEqual(markup.chips(self.chips_html("a")), [(" c--investigative", False, False, "Физика и энергетика")])
 
     def test_no_areas(self):
         response = self.client.get(reverse("university_detail", args=["a"]))
         self.assertNotContains(response, "Области пока не указаны.")  # плитки «Области» нет
-        self.assertNotIn("card__tags", self.client.get(reverse("feed")).content.decode())
+        self.assertNotIn("card__tags", self.chips_html("a"))
 
     def test_podbor_colored_for_all_without_chosen_mark(self):
         # Экономика в подборе через временный фильтр ?areas= — показывается, не выбрана: цветная, без подложки

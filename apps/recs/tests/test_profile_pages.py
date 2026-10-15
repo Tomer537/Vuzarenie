@@ -47,13 +47,15 @@ class UniversityPageTests(ProfilePagesTestCase):
         self.assertNotIn("featured", context)  # плитки «Проходной» в шапке больше нет
 
     def test_featured_best_with_passing(self):
-        """Витрина (лучшая программа отмеченной области с проходным) — та же функция, что для ленты;
-        на странице вуза её больше не выводят, проверяем по ленте."""
+        """Витрина (лучшая программа отмеченной области с проходным, apps.recs.scoring.featured): ни лента,
+        ни страница вуза её больше не выводят — проверяем саму функцию."""
         self.program(self.a, self.phys, "Физика без данных")
         self.program(self.a, self.phys, "Физика реально", REAL)
         self.program(self.a, self.econ, "Экономика надёжно", SAFE)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertEqual(self.client.get(reverse("feed")).context["featured"]["program"].name, "Физика реально")
+        from apps.recs.scoring import evaluate_programs, featured
+        profile = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertEqual(featured(evaluate_programs(profile), profile)["program"].name, "Физика реально")
         self.assertNotIn("featured", self.client.get(reverse("university_detail", args=["a"])).context)
 
 

@@ -2,7 +2,13 @@
 // свою панель [data-sentence-panel] (id в aria-controls) с полями формы. Открыта одна панель: другая закрывается.
 // Повторный клик и Esc закрывают (фокус возвращается на кнопку). Состояние — aria-expanded у кнопки и .is-open у панели.
 // Без JS панели открыты все (CSS прячет закрытые только при html.js), форма работает обычной отправкой.
+// Форма с data-autosubmit (вузы, GET) уходит сама при любом изменении; её кнопка [data-autosubmit-button] не нужна.
 (() => {
+  document.querySelectorAll('form[data-autosubmit]').forEach((form) => {
+    form.classList.add('is-auto');
+    form.addEventListener('change', () => (form.requestSubmit ? form.requestSubmit() : form.submit()));
+  });
+
   const toggles = [...document.querySelectorAll('[data-sentence-toggle]')];
   if (!toggles.length) return;
   const panelOf = (toggle) => document.getElementById(toggle.getAttribute('aria-controls'));

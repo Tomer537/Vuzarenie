@@ -1,10 +1,12 @@
 import random
+from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
+from apps.catalog import labels
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.news import services as news_services
@@ -236,34 +238,84 @@ def university_detail(request, slug):
     })
 
 
-def _showcase(profile):
-    """Вузы для ленты и главной и витрина: вуз с лучшей программой (recs.scoring.featured) первым, остальные по счёту
-    вуза (план, 4.6). Та же функция featured выбирает плитку «Проходной» на странице вуза. [(вузы, витрина или None)]"""
-    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом по профилю
-    return recs_scoring.showcase(list(_with_counts(University.objects.all())), items, profile)
+ENOUGH_GROUPS = ("safe", "real")  # «баллов хватает» для сортировки «По вашим баллам»
+FEED_SORTS = ("score", "alpha")
+
+
+def _feed_stats(items):
+    """По вузам за один проход по уже оценённым программам (без запроса на каждый вуз):
+    {university_id: {"mine": программ в областях человека, "fit": из них надёжно или реально,
+    "min_mine": самый низкий проходной в его областях, "min_all": самый низкий проходной вообще}}."""
+    stats = defaultdict(lambda: {"mine": 0, "fit": 0, "min_mine": None, "min_all": None})
+    for item in items:
+        row = stats[item["university"].id]
+        score = item["place"]["score"] if item["place"] else None
+        if score is not None:
+            row["min_all"] = score if row["min_all"] is None else min(row["min_all"], score)
+        if item["marked"]:
+            row["mine"] += 1
+            if item["group"] in ENOUGH_GROUPS:
+                row["fit"] += 1
+            if score is not None:
+                row["min_mine"] = score if row["min_mine"] is None else min(row["min_mine"], score)
+    return stats
 
 
 def feed(request):
-    profile = get_profile(request)
-    universities, featured = _showcase(profile)
+    """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр «Вузы в [городе], где есть программы по [вашим областям]»,
+    сортировка «По вашим баллам» / «По алфавиту» и строки вузов.
 
-    scores = profile.type_scores  # последний результат теста или None
-    context = {
-        "liked_ids": profile.liked_university_ids,
-        "personalized": bool(scores),  # тест пройден: карточка «Ваши типы интересов» с полосами
-        "has_signals": profile.has_signals,  # есть интересы, тест, список, лайки или баллы: своя подпись
-        # метки областей в карточках
-        "universities": quiz_services.attach_areas(universities, areas=profile.all_areas, marked=profile.interests_on),
-        # Первая карточка выделена: программа с лучшим счётом среди тех, у кого есть проходные
-        "featured": featured,
-        "lead_types": profile.lead_types,  # главные полосы «Ваши типы интересов»: все типы с выбранными областями; остальные приглушены
-    }
-    if scores:
-        types = quiz_services.ranked_types(scores)  # все шесть с .score для полос «Ваши типы интересов»
-        context["types"] = types
-        # Заголовок карточки: все главные типы в порядке полос («Практик, исследователь и творец»)
-        context["lead_title"] = recs_scoring.lead_title(profile.lead_types, {t.code: t.name for t in types})
-    return render(request, "catalog/feed.html", context)
+    GET: city — город (нет в базе — любой); mine=0 — все вузы, иначе при отмеченных областях только вузы с программами
+    по ним; sort=score|alpha — «По вашим баллам» есть, только когда введены баллы, иначе по алфавиту."""
+    profile = get_profile(request)
+    cities = list(University.objects.order_by("city").values_list("city", flat=True).distinct())
+    city = request.GET.get("city", "")
+    if city not in cities:
+        city = ""
+    has_areas = bool(profile.interests_on)
+    mine = has_areas and request.GET.get("mine") != "0"
+    sortable = profile.has_exams
+    sort = request.GET.get("sort") if request.GET.get("sort") in FEED_SORTS else "score"
+    if not sortable:
+        sort = "alpha"
+
+    stats = _feed_stats(recs_scoring.evaluate_programs(profile))
+    universities = []
+    for university in _with_counts(University.objects.all()):
+        row = stats[university.id]
+        if city and university.city != city or mine and not row["mine"]:
+            continue
+        university.in_areas = row["mine"]
+        university.fit = row["fit"]
+        # Число справа: самый низкий проходной в областях человека (без областей — по всем программам вуза)
+        university.min_score = row["min_mine"] if has_areas else row["min_all"]
+        universities.append(university)
+
+    def name(university):
+        return (university.short_name or university.name).lower()
+
+    if sort == "score":
+        # Больше программ в ваших областях, где баллов хватает, потом ниже самый низкий проходной
+        universities.sort(key=lambda u: (-u.fit, u.min_score if u.min_score is not None else float("inf"), name(u)))
+    else:
+        universities.sort(key=name)
+
+    def link(**changes):
+        params = {"city": city, "mine": "" if mine or not has_areas else "0", "sort": sort if sortable else "", **changes}
+        query = urlencode([(k, v) for k, v in params.items() if v])
+        return f"{reverse('feed')}?{query}" if query else reverse("feed")
+
+    return render(request, "catalog/feed.html", {
+        "universities": universities,  # у каждого .programs_count, .in_areas, .fit, .min_score
+        "cities": cities,
+        "city": city,
+        "sentence_city": labels.city_in(city),
+        "has_areas": has_areas,
+        "mine": mine,
+        "sortable": sortable,
+        "sort": sort,
+        "sort_links": {"score": link(sort="score"), "alpha": link(sort="alpha")},
+    })
 
 
 def _type_tiles(areas, types, lead_types):
