@@ -223,17 +223,23 @@ a:hover { color: var(--accent-hover); }
 }
 .main > * + * { margin-top: var(--sp-5); }
 
-/* 9. Подвал */
-.footer {
-  color: var(--text-2);
-  font-size: var(--fs-small);
-}
-.footer__inner {
+/* 9. Подвал (PROMPT 6.1): линия 1.5 px чернилами, строка ссылок с источником справа, огромное «Вузорение» со вспышкой */
+.site-footer { margin-top: var(--sp-5); padding-bottom: var(--sp-5); }
+.site-footer__row {
   display: flex;
+  border-top: 1.5px solid var(--text);
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding-block: var(--sp-5);
+  gap: 8px 28px;
+  padding-top: 20px;
+  font-size: 15px;
+  color: var(--text-2);
 }
-.footer a { color: var(--text-2); }
-.footer a:hover { color: var(--text); }
+.site-footer__links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.site-footer__links a { color: var(--text-2); }
+.site-footer__links a:hover,
+.site-footer__links a[aria-current] { color: var(--text); }
+.site-footer__source { margin-left: auto; }
+@media (max-width: 620px) {
+  .site-footer__source { margin-left: 0; }
+}
+.site-footer__mark { margin-top: 40px; }

@@ -16,6 +16,10 @@ from .models import User
 class LoginSecurityTests(TestCase):
     @classmethod
     def setUpTestData(cls):
+        # Подвал страницы входа показывает год проходных (кэш на час): прогреваем, чтобы «без запросов к базе»
+        # проверяло вход, а не подвал
+        from apps.scores.services import latest_year
+        latest_year()
         cls.user = User.objects.create_user(
             email="login@example.com", password="Correct-password-42",
         )

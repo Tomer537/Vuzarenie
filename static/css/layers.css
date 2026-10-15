@@ -18,7 +18,7 @@
   height: var(--header-space);
 }
 .main,
-.footer { position: relative; z-index: var(--z-content); }
+.site-footer { position: relative; z-index: var(--z-content); }
 
 /* ===== Уменьшенное движение: состояния остаются, переходы мгновенные ===== */
 @media (prefers-reduced-motion: reduce) {

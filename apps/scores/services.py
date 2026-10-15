@@ -3,6 +3,10 @@
 Сервер сам считает точки линий, шаблон только вставляет их в <svg>.
 Здесь нет request и шаблонов, поэтому функции легко проверять тестами.
 """
+from django.core.cache import cache
+from django.db.models import Max
+
+from .models import PassingScore
 
 # Размеры графиков (совпадают с viewBox в шаблоне _chart_line.html)
 FULL = {"width": 320, "height": 120, "top": 10, "bottom": 100, "pad": 8}
@@ -124,3 +128,20 @@ def _label(budget, paid):
             values = ", ".join(f"{y} — {v}" for y, v in sorted(data.items()))
             parts.append(f"{title}: {values}")
     return "Проходной балл, " + "; ".join(parts) if parts else ""
+
+
+# ---------- Год проходных для подвала (docs/redesign-v5/PROMPT.md, 6.1) ----------
+
+LATEST_YEAR_KEY = "scores:latest_year"
+LATEST_YEAR_TTL = 60 * 60   # час: год меняется раз в приёмную кампанию
+LATEST_YEAR_DEFAULT = 2025  # проходных в базе нет
+
+
+def latest_year():
+    """Последний год проходных в базе: «Проходные баллы с сайтов вузов, приём 2025» в подвале.
+    Кэш на час, чтобы не считать на каждой странице; данных нет — LATEST_YEAR_DEFAULT."""
+    year = cache.get(LATEST_YEAR_KEY)
+    if year is None:
+        year = PassingScore.objects.aggregate(year=Max("year"))["year"] or LATEST_YEAR_DEFAULT
+        cache.set(LATEST_YEAR_KEY, year, LATEST_YEAR_TTL)
+    return year

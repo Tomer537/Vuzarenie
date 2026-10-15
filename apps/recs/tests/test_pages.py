@@ -176,7 +176,7 @@ class HomeStartTests(PagesTestCase):
             self.assertContains(response, f'id="step-{step}"')
         self.assertNotContains(response, "js/story.js")  # маршрута на фоне больше нет
         self.assertNotContains(response, "js/pick-light.js")  # света от точки больше нет
-        self.assertContains(response, 'href="/guide/" class="nav-panel__link" aria-current="page"')
+        self.assertContains(response, 'href="/guide/" aria-current="page">Как это работает')  # ссылка в подвале
 
     def test_home_query_count_does_not_grow_with_catalog(self):
         from django.db import connection
@@ -713,6 +713,41 @@ class WordingTests(PagesTestCase):
         self.assertIs(raw["marked"], False)  # у любого item из evaluate() ключ есть
         self.assertIs(annotate(dict(raw), self.profile())["marked"], False)
         self.assertIs(annotate(dict(raw), self.profile(interests={"physics": ("on", "manual")}))["marked"], True)
+
+
+class HeaderFooterTests(PagesTestCase):
+    """Шапка и подвал (docs/redesign-v5/PROMPT.md, 6.1)."""
+
+    def test_header_links_search_and_login(self):
+        html = self.client.get(reverse("podbor")).content.decode()
+        header = html[html.index('<header class="site-header">'):html.index("</header>")]
+        self.assertIn(f'href="{reverse("podbor")}" class="site-header__link" aria-current="page">Подбор', header)
+        self.assertIn(">Вузы</a>", header)
+        self.assertIn(">Тест</a>", header)
+        self.assertNotIn(reverse("guide"), header)  # «Как пользоваться» — в подвале
+        self.assertIn(f'method="get" action="{reverse("feed")}"', header)  # поиск ищет вузы
+        self.assertIn('placeholder="Найти вуз"', header)
+        self.assertIn("data-theme-toggle", header)
+        self.assertIn(f'href="{reverse("login")}" class="btn btn--text btn--sm site-header__wide">Войти', header)
+        self.login()
+        header = self.client.get(reverse("podbor")).content.decode()
+        self.assertIn(f'href="{reverse("profile")}" class="btn btn--text btn--sm site-header__wide">Профиль', header)
+
+    def test_feed_search_keeps_query(self):
+        response = self.client.get(reverse("feed") + "?q=МГУ")
+        self.assertContains(response, 'id="site-search-q" name="q" placeholder="Найти вуз" autocomplete="off" spellcheck="false" value="МГУ"')
+
+    def test_footer_links_source_and_wordmark(self):
+        html = self.client.get(reverse("home")).content.decode()
+        footer = html[html.index('<footer class="site-footer">'):html.index("</footer>")]
+        for name in ("guide", "about", "privacy", "terms", "podbor", "feed", "quiz"):
+            self.assertIn(f'href="{reverse(name)}"', footer)
+        self.assertIn(">Как это работает</a>", footer)
+        self.assertIn("Проходные баллы с сайтов вузов, приём ", footer)
+        self.assertIn('class="wordmark site-footer__mark">Вузорение', footer)
+        # Вспышка: все шесть лучей по очереди при появлении
+        self.assertIn('data-lit="realistic investigative artistic social enterprising conventional"', footer)
+        self.assertIn('data-play="view"', footer)
 
 
 class TabsMarkupTests(PagesTestCase):
