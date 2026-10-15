@@ -323,3 +323,53 @@ class UnclearInterestsTextTests(TestCase):
         finish_quiz(self.client, [], [], "unclear")  # потом прошёл тест без явного типа
         response = self.client.get(reverse("quiz_result"))
         self.assertContains(response, "В подборе сохранён ваш выбор: Дизайн и искусство.")
+
+
+class QuizPaperMarkupTests(QuizClientMixin, TestCase):
+    """Тест на бумаге (docs/redesign-v5/PROMPT.md, 6.3 и 8): мини-вспышка с долями ответов за тип,
+    занятия — строки .fill цвета своего типа, счётчик над сценой."""
+
+    def question(self):
+        return self.client.get(reverse("quiz")).context["question"]
+
+    def test_first_question_markup(self):
+        response = self.client.get(reverse("quiz"))
+        question = response.context["question"]
+        items = QuizItem.objects.select_related("interest_type", "area__main_type").in_bulk([question["pair"].a, question["pair"].b])
+        self.assertEqual(question["item_a_type"], items[question["pair"].a].type_code)
+        self.assertEqual(question["item_b_type"], items[question["pair"].b].type_code)
+        self.assertContains(response, f'class="opt fill c--{question["item_a_type"]}">')
+        self.assertContains(response, f'class="opt fill c--{question["item_b_type"]}">')
+        self.assertContains(response, '<p class="opts__or" aria-hidden="true">или</p>')
+        self.assertContains(response, 'class="flash qtop__flash" data-flash')
+        self.assertContains(response, ">Около 5 минут</p>")  # первый вопрос
+        self.assertContains(response, "data-quiz-restart hidden")  # «Начать заново» — со второго вопроса
+        self.assertEqual(set(services.json.loads(question["levels"]).values()), {0})  # ответов ещё нет
+
+    def test_levels_count_answers_per_type(self):
+        self.question()
+        chosen = []
+        for _ in range(4):
+            question = self.question()
+            chosen.append(question["item_a_type"])
+            self.answer("a")
+        self.answer("none")  # «Не могу выбрать» за тип не считается
+        levels = services.json.loads(self.question()["levels"])
+        for type_code in set(chosen):
+            self.assertAlmostEqual(levels[type_code], round(min(1, chosen.count(type_code) / 6), 3))
+        self.assertEqual(sum(1 for v in levels.values() if v), len(set(chosen)))
+
+    def test_counter_after_first_answer(self):
+        self.question()
+        self.answer("a")
+        response = self.client.get(reverse("quiz"))
+        question = response.context["question"]
+        self.assertContains(response, f'<b>Вопрос {question["number"]}</b> · осталось около {question["remaining"]}')
+        self.assertNotContains(response, "data-quiz-restart hidden")
+
+    def test_json_block_carries_levels_and_count(self):
+        self.question()
+        response = self.answer("a", HTTP_ACCEPT="application/json")
+        html = response.json()["html"]
+        self.assertRegex(html, r'data-levels="\{&quot;realistic&quot;: [0-9.]+')
+        self.assertIn("<template data-quiz-count><b>Вопрос 2</b>", html)

@@ -3,6 +3,7 @@
 Логика выбора пар и счёта — в engine.py (без Django). Здесь — то, что связывает её с сессией и базой
 (план адаптивного теста, 5.1, 10). Функции областей вузов ниже к тесту не относятся.
 """
+import json
 import secrets
 import time
 from collections import defaultdict
@@ -67,7 +68,23 @@ def start_run(request):
     return run
 
 
-def question_context(request, run, snapshot):
+FLASH_FULL_ANSWERS = 6  # столько ответов за тип — его луч мини-вспышки горит полностью (PROMPT 8)
+
+
+def flash_levels(run, bank):
+    """Доли лучей мини-вспышки теста: {тип: min(1, ответов за тип / 6)} по ответам этого прохождения.
+
+    Ответ «за тип» — выбранное занятие этого типа; «Не могу выбрать» не считается. Все типы банка, нули тоже:
+    quiz.js гасит луч, если доля стала нулевой (после «Начать заново»)."""
+    counts = dict.fromkeys(bank.type_areas, 0)
+    for answer in run["answers"]:
+        item = bank.items.get(answer.get(answer["choice"])) if answer["choice"] in (engine.A, engine.B) else None
+        if item is not None and item.type_code in counts:
+            counts[item.type_code] += 1
+    return {code: round(min(1, n / FLASH_FULL_ANSWERS), 3) for code, n in counts.items()}
+
+
+def question_context(request, run, snapshot, bank):
     """Всё для блока вопроса quiz/_question.html. Запоминает, когда вопрос показан, и прогресс."""
     pair = snapshot.pending
     texts = QuizItem.objects.in_bulk([pair.a, pair.b])
@@ -80,6 +97,11 @@ def question_context(request, run, snapshot):
         "prompt": pair.prompt,
         "item_a": texts[pair.a].text,
         "item_b": texts[pair.b].text,
+        # Тип занятия (свой у общего, главный тип области у занятия области) — цвет заливки ответа; нет — пусто
+        "item_a_type": bank.items[pair.a].type_code if pair.a in bank.items else "",
+        "item_b_type": bank.items[pair.b].type_code if pair.b in bank.items else "",
+        # Мини-вспышка у счётчика: JSON {тип: 0..1}, в data-levels блока вопроса
+        "levels": json.dumps(flash_levels(run, bank)),
         "step": snapshot.step,
         "number": answered + 1,
         "remaining": snapshot.remaining,
@@ -95,7 +117,7 @@ def current_question(request, run, bank=None):
     if snapshot.pending is None:
         finish(request, run, snapshot)
         return snapshot, None
-    return snapshot, question_context(request, run, snapshot)
+    return snapshot, question_context(request, run, snapshot, bank)
 
 
 def submit_answer(request, choice, step):
