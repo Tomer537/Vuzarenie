@@ -198,78 +198,39 @@
 .dev-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .dev-field { max-width: 260px; }
 
-/* ===== Подбор программ (/podbor/, промт подбора 4.2) [допущение: композиция в 13] =====
-   Три раздела: заголовок; баллы + фильтры; результаты по группам. */
-.podbor-head__lead { margin-top: var(--sp-3); }
-/* Слева колонка: баллы и «Где учиться»; справа области. На планшете колонка на всю ширину над областями */
-.podbor-form { display: contents; }
-.podbor-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
-.podbor-side > .card { flex: none; }
-.podbor-side > .where { flex: 1; }  /* низ колонки вровень с плиткой областей */
-@media (min-width: 600px) and (max-width: 1023.98px) {
-  .podbor-side { grid-column: 1 / -1; }
-}
-.where { gap: var(--sp-4); }
-.where__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4) var(--sp-3); }
-@media (min-width: 600px) {
-  .where__fields { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }  /* слева «Бюджет и платное» — длиннее */
-  /* Баллы в одну строку: три предмета помещаются в узкую колонку */
-  .podbor-exams .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); }
-}
-@media (min-width: 600px) and (max-width: 1023.98px) {
-  .where__fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-/* Десктоп: левая колонка шире обычной M (5 из 12), чтобы поля 2×2 не обрезались; области — 7 */
-@media (min-width: 1024px) {
-  .podbor-side { --span: 5; }
-  .podbor-side + .filters { --span: 7; }
-}
-.where__fee[hidden] { display: none; }
-.podbor-head__quiz { margin-top: var(--sp-4); }
-
-.podbor-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
-.podbor-exams .stats { margin-top: var(--sp-2); }
-.podbor-exams .card__footer { flex-wrap: wrap; }
-
-/* Фильтры: всегда открыты, заголовок и сводка выбранного в одну строку */
-.filters { gap: 0; }
-.filters__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); }
-.filters__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
-.filters__state { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.filters__form { flex: 1; display: flex; flex-direction: column; gap: var(--sp-5); margin-top: var(--sp-5); }
-.filters__form .form__actions { margin-top: auto; }  /* сброс — внизу плитки, вровень с левой колонкой */
+/* ===== Подбор (PROMPT 6.5, эталон screens/4-podbor-*): подпись, фраза-фильтр с панелями, вкладки групп, строки ===== */
+.podbor { padding-bottom: 72px; }
+.podbor .sentence { margin-top: 18px; }
+.sentence button[aria-expanded="true"] { text-decoration-color: var(--text); }
+.sentence-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 16px; }
+.sentence-actions .btn--text { padding-inline: 0; }
+.sentence-actions__status { font-size: 13px; color: var(--text-3); }
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
 .podbor-form.is-live [data-live-submit] { display: none; }
-.filters__areas { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
-.filters__areas legend { float: left; width: 100%; padding: 0; }  /* legend в потоке flex, иначе gap не работает */
 
-/* Результаты: группы внутри одного раздела, между ними меньше воздуха, чем между разделами */
-.results > * + * { margin-top: var(--sp-8); }
+/* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все */
+.podbor-panel { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
+.js .podbor-panel:not(.is-open) { display: none; }
+.podbor-panel__title { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--text-2); }
+.podbor-panel__title + * { clear: both; }
+.podbor-panel__field { max-width: 360px; }
+.podbor-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.podbor-exams__line { font-size: 17px; }
+.podbor-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--sp-4) var(--sp-5); max-width: 900px; }
+.podbor-more [data-fee-field][hidden] { display: none; }
+
+/* Результаты: вкладки групп, под ними подсказка группы и строки программ */
+.results__tabs { margin-top: 44px; }
 .results__group { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
-.results__group > * + * { margin-top: var(--sp-5); }
-
-.group-head { display: flex; flex-direction: column; gap: var(--sp-2); }
-.group-head__title { display: flex; align-items: center; gap: var(--sp-3); }
-.group-head__title .chance { --chance-size: var(--sp-4); }
-.group-head__count { color: var(--text-2); font-weight: var(--fw-regular); }
-.group-head__hint { max-width: var(--measure); color: var(--text-2); }
-
-/* «Показать ещё» под группой: кнопка и подпись «Показано N из M» в одну линию */
-.results__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
-
-/* «Шансы пока не посчитать»: тихий список строк в одной карточке */
-.unknown-list { padding-block: var(--sp-2); }
-.unknown-row { align-items: flex-start; }
-.unknown-row .dot { margin-top: calc((var(--lh-body) * 1em - var(--dot)) / 2); }
-.unknown-row__name { display: block; }
-.unknown-row__meta { display: block; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.unknown-row__score { font-size: var(--fs-small); white-space: nowrap; }
-.unknown-row__save { position: relative; z-index: 1; }
-.unknown-row__save .btn { white-space: nowrap; }
-@media (max-width: 599.98px) {
-  .unknown-row { flex-wrap: wrap; }
-  .unknown-row__score,
-  .unknown-row__save { margin-left: calc(var(--dot) + var(--sp-3)); }
+.results__group[hidden] { display: none; }
+.results__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
+.results__more-note { font-size: 13px; color: var(--text-3); }
+.results__note { margin-top: var(--sp-4); font-size: 15px; color: var(--text-2); }
+.results__empty { margin-top: 44px; padding-top: 18px; border-top: 1.5px solid var(--text); display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+.results__empty-title { font-size: 22px; font-weight: var(--fw-bold); letter-spacing: -.025em; }
+.save-form { margin: 0; }
+@media (max-width: 700px) {
+  .row > .save-form { justify-self: start; }
 }
 
 /* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3): карточки в .compose, как профиль и настройки =====
@@ -1014,24 +975,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .main { --card-pad: var(--sp-4); padding-block: var(--sp-5); }
   .main > .section:first-child { margin-top: var(--sp-4); }
 
-  /* Баллы видны до результатов; полные фильтры открываются своим заголовком. */
-  .podbor-exams__head .card__title { width: 100%; }
-  .podbor-exams .stats { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-  .podbor-exams .stat { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
-  .podbor-exams .stat dt { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: normal; }
-  .podbor-exams .stat dd { flex: none; font-size: var(--fs-h4); line-height: var(--lh-h4); }
-  .filters__head { align-items: center; }
-  .filters__head .filters__title { flex: 1 0 100%; }
-  .filters__form { gap: var(--sp-4); margin-top: var(--sp-3); }
-  .filters .chips { flex-direction: column; }
-  .filters .chip { width: 100%; }
-  .filters .form__actions { justify-content: flex-end; gap: var(--sp-2); }
-  .filters [data-live="reset"] { flex: none; max-width: 100%; }
-  .filters [data-live="reset"] .btn { margin: 0; padding-inline: var(--sp-3); white-space: nowrap; }
-  .filters [data-live-status] { flex-basis: 100%; }
-  .where { gap: var(--sp-3); }
-  .where__fields { gap: var(--sp-3); }
-
   /* Карточка программы: вся информация и раскрытие сохраняются. */
   .program-card { gap: var(--sp-2); }
   .program-card .card__title { flex: none; }
@@ -1040,7 +983,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .program-card__how-summary { padding-block: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
   .program-card .card__footer { margin-top: 0; }
   .program-detail__title { overflow-wrap: anywhere; }
-  .results__more { justify-content: space-between; }
 
   .uni-head__title h1,
   .uni-head__title .lead,
@@ -1051,10 +993,7 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   /* 12.4: у текстовой кнопки после другой кнопки нет левой компенсации.
      Здесь между кнопками находится форма выхода, поэтому нужен отдельный селектор. */
   .profile-head__actions > .btn + form > .btn--text { margin-inline-start: 0; }
-  .uni-head__cards { margin-top: var(--sp-5); }
   .uni-head__actions { justify-content: flex-end; }
-  .uni-tile__arrow { opacity: 1; }
-  .uni-photo-tile__chip { display: flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); }
   .program-row__name { overflow-wrap: anywhere; }
   .faculty__summary { padding-block: var(--sp-2); gap: var(--sp-1) var(--sp-2); }
   .program-row__summary { padding-block: var(--sp-2); row-gap: var(--sp-1); }

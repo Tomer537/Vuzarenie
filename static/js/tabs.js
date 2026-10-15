@@ -10,8 +10,54 @@
 // строка встаёт под шапку (scroll-margin-top в pages.css) и на 2 с подсвечивается (.is-target).
 // Адрес остаётся #program-<id>. Такой программы на странице нет — просто вкладка «Программы».
 // Старый #scores (вкладки «Баллы» больше нет) открывает «Программы».
+// Вкладки без адреса — [data-tabs="local"] (подбор: группы шансов, docs/redesign-v5/PROMPT.md 6.5).
+// Без JS — ссылки-якоря на группы, группы идут подряд. С JS: tablist / tab / tabpanel, видна одна группа,
+// ←/→ и Home/End переключают; адрес не меняется. Живой подбор подменяет результаты целиком и вызывает
+// window.navTabs(новый узел, hash выбранной вкладки) — выбранная группа сохраняется, если она ещё есть.
 (() => {
-  const list = document.querySelector('[data-tabs]');
+  function init(root = document, keep = '') {
+    const lists = root.matches?.('[data-tabs="local"]') ? [root] : [...root.querySelectorAll('[data-tabs="local"]')];
+    lists.forEach((list) => {
+      const tabs = [...list.querySelectorAll('a[href^="#"]')];
+      const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1)));
+      if (!tabs.length || panels.some((panel) => !panel)) return;
+      list.setAttribute('role', 'tablist');
+      const select = (index, focus = false) => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+        if (focus) tabs[index].focus();
+      };
+      tabs.forEach((tab, i) => {
+        tab.id = tab.id || `tab-${panels[i].id}`;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panels[i].id);
+        panels[i].setAttribute('role', 'tabpanel');
+        panels[i].setAttribute('aria-labelledby', tab.id);
+        tab.addEventListener('click', (event) => { event.preventDefault(); select(i); });
+      });
+      list.addEventListener('keydown', (event) => {
+        const current = tabs.indexOf(document.activeElement);
+        if (current === -1) return;
+        const last = tabs.length - 1;
+        const next = { ArrowRight: current === last ? 0 : current + 1, ArrowLeft: current === 0 ? last : current - 1, Home: 0, End: last }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(next, true);
+      });
+      const kept = tabs.findIndex((tab) => tab.hash === keep);
+      select(kept === -1 ? 0 : kept);
+    });
+  }
+  window.navTabs = init;
+  init();
+})();
+
+// Вкладки страницы вуза и профиля — с адресом (ниже).
+(() => {
+  const list = document.querySelector('[data-tabs]:not([data-tabs="local"])');
   if (!list) return;
 
   const tabs = [...list.querySelectorAll('a[href^="#"]')];

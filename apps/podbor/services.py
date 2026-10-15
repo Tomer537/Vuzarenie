@@ -103,6 +103,14 @@ def exams_list(exams):
     return rows
 
 
+def best_three_sum(exams):
+    """Сумма трёх лучших результатов ЕГЭ — «для суммы 286» во фразе подбора и «лучшая сумма трёх» в профиле
+    (docs/redesign-v5/PROMPT.md, 8). Не exams_total: тот складывает все предметы. Без достижений.
+    Баллов нет — None."""
+    scores = sorted(exams.get("scores", {}).values(), reverse=True)
+    return sum(scores[:3]) if scores else None
+
+
 # ---------- Расчёт по одной программе ----------
 
 def exam_total(program_subjects, exams):

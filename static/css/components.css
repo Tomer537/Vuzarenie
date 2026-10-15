@@ -341,30 +341,6 @@
   .select__list, .select__chevron { transition: none; }
 }
 
-.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-/* Чип-чекбокс (до этапа подбора): пилюля с тонкой рамкой; отмеченный — чернилами и рамкой --text. Без света и подложек */
-.chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--control-h);
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  cursor: pointer;
-  user-select: none;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-.chip .dot { background: var(--c, var(--text-3)); }
-.chip:hover { border-color: var(--text-3); color: var(--text); }
-.chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.chip:has(.chip__input:checked) { border-color: var(--text); color: var(--text); }
-.chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
-
 /* Значок группы шансов: форма, а не цвет (1.2.4, 1.2.5).
    Надёжно — круг, реально — половина, с ДВИ — контур с точкой, мечта — контур, не посчитать — пунктирный контур. */
 .chance {
@@ -1064,7 +1040,6 @@ a.tag:hover { color: var(--text); }
 @media (max-width: 599.98px) {
   .btn:not(.btn--lg) { min-height: var(--tap); }
   .btn { max-width: 100%; white-space: normal; }
-  .chip { min-height: var(--tap); }
   .checkbox { min-height: var(--tap); }
   .select__option { min-height: var(--tap); }
   .program-detail__close { width: var(--tap); height: var(--tap); }
@@ -1221,6 +1196,9 @@ a.tag:hover { color: var(--text); }
 
 /* «В список»: пилюля с тонкой рамкой; в списке — заливка чернилами (aria-pressed="true") */
 .save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 36px;
   margin-top: 4px;
   padding: 0 14px;
