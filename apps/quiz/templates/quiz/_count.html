@@ -1,0 +1,1 @@
+{% comment %}Счётчик теста (PROMPT 6.3): первый вопрос — «Около 5 минут», осталось два и меньше — «Осталось несколько вопросов», иначе «Вопрос N · осталось около K».{% endcomment %}{% if question.number == 1 %}Около 5 минут{% elif question.remaining <= 2 %}Осталось несколько вопросов{% else %}<b>Вопрос {{ question.number }}</b> · осталось около {{ question.remaining }}{% endif %}

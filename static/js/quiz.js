@@ -3,11 +3,12 @@
 // С JS: перехватываем отправку, кнопки становятся disabled, ответ уходит через fetch сразу при клике —
 // время ответа меряет сервер, поэтому анимации запрос не ждут (бюджет 250 мс до новых кнопок).
 // Сервер присылает {html} — новый блок вопроса — или {redirect, lead_type} — адрес результата.
-// Анимация описана в плане дизайна теста v2 (2.6, 3.3, 4.3, 5):
-//   клик — выбранная плитка подсвечивается, вторая гаснет, блок уходит влево за 220 мс;
-//   {html} — новый блок приходит справа; «Начать заново» и текст для программ
-//   чтения с экрана обновляются; фокус — на первую плитку;
-//   {redirect} — финал: блок гаснет, через 600 мс переход.
+// Озарение (docs/redesign-v5/PROMPT.md, 6.3):
+//   клик — выбранное занятие заливается цветом своего типа (.is-on у .fill) и держится ~600 мс,
+//   затем блок уходит влево за 220 мс; «Не могу выбрать» — без заливки и без паузы;
+//   {html} — новый блок приходит справа; мини-вспышка у счётчика берёт новые доли лучей (data-levels),
+//   счётчик, «Начать заново» и текст для программ чтения с экрана обновляются; фокус — на первое занятие;
+//   {redirect} — финал: луч типа-лидера загорается полностью, блок гаснет, через 600 мс переход.
 // Клавиши ← и → выбирают левое и правое занятие. При «уменьшить движение» — всё сразу, без ожиданий.
 // Ответ раньше --quiz-settle (150 мс) после вставки вопроса не принимается: так быстрое второе
 // нажатие или клик не отвечают на вопрос, который человек ещё не видел. Кнопки при этом не отключаются.
@@ -20,7 +21,11 @@
   const ms = (name, fallback) => parseFloat(css.getPropertyValue(name)) || fallback;
   const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
 
+  const HOLD = 600;  // столько держим залитый ответ перед сменой вопроса и перед переходом на результат
   const restart = document.querySelector('[data-quiz-restart]');
+  const count = document.querySelector('[data-quiz-count]');
+  const flashSvg = document.querySelector('.qtop svg[data-flash]');
+  const flash = () => (flashSvg && window.vzFlash ? window.vzFlash(flashSvg) : null);
   const status = document.querySelector('[data-quiz-status]');
   let busy = false;  // ответ ушёл, новый блок ещё не вставлен: второй клик и стрелка ничего не отправят
   let shownAt = -Infinity;  // когда вставлен текущий вопрос (performance.now); первый — с загрузкой страницы
@@ -36,17 +41,20 @@
     HTMLFormElement.prototype.submit.call(form);
   }
 
-  // Отклик выбора: выбранная плитка подсвечивается, вторая гаснет; «Не могу выбрать» — обе наполовину
+  // Отклик выбора: выбранное занятие заливается цветом своего типа; «Не могу выбрать» ничего не заливает
   function pick(form, button, on) {
-    const choices = [...form.querySelectorAll('.question__choice')];
-    choices.forEach((c) => c.classList.remove('is-picked', 'is-dimmed', 'is-half'));
-    if (!on) return;
-    if (button.value === 'none') {
-      choices.forEach((c) => c.classList.add('is-half'));
-    } else {
-      button.classList.add('is-picked');
-      choices.filter((c) => c !== button).forEach((c) => c.classList.add('is-dimmed'));
-    }
+    form.querySelectorAll('.opt').forEach((opt) => opt.classList.remove('is-on'));
+    if (on && button.classList.contains('opt')) button.classList.add('is-on');
+  }
+
+  // Мини-вспышка: доля каждого луча из data-levels нового блока ({"social": 0.5, …})
+  function light(levels) {
+    const set = flash();
+    if (!set || !levels) return;
+    try {
+      const values = JSON.parse(levels);
+      Object.keys(values).forEach((type) => set(type, values[type]));
+    } catch (error) { /* сломанный JSON — вспышка остаётся как была */ }
   }
 
   // Новый блок вопроса: вставить, плавно привести справа, обновить всё, что живёт вне слота
@@ -58,23 +66,27 @@
     busy = false;  // новые кнопки кликабельны сразу после вставки
     shownAt = performance.now();
 
-    const first = slot.querySelector('.question__choices button');
+    const first = slot.querySelector('.opts .opt');
     if (first) first.focus({ preventScroll: true });
     if (!still) {
-      slot.getBoundingClientRect();
-      slot.classList.replace('is-entering', 'is-arriving');
-      setTimeout(() => slot.classList.remove('is-arriving'), ms('--dur-step', 220) + ms('--stagger-pair', 50));
+      slot.getBoundingClientRect();  // начальное положение (справа, прозрачный) применяется до перехода
+      slot.classList.remove('is-entering');
     }
 
     const form = slot.querySelector('[data-quiz]');
     if (!form) return;
     if (restart && Number(form.dataset.number) > 1) restart.hidden = false;
     if (status && form.dataset.status) status.textContent = form.dataset.status;
+    const countTemplate = slot.querySelector('template[data-quiz-count]');
+    if (count && countTemplate) count.innerHTML = countTemplate.innerHTML;
+    light(form.dataset.levels);
   }
 
-  // Финал: блок гаснет, затем переход
+  // Финал: луч типа-лидера загорается полностью, блок гаснет, затем переход
   function finish(answer) {
     const go = () => window.location.assign(answer.redirect);
+    const set = flash();
+    if (set && answer.lead_type) set(answer.lead_type, 1);
     if (reduce.matches) {
       go();
       return;
@@ -89,7 +101,7 @@
     slot.getBoundingClientRect();
     slot.style.transition = 'opacity var(--dur-slow) var(--ease)';
     slot.style.opacity = '0';
-    setTimeout(go, 600);
+    setTimeout(go, HOLD);
   }
 
   slot.addEventListener('submit', async (event) => {
@@ -116,8 +128,10 @@
       return response.json();
     });
     pick(form, button, true);
-    const leave = reduce.matches ? Promise.resolve() : wait(ms('--dur-step', 220));
-    if (!reduce.matches) slot.classList.add('is-leaving');
+    // Залитый ответ держим HOLD мс, потом блок уходит (220 мс); «Не могу выбрать» — уходит сразу
+    const hold = reduce.matches || button.value === 'none' ? 0 : HOLD;
+    const leave = reduce.matches ? Promise.resolve()
+      : wait(hold).then(() => { slot.classList.add('is-leaving'); return wait(ms('--dur-step', 220)); });
 
     try {
       const answer = await request;
@@ -150,7 +164,7 @@
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
     if (busy || settling()) return;
     const form = slot.querySelector('[data-quiz]');
-    const button = form && form.querySelectorAll('.question__choices button')[event.key === 'ArrowLeft' ? 0 : 1];
+    const button = form && form.querySelectorAll('.opts .opt')[event.key === 'ArrowLeft' ? 0 : 1];
     if (!button || button.disabled) return;
     event.preventDefault();
     if (form.requestSubmit) form.requestSubmit(button);

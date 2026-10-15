@@ -36,86 +36,61 @@
 .not-found__code { font-size: var(--fs-score); line-height: 1; font-weight: 600; color: var(--text-2); margin-bottom: var(--sp-4); }
 .not-found__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-4); margin-top: var(--sp-6); }
 
-/* ===== Тест (план дизайна теста v2, 2–4; визуальный план v3, 12.12, 13): колонка до 640 px ===== */
-.quiz-page { display: flex; flex-direction: column; gap: var(--sp-5); }
+/* ===== Тест (PROMPT 6.3, эталон screens/2-test-*): колонка до 900 px слева.
+   Сверху мини-вспышка 52 px и счётчик, ниже сцена крупно, два занятия строками через «или» ===== */
+.quiz-page { max-width: 900px; padding-bottom: 32px; }  /* сверху хватает поля .main (48 px), как у .quiz в эталоне */
+.qtop { display: flex; align-items: center; gap: 14px; }
+.qtop__flash { flex: none; width: 52px; height: 52px; }
+.qtop__count { font-size: 15px; color: var(--text-2); }
+.qtop__count b { font-weight: var(--fw-semibold); color: var(--text); }
+.qtop__restart { margin-left: auto; }
+.qtop__restart .btn { white-space: nowrap; }   /* на телефоне .btn переносится; эта кнопка — нет, переносится счётчик */
+.qtop__count { min-width: 0; }
 
-/* Строка заголовка (2.2): h1, справа «Начать заново»; на телефоне «Начать заново» — под абзацем */
-.quiz-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-4); align-items: baseline; }
-.quiz-head__title { grid-area: 1 / 1 / 2 / -1; }
-.quiz-head__lead { grid-area: 2 / 1 / 3 / -1; margin-top: var(--sp-3); }
-.quiz-head__restart { grid-area: 3 / 1 / 4 / -1; justify-self: end; margin-top: var(--sp-3); }
-@media (min-width: 600px) {
-  .quiz-head__title { grid-area: 1 / 1; }
-  .quiz-head__restart { grid-area: 1 / 2; margin-top: 0; }
-}
-
-/* Счётчик (2.3): «Около 5 минут» / «Вопрос N» / «Ещё пара вопросов» */
-.quiz__count { margin-bottom: var(--sp-3); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-
-/* Карточка вопроса (2.4): высота постоянная — у сцены и плиток фиксированная высота в строках (lh) */
-.question { margin: 0; padding: var(--sp-5); border: 0; }
-@media (min-width: 600px) {
-  .question { padding: var(--sp-6); }
-}
-/* legend внутри fieldset браузер рисует на рамке; float возвращает его внутрь блока */
+.question { margin: 36px 0 0; padding: 0; border: 0; min-width: 0; }
+/* legend браузер рисует на рамке fieldset; float возвращает его в поток. Отступ до занятий — полем legend:
+   у следующего блока (clear) верхнее поле съела бы граница обтекания */
 .question__text {
   float: left;
   width: 100%;
-  height: calc(var(--quiz-scene-lines) * 1lh);
-  margin-bottom: var(--sp-5);
+  margin-bottom: 36px;
   padding: 0;
-  font-size: var(--fs-h4);
-  line-height: var(--lh-h4);
-  letter-spacing: var(--ls-h4);
-  font-weight: var(--fw-semibold);
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: var(--fw-heavy);
+  line-height: .95;
+  letter-spacing: -.045em;
   text-wrap: balance;
 }
 .question__text + * { clear: both; }
 
-/* Плитки-занятия — .btn .btn--lg: столбиком, от 768 px в ряд, между ними «или».
-   [допущение: в плане ряд от 600 px. Замер по всему банку: в ряд при карточке уже 640 px
-   (600–687 px) занятия занимают до 6 строк; столбиком до 768 px и с полями 16 px
-   любое занятие банка помещается в 3 строки на любой ширине] */
-.question__choices { display: flex; flex-direction: column; gap: var(--sp-2); }
-.question__choice {
-  height: calc(var(--quiz-plate-lines) * 1lh + 2 * var(--btn-pad-y-lg));
-  padding-inline: var(--sp-4);
-  white-space: normal;
-  text-align: center;
-  text-wrap: balance;
+/* Занятия: над списком линия 1.5 px чернилами, строки через тонкие линии; выбранное заливается цветом типа */
+.opts { border-top: 1.5px solid var(--text); }
+.opt {
+  --off: var(--text);
+  display: block;
+  width: 100%;
+  padding: 22px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  text-align: left;
+  cursor: pointer;
 }
-.question__or { align-self: center; color: var(--text-3); font-size: var(--fs-small); line-height: var(--lh-small); }
-@media (min-width: 768px) {
-  .question { --quiz-scene-lines: 1; }  /* сцены до 45 знаков в карточке 640 px — в одну строку */
-  .question__choices { flex-direction: row; align-items: center; gap: var(--sp-3); }
-  .question__choice { flex: 1 1 0; min-width: 0; }
-}
+.opt:hover { --off: var(--text-2); }
+.opt:disabled { cursor: default; }   /* пока уходит ответ: вид тот же, клики не принимаются */
+.opt:focus-visible { outline-offset: 4px; }
+.opts__or { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--text-3); }
+.question__none { margin-top: 18px; }
+.question__none:disabled { opacity: 1; cursor: default; }   /* пока уходит ответ — вид тот же, что у занятий */
 
-/* Отклик выбора и смена вопроса (план v2, 5). Классы ставит quiz.js; без JS ничего этого нет.
-   Пока идёт запрос, кнопки disabled — но выглядят как выбранная и погасшая, а не как недоступные. */
-.question__choice {
-  transition:
-    background-color var(--dur-pick) var(--ease),
-    color var(--dur-pick) var(--ease),
-    transform var(--dur-press) var(--ease),
-    opacity var(--dur-pick) var(--ease);
-}
-.question__choice:disabled,
-.question__none:disabled { color: var(--text-2); cursor: default; }
-.question__choice.is-dimmed { opacity: .3; }
-.question__choice.is-half { opacity: .5; }
-
+/* Смена вопроса: старый блок уходит влево, новый приходит справа (quiz.js); при «уменьшить движение» — сразу */
 [data-quiz-slot] { transition: opacity var(--dur-step) var(--ease), transform var(--dur-step) var(--ease); }
 [data-quiz-slot].is-leaving { opacity: 0; transform: translateX(calc(-1 * var(--step-shift))); }
 [data-quiz-slot].is-entering { opacity: 0; transform: translateX(var(--step-shift)); transition: none; }
-[data-quiz-slot].is-entering .question__or + .question__choice { opacity: 0; transition: none; }
-[data-quiz-slot].is-arriving .question__or + .question__choice {
-  transition-duration: var(--dur-pick), var(--dur-pick), var(--dur-press), var(--dur-step);
-  transition-delay: 0s, 0s, 0s, var(--stagger-pair);
-}
-
-/* «Не могу выбрать» — тихая текстовая кнопка по центру под плитками */
-.question__none { display: flex; width: fit-content; margin: var(--sp-4) auto 0; }
 
 /* ===== Результат теста (план дизайна теста v2, 6; визуальный план v3, 12.13, 13) =====
    Первый экран: заголовок, фраза, описания сильных типов, кнопки. Ниже [ Области XL, главная ][ Полосы M ]. */
@@ -1055,13 +1030,8 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .my-news .list__row { flex-wrap: wrap; gap: var(--sp-1); }
   .my-news .list__value { width: 100%; text-align: left; }
 
-  /* Формы и тест: читаемый текст, постоянная высота вопроса, место под фигуры. */
+  /* Формы: кнопки во всю ширину. */
   .exams-actions { align-items: stretch; }
-  .quiz-page { gap: var(--sp-4); }
-  .quiz-head__lead { margin-top: var(--sp-2); }
-  .question { padding: var(--sp-4); }
-  .question__text { margin-bottom: var(--sp-4); }
-  .question__none { margin-top: var(--sp-3); }
   .result-actions { align-items: stretch; }
   .result-actions .btn { flex: 1 1 auto; }
 
@@ -1071,10 +1041,4 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .keep__item { display: grid; grid-template-columns: var(--sp-7) minmax(0, 1fr); column-gap: var(--sp-4); }
   .keep__icon { grid-row: 1 / span 2; width: var(--sp-7); height: var(--sp-7); margin: 0; }
   .keep__text { grid-column: 2; }
-}
-
-/* На 320–359 px длина текста банка требует дополнительной строки.
-   Высота одинакова у всех вопросов на этой ширине, кегль остаётся 16 px. */
-@media (max-width: 359.98px) {
-  .question { --quiz-scene-lines: 3; --quiz-plate-lines: 4; }
 }
