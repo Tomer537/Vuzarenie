@@ -816,46 +816,33 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
 }
 .my-news .list__name { color: var(--text); }
 
-/* ===== Главная (13): один блок, три входа, без карточек ===== */
-.main > .section.home-start:first-child { margin-top: 0; }
-.home-start {
+/* ===== Главная (PROMPT 6.2, эталон screens/1-glavnaya-*): подпись, заголовок со вспышкой, крупный абзац;
+   ниже выбор областей абзацем и справа итог с кнопками (на < 900 px — одной колонкой) ===== */
+.home-hero { padding-block: var(--sp-5) 24px; }
+.home-hero .display { margin-top: 22px; }
+.home-hero .comp { margin-top: 36px; }
+
+.pick {
   display: grid;
-  grid-template-areas: "intro" "actions" "options" "guide";
-  grid-template-columns: minmax(0, 1fr);
-  padding-block: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px 56px;
+  align-items: end;
+  padding-block: 56px 72px;
 }
-.home-start > * { min-width: 0; }
-.home-start__intro { grid-area: intro; }
-.home-start h1 { max-width: 18ch; }
-.home-start .lead { max-width: 36ch; margin-top: var(--sp-4); }
-.home-start__actions {
-  grid-area: actions;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  margin-top: var(--sp-5);
+@media (max-width: 900px) {
+  .pick { grid-template-columns: minmax(0, 1fr); }
 }
-.home-start__hint { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.home-start__options {
-  grid-area: options;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  margin-top: var(--sp-6);
-}
-.home-start__option { min-height: var(--tap); }
-.home-start__guide { grid-area: guide; justify-self: start; min-height: var(--tap); margin-top: var(--sp-3); }
-@media (min-width: 900px) {
-  .home-start {
-    grid-template-areas: "intro options" "actions options" "guide options";
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    column-gap: var(--sp-8);
-    padding-block: var(--sp-7);
-  }
-  .home-start__options { align-self: center; margin-top: 0; }
-}
+.pick__q { grid-column: 1 / -1; min-width: 0; }
+.pick__q h2 { font-size: 22px; font-weight: var(--fw-bold); line-height: 1.2; letter-spacing: -.03em; }
+/* Области: label с невидимым чекбоксом; наведение чуть темнее невыбранного, фокус — по контуру слова */
+.cloud label { cursor: pointer; }
+.cloud label:hover { --off: var(--text-2); }
+.cloud label:has(input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+.go { display: flex; flex-direction: column; gap: 10px; }
+.go__n { margin-bottom: 6px; font-size: 15px; color: var(--text-2); }
+.go__n b { font-weight: var(--fw-semibold); color: var(--text); }
+.go .btn { width: 100%; }
 
 /* ===== Как пользоваться: главы с текстом и сценой ===== */
 .guide-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
