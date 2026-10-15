@@ -1,9 +1,15 @@
 {% extends "base.html" %}
+{% load static recs_tags %}
 {% comment %}
-  Главная — выбор следующего действия (визуальный план v3, 13).
-  Короткое объяснение, вход в подбор, каталог и тест; инструкция — на /guide/.
-  Вернувшемуся: продолжение подбора, без таблицы баллов и счётчиков.
-  Прежняя главная с пятью шагами — в guide.html.
+  Главная (docs/redesign-v5/PROMPT.md, 6.2; эталон screens/1-glavnaya-*).
+    [ Подбор вузов по баллам и интересам ]
+    «Поймите, кем хотите стать» + вспышка в конце строки: горят типы отмеченных областей
+    Крупный абзац: начало чернилами, продолжение проявляется при прокрутке (.lightup)
+    «Что вам интересно?» — все области абзацем; отмеченные залиты цветом своего типа (.fill)
+    Справа: «Выбрано N областей · M программ», «Показать M программ», «Не знаю, пройти тест» / «Мой результат»
+  Форма GET /podbor/: чекбоксы areas и only_areas=on; без отмеченных — все программы. Без JS работает обычной
+  отправкой, числа и кнопка — с сервера; home.js пересчитывает их и зажигает лучи при каждом клике.
+  Контекст: areas [{code, name, type_code, programs_count, marked}], marked_count, marked_programs, lit_types, has_quiz.
 {% endcomment %}
 
 {% block title %}Вузорение — куда поступить с вашими баллами{% endblock %}
@@ -15,19 +21,30 @@
 {% endblock %}
 
 {% block content %}
-  <section class="section home-start" aria-labelledby="home-title">
-    <div class="home-start__intro">
-      <h1 id="home-title">Найдите вуз и программу</h1>
-      <p class="lead">Подберите варианты по баллам ЕГЭ и интересам.</p>
-    </div>
-    <div class="home-start__actions">
-      <a href="{% if returning %}{% url 'podbor' %}{% else %}{% url 'exams' %}{% endif %}" class="btn btn--primary btn--lg">{% if returning %}Продолжить подбор{% else %}Подобрать программы{% endif %}</a>
-      {% if has_exams %}<p class="home-start__hint">Баллы сохранены</p>{% endif %}
-    </div>
-    <nav class="home-start__options" aria-label="Другие способы выбора">
-      <a href="{% url 'feed' %}" class="btn home-start__option">Посмотреть вузы</a>
-      <a href="{% if has_quiz %}{% url 'quiz_result' %}{% else %}{% url 'quiz' %}{% endif %}" class="btn home-start__option">{% if has_quiz %}Результат теста{% else %}Определить интересы{% endif %}</a>
-    </nav>
-    <a href="{% url 'guide' %}" class="btn btn--text home-start__guide">Как пользоваться</a>
+  <section class="home-hero" aria-labelledby="home-title">
+    <p class="label">Подбор вузов по баллам и интересам</p>
+    <h1 class="display" id="home-title">Поймите, кем хотите стать{% include "components/_flash.html" with lit=lit_types play="load" start="500" step="120" %}</h1>
+    <p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. <span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>
   </section>
+
+  <form class="pick" method="get" action="{% url 'podbor' %}" aria-labelledby="pick-title" autocomplete="off" data-home-pick>
+    <div class="pick__q"><h2 id="pick-title">Что вам интересно?</h2></div>
+    <p class="cloud">
+      {% for a in areas %}<span class="item"><label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden" name="areas" value="{{ a.code }}" data-type="{{ a.type_code }}" data-count="{{ a.programs_count }}"{% if a.marked %} checked{% endif %}>{{ a.name }}</label>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
+    </p>
+    <input type="hidden" name="only_areas" value="on">
+    <div class="go">
+      <p class="go__n" aria-live="polite" data-go-count>{% if marked_count %}Выбрано <b>{{ marked_count }}</b> {{ marked_count|plural:"область,области,областей" }} · <b>{{ marked_programs }}</b> {{ marked_programs|plural:"программа,программы,программ" }}{% else %}Нажмите на то, что интересно{% endif %}</p>
+      <button type="submit" class="btn" data-go-button>{% if marked_count %}Показать {{ marked_programs }} {{ marked_programs|plural:"программу,программы,программ" }}{% else %}Показать все программы{% endif %}</button>
+      {% if has_quiz %}
+        <a href="{% url 'quiz_result' %}" class="btn btn--ghost">Мой результат</a>
+      {% else %}
+        <a href="{% url 'quiz' %}" class="btn btn--ghost">Не знаю, пройти тест</a>
+      {% endif %}
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/home.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

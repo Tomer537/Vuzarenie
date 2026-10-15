@@ -104,70 +104,82 @@ class FeedTests(PagesTestCase):
 
 
 class HomeStartTests(PagesTestCase):
-    def test_new_guest_has_start_action_and_guide_without_tutorial_scenes(self):
+    """Главная (docs/redesign-v5/PROMPT.md, 6.2): заголовок со вспышкой, абзац, области абзацем с отметкой
+    сохранённых интересов (у гостя тоже), итог и кнопки; форма уходит в подбор."""
+
+    def setUp(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.a, self.econ, "Экономика 1")
+        self.program(self.b, self.econ, "Экономика 2")
+
+    def checked(self, html):
+        return re.findall(r'name="areas" value="(\w+)"[^>]*checked', html)
+
+    def test_new_guest_has_hero_areas_and_form(self):
         response = self.client.get(reverse("home"))
-        self.assertFalse(response.context["returning"])
-        self.assertContains(response, f'href="{reverse("exams")}" class="btn btn--primary btn--lg">Подобрать программы')
-        self.assertContains(response, f'href="{reverse("guide")}" class="btn btn--text home-start__guide">Как пользоваться')
-        self.assertContains(response, "Посмотреть вузы")
-        self.assertContains(response, "Определить интересы")
-        self.assertNotContains(response, "data-story")
+        html = response.content.decode()
+        self.assertContains(response, '<p class="label">Подбор вузов по баллам и интересам</p>')
+        self.assertContains(response, 'class="display" id="home-title">Поймите, кем хотите стать<svg class="flash" data-flash')
+        self.assertContains(response, '<p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. '
+                                      '<span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>')
+        self.assertContains(response, f'method="get" action="{reverse("podbor")}"')
+        self.assertContains(response, '<input type="hidden" name="only_areas" value="on">')
+        # Области с программами, в порядке базы (физика раньше экономики), цвет типа у каждой, ничего не отмечено
+        self.assertEqual([a["code"] for a in response.context["areas"]], ["physics", "economics"])
+        self.assertIn('<label class="fill c--investigative"><input type="checkbox" class="visually-hidden" name="areas" '
+                      'value="physics" data-type="investigative" data-count="1">Физика и энергетика</label>, ', html)
+        self.assertEqual(self.checked(html), [])
+        self.assertContains(response, "Нажмите на то, что интересно")
+        self.assertContains(response, ">Показать все программы</button>")
+        self.assertContains(response, f'href="{reverse("quiz")}" class="btn btn--ghost">Не знаю, пройти тест')
+        hero = html[html.index('<h1 class="display"'):html.index("</h1>")]
+        self.assertNotIn("data-lit=", hero)  # вспышка заголовка серая: лучей нет
         self.assertNotContains(response, 'class="figures')  # слоя фигур нет
         self.assertNotContains(response, "js/story.js")
 
-    def test_guest_saved_exams_can_resume_without_account(self):
-        self.client.post(reverse("exams"), {"subject_russian": 80, "subject_math": 70, "bonus": 3})
+    def test_guest_saved_interests_are_marked(self):
+        session = self.client.session
+        session["recs_interests"] = {"physics": {"state": "on", "source": "manual"}}
+        session.save()
         response = self.client.get(reverse("home"))
-        self.assertTrue(response.context["returning"])
-        self.assertTrue(response.context["has_exams"])
-        self.assertEqual({e["code"]: e["score"] for e in response.context["exams"]}, {"russian": 80, "math": 70})
-        self.assertEqual(response.context["bonus"], 3)
-        self.assertContains(response, f'href="{reverse("podbor")}" class="btn btn--primary btn--lg">Продолжить подбор')
-        self.assertContains(response, "Баллы сохранены")
-        self.assertNotContains(response, "Ваши баллы ЕГЭ")
-        self.assertNotContains(response, "Создать профиль")
+        self.assertEqual(self.checked(response.content.decode()), ["physics"])  # свой выбор гостя, не пример
+        self.assertContains(response, "Выбрано <b>1</b> область · <b>1</b> программа")
+        self.assertContains(response, ">Показать 1 программу</button>")
+        self.assertContains(response, 'data-lit="investigative"')  # луч типа отмеченной области
 
-    def test_account_resumes_own_data_without_personal_details_on_home(self):
-        program = self.program(self.a, self.phys, "Физика", SAFE)
-        user = self.login()
-        SavedProgram.objects.create(user=user, program=program)
-        Favorite.objects.create(user=user, university=self.b)
-        save_user_exams(user, EXAMS["scores"], 2)
-        other = User.objects.create_user(email="other@example.com", password="pass12345!")
-        SavedProgram.objects.create(user=other, program=self.program(self.b, self.design, "Дизайн"))
+    def test_account_interests_are_marked_and_counted(self):
+        self.login({"economics": ("on", "manual"), "physics": ("off", "manual")})
         response = self.client.get(reverse("home"))
-        self.assertEqual((response.context["saved_count"], response.context["liked_count"]), (1, 1))
-        self.assertEqual(response.context["bonus"], 2)
-        self.assertContains(response, "Продолжить подбор")
-        self.assertContains(response, "Баллы сохранены")
-        self.assertNotContains(response, 'class="stat"')
-        self.assertNotContains(response, f'{reverse("profile")}#my-programs')
-        self.assertNotContains(response, f'{reverse("profile")}#my-unis')
-        self.client.logout()
-        guest = self.client.get(reverse("home"))
-        self.assertEqual((guest.context["saved_count"], guest.context["liked_count"]), (0, 0))
-        self.assertFalse(guest.context["has_exams"])
+        self.assertEqual(self.checked(response.content.decode()), ["economics"])  # «не моё» не отмечено
+        self.assertEqual((response.context["marked_count"], response.context["marked_programs"]), (1, 2))
+        self.assertContains(response, "Выбрано <b>1</b> область · <b>2</b> программы")
+        self.assertContains(response, ">Показать 2 программы</button>")
+        self.assertContains(response, 'data-lit="conventional"')
 
-    def test_empty_account_starts_without_saved_data_hint(self):
+    def test_empty_account_starts_without_marks(self):
         self.login()
         response = self.client.get(reverse("home"))
-        self.assertFalse(response.context["returning"])
-        self.assertContains(response, "Подобрать программы")
-        self.assertNotContains(response, "Продолжить подбор")
-        self.assertNotContains(response, "Баллы сохранены")
+        self.assertEqual(self.checked(response.content.decode()), [])
+        self.assertContains(response, ">Показать все программы</button>")
 
-    def test_test_result_without_exams_can_be_resumed(self):
+    def test_quiz_result_link_instead_of_quiz(self):
         from apps.quiz.testing import make_quiz_result
 
         user = self.login()
         make_quiz_result(user, ["investigative"], ["physics"])
         response = self.client.get(reverse("home"))
-        self.assertTrue(response.context["returning"])
-        self.assertFalse(response.context["has_exams"])
         self.assertTrue(response.context["has_quiz"])
-        self.assertContains(response, reverse("quiz_result"))
-        self.assertContains(response, "Результат теста")
-        self.assertNotContains(response, "Баллы сохранены")
+        self.assertContains(response, f'href="{reverse("quiz_result")}" class="btn btn--ghost">Мой результат')
+        self.assertNotContains(response, "Не знаю, пройти тест")
+
+    def test_form_targets_work_in_podbor(self):
+        """Форма главной: несколько областей из адреса — временный фильтр; без областей — все программы."""
+        self.login({"physics": ("on", "manual")})
+        podbor = self.client.get(reverse("podbor") + "?areas=physics&areas=economics&only_areas=on")
+        self.assertEqual(podbor.context["selected_areas"], ["physics", "economics"])
+        everything = self.client.get(reverse("podbor") + "?only_areas=on")
+        self.assertEqual(everything.context["selected_areas"], [])  # не сохранённая физика, а все области
+        self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], ["physics"])  # интересы целы
 
     def test_guide_is_public_and_keeps_original_steps_and_scripts(self):
         response = self.client.get(reverse("guide"))
@@ -695,12 +707,18 @@ class WordingTests(PagesTestCase):
         for n, word in expected.items():
             out = Template('{% load recs_tags %}{{ n|plural:"программа,программы,программ" }}').render(Context({"n": n}))
             self.assertEqual(out, word, n)
-        # JS-копия: те же формы и те же условия (проверить числа без запуска JS нельзя, поэтому сверяем правила)
+        # JS-копии: те же формы и те же условия (проверить числа без запуска JS нельзя, поэтому сверяем правила)
         js = pathlib.Path("static/js/live-podbor.js").read_text()
         self.assertEqual(js.count("const plural = "), 1)
         for rule in ("n10 === 1 && n100 !== 11", "n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)",
                      "plural(total, 'программа', 'программы', 'программ')"):
             self.assertIn(rule, js)
+        home = pathlib.Path("static/js/home.js").read_text()  # главная: области и программы
+        for rule in ("n10 === 1 && n100 !== 11", "n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)",
+                     "plural(programs, 'программа', 'программы', 'программ')",
+                     "plural(programs, 'программу', 'программы', 'программ')",
+                     "plural(checked.length, 'область', 'области', 'областей')"):
+            self.assertIn(rule, home)
         service = pathlib.Path("apps/podbor/services.py").read_text()
         self.assertIn("n % 10", service)
 

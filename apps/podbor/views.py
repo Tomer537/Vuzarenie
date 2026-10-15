@@ -69,10 +69,11 @@ def podbor(request):
     prefs = profile.prefs
 
     if request.GET:
-        # Ссылка с фильтрами: areas из адреса — временная замена, без areas — мои интересы
-        # all=1 — все области на один раз (форму отправили без единого чипа)
+        # Ссылка с фильтрами: areas из адреса — временная замена, без areas — мои интересы.
+        # all=1 — все области на один раз (форму отправили без единого чипа); так же only_areas без areas —
+        # форма главной без отмеченных областей («Показать все программы»)
         data = request.GET.copy()
-        if SHOW_ALL_PARAM in data:
+        if SHOW_ALL_PARAM in data or ("only_areas" in data and "areas" not in data):
             data.setlist("areas", [])
         elif "areas" not in data:
             data.setlist("areas", saved_areas)

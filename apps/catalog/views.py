@@ -319,17 +319,25 @@ def _guide_universities(profile):
 
 
 def home(request):
-    """Стартовая страница: действия сервиса и сохранённые данные текущего человека."""
+    """Главная (docs/redesign-v5/PROMPT.md, 6.2): заголовок со вспышкой, абзац и выбор областей.
+
+    Области — абзацем в порядке базы (как в фильтре подбора, только те, где есть программы: иначе подбор
+    отклонил бы область). Отмечены сохранённые интересы — и у вошедшего, и у гостя (сессия): это его выбор.
+    Форма уходит в /podbor/?areas=…&only_areas=on — временный фильтр, интересы не меняются."""
     profile = get_profile(request)
+    order = {area.code: i for i, area in enumerate(profile.all_areas)}  # all_areas — по pk, как в базе
+    areas = sorted(podbor_services.area_options(), key=lambda a: order.get(a["code"], len(order)))
+    for area in areas:
+        area["marked"] = area["code"] in profile.interests_on
+    marked = [a for a in areas if a["marked"]]
     return render(request, "home.html", {
-        "returning": profile.has_signals,
-        "has_exams": profile.has_exams,
-        "has_quiz": bool(profile.type_scores),
-        "exams": podbor_services.exams_list(profile.exams) if profile.has_exams else [],
-        "bonus": profile.exams.get("bonus", 0),
-        "saved_count": len(profile.saved_program_ids),
-        "liked_count": len(profile.liked_university_ids),
-        "stats": {"programs": Program.objects.count(), "universities": University.objects.count()},
+        # [{"code", "name", "type_code", "programs_count", "marked"}, …]
+        "areas": areas,
+        "marked_count": len(marked),
+        "marked_programs": sum(a["programs_count"] for a in marked),
+        # Типы отмеченных областей — горящие лучи вспышки в заголовке (по порядку R-I-A-S-E-C задаёт flash.js)
+        "lit_types": " ".join(dict.fromkeys(a["type_code"] for a in marked if a["type_code"])),
+        "has_quiz": bool(profile.type_scores),  # «Мой результат» вместо «Не знаю, пройти тест»
     })
 
 
