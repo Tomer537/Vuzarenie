@@ -52,7 +52,6 @@
       const node = document.importNode(fresh, true);
       old.replaceWith(node);
       window.navPodborMore?.(node); // «Показать ещё»: лишние карточки снова свёрнуты
-      window.navMotion?.refresh(node); // всплытие и прорисовка графиков у новых карточек
     });
     const freshFee = doc.querySelector('input[name="max_fee"]');
     if (fee && freshFee) {

@@ -132,14 +132,6 @@
   window.addEventListener('popstate', syncWithUrl);
   window.addEventListener('hashchange', syncWithUrl);
 
-  // График в подробностях строки программы рисуется, когда строку раскрыли: длину линии motion.js
-  // меряет по экрану, а в закрытой строке линии не видно — меряем заново (без движения — ничего не делает).
-  // toggle не всплывает — ловим на погружении
-  document.addEventListener('toggle', (event) => {
-    const row = event.target;
-    if (row.open && row.matches?.('.program-row')) window.navMotion?.refresh(row);
-  }, true);
-
   // Начальная вкладка — из адреса
   const initial = resolve(location.hash);
   select(initial.index, { history: initial.alias ? 'replace' : false });

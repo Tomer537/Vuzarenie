@@ -1,63 +1,26 @@
-/* Компоненты: поверхности, кнопки, поля, метки, карточки, списки, вкладки, лайк,
-   таблица, пустое состояние, комментарии, уведомления, шапка и меню телефона.
-   План: docs/Визуальный-план-v3.md, разделы 6 и 12. Только токены из tokens.css.
+/* Компоненты: кнопки, поля, метки, списки, вкладки, лайк, таблица, пустое состояние, комментарии,
+   шапка и меню телефона, озарение (вспышка, заливка, проявление), строки на бумаге.
+   Эталон: docs/redesign-v5/PROMPT.md, разделы 3–4. Только токены из tokens.css.
 
-   Рамок нет. Разрешены только (6.2): рамка поля ввода, обводка фокуса, разделители
-   внутри списков и таблиц, пунктир метки «не проверено», линия под вкладками.
-   Теней нет. Элементы отделяются ступенью заливки: bg → surface-1 → surface-2 → surface-3 → surface-4 → surface-5.
-   В тёмной теме каждая ступень светлее предыдущей, в светлой — темнее. */
+   Контент лежит прямо на бумаге: без плиток, теней, стекла и свечений. Иерархия — типографикой,
+   списки разделены тонкими линиями --line, начало блока — линия 1.5 px цвета --text. */
 
-/* ===== Поверхности (4.1, 4.2, 12.1) ===== */
+/* ===== Карточка → блок на бумаге (этап 2): без подложки и скругления, сверху тонкая линия.
+   Экраны переходят на строки (.prog, .row) по своим этапам; .card остаётся, пока его не заменят. ===== */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding: var(--card-pad);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  transition: background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+  padding: var(--sp-4) 0 0;
+  border-top: 1px solid var(--line);
 }
-/* Главная карточка композиции (одна на композицию) */
-.card--primary { background: var(--surface-2); }
-
-/* Стекло: только там, где под элементом реально проходят фигуры */
-.glass,
-.card--glass {
-  border-radius: var(--r-lg);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
-  .card--glass { background: var(--glass-fallback); }
-}
-
-/* Кликабельная карточка: растянутая ссылка на заголовке (.card__title a) или класс .card--link.
-   Наведение — фон на ступень светлее и подъём на 2 px, рамка не появляется (11.3) */
-.card--link:hover,
-.card:has(.card__title a):hover { background: var(--surface-2); transform: translateY(var(--lift)); }
-.card--primary.card--link:hover,
-.card--primary:has(.card__title a):hover { background: var(--surface-3); }
-.card--glass.card--link:hover,
-.card--glass:has(.card__title a):hover { background: var(--glass-bg-hover); }
-
-/* Ступень для элементов внутри карточки: метка, кнопка, «чек» суммы, наведение на строку и лайк.
-   --raise — на ступень дальше от фона, чем карточка, --raise-hover — ещё на одну.
-   Карточка под курсором сдвигается на ступень, и всё внутри сдвигается вместе с ней.
-   Вне карточек элементы берут запасные значения (surface-2 / surface-3). */
-.card { --raise: var(--surface-2); --raise-hover: var(--surface-3); }
-.card--primary,
-.card.card--link:hover,
-.card:has(.card__title a):hover { --raise: var(--surface-3); --raise-hover: var(--surface-4); }
-.card--primary.card--link:hover,
-.card--primary:has(.card__title a):hover { --raise: var(--surface-4); --raise-hover: var(--surface-5); }
+.card--primary { border-top: 1.5px solid var(--text); }
 
 .card__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); text-wrap: balance; }
 .card--primary .card__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
-.card__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.card__title a:hover { color: var(--text); }
+.card__title a::after { content: ""; position: absolute; inset: 0; }
+.card__title a:hover { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* Город над названием */
 .card__meta { order: -1; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
@@ -86,17 +49,8 @@
 .card__actions > *,
 .card__tags a { position: relative; z-index: 1; }
 
-/* Блоки на своей поверхности вне .card: комментарий — сплошная, вход и формы над фигурами — стекло */
-.comment:not(.comment--reply) { border-radius: var(--r-lg); background: var(--surface-1); }
-.auth {
-  border-radius: var(--r-lg);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .auth { background: var(--glass-fallback); }
-}
+/* Комментарий: блок на бумаге, сверху тонкая линия */
+.comment:not(.comment--reply) { border-top: 1px solid var(--line); }
 
 /* ===== Кнопки (PROMPT 3.6) =====
    .btn — пилюля с заливкой чернилами (основная). .btn--ghost — прозрачная с рамкой, .btn--sm — 38 px,
@@ -250,7 +204,7 @@
 .form__error {
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--surface-1);
 }
 /* Значок «!» в круге (12.17): контур круга — часть значка, а не рамка */
 .field__error::before,
@@ -268,7 +222,7 @@
   line-height: 1;
 }
 
-/* Чекбокс согласия: 20 px, рамка --line-strong; отмеченный — заливка --accent, галочка --on-accent */
+/* Чекбокс согласия: 20 px, рамка --text-3; отмеченный — заливка --accent, галочка --on-accent */
 .checkbox {
   display: flex;
   align-items: flex-start;
@@ -285,7 +239,7 @@
   width: var(--checkbox-size);
   height: var(--checkbox-size);
   margin: 0;
-  border: var(--border) solid var(--line-strong);
+  border: var(--border) solid var(--text-3);
   border-radius: var(--r-sm);
   background: var(--field-bg);
   cursor: pointer;
@@ -338,7 +292,7 @@
 }
 .select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .select__button:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
-.select.is-open .select__button { border-color: var(--line-strong); }
+.select.is-open .select__button { border-color: var(--text-3); }
 .select.is-open .select__chevron { transform: translateY(-50%) rotate(180deg); color: var(--text); }
 .select__list {
   position: absolute;
@@ -352,7 +306,7 @@
   overflow-y: auto;
   border: var(--border) solid var(--line);
   border-radius: var(--r-md);
-  background: var(--surface-3);
+  background: var(--surface-1);
   list-style: none;
   opacity: 0;
   visibility: hidden;
@@ -378,7 +332,7 @@
   line-height: var(--lh-small);
   cursor: pointer;
 }
-.select__option.is-active { background: var(--surface-4); color: var(--text); }
+.select__option.is-active { background: var(--line); color: var(--text); }
 .select__option[aria-selected="true"] { color: var(--text); }
 .select__option[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 .select__check { flex: none; width: var(--icon-size); height: var(--icon-size); opacity: 0; }
@@ -387,57 +341,29 @@
   .select__list, .select__chevron { transition: none; }
 }
 
-/* Чип-чекбокс: интересы в фильтрах подбора [допущение: развитие метки области 12.8].
-   Точка цвета области есть у всех чипов, не отмечен — нейтральный. Отмечен — тот же приём, что у «Моих областей»
-   (.is-chosen, токены --pick-*): от точки плавно растекается градиент цвета области, точка светится.
-   Свет — ::before под содержимым. При отметке он зажигается: круг растёт из точки от нуля до полного радиуса
-   (--pick-k от 0 до 1, множитель радиуса света и ядра) и проявляется (opacity); при снятии сжимается обратно к точке.
-   Точка загорается вместе с ним (box-shadow). При «уменьшить движение» — мгновенно.
-   Смысл не только цветом: отмеченный чип светлее по тексту, а состояние читает скринридер (checkbox).
-   <label class="chip c--investigative"><input type="checkbox" class="chip__input"> <span class="dot"> Название</label> */
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Чип-чекбокс (до этапа подбора): пилюля с тонкой рамкой; отмеченный — чернилами и рамкой --text. Без света и подложек */
 .chip {
-  --pick-x: calc(var(--sp-3) + var(--dot) / 2);         /* центр точки: поле чипа + половина точки */
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: var(--control-h);
   padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--raise, var(--surface-2));
+  border: 1px solid var(--line);
+  border-radius: 99px;
   color: var(--text-2);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.chip::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--pick-grad);
-  --pick-k: 0;                                          /* свет «погашен»: радиус круга нулевой */
-  opacity: 0;
-  /* Круг меняет размер плавно (--ease почти весь путь проходит за первые 100 мс, глазом не видно). Переход берётся
-     из того состояния, в которое чип приходит. Снят: круг сжимается к точке, а прозрачность гаснет только в самом конце
-     (задержка = длительность сжатия минус длительность угасания), иначе свет исчез бы раньше, чем успел сжаться.
-     Отмечен: прозрачность включается сразу, чтобы рост круга был виден с первого кадра. */
-  transition: opacity var(--dur-fast) var(--ease) calc(var(--dur-reveal) - var(--dur-fast)), --pick-k var(--dur-reveal) var(--ease-float);
-  pointer-events: none;
-}
-.chip .dot { background: var(--c, var(--text-3)); transition: box-shadow var(--dur-reveal) var(--ease-float); }
-.chip:hover { background: var(--raise-hover, var(--surface-3)); color: var(--text); }
+.chip .dot { background: var(--c, var(--text-3)); }
+.chip:hover { border-color: var(--text-3); color: var(--text); }
 .chip__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.chip:has(.chip__input:checked) { color: var(--text); }
-.chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float); }
-.chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }
+.chip:has(.chip__input:checked) { border-color: var(--text); color: var(--text); }
 .chip:has(.chip__input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
-.chip:active { transform: scale(var(--press-scale)); }
 
 /* Значок группы шансов: форма, а не цвет (1.2.4, 1.2.5).
    Надёжно — круг, реально — половина, с ДВИ — контур с точкой, мечта — контур, не посчитать — пунктирный контур. */
@@ -455,34 +381,26 @@
 /* С ДВИ — контур с точкой в центре: «ещё одно испытание» (не путать с мечтой — пустым контуром) */
 .chance--dvi { background: radial-gradient(circle closest-side, var(--text) 55%, transparent 62%); }
 
-/* ===== Метки (12.8) ===== */
+/* ===== Метки ===== */
 .tag {
   display: inline-flex;
   align-items: center;
   padding: var(--tag-pad-y) var(--tag-pad-x);
-  border-radius: var(--r-sm);
-  background: var(--raise, var(--surface-2));
+  border: 1px solid var(--line);
+  border-radius: 99px;
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
   letter-spacing: var(--ls-caption);
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease);
 }
 a.tag:hover { color: var(--text); }
-/* Цветная точка слева внутри метки (чипы областей на карточках вузов) — у всех чипов одинаковая. Выбранная область
-   (.is-chosen): градиент от точки (токены --pick-*, см. ниже) поверх обычного фона чипа и свечение точки, название
-   --text; затухание короче, чем у строк (85% ширины), чтобы чип оставался чипом. Невыбранный чип нейтральный,
-   название --text-2, без градиента и свечения */
 .tag .dot { margin-right: var(--sp-2); }
-.tag.is-chosen {
-  --pick-r: 170px;
-  --pick-x: calc(var(--tag-pad-x) + var(--dot) / 2);   /* центр точки: поле чипа + половина точки */
-  color: var(--text);
-  background: var(--pick-grad), var(--raise, var(--surface-2));
-}
+/* «Выбрано вами» (.is-chosen) — только чернилами; заливка цветом типа (.fill) — на экранах по своим этапам */
+.tag.is-chosen { color: var(--text); }
 
-/* Точка типа: в списках рядом с областью (12.9) */
+/* Точка типа: в списках рядом с областью. Без свечения */
 .dot {
   flex: none;
   display: inline-block;
@@ -492,126 +410,24 @@ a.tag:hover { color: var(--text); }
   background: var(--c);
 }
 
-/* ===== Список со строками (12.9) ===== */
+/* ===== Список со строками: тонкие линии между строками ===== */
 .list { list-style: none; }
 .list__row {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-3) 0;
-  border-top: var(--border) solid var(--divider);
+  border-top: 1px solid var(--line);
 }
 .list__row:first-child { border-top: 0; }
 .list__name { flex: 1; min-width: 0; }
 .list__value { color: var(--text-2); font-variant-numeric: tabular-nums; }
-/* Кликабельная строка: подложка при наведении. Отступы внутрь, чтобы текст не прыгал */
-.list__row--link {
-  position: relative;
-  margin-inline: calc(-1 * var(--sp-3));
-  padding-inline: var(--sp-3);
-  border-radius: var(--r-md);
-  transition: background-color var(--dur-fast) var(--ease);
-}
-/* Наведение — только на устройствах с мышью (на тач-экранах не залипает). Заливается вся строка; у выбранной
-   (.is-chosen) тем же условием и на том же элементе градиент становится насыщеннее (--pick-from-hover), цвет
-   остаётся цветным: нейтральная заливка у выбранной не используется */
+.list__row--link { position: relative; }
+.list__row--link a::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) {
-  .list__row--link:not(.is-chosen):hover { background: var(--raise, var(--surface-2)); }
-  .list__row--link.is-chosen:hover { --pick-now: var(--pick-from-hover); }
-}
-.list__row--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-/* «Область, которую вы выбрали» («Мои области», .is-chosen) — один приём везде (строки плитки «Области», «Области в
-   базе», строки программ, чипы, плитки типов): от точки области расходится свет. Слой — радиальный градиент с центром
-   в самой точке (--pick-x, --pick-y) и радиусом --pick-r: свет идёт кругом, как от лампы; границы элемента его
-   просто обрезают. Плюс ядро у точки (--pick-core). Справа и по краям рамки нет, градиент гаснет сам.
-   Тёмная тема: свет светлее поверхности — цвет типа (--c), точка светится.
-   Светлая тема — наоборот: светлее бумаги стать нельзя, поэтому от точки расходятся чернила: пятно тёмного оттенка
-   типа (--c-ink), темнее поверхности; точка получает тёмный ободок без свечения.
-   Токены задаются один раз на самом элементе, правила пишутся один раз и читают их:
-     --pick-x / --pick-y  центр точки (по горизонтали — поле строки + половина точки; по вертикали 50 %). У плитки
-                          типа и строки программы точка стоит в разных местах, их точный центр замеряет
-                          pick-light.js (запасные значения — в pages.css);
-     --pick-r             радиус света в px (200 у строки и чипа, 170 у метки вуза, у плитки и программы — свой, pages.css);
-     --pick-core          радиус ядра у точки;       --pick-core-from  цвет ядра в центре;
-     --pick-from          цвет света у точки;        --pick-from-hover он же при наведении;
-     --pick-glow          кольцо и свечение (тёмная) или ободок (светлая) вокруг точки (box-shadow);
-     --pick-now           текущий цвет у точки (в покое = from, при наведении = from-hover);
-     --pick-grad          готовый градиент из них.
-   Цвет типа (--c) есть у всех областей, свет и ободок — только у выбранных.
-   Основной вид — цвет в oklch (оранжевый и голубой не мутнеют в коричневый и серо-синий). Браузеры без
-   color-mix in oklch (Safari до 16.4) получают запасной вид: один слой света из rgba-подложки типа --c-tint, без
-   ядра и без oklch; наведение там без смены яркости. --pick-now — зарегистрированный <color>: смена яркости при
-   наведении плавная (где @property не поддерживается — мгновенная). */
-@property --pick-now { syntax: "<color>"; inherits: true; initial-value: transparent; }
-/* --pick-k — «яркость включения» света: множитель радиуса круга и ядра, 1 в покое. Анимируется только у чипов
-   фильтра (0 → 1 при отметке, обратно при снятии); без @property радиус меняется скачком */
-@property --pick-k { syntax: "<number>"; inherits: true; initial-value: 1; }
-.is-chosen,
-.chip {
-  --pick-x: calc(var(--sp-3) + var(--dot) / 2);        /* поле строки + половина точки */
-  --pick-y: 50%;
-  --pick-r: 200px;
-  --pick-core: 28px;
-  --pick-core-from: transparent;
-  --pick-from: var(--c-tint);
-  --pick-from-hover: var(--c-tint);
-  --pick-glow: 0 0 0 3px var(--c-tint), 0 0 10px var(--c-tint);
-  --pick-now: var(--pick-from);
-}
-/* Градиент собирается отдельно и на ::before чипа тоже: var(--pick-k) подставляется там, где объявлено, а у
-   ::before свой --pick-k (анимация зажигания), поэтому на чипе и его ::before градиент считается дважды */
-.is-chosen,
-.chip,
-.chip::before {
-  --pick-grad: radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y), var(--pick-now) 0, transparent 100%);
-}
-@supports (background: color-mix(in oklch, red, blue)) {
-  .is-chosen,
-  .chip {                                               /* тёмная тема: свет цвета типа, 24 / 30 %, ядро +18 % */
-    --pick-from: color-mix(in oklch, var(--c) 24%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--c) 30%, transparent);
-    --pick-core-from: color-mix(in oklch, var(--c) 36%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--c) 24%, transparent), 0 0 12px 2px color-mix(in oklch, var(--c) 52%, transparent);
-  }
-  .is-chosen,
-  .chip,
-  .chip::before {                                       /* ядро у точки + плавное затухание, без «края» в конце */
-    --pick-grad:
-      radial-gradient(circle max(1px, calc(var(--pick-core) * var(--pick-k))) at var(--pick-x) var(--pick-y), var(--pick-core-from) 0, transparent 100%),
-      radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y),
-        var(--pick-now) 0,
-        color-mix(in oklch, var(--pick-now) 78%, transparent) 25%,
-        color-mix(in oklch, var(--pick-now) 48%, transparent) 50%,
-        color-mix(in oklch, var(--pick-now) 20%, transparent) 75%,
-        transparent 100%);
-  }
-  [data-theme="light"] .is-chosen,
-  [data-theme="light"] .chip {                          /* светлая тема: чернила — цвет типа, затемнённый к --c-ink (насыщеннее
-                                                           чистого --c-ink: не серый), темнее поверхности; 32 / 40 %, ядро 14 % */
-    --pick-ink: color-mix(in oklch, var(--c) 55%, var(--c-ink));
-    --pick-from: color-mix(in oklch, var(--pick-ink) 32%, transparent);
-    --pick-from-hover: color-mix(in oklch, var(--pick-ink) 40%, transparent);
-    --pick-core-from: color-mix(in oklch, var(--pick-ink) 14%, transparent);
-    --pick-glow: 0 0 0 3px color-mix(in oklch, var(--pick-ink) 32%, transparent);
-  }
-}
-.is-chosen .dot { box-shadow: var(--pick-glow); }
-/* Строка списка: поля внутрь (минус margin и плюс padding гасят друг друга) — текст не двигается и не меняет ширину.
-   Градиент затухает к правому краю, поэтому разделитель у выбранной строки и у следующей остаётся, но слабее */
-.list__row.is-chosen {
-  margin-inline: calc(-1 * var(--sp-3));
-  padding-inline: var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--pick-grad);
-  transition: --pick-now var(--dur-fast) var(--ease);
+  .list__row--link:hover .list__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 }
 .list__row.is-chosen .list__name { color: var(--text); }
-.list__row.is-chosen,
-.list__row.is-chosen + .list__row { border-top-color: color-mix(in srgb, var(--divider) 40%, transparent); }
-/* Разделитель не виден под подложкой наведения: убираем у соседней строки */
-@media (hover: hover) {
-  .list__row--link:hover + .list__row { border-top-color: transparent; }
-}
 
 /* ===== Числа с подписью (12.11): подпись над числом, числа одной линией =====
    <dl class="stats"><div class="stat"><dt>Проходной, бюджет, 2025</dt><dd class="num">262</dd></div></dl> */
@@ -636,8 +452,7 @@ a.tag:hover { color: var(--text); }
 }
 
 /* ===== Полосы по типам (10.2, 12.13): название и процент, под ними полоса =====
-   Цвет полосы — тип строки (c--<тип>), без класса — нейтральная. Растут при появлении (10.3):
-   motion.js ставит .is-visible с шагом --stagger-bars; без JS и при «уменьшить движение» — сразу целиком. */
+   Цвет полосы — тип строки (c--<тип>), без класса — нейтральная. Без анимации роста. */
 .bars { display: flex; flex-direction: column; gap: var(--sp-4); list-style: none; }
 .bar {
   display: grid;
@@ -658,7 +473,7 @@ a.tag:hover { color: var(--text); }
   height: var(--bar-h);
   overflow: hidden;
   border-radius: var(--r-sm);
-  background: var(--surface-3);
+  background: var(--line);
 }
 .bar__fill {
   display: block;
@@ -666,10 +481,7 @@ a.tag:hover { color: var(--text); }
   height: 100%;
   border-radius: inherit;
   background: var(--c);
-  transform-origin: left;
-  transition: transform var(--dur-slow) var(--ease);
 }
-.has-motion .bar__fill:not(.is-visible) { transform: scaleX(0); }
 
 /* ===== Линейный график (10.2, 10.3): templates/components/_chart_line.html =====
    Цвет — --c типа области (c--<тип> на обёртке), без него — цвет текста.
@@ -716,7 +528,7 @@ a.tag:hover { color: var(--text); }
   position: relative;
   height: calc(var(--fs-caption) * var(--lh-caption) + var(--sp-2));
   margin-top: var(--sp-1);
-  border-top: var(--border) solid var(--divider);
+  border-top: 1px solid var(--line);
 }
 .chart__year {
   position: absolute;
@@ -734,24 +546,7 @@ a.tag:hover { color: var(--text); }
 .chart__swatch { width: var(--sp-5); border-top: var(--chart-line) solid var(--c, var(--text)); }
 .chart__swatch--paid { border-top-style: dashed; }
 
-/* Прорисовка (10.3): только когда motion.js запущен; без JS и при «уменьшить движение» — сразу целиком */
-.has-motion .chart__line:not(.chart__line--paid):not(.is-done) {
-  stroke-dasharray: calc(var(--len, 0) * 1px);
-  stroke-dashoffset: calc(var(--len, 0) * 1px);
-  transition: stroke-dashoffset var(--dur-draw) var(--ease);
-}
-.has-motion .chart__line.is-drawn:not(.is-done) { stroke-dashoffset: 0; }
-.has-motion .chart__line--paid { opacity: 0; transition: opacity var(--dur-draw) var(--ease); }
-.has-motion .chart.is-drawn .chart__line--paid { opacity: 1; }
-.has-motion .chart__dot { opacity: 0; transition: opacity var(--dur-base) var(--ease) var(--dur-draw); }
-.has-motion .chart.is-drawn .chart__dot { opacity: 1; }
-.has-motion .chart__value { opacity: 0; transition: opacity var(--dur-base) var(--ease) var(--dur-draw); }
-.has-motion .chart.is-drawn .chart__value { opacity: 1; }
-/* motion.js на время повторной разметки: пересчёт стилей без переходов (график в закрытом <details>) */
-.chart.is-settling,
-.chart.is-settling * { transition: none !important; }
-
-/* ===== Карточка вуза (12.10): includes/university_card.html и выделенная в ленте =====
+/* ===== Карточка вуза (12.10): includes/university_card.html (до этапа 8) =====
    Город и лайк сверху (в разметке заголовок первым — так его читает программа экрана). */
 .uni-card__top {
   order: -1;
@@ -764,30 +559,6 @@ a.tag:hover { color: var(--text); }
 .uni-card .card__tags { margin-top: var(--sp-1); }
 .uni-card__counts { margin-top: auto; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .uni-card .card__footer .uni-card__counts { margin-top: 0; }
-
-/* Выделенная (XL): лучшая программа, мини-график и крупный балл рядом */
-.uni-card__program { color: var(--text); }
-.uni-card__label {
-  display: block;
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-}
-.uni-card__score {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--sp-5);
-  margin-top: var(--sp-2);
-}
-.uni-card__score .stats { grid-template-columns: auto; text-align: right; }
-.uni-card__score .stat dd { font-size: var(--fs-score); line-height: 1; }
-/* Один год баллов — графика нет, число встаёт слева */
-.uni-card__score:not(:has(.chart)) { grid-template-columns: auto; }
-.uni-card__score:not(:has(.chart)) .stats { text-align: left; }
-.uni-card__no-score { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.uni-card--featured .card__footer { flex-wrap: wrap; }
 
 /* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
    Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
@@ -818,7 +589,7 @@ a.tag:hover { color: var(--text); }
   margin: 0;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--raise, var(--surface-2));
+  background: var(--surface-1);
   color: var(--text-2);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
@@ -829,7 +600,7 @@ a.tag:hover { color: var(--text); }
 .program-card__sum-total {
   margin-top: var(--sp-1);
   padding-top: var(--sp-2);
-  border-top: var(--border) solid var(--divider);
+  border-top: 1px solid var(--line);
   color: var(--text);
   font-weight: var(--fw-semibold);
 }
@@ -855,7 +626,7 @@ a.tag:hover { color: var(--text); }
   gap: var(--sp-3);
   /* Зона клика крупнее: промах мимо текста не должен уводить на вуз, а саму строку — легче заметить и попасть */
   padding-block: var(--sp-4);
-  border-top: var(--border) solid var(--divider);
+  border-top: 1px solid var(--line);
   color: var(--text-2);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
@@ -874,22 +645,15 @@ a.tag:hover { color: var(--text); }
 .program-card__how[open]:not(.is-closing) .program-card__how-chevron { transform: rotate(180deg); }
 .program-card__how-body { display: flex; flex-direction: column; gap: var(--sp-3); padding-block: var(--sp-2); }
 
-/* Выбранная область («Мои области» или чип фильтра): строка области с градиентом от точки и светящейся точкой.
-   Токены --pick-* и .is-chosen .dot — выше; отступы внутрь, как у строк списков, чтобы текст не сдвигался */
-.program-card__area { margin-inline: calc(-1 * var(--sp-3)); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-md); }
-.program-card__area.is-chosen {
-  background: var(--pick-grad);
-  color: var(--text);
-}
+/* Выбранная область («Мои области» или чип фильтра) — чернилами */
+.program-card__area.is-chosen { color: var(--text); }
 /* Название забирает свободное место, область и числа прижаты к низу: в ряду они стоят на одной линии */
 .program-card .card__title { flex: 1 0 auto; }
 .program-card__part { display: flex; flex-direction: column; gap: var(--sp-2); }
 
 /* Выбранная карточка (её панель открыта под рядом): ступенью светлее, как главная */
 .program-card.is-open {
-  background: var(--surface-2);
-  --raise: var(--surface-3);
-  --raise-hover: var(--surface-4);
+  background: var(--surface-1);
 }
 .program-card.is-open .program-card__how-chevron { transform: rotate(180deg); }
 
@@ -918,7 +682,7 @@ a.tag:hover { color: var(--text); }
   width: calc(var(--sp-4) + var(--sp-1));
   height: calc(var(--sp-4) + var(--sp-1));
   border-radius: var(--r-sm);
-  background: var(--surface-2);
+  background: var(--surface-1);
   transform: rotate(45deg);
 }
 .program-detail__panel {
@@ -927,9 +691,7 @@ a.tag:hover { color: var(--text); }
   gap: var(--sp-4);
   padding: var(--card-pad);
   border-radius: var(--r-lg);
-  background: var(--surface-2);
-  --raise: var(--surface-3);
-  --raise-hover: var(--surface-4);
+  background: var(--surface-1);
 }
 .program-detail__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
 .program-detail__title { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
@@ -950,7 +712,7 @@ a.tag:hover { color: var(--text); }
   color: var(--text-2);
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.program-detail__close:hover { background: var(--raise-hover); color: var(--text); }
+.program-detail__close:hover { background: var(--surface-1); color: var(--text); }
 .program-detail__close:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .program-detail__close svg { width: var(--icon-size); height: var(--icon-size); }
 .program-detail__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--sp-5); }
@@ -1016,7 +778,7 @@ a.tag:hover { color: var(--text); }
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
 }
-.like:hover { background: var(--raise, var(--surface-2)); color: var(--text); }
+.like:hover { background: var(--surface-1); color: var(--text); }
 .like:active { transform: scale(var(--press-scale)); }
 .like__icon {
   width: 26px;
@@ -1054,7 +816,7 @@ a.tag:hover { color: var(--text); }
 .table th,
 .table td {
   padding: var(--sp-3) var(--sp-4);
-  border-bottom: var(--border) solid var(--divider);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
 }
@@ -1096,7 +858,7 @@ a.tag:hover { color: var(--text); }
 .comment__text { margin-top: var(--sp-2); color: var(--text); }
 .comment__edit { margin-inline-start: 0; }  /* подложка «Изменить» не встаёт вплотную к дате */
 
-/* Аватар-буква: круг на --surface-3, без рамки и фото */
+/* Аватар-буква: круг на --surface-1, без рамки и фото */
 .avatar {
   flex: none;
   display: inline-grid;
@@ -1104,7 +866,7 @@ a.tag:hover { color: var(--text); }
   width: var(--avatar);
   height: var(--avatar);
   border-radius: var(--r-round);
-  background: var(--surface-3);
+  background: var(--surface-1);
   color: var(--text);
   font-size: var(--fs-small);
   font-weight: var(--fw-semibold);
@@ -1116,9 +878,9 @@ a.tag:hover { color: var(--text); }
   margin-top: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--surface-1);
 }
-.comment--reply .avatar { background: var(--surface-3); }
+.comment--reply .avatar { background: var(--surface-1); }
 
 .comment__reply { margin-top: var(--sp-3); }
 .comment__reply summary {
@@ -1216,7 +978,7 @@ a.tag:hover { color: var(--text); }
   left: 50%;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
-  background: var(--surface-4);
+  background: var(--surface-1);
   color: var(--text);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
@@ -1232,7 +994,7 @@ a.tag:hover { color: var(--text); }
   width: var(--tip-arrow);
   height: var(--tip-arrow);
   border-radius: 2px;
-  background: var(--surface-4);
+  background: var(--surface-1);
   transform: translate(-50%, calc(var(--sp-1) * -1)) rotate(45deg);
 }
 .site-header [data-tip-end]::after {
@@ -1402,7 +1164,7 @@ a.tag:hover { color: var(--text); }
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--tap);
     gap: var(--sp-2) var(--sp-3);
-    border-top: var(--border) solid var(--divider);
+    border-top: 1px solid var(--line);
     padding-top: var(--sp-1);
   }
   .mobile-card__footer > .tag { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
@@ -1462,14 +1224,9 @@ a.tag:hover { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   .btn:active,
   .like:active,
-  .chip:active,
-  .card--link:hover,
-  .card:has(.card__title a):hover,
   .nav-panel__link { transform: none; }
   .nav-panel,
-  .nav-panel__link,
-  .chip::before,
-  .chip .dot { transition-duration: 0.01ms; transition-delay: 0s; }
+  .nav-panel__link { transition-duration: 0.01ms; transition-delay: 0s; }
 }
 
 /* ===== Озарение (PROMPT 4): вспышка, заливка слова, проявление абзаца — единственные выразительные приёмы ===== */

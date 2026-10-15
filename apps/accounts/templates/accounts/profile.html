@@ -10,7 +10,7 @@
   Карточки программ и вузов стоят в сетке, а не внутри большой карточки: подложка всегда на ступень светлее (4.1).
   Вкладки — js/tabs.js (без JS видны обе панели подряд).
   Контекст: universities, result, quiz_outdated (только старый тест), types, lead_types, exams, bonus,
-  saved, saved_ids, saved_summary (counts, universities, hints), news, figure_areas.
+  saved, saved_ids, saved_summary (counts, universities, hints), news.
   У избранных вузов .recs_stats — строка «В списке: N · подходящих: M» в карточке.
   «Результат теста»: под датой строка-итог (названия result.top_types или «Несколько типов интересов»/«Не удалось определить тип интересов»);
   главные полосы (lead_types) на полной яркости, остальные приглушены (.bar--dim); главных нет — все яркие.
@@ -19,7 +19,6 @@
 {% block title %}Профиль — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="profile" %}{% endblock %}
 
 {% block content %}
   <section class="section profile-head">

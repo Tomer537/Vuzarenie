@@ -5,10 +5,9 @@
 // Сервер присылает {html} — новый блок вопроса — или {redirect, lead_type} — адрес результата.
 // Анимация описана в плане дизайна теста v2 (2.6, 3.3, 4.3, 5):
 //   клик — выбранная плитка подсвечивается, вторая гаснет, блок уходит влево за 220 мс;
-//   {html} — новый блок приходит справа, маршрут дорисовывается, фигуры пары переезжают
-//   на места новой раскладки и перетекают в новые; «Начать заново» и текст для программ
+//   {html} — новый блок приходит справа; «Начать заново» и текст для программ
 //   чтения с экрана обновляются; фокус — на первую плитку;
-//   {redirect} — финал: маршрут до ромба, цвет ведущего типа, блок гаснет, через 600 мс переход.
+//   {redirect} — финал: блок гаснет, через 600 мс переход.
 // Клавиши ← и → выбирают левое и правое занятие. При «уменьшить движение» — всё сразу, без ожиданий.
 // Ответ раньше --quiz-settle (150 мс) после вставки вопроса не принимается: так быстрое второе
 // нажатие или клик не отвечают на вопрос, который человек ещё не видел. Кнопки при этом не отключаются.
@@ -21,8 +20,6 @@
   const ms = (name, fallback) => parseFloat(css.getPropertyValue(name)) || fallback;
   const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
 
-  const routes = [...document.querySelectorAll('[data-quiz-route]')];
-  const layer = document.querySelector('[data-quiz-figs-layer]');
   const restart = document.querySelector('[data-quiz-restart]');
   const status = document.querySelector('[data-quiz-status]');
   let busy = false;  // ответ ушёл, новый блок ещё не вставлен: второй клик и стрелка ничего не отправят
@@ -52,44 +49,6 @@
     }
   }
 
-  // Маршрут: доля --progress (маски дорисовывают линию за --dur-route); остановка заливается,
-  // когда линия её прошла — примерно, по доле пути между старым и новым прогрессом
-  function moveRoute(route, progress) {
-    const from = parseFloat(route.style.getPropertyValue('--progress')) || 0;
-    route.style.setProperty('--progress', progress);
-    const duration = reduce.matches ? 0 : ms('--dur-route', 600);
-    route.querySelectorAll('.route__stop').forEach((stop) => {
-      const at = Number(stop.dataset.at);
-      if (at > progress) return;
-      const delay = progress > from && at > from ? duration * (at - from) / (progress - from) : 0;
-      setTimeout(() => stop.classList.add('is-passed'), delay);
-    });
-  }
-
-  // Фигуры пары: в каждом месте новая фигура проявляется поверх старой, старая гаснет и удаляется;
-  // слой получает класс новой раскладки — места переезжают (переход translate в pages.css)
-  function swapFigures(template) {
-    if (!template || !layer) return;
-    layer.className = layer.className.replace(/\bqfigs--l\d+\b/, `qfigs--l${template.dataset.layout}`);
-    const fade = reduce.matches ? 0 : ms('--dur-reveal', 500);
-    layer.querySelectorAll('[data-place]').forEach((place) => {
-      const float = place.querySelector('.qfig__float');
-      float.querySelectorAll('.qfig__shape:not(.is-old)').forEach((old) => {
-        old.classList.add('is-old');
-        const remove = () => old.remove();
-        old.addEventListener('transitionend', remove, { once: true });
-        setTimeout(remove, fade + 100);  // страховка: transitionend может не прийти
-      });
-      const incoming = template.content.querySelector(`[data-place="${place.dataset.place}"] .qfig__shape`);
-      if (!incoming) return;
-      const shape = document.importNode(incoming, true);
-      shape.classList.add('is-new');
-      float.append(shape);
-      shape.getBoundingClientRect();  // начальное состояние (прозрачная) применяется до перехода
-      shape.classList.remove('is-new');
-    });
-  }
-
   // Новый блок вопроса: вставить, плавно привести справа, обновить всё, что живёт вне слота
   function show(html) {
     const still = reduce.matches;
@@ -109,26 +68,17 @@
 
     const form = slot.querySelector('[data-quiz]');
     if (!form) return;
-    const progress = Number(form.dataset.progress);
-    routes.forEach((route) => moveRoute(route, progress));
     if (restart && Number(form.dataset.number) > 1) restart.hidden = false;
     if (status && form.dataset.status) status.textContent = form.dataset.status;
-    swapFigures(slot.querySelector('template[data-quiz-figs]'));
   }
 
-  // Финал: маршрут до ромба, цвет ведущего типа (нет — цвет не меняется), блок гаснет, затем переход
+  // Финал: блок гаснет, затем переход
   function finish(answer) {
     const go = () => window.location.assign(answer.redirect);
     if (reduce.matches) {
       go();
       return;
     }
-    const lead = answer.lead_type || '';
-    routes.forEach((route) => {
-      moveRoute(route, 100);
-      if (lead) route.classList.add(`c--${lead}`);
-      route.classList.add('is-finished');
-    });
     // Блок уже уходит (переход 220 мс начался при клике): останавливаем его там, где он сейчас,
     // и гасим на месте за --dur-slow — сменой длительности уже идущий переход не продлить
     const now = getComputedStyle(slot);
@@ -139,7 +89,7 @@
     slot.getBoundingClientRect();
     slot.style.transition = 'opacity var(--dur-slow) var(--ease)';
     slot.style.opacity = '0';
-    setTimeout(go, ms('--dur-route', 600));
+    setTimeout(go, 600);
   }
 
   slot.addEventListener('submit', async (event) => {

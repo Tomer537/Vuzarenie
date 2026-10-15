@@ -1,21 +1,11 @@
 {% extends "base.html" %}
 {% load static recs_tags %}
 {% comment %}
-  Лента вузов (визуальный план v3, 13; 12.10).
-    h1 + строка «Подобрано по вашим областям и баллам» / «Пройдите тест» (текстовая кнопка)
+  Лента вузов. Карточка «featured» и плитка теста убраны (редизайн v5, этап 2); строки вузов — этап 8.
+    h1 + строка «Подобрано по вашим областям и баллам» / «Пройдите тест»
     [ Поиск на всю ширину (feed-search.js) ]
-    [ Рекомендуемый вуз, выделенная карточка XL (8) ][ Ваши типы интересов: полосы M (4) ]
     [ вуз M ][ вуз M ][ вуз M ] … — сразу 9, дальше «Показать ещё» по 12 (podbor-more.js)
-  Контекст: universities (у каждого .areas; вуз витрины первым, остальные по счёту из apps.recs),
-  featured (программа с лучшим счётом среди тех, у кого есть проходные: .program, .type_code, .chart),
-  has_signals (есть интересы, тест, список, лайки или баллы — подпись), personalized (тест пройден —
-  полосы «Ваши типы интересов»), types, liked_ids, lead_types (главные типы: все типы с выбранными областями),
-  lead_title (заголовок из всех ведущих типов в порядке полос),
-  Цвет типа — у всех областей и программ (type_class), в том числе цвет карточки витрины — featured.type_code;
-  выбранные области («Мои области», a.marked у чипов вуза) — подложка с рамкой (.is-chosen). figure_areas — фоновые фигуры.
-  Полосы типов цветные всегда: главные (lead_types) на полной яркости, остальные приглушены (.bar--dim).
-  Без теста вместо полос — карточка-приглашение пройти тест [допущение].
-  Первый вуз — в выделенной карточке, в сетке он не повторяется.
+  Контекст: universities (у каждого .areas; по счёту из apps.recs), has_signals, liked_ids.
 {% endcomment %}
 
 {% block title %}Каталог вузов: программы, проходные баллы, новости — Вузорение{% endblock %}
@@ -23,7 +13,6 @@
 {% block og_title %}Каталог вузов: программы, проходные баллы, новости — Вузорение{% endblock %}
 {% block og_description %}Найдите вуз по названию или городу. Сравните программы, проходные баллы прошлых лет и отзывы.{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="feed" %}{% endblock %}
 
 {% block content %}
   <section class="section feed-head">
@@ -50,89 +39,19 @@
   </section>
 
   {% if universities %}
-    {% with first=universities.0 %}
-      <section class="section" aria-label="Рекомендуемый вуз{% if personalized %} и ваш результат{% endif %}">
-        <div class="compose">
-          <article class="card card--primary span-xl uni-card uni-card--featured{{ featured.type_code|type_class }}" data-search="{{ first.short_name }} {{ first.name }} {{ first.city }}" data-short="{{ first.short_name }}" data-name="{{ first.name }}" data-city="{{ first.city }}">
-            <h2 class="card__title">
-              <a href="{% url 'university_detail' first.slug %}">{{ first.short_name|default:first.name }}</a>
-            </h2>
-            <div class="uni-card__top">
-              <p class="card__meta">{{ first.city }}</p>
-              <div class="card__actions">{% include "components/like_button.html" with university=first modifier="like--compact" %}</div>
-            </div>
-
-            {% if featured %}
-              <p class="uni-card__program">
-                <span class="uni-card__label">{% if has_signals %}Рекомендуемая программа{% else %}Программа{% endif %}</span>
-                {{ featured.program.title }}
-              </p>
-              {% if featured.chart.latest %}
-                <div class="uni-card__score">
-                  {% include "components/_chart_line.html" with chart=featured.chart mini=True %}
-                  <dl class="stats">
-                    <div class="stat">
-                      <dt>Проходной, {{ featured.chart.latest.label }}, {{ featured.chart.latest.year }}</dt>
-                      <dd class="num">{{ featured.chart.latest.score }}</dd>
-                    </div>
-                  </dl>
-                </div>
-              {% else %}
-                <p class="uni-card__no-score">Проходных баллов по этой программе пока нет</p>
-              {% endif %}
-            {% endif %}
-
-            <div class="card__footer">
-              {% include "includes/_area_chips.html" with university=first %}
-              <span class="uni-card__counts">Программ: <span class="num">{{ first.programs_count }}</span>, отзывов: <span class="num">{{ first.comments_count }}</span></span>
-            </div>
-          </article>
-
-          {% if personalized %}
-            <article class="card span-m feed-result" data-search-hide>
-              {# «Ваши типы интересов», а не «Ваш результат»: главные полосы — по «Моим областям», а не по тесту (план дизайна теста v2, 7.2) #}
-              <h2 class="card__title">Ваши типы интересов</h2>
-              {% if lead_title %}
-                {# Все ведущие типы в порядке полос ниже — строку собирает view (recs.scoring.lead_title) #}
-                <p class="feed-result__lead">{{ lead_title }}</p>
-              {% endif %}
-              <ul class="bars">
-                {% for t in types %}
-                  <li class="bar c--{{ t.code }}{% if lead_types and t.code not in lead_types %} bar--dim{% endif %}">
-                    <span class="bar__name">{{ t.name }}</span>
-                    <span class="bar__value num">{{ t.score }}%</span>
-                    <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
-                  </li>
-                {% endfor %}
-              </ul>
-              <div class="card__footer"><a href="{% url 'quiz_result' %}" class="btn btn--text">Результат теста</a></div>
-            </article>
+    {# «Показать ещё» как в подборе (podbor-more.js): сразу 9 карточек, дальше по 12. Без JS видны все #}
+    <section class="section results__group" aria-label="Все вузы" data-search-grid data-more>
+      <div class="compose">
+        {% for university in universities %}
+          {% if forloop.counter > 9 %}
+            {% include "includes/university_card.html" with card_class="span-m" extra=True %}
           {% else %}
-            <article class="card span-m feed-quiz" data-search-hide>
-              <h2 class="card__title">Выберите направления</h2>
-              <p>Пройдите тест, чтобы найти направления по интересам.</p>
-              <div class="card__footer"><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
-            </article>
+            {% include "includes/university_card.html" with card_class="span-m" %}
           {% endif %}
-        </div>
-      </section>
-    {% endwith %}
-
-    {% if universities|length > 1 %}
-      {# «Показать ещё» как в подборе (podbor-more.js): сразу 9 карточек, дальше по 12. Без JS видны все #}
-      <section class="section results__group" aria-label="Все вузы" data-search-grid data-more>
-        <div class="compose">
-          {% for university in universities|slice:"1:" %}
-            {% if forloop.counter > 9 %}
-              {% include "includes/university_card.html" with card_class="span-m" extra=True %}
-            {% else %}
-              {% include "includes/university_card.html" with card_class="span-m" %}
-            {% endif %}
-          {% endfor %}
-        </div>
-        {% with rest=universities|length|add:"-1" %}{% include "podbor/_more.html" with total=rest %}{% endwith %}
-      </section>
-    {% endif %}
+        {% endfor %}
+      </div>
+      {% include "podbor/_more.html" with total=universities|length %}
+    </section>
     <section class="section" data-search-empty hidden>
       <div class="empty">
         <p class="empty__title">Вузы не найдены</p>

@@ -3,7 +3,7 @@
   Главная — выбор следующего действия (визуальный план v3, 13).
   Короткое объяснение, вход в подбор, каталог и тест; инструкция — на /guide/.
   Вернувшемуся: продолжение подбора, без таблицы баллов и счётчиков.
-  Прежняя главная с пятью шагами, фигурами и маршрутом — в guide.html.
+  Прежняя главная с пятью шагами — в guide.html.
 {% endcomment %}
 
 {% block title %}Вузорение — куда поступить с вашими баллами{% endblock %}
@@ -13,7 +13,6 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"Вузорение","alternateName":"Vuzorenie","url":"{{ request.scheme }}://{{ request.get_host }}/","inLanguage":"ru"}
   </script>
 {% endblock %}
-{% block figures %}{% include "components/_figures.html" with page="home" %}{% endblock %}
 
 {% block content %}
   <section class="section home-start" aria-labelledby="home-title">

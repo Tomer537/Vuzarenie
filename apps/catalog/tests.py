@@ -256,7 +256,7 @@ class UniversityPhotosViewTests(TestCase):
         response = self.client.get(reverse("university_detail", args=[uni.slug]))
         self.assertEqual(list(response.context["photos"]), [shown])
         self.assertContains(response, 'data-photo-count>1<')
-        self.assertContains(response, 'width="1280" height="960"', count=2)  # плитка и вкладка
+        self.assertContains(response, 'width="1280" height="960"', count=1)  # вкладка «Фото» (плитки в шапке нет)
         self.assertNotContains(response, "https://x/b")
 
 

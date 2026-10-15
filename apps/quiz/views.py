@@ -71,7 +71,6 @@ def result(request):
     store = get_store(request)  # «Мои области» сейчас — для текста при unclear
     interests_on = [code for code, r in store.get_all().items() if r["state"] == "on"]
     context = services.result_context(result, interests_on, store.get_prefs()["all_areas"])
-    context["figure_areas"] = services.result_area_codes(result)
     return render(request, "quiz/result.html", context)
 
 

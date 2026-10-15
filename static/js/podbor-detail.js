@@ -49,7 +49,6 @@
     [...card.classList].filter((name) => name.startsWith('c--')).forEach((name) => panel.classList.add(name));
     const body = panel.querySelector('.program-detail__body');
     body.replaceChildren(...[...card.querySelector('.program-card__how-body').children].map((el) => el.cloneNode(true)));
-    window.navMotion?.refresh(panel); // график рисуется заново
   }
 
   const mark = (card, open) => {
