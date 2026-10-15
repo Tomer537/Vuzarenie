@@ -7,9 +7,12 @@ import json
 import secrets
 import time
 from collections import defaultdict
+from urllib.parse import urlencode
 
 from django.db.models import Count
+from django.urls import reverse
 
+from apps.catalog.labels import TYPE_PHRASES, join_ru
 from apps.catalog.models import Direction, Program
 
 from . import config, engine
@@ -226,6 +229,8 @@ def result_context(result, interests_on=(), all_areas_mode=False):
     (result.top_areas). confidence: clear / mixed / unclear, reason — причина unclear.
     При unclear top и areas пустые: страница пишет «Явного типа нет», чипы не отмечаются.
     likely — при too_fast сильные типы по процентам (1–3) для строки «Похоже на: …», иначе пусто.
+    Для страницы на бумаге (PROMPT 6.4): у области .programs_count (сумма по направлениям), top_phrase —
+    короткие фразы сильных типов, giant_chars — длина самого длинного названия, podbor_url — подбор с областями.
     interests_on, all_areas_mode — «Мои области» сейчас (коды on и режим «все области»): при unclear
     страница пишет, что на самом деле стоит в подборе. my_areas — эти области (InterestArea) по порядку
     в базе; в режиме «все области» пусто — интересы не учитываются.
@@ -233,12 +238,25 @@ def result_context(result, interests_on=(), all_areas_mode=False):
     types = ranked_types(result.scores)
     by_code = {t.code: t for t in types}
     top = [by_code[code] for code in result.top_types if code in by_code]
+    areas = areas_for(result)
+    for area in areas:
+        # «34 программы» в строке области: у каждой программы одна область, поэтому сумма по направлениям
+        area.programs_count = sum(d.programs_count for d in area.directions)
     return {
         "types": types,
         "top": top,
         "top_codes": [t.code for t in top],
+        "top_codes_str": " ".join(t.code for t in top),  # вспышка результата: горят сильные, сильнейший первым
+        # «Вам интересно разбираться, как всё устроено, и помогать людям» (PROMPT 6.4)
+        "top_phrase": join_ru([TYPE_PHRASES.get(t.code, "") for t in top]),
+        # Самое длинное название в огромном заголовке: шрифт уменьшается, чтобы слово не вылезало за край
+        "giant_chars": max((len(t.name) for t in top), default=0),
+        # «Смотреть программы» — подбор с областями результата (временный фильтр)
+        "podbor_url": reverse("podbor") + (
+            "?" + urlencode([("areas", a.code) for a in areas] + [("only_areas", "on")]) if areas else ""
+        ),
         "likely": likely_types(result, types),
-        "areas": areas_for(result),
+        "areas": areas,
         "confidence": result.confidence,
         "reason": result.reason,
         "my_areas": [] if all_areas_mode else list(

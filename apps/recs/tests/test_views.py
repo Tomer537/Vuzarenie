@@ -199,22 +199,24 @@ class QuizResultTests(ViewsTestCase):
         self.assertEqual(response.context["top"], [])
         self.assertContains(response, "Не удалось определить тип интересов")
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r'class="bar c--\w+"', html)), 6)  # все полосы цветные и яркие
-        self.assertNotIn("bar--dim", html)
+        self.assertEqual(len(re.findall(r'<li><span class="fill c--\w+">', html)), 6)  # все шесть типов строками
+        self.assertNotIn("is-on", html)  # сильных нет — ни один не залит
         self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], [])  # и чипов нет
 
     def test_headline_names_strong_types_like_chips(self):
-        for liked, headline in [
-            ({"artistic"}, "Творец</h1>"),
-            ({"realistic", "investigative"}, "Практик и исследователь</h1>"),
-            ({"realistic", "investigative", "artistic"}, "Практик, исследователь и творец</h1>"),
+        for liked, names in [
+            ({"artistic"}, ["Творец"]),
+            ({"realistic", "investigative"}, ["Практик", "Исследователь"]),
+            ({"realistic", "investigative", "artistic"}, ["Практик", "Исследователь", "Творец"]),
         ]:
             with self.subTest(liked=liked):
                 response = self.answer(liked)
-                self.assertContains(response, headline)
+                html = response.content.decode()
+                h1 = html[html.index('<h1 class="giant'):html.index("</h1>")]
+                self.assertEqual(re.findall(r'<span class="fill c--\w+">([^<]+)</span>', h1), names)
                 self.assertEqual(set(response.context["top_codes"]), liked)
-                colored = {t.code for t in response.context["types"] if f'class="bar c--{t.code}"' in response.content.decode()}
-                self.assertEqual(colored, liked)
+                filled = set(re.findall(r'<li><span class="fill c--(\w+) is-on">', html))  # в списке типов залиты сильные
+                self.assertEqual(filled, liked)
 
 
 class GuestTests(ViewsTestCase):
