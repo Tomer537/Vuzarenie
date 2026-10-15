@@ -5,14 +5,14 @@
 // HTML подбора; из него заменяются только области с data-live="…" (результаты, «Шансы»,
 // сводка фильтров, «Сбросить фильтры», ошибки полей). Саму форму не трогаем — фокус,
 // открытые фильтры и прокрутка остаются. Адрес обновляется, ссылкой можно поделиться.
-//   чипы, город, места — через 400 мс после последнего изменения;
+//   области, город, места — через 400 мс после последнего изменения;
 //   цена — через 900 мс после ввода, по Enter или при уходе из поля; только пусто или целое число.
 // Новый запрос отменяет предыдущий. Ошибка сети — обычная отправка формы.
 (() => {
   const form = document.querySelector('form[data-live-form]');
   if (!form || !window.fetch || !window.DOMParser || !window.AbortController) return;
 
-  const SOON_MS = 400;   // чипы и списки: несколько быстрых кликов — одно обновление
+  const SOON_MS = 400;   // области и списки: несколько быстрых кликов — одно обновление
   const TYPING_MS = 900; // цена: ждём, пока человек допечатает
   const fee = form.querySelector('input[name="max_fee"]');
   const status = document.querySelector('[data-live-status]');
@@ -46,12 +46,15 @@
 
   // Заменить области data-live из нового документа; поле цены — только его признаки ошибки
   const swap = (doc) => {
+    // Выбранная вкладка группы (Надёжно, Реально…): после подмены результатов остаёмся на ней
+    const selected = document.querySelector('[data-tabs="local"] [aria-selected="true"]')?.hash || '';
     document.querySelectorAll('[data-live]').forEach((old) => {
       const fresh = doc.querySelector(`[data-live="${old.dataset.live}"]`);
       if (!fresh) return;
       const node = document.importNode(fresh, true);
       old.replaceWith(node);
-      window.navPodborMore?.(node); // «Показать ещё»: лишние карточки снова свёрнуты
+      window.navPodborMore?.(node); // «Показать ещё»: лишние строки снова свёрнуты
+      window.navTabs?.(node, selected); // вкладки групп заново, на прежней группе
     });
     const freshFee = doc.querySelector('input[name="max_fee"]');
     if (fee && freshFee) {

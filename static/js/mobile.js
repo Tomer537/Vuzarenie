@@ -7,38 +7,19 @@
   const cardActions = new Map();
   let serial = 0;
 
-  const whereState = (host) => {
-    const city = host.querySelector('select[name="city"]');
-    const place = host.querySelector('select[name="place"]');
-    const fee = host.querySelector('input[name="max_fee"]');
-    const unis = host.querySelector('[data-unis-text]');
-    const parts = [city?.selectedOptions[0]?.textContent, place?.selectedOptions[0]?.textContent];
-    if (unis && !unis.hidden && unis.textContent.trim() !== unis.dataset.all) parts.push(unis.textContent.trim());
-    if (fee?.value && place?.value !== 'budget') parts.push(`До ${Number(fee.value).toLocaleString('ru-RU')} ₽/год`);
-    return parts.filter(Boolean).join(', ');
-  };
   const examsState = (host) => {
     const stats = host.querySelectorAll('.stats .stat');
     const bonus = [...stats].find((stat) => stat.querySelector('dt')?.textContent.trim() === 'Достижения');
     const count = stats.length - (bonus ? 1 : 0);
     return `Предметов: ${count}${bonus ? `, достижения: ${bonus.querySelector('dd').textContent.trim()}` : ''}`;
   };
-  const valuesState = (host) => {
-    const stats = [...host.querySelectorAll('.stats .stat')];
-    const parts = stats.slice(0, 3).map((stat) => `${stat.querySelector('dt').textContent.trim()} ${stat.querySelector('dd').textContent.trim()}`);
-    return parts.join(', ') + (stats.length > 3 ? `, ещё ${stats.length - 3}` : '');
-  };
   const countsState = (host) => {
     return [...host.querySelectorAll('.my-list__counts .list__row')].map((row) => `${row.querySelector('.list__name').textContent.trim()}: ${row.querySelector('.list__value').textContent.trim()}`).join(', ');
   };
   const specs = [
-    { selector: '.podbor-exams', heading: '.card__title', panels: ['.stats'], state: valuesState },
-    { selector: '.where', heading: '.card__title', panels: ['.where__fields'], state: whereState },
-    { selector: '.filters', heading: '.filters__title', panels: ['.filters__areas'] },
     { selector: '.my-result', heading: '.card__title', panels: ['.bars'] },
     { selector: '.my-exams', heading: '.card__title', panels: ['.stats'], state: examsState },
     { selector: '.my-list', heading: '.card__title', panels: ['.my-list__counts'], state: countsState },
-    { selector: '.feed-result', heading: '.card__title', panels: ['.bars'] },
   ];
 
   function settle(fold, open) {

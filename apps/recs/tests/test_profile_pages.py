@@ -660,11 +660,15 @@ class ChosenStylesTests(TestCase):
         self.assertIn("@media (forced-colors: active) { .fill { background: none; color: CanvasText; } }", components)
         self.assertIn("@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }", components)
 
-    def test_chip_checked_without_light(self):
-        """Отмеченный чип фильтра — рамка и текст чернилами, без света из точки и без анимации круга."""
-        components = self.css()["components.css"]
-        self.assertIn(".chip:has(.chip__input:checked) { border-color: var(--text); color: var(--text); }", components)
-        self.assertNotIn(".chip::before", components)
+    def test_no_chip_pills_left(self):
+        """Пилюль-чипов с точками и рамками больше нет: области в подборе — абзац .cloud с .fill, как на главной."""
+        import pathlib
+        for name, text in self.css().items():
+            self.assertNotIn(".chip", text, name)
+        podbor = pathlib.Path("apps/podbor/templates/podbor/podbor.html").read_text()
+        self.assertNotIn("chip", podbor)
+        self.assertIn('<p class="cloud">', podbor)
+        self.assertIn('<label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden"', podbor)
 
     def test_dot_light_script_removed(self):
         """pick-light.js (замер центра света) удалён и нигде не подключается."""

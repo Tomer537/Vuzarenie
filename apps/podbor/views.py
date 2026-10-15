@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.accounts.views import _safe_next
+from apps.catalog import labels
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
 from apps.recs.interests import differs_from_quiz
@@ -98,15 +99,22 @@ def podbor(request):
         }
 
     result = services.podbor(profile, **filters)
+    # Области абзацем, как на главной: в порядке базы (pk), а не по числу программ
+    order = {area.code: i for i, area in enumerate(profile.all_areas)}
+    area_choices = sorted(area_options, key=lambda a: order.get(a["code"], len(order)))
+    selected = [a["code"] for a in area_choices if a["code"] in filters["area_codes"]]
     return render(request, "podbor/podbor.html", {
         "form": form,
-        # Чипы областей: [{"code", "name", "type_code", "programs_count"}, …]; отмечен ли — code in selected_areas
-        "area_choices": area_options,
+        # Области абзацем: [{"code", "name", "type_code", "programs_count"}, …]; отмечена ли — code in selected_areas
+        "area_choices": area_choices,
         "selected_areas": filters["area_codes"],
+        # Фраза «Программы по [областям] в [городе] для суммы [286]» (PROMPT 6.5): тексты кнопок
+        "sentence_areas": labels.areas_dative(selected),
+        "sentence_city": labels.city_in(filters["city"]),
+        "best_sum": services.best_three_sum(exams),  # None — баллов нет: «[введите баллы]»
         "uni_options": services.university_options(),
         "selected_unis": filters["uni_slugs"],
         "exams": services.exams_list(exams),
-        "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
         "has_exams": result["has_exams"],
         "has_quiz": quiz_result is not None,

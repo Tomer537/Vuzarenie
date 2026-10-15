@@ -10,10 +10,11 @@ from apps.podbor.services import save_user_exams
 from apps.recs.store import UserStore
 
 from apps.recs.scoring import featured
+from apps.scores.models import ProgramSubject
 
 from . import markup
 
-from .test_scoring import EXAMS, SAFE, ScoringTestCase
+from .test_scoring import DREAM, EXAMS, SAFE, ScoringTestCase
 
 
 class PagesTestCase(ScoringTestCase):
@@ -650,20 +651,17 @@ class UniversityAreasTests(PagesTestCase):
         session = self.client.session
         session["recs_interests"] = {"physics": {"state": "on", "source": "manual"}}
         session.save()
-        # Баллов нет — программы в списке «без оценки» (unknown-row)
-        html = self.client.get(url).content.decode()
-        rows = dict((name, cls) for cls, name in re.findall(
-            r'unknown-row([^"]*)">\s*<span class="dot"[^>]*></span>\s*<span class="list__name">\s*<a [^>]*>([^<]*)</a>', html))
-        self.assertEqual(rows, {"Физика": " c--investigative", "Экономика": " c--conventional"})
-        # С баллами — карточки программ (components/_program_card.html)
-        session["exam_scores"] = EXAMS
-        session.save()
-        html = self.client.get(url).content.decode()
-        cards = dict((name, cls) for cls, name in re.findall(
-            r'<article class="card program-card([^"]*)">\s*<h3 class="card__title">\s*<a [^>]*>([^<]*)</a>', html))
-        self.assertTrue(cards["Физика"].endswith(" c--investigative"))
-        self.assertTrue(cards["Экономика"].endswith(" c--conventional"))
-        self.assertNotIn("выбрана вами", html)  # в подборе подложки и скрытого текста нет
+        # Строки программ (components/_program_line.html): область короткая и залита цветом своего типа у всех —
+        # и без баллов (группа «Без оценки»), и с баллами; «выбрано вами» в подборе не помечается
+        line = r'<p class="pname"><a [^>]*>([^<]*)</a></p>\s*<p class="pmeta">.*?<span class="a fill is-on c--(\w+)">([^<]*)</span>'
+        for exams in (None, EXAMS):
+            if exams:
+                session["exam_scores"] = exams
+                session.save()
+            html = self.client.get(url).content.decode()
+            rows = {name: (code, short) for name, code, short in re.findall(line, html)}
+            self.assertEqual(rows, {"Физика": ("investigative", "Физика"), "Экономика": ("conventional", "Экономика")})
+            self.assertNotIn("выбрана вами", html)
 
 
 class WordingTests(PagesTestCase):
@@ -673,9 +671,9 @@ class WordingTests(PagesTestCase):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.login({"physics": ("on", "manual")})
         html = self.client.get(reverse("podbor")).content.decode()
-        self.assertIn(">Области</legend>", html)
-        self.assertIn("Выберите интересующие области.", html)
-        self.assertRegex(html, r"Области: <span class=\"num\">1</span>")
+        self.assertIn('<legend class="podbor-panel__title">Области</legend>', html)
+        self.assertIn('Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" '
+                      'data-sentence-toggle><span data-live="s-areas">физике</span></button>', html)  # дательный падеж
         self.assertNotIn("Интересы</legend>", html)
         self.assertNotIn("Отметьте, что интересно", html)
 
@@ -766,6 +764,116 @@ class HeaderFooterTests(PagesTestCase):
         # Вспышка: все шесть лучей по очереди при появлении
         self.assertIn('data-lit="realistic investigative artistic social enterprising conventional"', footer)
         self.assertIn('data-play="view"', footer)
+
+
+class PodborPaperTests(PagesTestCase):
+    """Подбор на бумаге (docs/redesign-v5/PROMPT.md, 6.5): фраза-фильтр, вкладки групп, строки программ."""
+
+    def page(self, query=""):
+        return self.client.get(reverse("podbor") + query)
+
+    def guest_exams(self):
+        session = self.client.session
+        session["exam_scores"] = EXAMS
+        session.save()
+
+    def test_labels(self):
+        from apps.catalog import labels
+
+        self.assertEqual(labels.areas_dative([]), "всем областям")
+        self.assertEqual(labels.areas_dative(["medicine", "psychology"]), "медицине и психологии")
+        self.assertEqual(labels.areas_dative(["it", "math", "law"]), "программированию, математике и праву")
+        self.assertEqual(labels.areas_dative(["it", "math", "law", "media", "design"]), "5 областям")
+        self.assertEqual(labels.areas_dative(["x"] * 21), "21 области")
+        self.assertEqual(labels.city_in("Казань"), "Казани")
+        self.assertEqual(labels.city_in("Ростов-на-Дону"), "Ростове-на-Дону")
+        self.assertEqual(labels.city_in("Сочи"), "городе Сочи")  # формы нет в словаре
+        self.assertEqual(labels.city_in(""), "любом городе")
+        self.assertEqual(labels.area_short("biology", "Биология и экология"), "Биология")
+        self.assertEqual(labels.area_short("new", "Новая область"), "Новая область")
+        from apps.catalog.models import University
+        for city in University.objects.values_list("city", flat=True).distinct():
+            self.assertIn(city, labels.CITY_IN)  # у городов из базы форма есть
+
+    def test_best_three_sum(self):
+        from apps.podbor.services import best_three_sum
+
+        self.assertIsNone(best_three_sum({"scores": {}}))
+        self.assertEqual(best_three_sum({"scores": {"russian": 96, "biology": 98, "chemistry": 92, "math": 74},
+                                         "bonus": 5}), 286)  # без достижений и без четвёртого предмета
+        self.assertEqual(best_three_sum({"scores": {"russian": 80, "math": 70}}), 150)
+
+    def sentence(self, html):
+        return re.sub(r"<[^>]+>", "", html[html.index('<p class="sentence">'):html.index("</p>", html.index('<p class="sentence">'))])
+
+    def test_sentence_states(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        self.program(self.b, self.design, "Дизайн", SAFE)
+        self.assertEqual(self.sentence(self.page().content.decode()),
+                         "Программы по всем областям в любом городе для суммы введите баллы")
+        self.guest_exams()
+        two = self.page("?areas=physics&areas=economics&only_areas=on&city=Москва").content.decode()
+        self.assertEqual(self.sentence(two), "Программы по физике и экономике в Москве для суммы 160")
+        self.program(self.a, self.cs, "Информатика", SAFE)
+        many = "&".join(f"areas={c}" for c in ("physics", "economics", "design", "it"))
+        self.assertEqual(self.sentence(self.page(f"?{many}&only_areas=on&city=Долгопрудный").content.decode()),
+                         "Программы по 4 областям в Долгопрудном для суммы 160")  # больше трёх — числом
+
+    def test_areas_cloud_like_home(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        response = self.page("?areas=economics&only_areas=on")
+        self.assertEqual([a["code"] for a in response.context["area_choices"]], ["physics", "economics"])  # порядок базы
+        self.assertContains(response, '<label class="fill c--conventional"><input type="checkbox" class="visually-hidden" '
+                                      'name="areas" value="economics" checked>Экономика и финансы</label>')
+        self.assertContains(response, 'aria-controls="panel-areas"')
+        self.assertContains(response, 'id="panel-more" data-sentence-panel')  # «Ещё условия»: места, цена, вузы
+        for field in ('name="place"', 'name="max_fee"', "data-unis-open", 'name="city"'):
+            self.assertContains(response, field)
+        self.assertContains(response, "js/sentence.js")
+
+    def test_tabs_only_non_empty_groups_with_hints(self):
+        from apps.podbor.services import GROUPS
+
+        self.program(self.a, self.phys, "Физика надёжно", SAFE)
+        self.program(self.a, self.econ, "Экономика мечта", DREAM)
+        self.program(self.b, self.design, "Дизайн без данных")
+        self.guest_exams()
+        html = self.page("?all=1").content.decode()
+        tabs = html[html.index('data-tabs="local"'):html.index("</nav>", html.index('data-tabs="local"'))]
+        self.assertEqual(re.findall(r'href="#(\w+)">([^<]+) <span>(\d+)</span>', tabs),
+                         [("safe", "Надёжно", "1"), ("dream", "Мечта", "1"), ("unknown", "Без оценки", "1")])
+        hints = dict((code, hint) for code, _, hint in GROUPS)
+        self.assertIn(f'<p class="tabnote">{hints["safe"]}</p>', html)
+        self.assertIn(f'<p class="tabnote">{hints["dream"]}</p>', html)
+        self.assertNotIn('id="real"', html)  # пустой группы нет совсем
+
+    def test_program_lines(self):
+        safe = self.program(self.a, self.phys, "Физика надёжно", SAFE)
+        self.program(self.a, self.econ, "Экономика мечта", DREAM)
+        dvi = self.program(self.b, self.design, "Дизайн с ДВИ", 190)  # ЕГЭ 160 → за ДВИ нужно 30
+        ProgramSubject.objects.create(program=dvi, subject=self.subjects["creative"])
+        self.program(self.b, self.econ, "Экономика без данных")
+        self.guest_exams()
+        html = self.page("?all=1").content.decode()
+        self.assertIn(f'<a href="/university/a/#program-{safe.id}">Физика надёжно</a>', html)
+        self.assertIn('<b>А университет</b> · бакалавриат · <span class="a fill is-on c--investigative">Физика</span>', html)
+        self.assertRegex(html, r"<b>140</b>\s*<span>проходной 2025 · <em>запас \+20</em></span>")
+        self.assertRegex(html, r"<b>170</b>\s*<span>проходной 2025 · <em>не хватает 10</em></span>")
+        self.assertRegex(html, r"<b>190</b>\s*<span>проходной 2025 · <em>нужно за ДВИ от 30</em></span>")
+        self.assertRegex(html, r'(?s)Экономика без данных</a>.*?<div class="pscore">\s*<span>нет данных</span>')
+        self.assertIn('class="save" title="Войдите, чтобы сохранить">В список</a>', html)  # гость — ссылка на вход
+        self.assertNotIn("Как посчитали", html)
+        self.assertNotIn("program-card", html)
+
+    def test_more_button_style(self):
+        for n in range(11):
+            self.program(self.a, self.phys, f"Физика {n}", SAFE)
+        self.guest_exams()
+        html = self.page("?all=1").content.decode()
+        self.assertIn('<button type="button" class="btn btn--ghost btn--sm" data-more-btn></button>', html)
+        self.assertEqual(html.count("data-extra"), 2)  # видно 9 строк, остальные — «Показать ещё»
 
 
 class TabsMarkupTests(PagesTestCase):
