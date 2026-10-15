@@ -1,15 +1,7 @@
 /* TODO: УДАЛИТЬ ПОСЛЕ ПРОВЕРКИ дёргания шапки в Safari (см. templates/includes/_diag.html).
    Подключается в base.html только при DEBUG. Флаги — слова в html[data-diag], выставляет inline-скрипт из ?diag=…
-   Флаг nopar (JS-параллакс) обрабатывает static/js/motion.js, остальные — здесь. */
+   Все флаги обрабатываются здесь. */
 
-/* noblur — прежний флаг диагностики стекла. Шапка теперь всегда сплошная. */
-html[data-diag~="noblur"] .site-header__bar {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: var(--surface-1);
-}
-/* nofig — слой фигур скрыт целиком */
-html[data-diag~="nofig"] .figures { display: none; }
 /* nostick — шапка не липкая */
 html[data-diag~="nostick"] .site-header { position: relative; top: auto; }
 html[data-diag~="nostick"] .page::before { display: none; }

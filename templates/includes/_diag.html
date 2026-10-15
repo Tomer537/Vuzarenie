@@ -1,14 +1,13 @@
 {% comment %}
   TODO: УДАЛИТЬ ПОСЛЕ ПРОВЕРКИ дёргания шапки в Safari. Временная диагностика, подключается в base.html только при DEBUG.
-  Вся диагностика в трёх местах: этот файл (inline-скрипт и подключение стилей), static/css/diag.css (стили флагов)
-  и одна проверка data-diag в static/js/motion.js (флаг nopar). Контекст diag_enabled — apps/quiz/context_processors.py.
+  Вся диагностика в двух местах: этот файл (inline-скрипт и подключение стилей) и static/css/diag.css (стили флагов).
+  Контекст diag_enabled — apps/quiz/context_processors.py.
 
-  ?diag=noblur,nopar,… ставит <html data-diag="noblur nopar …"> только для текущего адреса.
+  ?diag=nostick,notrans,… ставит <html data-diag="nostick notrans …"> только для текущего адреса.
   Старые флаги sessionStorage очищаются: прежний notrans не должен незаметно отключать анимацию.
   ?diag= (пусто) и ?diag=off отключают диагностику.
-    noblur  — backdrop-filter у шапки выключен        nopar  — JS-параллакс фигур выключен (motion.js)
-    nofig   — слой фигур скрыт                         nostick — шапка position: relative (не липкая)
-    notrans — у шапки нет transition и animation      layer  — шапке will-change: transform
+    nostick — шапка position: relative (не липкая)    notrans — у шапки нет transition и animation
+    layer   — шапке will-change: transform
 {% endcomment %}
 <script>
   (function () {

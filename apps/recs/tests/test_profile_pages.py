@@ -43,16 +43,18 @@ class UniversityPageTests(ProfilePagesTestCase):
         context = self.client.get(reverse("university_detail", args=["a"])).context
         # 13: исключённый дизайн внизу, но на странице есть
         self.assertEqual(self.names(context["programs"]), ["Физика", "Экономика", "Дизайн"])
-        self.assertIsNotNone(context["programs"][0].chart)  # график для вкладки «Баллы» на месте
-        self.assertIsNone(context["featured"])  # единственная с проходными — исключённая
+        self.assertIsNotNone(context["programs"][0].chart)  # график для подробностей строки на месте
+        self.assertNotIn("featured", context)  # плитки «Проходной» в шапке больше нет
 
     def test_featured_best_with_passing(self):
+        """Витрина (лучшая программа отмеченной области с проходным) — та же функция, что для ленты;
+        на странице вуза её больше не выводят, проверяем по ленте."""
         self.program(self.a, self.phys, "Физика без данных")
         self.program(self.a, self.phys, "Физика реально", REAL)
         self.program(self.a, self.econ, "Экономика надёжно", SAFE)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        context = self.client.get(reverse("university_detail", args=["a"])).context
-        self.assertEqual(context["featured"]["program"].name, "Физика реально")
+        self.assertEqual(self.client.get(reverse("feed")).context["featured"]["program"].name, "Физика реально")
+        self.assertNotIn("featured", self.client.get(reverse("university_detail", args=["a"])).context)
 
 
 def fit_names(response):
@@ -91,8 +93,8 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(fit_names(response), ["Физика надёжно"])  # без «не хватает много»
         self.assertContains(response, f'id="program-{safe.id}"')
-        # Короткий вид: «Надёжно +20» — в строке и плитке «Проходной»; сумма ЕГЭ — в парах подробностей
-        self.assertContains(response, 'Надёжно <span class="num">+20</span>', count=2)
+        # Короткий вид: «Надёжно +20» — в строке (плитки «Проходной» в шапке больше нет); сумма ЕГЭ — в парах подробностей
+        self.assertContains(response, 'Надёжно <span class="num">+20</span>', count=1)
         summary = re.search(r"<summary.*?</summary>", response.content.decode(), re.S).group(0)
         self.assertNotIn("у вас", summary)
         self.assertContains(response, '<dt>Ваша сумма ЕГЭ</dt><dd><span class="num">160</span></dd>')
@@ -103,7 +105,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertContains(response, "<span>Не хватает <span class=\"num\">30</span></span>")  # 160 против 190, коротко
 
     def test_paid_chance_says_paid(self):
-        """Шанс посчитан по платным местам — в подписи «на платное» (строка, плитка, «Мой список»)."""
+        """Шанс посчитан по платным местам — в подписи «на платное» (строка, «Мой список»)."""
         paid = self.program(self.a, self.phys, "Физика платно")
         for code in ("russian", "math"):
             ProgramSubject.objects.create(program=paid, subject=self.subjects[code])
@@ -111,10 +113,10 @@ class ProgramsTabTests(ProfilePagesTestCase):
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         self.login(exams=EXAMS, saved=[paid])
         response = self.page()
-        # В строке и плитке тип мест подписан рядом («платное», «Проходной, платное, 2025») — в шансе его нет;
+        # В строке тип мест подписан рядом («платное») — в шансе его нет;
         self.assertContains(response, '<span class="program-row__fact">платное</span>')
         self.assertNotContains(response, 'Надёжно на платное')
-        self.assertContains(response, 'Надёжно <span class="num">+20</span>', count=2)  # строка и плитка
+        self.assertContains(response, 'Надёжно <span class="num">+20</span>', count=1)  # строка
         self.assertContains(self.client.get(reverse("profile")), "Надёжно на платное")  # карточка с show_group
 
     def faculty_with(self, programs):
@@ -157,8 +159,9 @@ class ProgramsTabTests(ProfilePagesTestCase):
             (" c--investigative", True, True, "Физика"), (" c--conventional", False, False, "Экономика")]))
         panel = html[html.index('id="programs"'):html.index('id="news"')]
         self.assertEqual(panel.count("выбрана вами"), 1)  # во вкладке «Программы» — только у строки физики
-        # Плитка «Проходной» цветная
-        self.assertRegex(html, r'<article class="[^"]*uni-key c--(?:investigative|conventional)[^"]*">')
+        # Плиток шапки («Проходной», «Области») больше нет — цвет выбранного только в строках
+        self.assertNotIn("uni-key", html)
+        self.assertNotIn("uni-areas", html)
 
     def test_no_top_block_and_no_leftover_context(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -212,13 +215,14 @@ class ProgramsTabTests(ProfilePagesTestCase):
         html = self.client.get(reverse("profile")).content.decode()
         self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка" ', html)
 
-    def test_tile_areas_chosen_only_for_marked(self):
+    def test_areas_chosen_only_for_marked(self):
+        """Выбранной считается только отмеченная область: плитки «Области» нет, проверяем строки программ."""
         self.program(self.a, self.phys, "Физика")
         self.program(self.a, self.econ, "Экономика")
         self.login({"economics": ("on", "manual")})
-        rows, _ = markup.tile_rows(self.page().content.decode())
-        self.assertEqual(rows, [(" c--conventional", True, True, "Экономика и финансы"),
-                                (" c--investigative", False, False, "Физика и энергетика")])
+        rows = markup.program_rows(self.page().content.decode())
+        self.assertEqual(sorted(rows), [(" c--conventional", True, True, "Экономика"),
+                                        (" c--investigative", False, False, "Физика")])
 
     def dvi_program(self, passing, name="С ДВИ", direction=None):
         """Программа, где кроме русского и математики нужно творческое испытание вуза (ДВИ). EXAMS дают 160."""
@@ -234,9 +238,8 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(fit_names(response), ["С ДВИ"])
         self.assertEqual([(p, p.item["group"]) for p in response.context["programs"]], [(dvi, "dvi")])
         self.assertNotContains(response, "По вашим баллам и интересам подходящих программ не найдено")
-        # Коротко «С ДВИ · от 30» (значок .chance--dvi) — в строке и плитке «Проходной»;
-        # полный текст — в подробностях
-        self.assertContains(response, 'chance--dvi" aria-hidden="true"></span><span>С ДВИ · от <span class="num">30</span>', count=2)
+        # Коротко «С ДВИ · от 30» (значок .chance--dvi) — в строке; полный текст — в подробностях
+        self.assertContains(response, 'chance--dvi" aria-hidden="true"></span><span>С ДВИ · от <span class="num">30</span>', count=1)
         summary = re.search(r"<summary.*?</summary>", response.content.decode(), re.S).group(0)
         self.assertNotIn("Нужно сдать ДВИ", summary)
         self.assertContains(response, "минимум на 30 баллов (бюджет")
@@ -378,7 +381,8 @@ class ProgramsTabTests(ProfilePagesTestCase):
         podbor = self.client.get(reverse("podbor"))
         self.assertContains(podbor, f'href="/university/a/#program-{program.id}"')  # _program_card
         page = self.page()
-        self.assertContains(page, f'href="#program-{program.id}" class="uni-tile__link"')  # плитка «Проходной»
+        self.assertContains(page, f'id="program-{program.id}"')  # строка, на которую ведут ссылки
+        self.assertNotContains(page, "uni-tile__link")  # плиток шапки больше нет
         self.assertNotContains(page, "#scores")  # вкладки «Баллы» больше нет
 
     def test_disclosure_script_loaded_before_tabs(self):
@@ -391,16 +395,16 @@ class ProgramsTabTests(ProfilePagesTestCase):
     def test_no_query_per_program(self):
         """Число запросов страницы вуза не зависит от числа программ и не выросло с переделкой вкладки.
 
-        Гость — 13, вошедший с баллами и программой в списке — 21 (из них 2 — уровни программ и вузов
+        Гость — 12, вошедший с баллами и программой в списке — 20 (из них 2 — уровни программ и вузов
         для счёта, на всю базу сразу): шанс и «В мой список» берутся из уже посчитанного профиля и программ.
         """
         saved = self.program(self.a, self.phys, "Физика", SAFE)
         for k in range(5):
             self.program(self.a, self.econ, f"Экономика {k}", REAL + k)
-        with self.assertNumQueries(13):
+        with self.assertNumQueries(12):  # без запроса фигур (слоя фигур больше нет)
             self.page()
         self.login(exams=EXAMS, saved=[saved])
-        with self.assertNumQueries(21):
+        with self.assertNumQueries(20):
             self.page()
 
 
@@ -520,13 +524,15 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         self.login({"physics": ("on", "manual")})
         self.assertContains(self.page(), "В этом вузе нет программ по выбранным областям")
 
-    def test_about_tile_is_always_a_link(self):
+    def test_about_tab_without_description(self):
+        """Вкладка «О вузе» есть всегда; без описания в ней короткая справка, плитки «О вузе» в шапке нет."""
         self.a.description = ""
         self.a.website = "https://a.example.com"
         self.a.save()
         response = self.page()
-        self.assertContains(response, '<a href="#about" class="uni-tile__link" data-tab-link>О вузе</a>')
-        self.assertContains(response, "Описание пока не добавлено.", count=1)  # в плитке; во вкладке — справка
+        self.assertContains(response, '<a href="#about">О вузе</a>')
+        self.assertNotContains(response, "uni-tile__link")
+        self.assertNotContains(response, "Описание пока не добавлено.")
         self.assertContains(response, f"{self.a.name}, {self.a.city}.")
         self.assertContains(response, 'rel="noopener">Сайт вуза</a>', count=2)  # шапка и вкладка
 
@@ -537,8 +543,8 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         response = self.page()
         item = response.context["programs"][0].item
         self.assertEqual((item["group"], bool(item["dvi"])), ("safe", True))
-        # строка: значок «надёжно» и пометка; плитка «Проходной» — то же
-        self.assertContains(response, 'chance chance--safe" aria-hidden="true"></span><span>Надёжно <span class="num">+20</span> · и ДВИ</span>', count=2)
+        # строка: значок «надёжно» и пометка
+        self.assertContains(response, 'chance chance--safe" aria-hidden="true"></span><span>Надёжно <span class="num">+20</span> · и ДВИ</span>', count=1)
 
     def test_form_note_in_row(self):
         part = self.program(self.a, self.phys, "Заочная физика", SAFE)
@@ -630,7 +636,8 @@ class ProgramsTabPhrasesTests(ProfilePagesTestCase):
 
 
 class ChosenStylesTests(TestCase):
-    """Отметка выбранной области — один приём «градиент от точки»: токены, запасной вид и то, чего больше нет.
+    """Отметка выбранного — без света: система «градиент от точки» (--pick-*, pick-light.js, свечение точек) снята,
+    цвет типа у выбранного даёт только заливка слова .fill (docs/redesign-v5/PROMPT.md, 4.2 и 4.4).
     Проверка по исходникам стилей (рендер страницы цвет не показывает)."""
 
     def css(self):
@@ -639,93 +646,70 @@ class ChosenStylesTests(TestCase):
 
     def test_old_tokens_and_border_gone(self):
         for name, text in self.css().items():
-            for old in ("pick-ring", "--pick-bg", "--row-tint"):
+            for old in ("pick-ring", "--pick-", "--row-tint", "--c-tint", "@property --pick"):
                 self.assertNotIn(old, text, f"{old} в {name}")
 
-    def test_tokens_defined_once_with_both_themes_and_fallback(self):
+    def test_fill_is_the_only_color_mark(self):
+        """Заливка слова: граница идёт слева направо (background-position), в forced-colors текст виден."""
         components = self.css()["components.css"]
-        for token in ("--pick-from", "--pick-from-hover", "--pick-r", "--pick-glow", "--pick-x", "--pick-y",
-                      "--pick-core", "--pick-core-from", "--pick-now", "--pick-grad"):
-            self.assertIn(f"{token}:", components)
-        self.assertEqual(components.count("@property --pick-now"), 1)
-        # Основной вид — в @supports color-mix in oklch, отдельно для светлой темы; запасной (--c-tint) вне него
-        block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
-        block = block[:block.index("\n}\n")]
-        self.assertIn('[data-theme="light"] .is-chosen', block)
-        self.assertIn("color-mix(in oklch, var(--c)", block)
-        base = components[components.index(".is-chosen,\n.chip {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
-        self.assertIn("--pick-from: var(--c-tint);", base)
-        self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
-        self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
+        fill = components[components.index(".fill {"):]
+        fill = fill[:fill.index("}")]
+        self.assertIn("background-clip: text;", fill)
+        self.assertIn("100% 0 / 200% 100% no-repeat", fill)
+        self.assertIn(".fill:has(input:checked) { background-position: 0 0; }", components)
+        self.assertIn("@media (forced-colors: active) { .fill { background: none; color: CanvasText; } }", components)
+        self.assertIn("@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }", components)
 
-    def test_light_comes_from_the_dot(self):
-        """Свет — круг (не эллипс) с центром в точке; в светлой теме он тёмный (чернила --c-ink), в тёмной — цвет типа."""
+    def test_chip_checked_without_light(self):
+        """Отмеченный чип фильтра — рамка и текст чернилами, без света из точки и без анимации круга."""
         components = self.css()["components.css"]
-        self.assertIn("radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y)", components)
-        self.assertNotIn("ellipse", components.replace("эллипс", ""))  # свет идёт кругом, как от лампы
-        self.assertNotIn("linear-gradient(to right", components)  # прежний градиент слева направо снят
-        block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
-        block = block[:block.index("\n}\n")]
-        dark, light = block.split('[data-theme="light"] .is-chosen')
-        self.assertIn("var(--c) 24%", dark)
-        self.assertIn("color-mix(in oklch, var(--c) 55%, var(--c-ink))", light)
-        self.assertNotIn("0 0 12px", light)  # светлая: ободок без свечения
+        self.assertIn(".chip:has(.chip__input:checked) { border-color: var(--text); color: var(--text); }", components)
+        self.assertNotIn(".chip::before", components)
 
-    def test_chip_light_grows_from_the_dot(self):
-        """Отметка чипа в фильтре — анимация: круг света растёт из точки (--pick-k 0 → 1), а не раскрывается прямоугольником."""
-        components = self.css()["components.css"]
-        self.assertIn('@property --pick-k { syntax: "<number>"; inherits: true; initial-value: 1; }', components)
-        before = components[components.index(".chip::before {\n  content"):]
-        before = before[:before.index("\n}\n")]
-        self.assertIn("--pick-k: 0;", before)
-        self.assertIn("--pick-k var(--dur-reveal) var(--ease-float)", before)
-        self.assertNotIn("clip-path", before)
-        # отмена — тоже анимация: прозрачность гаснет в конце сжатия, а не сразу; включение — без задержки
-        self.assertIn("opacity var(--dur-fast) var(--ease) calc(var(--dur-reveal) - var(--dur-fast))", before)
-        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float); }", components)
-        # градиент пересчитывается на самом ::before (и запасной, и с ядром): иначе его --pick-k не действует
-        self.assertIn(".is-chosen,\n.chip,\n.chip::before {\n  --pick-grad:", components)
-        self.assertIn("  .chip,\n  .chip::before {", components)
-
-    def test_dot_position_is_measured_where_it_varies(self):
-        """Плитка типа (инструкция) и строка программы (страница вуза): центр света замеряет pick-light.js."""
+    def test_dot_light_script_removed(self):
+        """pick-light.js (замер центра света) удалён и нигде не подключается."""
         import pathlib
-        script = pathlib.Path("static/js/pick-light.js").read_text()
-        for needle in ("--pick-x", "--pick-y", ".program.is-chosen", ".type-tile.is-chosen"):
-            self.assertIn(needle, script)
+        self.assertFalse(pathlib.Path("static/js/pick-light.js").exists())
         for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/guide.html"):
-            self.assertIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
-        pages = self.css()["pages.css"]
-        self.assertIn("--pick-y: 3.1rem;", pages)  # запасные значения без JS
-        self.assertIn("--pick-y: calc(var(--card-pad) + 72px", pages)
+            self.assertNotIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
 
-    def test_glow_only_on_chosen_dot(self):
+    def test_chosen_marked_by_ink_only(self):
+        """Выбранная строка и метка — только чернилами (--text), без подложки."""
+        components = self.css()["components.css"]
+        self.assertIn(".list__row.is-chosen .list__name { color: var(--text); }", components)
+        self.assertIn(".tag.is-chosen { color: var(--text); }", components)
+        self.assertNotIn(".list__row.is-chosen {", components)
+
+    def test_no_glow_anywhere(self):
         css = self.css()
-        # Светится точка выбранной области и точка отмеченного чипа фильтра — больше нигде
-        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 2)
-        self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
-        self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
+        for name, text in css.items():
+            self.assertNotIn("box-shadow", text, name)  # ни свечения точек, ни теней
+            self.assertNotIn("backdrop-filter", text, name)  # ни стекла
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
 
 
 class StoryAnimationsTests(TestCase):
-    """Анимации главной не должны дёргать ленту предметов: маршрут и лента — в своих слоях, пунктир не 60 раз в секунду."""
+    """Само по себе ничего не движется: маршрут, ленты предметов и новостей, колода и зоны шкалы убраны
+    (docs/redesign-v5/PROMPT.md, раздел 5)."""
 
     def pages(self):
         import pathlib
         return pathlib.Path("static/css/pages.css").read_text()
 
-    def test_route_has_own_layer(self):
-        pages = self.pages()
-        route = pages[pages.index(".story-route { display: none;"):]
-        self.assertIn("will-change: transform;", route[:route.index("}")])
+    def test_route_and_story_script_removed(self):
+        import pathlib
+        self.assertFalse(pathlib.Path("static/js/story.js").exists())
+        self.assertNotIn(".story-route", self.pages())
 
-    def test_route_march_in_half_pixel_steps(self):
-        self.assertIn("animation: route-march 1.4s steps(22) infinite;", self.pages())
-
-    def test_reel_track_is_composited(self):
+    def test_no_looping_animations_on_pages(self):
         pages = self.pages()
-        self.assertIn(".reel__track { animation: reel-up 28s linear infinite; will-change: transform; }", pages)
+        self.assertNotIn("@keyframes", pages)
+        self.assertNotIn("infinite", pages)
+
+    def test_reel_ticker_deck_removed(self):
+        pages = self.pages()
+        for old in (".reel", ".ticker", ".deck", ".type-tile", ".home-stats"):
+            self.assertNotIn(old, pages)
 
 
 class GrainTests(TestCase):

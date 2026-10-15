@@ -49,7 +49,6 @@
     if (fold.state) fold.state.hidden = open;
     fold.body.style.overflow = '';
     fold.body.inert = false;
-    if (open) window.navMotion?.refresh(fold.host);
   }
 
   // Как у disclosure.js (v3, 11.1 и 11.3): анимируется только содержимое
@@ -92,7 +91,6 @@
     animation.onfinish = () => {
       if (fold.animation === animation) settle(fold, open);
     };
-    if (open) window.navMotion?.refresh(fold.host);
   }
 
   function restore(fold) {

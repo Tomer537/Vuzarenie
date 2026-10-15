@@ -112,17 +112,12 @@
   anchor.after(results);
 
   const toResults = (item) => {
-    // Карточка ниже первого экрана ещё ждёт всплытия при прокрутке (motion.js, .reveal — прозрачная):
-    // в результатах она должна быть видна сразу
-    item.card.classList.remove('reveal', 'is-visible');
-    item.card.style.transitionDelay = '';
-    item.card.classList.remove('span-xl');
     item.card.classList.add('span-m', 'is-result');
     item.card.hidden = false;  // свёрнутые «Показать ещё» (data-extra) тоже ищутся
     grid.append(item.card);
   };
   const toHome = (item) => {
-    item.card.className = item.home.className.replace(/\s*\b(reveal|is-visible)\b/g, '');
+    item.card.className = item.home.className;
     if (item.title) item.title.textContent = item.titleText;
   };
   // Вернуть карточки на свои места в исходном порядке (вуз-фаворит — первым в своей композиции)

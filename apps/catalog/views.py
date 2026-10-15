@@ -8,7 +8,6 @@ from django.urls import reverse
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.news import services as news_services
-from apps.quiz import figures as quiz_figures
 from apps.quiz import services as quiz_services
 from apps.quiz.models import InterestType
 from apps.podbor import services as podbor_services
@@ -17,7 +16,6 @@ from apps.recs import scoring as recs_scoring
 from apps.recs.profile import get_profile
 from apps.recs import weights
 from apps.recs.weights import SUITABLE_GROUPS
-from apps.scores.models import Subject
 from apps.scores.services import score_chart
 
 from .models import Program, University
@@ -58,7 +56,6 @@ def _comments_for(university):
 # с ДВИ, мечта). Берём прямо из weights, чтобы определения в профиле и на странице вуза не расходились
 FIT_GROUPS = SUITABLE_GROUPS
 FACULTY_TYPES = 4
-AREA_ROWS = 3  # строк в плитке «Области» страницы вуза
 # Начала полных причин, которые в подробностях ничего не добавляют к короткой подписи строки
 NOTHING_TO_SAY = ("Нет проходных баллов", "Вуз ещё не указал предметы")
 
@@ -210,16 +207,8 @@ def university_detail(request, slug):
     for program in programs:
         _prepare_row(program, has_scores, scores_year)
 
-    featured = recs_scoring.featured(items, profile)
     # Области выбраны, а программ нужных областей в вузе нет: над списком одна фраза
     interests_empty = has_interest_weights(profile) and not any(i["interest_match"] and i["score"] > 0 for i in items)
-    codes = [p.direction.code for p in programs]
-    # Плитка «Области»: отмеченные первыми, потом по числу программ; на этой странице все цветные (type_class)
-    every_area = quiz_services.top_areas(codes, profile.all_areas, n=None, marked=profile.interests_on)
-    university_areas = every_area[:AREA_ROWS]
-    # Фигуры фона — как раньше, по двум областям с наибольшим числом программ (без учёта выбранных): срез того же списка
-    by_count = sorted(every_area, key=lambda a: (-a["programs_count"], a["name"]))
-    figure_areas = [a["code"] for a in by_count[:2]]
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
@@ -233,22 +222,15 @@ def university_detail(request, slug):
         "any_fit": any(is_fit(i, profile) for i in items),
         "interests_empty": interests_empty,  # «По вашим интересам здесь пока ничего нет»
         "saved_ids": profile.saved_program_ids,  # «В мой список» / «В списке» (для гостя пусто)
-        "university_areas": university_areas,  # до AREA_ROWS строк [{"code", "name", "type_code", "programs_count", "marked"}]
-        "university_areas_more": max(len(every_area) - AREA_ROWS, 0),  # «ещё N»
-        "figure_areas": figure_areas,
         "liked_ids": profile.liked_university_ids,
         "comments": _comments_for(university),
         "comment_form": CommentForm(),
-        # Крупное число с мини-графиком в шапке вуза (визуальный план v3, 13):
-        # программа вуза с лучшим счётом среди тех, у кого есть проходные (карта кода, Р7)
-        "featured": featured,  # цвет плитки — featured.type_code (на странице вуза все цветные)
         # Вкладка «Новости»: опубликованные новости вуза, новые сверху. 49 = 7 блоков по 7:
         # видны первые 7, остальные открывает «Показать ещё» (components/_news_grid.html)
         # [NewsItem(id, title, url, published_at, summary)]
         "news": news_services.for_university(university, limit=49),
-        # Плитка-галерея справа от карты: [UniversityPhoto]; адрес картинки — photo.src
-        # (свой файл или ссылка на Яндекс).
-        # Пусто — фото ещё не собраны (python manage.py fetch_photos), плитку не показываем.
+        # Вкладка «Фото»: [UniversityPhoto]; адрес картинки — photo.src (свой файл или ссылка на Яндекс).
+        # Пусто — фото ещё не собраны (python manage.py fetch_photos), вкладки нет.
         # Битые (is_broken, ставят fetch_photos / check_photos) не отдаём: «Фото N» сразу точное
         "photos": university.photos.filter(is_visible=True, is_broken=False),
     })
@@ -274,7 +256,6 @@ def feed(request):
         "universities": quiz_services.attach_areas(universities, areas=profile.all_areas, marked=profile.interests_on),
         # Первая карточка выделена: программа с лучшим счётом среди тех, у кого есть проходные
         "featured": featured,
-        "figure_areas": recs_scoring.figure_areas(profile),
         "lead_types": profile.lead_types,  # главные полосы «Ваши типы интересов»: все типы с выбранными областями; остальные приглушены
     }
     if scores:
@@ -288,8 +269,7 @@ def feed(request):
 def _type_tiles(areas, types, lead_types):
     """«Компас интересов»: шесть типов с областями, числом программ и ссылкой в подбор.
 
-    areas — top_areas (только области с программами); у типа без таких областей плитки нет.
-    Фигура плитки — первая фигура первой области типа (apps.quiz.figures)."""
+    areas — top_areas (только области с программами); у типа без таких областей строки нет."""
     by_type = {}
     for a in areas:
         by_type.setdefault(a["type_code"], []).append(a)
@@ -298,23 +278,15 @@ def _type_tiles(areas, types, lead_types):
         mine = by_type.get(t.code)
         if not mine:
             continue
-        svg = next((f["svg"] for a in mine for f in quiz_figures.area_figures(a["code"])[:1]), "")
         tiles.append({
             "code": t.code,
             "name": t.name,
             "areas": mine,
             "programs_count": sum(a["programs_count"] for a in mine),
             "marked": t.code in lead_types,
-            "svg": svg,
             "url": f"{reverse('podbor')}?{urlencode([('areas', a['code']) for a in mine] + [('only_areas', 'on')])}",
         })
     return tiles
-
-
-def _subject_columns(n=3):
-    """Предметы ЕГЭ короткими названиями («Математика (профильная)» → «Математика»), разложенные по n колонкам."""
-    names = [name.split(" (")[0] for name in Subject.objects.filter(is_ege=True).values_list("name", flat=True)]
-    return [names[i::n] for i in range(n)]
 
 
 def _result_summary(items):
@@ -374,7 +346,6 @@ def guide(request):
 
     return render(request, "guide.html", {
         "summary": summary,  # None, пока баллы не введены
-        "subject_cols": _subject_columns(),  # глава «Баллы»: три колонки названий для вращающихся лент
         "groups": [g for g in podbor_services.GROUPS if g[0] != "dvi"],  # глава «Подбор» для гостя: (код, название, подсказка)
         "samples": samples,
         "type_tiles": _type_tiles(areas, types, profile.lead_types),
@@ -385,7 +356,6 @@ def guide(request):
             "areas": len(areas),
         },
         "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
-        "figure_areas": recs_scoring.figure_areas(profile),  # фигуры по ведущим типам; без них — по тесту или смесь
         "has_quiz": bool(profile.type_scores),  # тест пройден
         "has_exams": profile.has_exams,  # баллы введены
     })

@@ -71,17 +71,17 @@ class PairFiguresTests(TestCase):
 
 
 class QuestionFiguresTests(TestCase):
+    """Фигур пары и маршрута на странице теста больше нет (docs/redesign-v5/PROMPT.md, раздел 5);
+    функция pair_figures выше остаётся, но в вопрос не передаётся."""
     fixtures = ["quiz", "quiz_items"]
 
-    def test_quiz_page_question_has_pair_figures(self):
-        question = self.client.get(reverse("quiz")).context["question"]
-        items = QuizItem.objects.in_bulk([question["pair"].a, question["pair"].b])
-        figs = question["figures"]
-        self.assertEqual(figs["layout"], question["number"] % 6)
-        self.assertEqual({f["type_code"] for f in figs["a"]}, {items[question["pair"].a].type_code})
-        self.assertEqual({f["type_code"] for f in figs["b"]}, {items[question["pair"].b].type_code})
+    def test_quiz_page_question_without_pair_figures(self):
+        response = self.client.get(reverse("quiz"))
+        self.assertNotIn("figures", response.context["question"])
+        for gone in ("data-quiz-figs", "qfig", "data-quiz-route", "card--glass"):
+            self.assertNotContains(response, gone)
 
-    def test_reload_shows_same_figures(self):
-        first = self.client.get(reverse("quiz")).context["question"]["figures"]
-        again = self.client.get(reverse("quiz")).context["question"]["figures"]
-        self.assertEqual(first, again)
+    def test_reload_shows_same_pair(self):
+        first = self.client.get(reverse("quiz")).context["question"]["pair"]
+        again = self.client.get(reverse("quiz")).context["question"]["pair"]
+        self.assertEqual((first.a, first.b), (again.a, again.b))

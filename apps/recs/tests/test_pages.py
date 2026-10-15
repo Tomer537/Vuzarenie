@@ -84,7 +84,7 @@ class FeedTests(PagesTestCase):
         Предел 18 у вошедшего: сессия и пользователь (2); профиль — тест, баллы, области, типы,
         «Мой список», лайки, программы лайкнутых вузов, интересы, предпочтения (9); все программы
         с проходными, предметами и их названиями (4); вузы со счётчиками (1); направления программ
-        для меток областей (1); фигуры (1); уровни программ и вузов (2: проходные и предметы всех программ).
+        для меток областей (1); уровни программ и вузов (2: проходные и предметы всех программ).
         Тест и области страница берёт из профиля, второй раз не читает.
         """
         program = self.program(self.a, self.phys, "Физика", SAFE)
@@ -92,14 +92,14 @@ class FeedTests(PagesTestCase):
         user = self.login({"physics": ("on", "manual")})
         SavedProgram.objects.create(user=user, program=program)
         Favorite.objects.create(user=user, university=self.b)
-        with self.assertNumQueries(20):
+        with self.assertNumQueries(19):
             self.client.get(reverse("feed"))
 
         for n in range(10):
             uni = University.objects.create(name=f"Вуз {n}", slug=f"u{n}", city="Томск")
             for k in range(5):
                 self.program(uni, self.design, f"Дизайн {k}", SAFE + k)
-        with self.assertNumQueries(20):
+        with self.assertNumQueries(19):
             self.client.get(reverse("feed"))
 
 
@@ -112,7 +112,7 @@ class HomeStartTests(PagesTestCase):
         self.assertContains(response, "Посмотреть вузы")
         self.assertContains(response, "Определить интересы")
         self.assertNotContains(response, "data-story")
-        self.assertContains(response, 'class="figures" aria-hidden="true"')
+        self.assertNotContains(response, 'class="figures')  # слоя фигур нет
         self.assertNotContains(response, "js/story.js")
 
     def test_guest_saved_exams_can_resume_without_account(self):
@@ -174,8 +174,8 @@ class HomeStartTests(PagesTestCase):
         self.assertTemplateUsed(response, "guide.html")
         for step in ("points", "interests", "list", "unis", "saved"):
             self.assertContains(response, f'id="step-{step}"')
-        self.assertContains(response, "js/story.js")
-        self.assertContains(response, "js/pick-light.js")
+        self.assertNotContains(response, "js/story.js")  # маршрута на фоне больше нет
+        self.assertNotContains(response, "js/pick-light.js")  # света от точки больше нет
         self.assertContains(response, 'href="/guide/" class="nav-panel__link" aria-current="page"')
 
     def test_home_query_count_does_not_grow_with_catalog(self):
@@ -228,7 +228,7 @@ class GuideTests(PagesTestCase):
         self.assertEqual(tiles["investigative"]["programs_count"], 1)
         self.assertIn("areas=economics", tiles["conventional"]["url"])
         self.assertIn("only_areas=on", tiles["conventional"]["url"])
-        self.assertTrue(tiles["conventional"]["svg"])  # фигура плитки
+        self.assertNotIn("svg", tiles["conventional"])  # фигур у типов больше нет
 
     def test_stats(self):
         self.program(self.a, self.phys, "Физика")
@@ -281,7 +281,7 @@ class LeadTypesTests(PagesTestCase):
                                   "enterprising": True, "artistic": False})
         html = home.content.decode()
         self.assertEqual(html.count("выбран вами"), 4)
-        self.assertEqual(html.count("type-tile reveal c--"), 5)
+        self.assertEqual(html.count("guide-type c--"), 5)
 
     def test_tags_all_checked_areas_any_number_of_types(self):
         """Метки вузов — все отмеченные области, без ограничения «не больше трёх типов»."""
@@ -327,7 +327,8 @@ class LeadTypesTests(PagesTestCase):
 
 
 class ScreenColorsTests(PagesTestCase):
-    """Фигуры, витрина и полосы — из того же набора ведущих типов (план, 16)."""
+    """Витрина и полосы — из того же набора ведущих типов (план, 16). Полосы остались в профиле (на ленте их нет),
+    слоя фигур нет ни на одной странице (редизайн v5, раздел 5)."""
 
 
     def colors(self, html):
@@ -344,28 +345,28 @@ class ScreenColorsTests(PagesTestCase):
         make_quiz_result(user, ["realistic"], [])  # тест есть, а отмеченных областей нет — главных типов нет
         feed = self.client.get(reverse("feed"))
         self.assertEqual(feed.context["lead_types"], [])
-        bars = self.bars(feed.content.decode())
+        self.assertEqual(self.bars(feed.content.decode()), {})  # на ленте полос больше нет
+        profile = self.client.get(reverse("profile")).content.decode()
+        bars = self.bars(profile)
         self.assertEqual(len(bars), 6)
         self.assertEqual(set(bars.values()), {False})  # главных нет — все яркие
-        self.assertNotIn("bar--dim", feed.content.decode())
+        self.assertNotIn("bar--dim", profile)
 
     def test_manual_interests_without_quiz_keep_quiz_link(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.login({"physics": ("on", "manual")})
         response = self.client.get(reverse("guide"))
-        self.assertEqual(response.context["figure_areas"], ["physics"])  # фигуры по интересам
+        self.assertNotIn("figure_areas", response.context)  # фигур больше нет
         self.assertFalse(response.context["has_quiz"])
         self.assertContains(response, "Пройти тест")  # но тест всё ещё предлагается
 
-    def featured_card(self, html):
-        return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)"[^>]*>', html).group(1)
-
-    def test_featured_colored_even_when_area_not_marked(self):
+    def test_featured_even_when_area_not_marked(self):
         self.program(self.b, self.econ, "Экономика", SAFE)  # витрина — экономика (организатор), отмечена физика
         self.login({"physics": ("on", "manual")})
         feed = self.client.get(reverse("feed"))
         self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
-        self.assertEqual(self.featured_card(feed.content.decode()), " c--conventional")
+        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
+        self.assertNotContains(feed, "uni-card--featured")  # выделенной карточки на ленте больше нет
 
     def test_bars_all_lead_types_and_figures_three_types_max(self):
         from apps.quiz.testing import make_quiz_result
@@ -375,15 +376,15 @@ class ScreenColorsTests(PagesTestCase):
             self.program(self.a, direction, name, SAFE)
         user = self.login(LeadTypesTests.FIVE)
         make_quiz_result(user, ["artistic"], ["design", "media", "philology"])  # тест — творец, а ведущие — из интересов
-        feed = self.client.get(reverse("feed")).content.decode()
-        self.assertEqual(self.bars(feed), {
+        profile = self.client.get(reverse("profile")).content.decode()
+        self.assertEqual(self.bars(profile), {
             "investigative": False, "realistic": False, "conventional": False, "enterprising": False,
             "artistic": True, "social": True})  # все шесть цветные; творец не ведущий — приглушён
-        for url in [reverse("home"), reverse("guide"), reverse("feed")]:
+        for url in [reverse("home"), reverse("guide"), reverse("feed"), reverse("profile")]:
             html = self.client.get(url).content.decode()
             with self.subTest(url=url):
-                figures = set(re.findall(r'class="fig [^"]*c--(\w+)', html))
-                self.assertLessEqual(len(figures), 3)  # фигуры — не больше трёх цветов (визуальный план 1.3)
+                self.assertNotIn('class="figures', html)  # слоя фигур нет
+                self.assertNotIn('class="fig ', html)
 
     # Баг 05.10.2026: восемь областей пяти типов, всё вручную (веса равны), тест как у Глеба
     EIGHT = {code: ("on", "manual") for code in
@@ -402,19 +403,15 @@ class ScreenColorsTests(PagesTestCase):
         self.assertEqual(feed.context["lead_types"],
                          ["realistic", "investigative", "conventional", "enterprising", "artistic"])
         bars = self.bars(html)
-        self.assertEqual({t for t, dim in bars.items() if not dim},
-                         {"realistic", "investigative", "conventional", "enterprising", "artistic"})
-        self.assertEqual(bars["social"], True)  # социальный: областей не отмечено — приглушён, но цветной
-        self.assertContains(feed, '<p class="feed-result__lead">'
-                                  "Практик, исследователь, организатор, предприниматель и творец</p>")
-        # Фигуры — первые три ведущих типа по порядку полос, а не по алфавиту кода
-        figures = set(re.findall(r'class="fig [^"]*c--(\w+)', html))
-        self.assertEqual(figures, {"realistic", "investigative", "conventional"})
+        self.assertEqual(bars, {})  # на ленте полос больше нет
+        self.assertEqual(feed.context["lead_title"], "Практик, исследователь, организатор, предприниматель и творец")
+        self.assertNotIn('class="fig ', html)  # фигур нет
 
         profile = self.client.get(reverse("profile")).content.decode()
         bars = self.bars(profile)
         self.assertEqual({t for t, dim in bars.items() if not dim},
                          {"realistic", "investigative", "conventional", "enterprising", "artistic"})
+        self.assertEqual(bars["social"], True)  # социальный: областей не отмечено — приглушён, но цветной
         self.assertEqual(len(bars), 6)
 
     def test_high_test_percent_without_checked_area_bar_dimmed(self):
@@ -424,9 +421,10 @@ class ScreenColorsTests(PagesTestCase):
         make_quiz_result(user, ["social"], ["psychology"], scores={**self.SCORES, "social": 95})
         feed = self.client.get(reverse("feed"))
         self.assertEqual(feed.context["lead_types"], ["realistic"])
-        self.assertContains(feed, '<p class="feed-result__lead">Практик</p>')
-        self.assertEqual(self.bars(feed.content.decode())["social"], True)  # 95 %, но областей не отмечено: приглушён
-        self.assertEqual(self.bars(feed.content.decode())["realistic"], False)
+        self.assertEqual(feed.context["lead_title"], "Практик")
+        bars = self.bars(self.client.get(reverse("profile")).content.decode())
+        self.assertEqual(bars["social"], True)  # 95 %, но областей не отмечено: приглушён
+        self.assertEqual(bars["realistic"], False)
 
     def test_feed_lead_names_without_comment_text(self):
         from apps.quiz.testing import make_quiz_result
@@ -435,29 +433,27 @@ class ScreenColorsTests(PagesTestCase):
         user = self.login({"it": ("on", "manual")})
         make_quiz_result(user, ["realistic"], ["it"])
         response = self.client.get(reverse("feed"))
-        self.assertContains(response, '<p class="feed-result__lead">Практик</p>')
+        self.assertEqual(response.context["lead_title"], "Практик")
         self.assertNotContains(response, "cycle сдвигается")  # комментарий шаблона не вылез на страницу
         self.assertNotContains(response, "{#")
 
-    def test_featured_colored_when_area_checked(self):
+    def test_featured_when_area_checked(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         self.login({"economics": ("on", "manual")})
         feed = self.client.get(reverse("feed"))
-        self.assertEqual(self.featured_card(feed.content.decode()), " c--conventional")
+        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
+        self.assertNotContains(feed, "uni-card--featured")
 
-    def test_guest_without_interests_featured_colored(self):
+    def test_guest_without_interests_featured(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         feed = self.client.get(reverse("feed"))
-        self.assertEqual(self.featured_card(feed.content.decode()), " c--investigative")  # цвет типа есть у всех
-        self.assertEqual(feed.context["figure_areas"], [])     # смесь
+        self.assertEqual(feed.context["featured"]["type_code"], "investigative")  # тип есть у всех
+        self.assertNotIn("figure_areas", feed.context)  # фигур больше нет
 
 
 class FeaturedTileTests(PagesTestCase):
-    """Плитка проходного: на ленте цвет у карточки витрины, на странице вуза плитка всегда цветная."""
-
-    def tile(self, html):
-        """Открывающий тег плитки проходного на странице вуза."""
-        return re.search(r'<article class="[^"]*uni-key[^"]*">', html).group(0)
+    """Витрина (лучшая программа с проходным) считается для ленты; выделенной карточки на ленте и плитки
+    «Проходной» на странице вуза больше нет (редизайн v5, раздел 5)."""
 
     def add_year(self, program, score, year=2024):
         from apps.scores.models import PassingScore
@@ -472,18 +468,18 @@ class FeaturedTileTests(PagesTestCase):
             self.client.get(reverse("university_detail", args=[slug])),
         )
 
-    def card_class(self, html):
-        return re.search(r'<article class="card card--primary span-xl uni-card uni-card--featured([^"]*)"[^>]*>', html).group(1)
+    def assert_no_tiles(self, feed, detail):
+        self.assertNotContains(feed, "uni-card--featured")
+        self.assertNotContains(detail, "uni-key")
 
-    def test_tile_colored_everywhere_with_marked_area(self):
+    def test_featured_with_marked_area(self):
         econ = self.program(self.b, self.econ, "Экономика", SAFE)
         self.add_year(econ, SAFE - 5)
         self.login({"economics": ("on", "manual")})
         feed, detail = self.pages()
-        for response in (feed, detail):
-            self.assertEqual(response.context["featured"]["program"].name, "Экономика")
-        self.assertEqual(self.card_class(feed.content.decode()), " c--conventional")
-        self.assertIn("c--conventional", self.tile(detail.content.decode()))
+        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
+        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
+        self.assert_no_tiles(feed, detail)
 
     def test_marked_area_preferred_over_better_unmarked(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -494,38 +490,35 @@ class FeaturedTileTests(PagesTestCase):
         self.assertEqual(featured(items)["program"].name, "Экономика")
         self.assertEqual(featured(items, profile)["program"].name, "Физика")
 
-    def test_tile_colored_when_area_not_marked(self):
+    def test_featured_when_area_not_marked(self):
         econ = self.program(self.b, self.econ, "Экономика", SAFE)
         self.add_year(econ, SAFE - 5)
         self.login({"physics": ("on", "manual")})  # отмечена физика, у неё проходных нет: берём лучшую вообще
         feed, detail = self.pages()
-        for response in (feed, detail):
-            self.assertEqual(response.context["featured"]["program"].name, "Экономика")
-        self.assertEqual(self.card_class(feed.content.decode()), " c--conventional")
-        self.assertIn("c--conventional", self.tile(detail.content.decode()))
+        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
+        self.assert_no_tiles(feed, detail)
 
-    def test_guest_tile_colored_everywhere(self):
+    def test_guest_featured(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         feed, detail = self.pages()
-        self.assertEqual(self.card_class(feed.content.decode()), " c--conventional")
-        self.assertIn("c--conventional", self.tile(detail.content.decode()))
+        self.assertEqual(feed.context["featured"]["type_code"], "conventional")
+        self.assert_no_tiles(feed, detail)
 
-    def test_no_passing_no_tile(self):
+    def test_no_passing_no_featured(self):
         self.program(self.b, self.econ, "Экономика")
         self.login({"economics": ("on", "manual")})
-        for response in self.pages():
-            self.assertIsNone(response.context["featured"])
-        self.assertNotContains(self.pages()[1], "uni-key")
+        feed, detail = self.pages()
+        self.assertIsNone(feed.context["featured"])
+        self.assertNotIn("featured", detail.context)
 
-    def test_one_year_number_without_chart(self):
+    def test_one_year_featured_without_chart(self):
         self.program(self.b, self.econ, "Экономика", SAFE)
         self.login({"economics": ("on", "manual")})
-        detail = self.pages()[1]
-        self.assertEqual(detail.context["featured"]["chart"]["latest"]["score"], SAFE)
-        self.assertFalse(detail.context["featured"]["chart"]["has_chart"])
-        self.assertContains(detail, "uni-key__score")
+        feed, detail = self.pages()
+        self.assertEqual(feed.context["featured"]["chart"]["latest"]["score"], SAFE)
+        self.assertFalse(feed.context["featured"]["chart"]["has_chart"])
+        self.assertNotContains(feed, "chart--mini")
         self.assertNotContains(detail, "chart--mini")
-        self.assertNotContains(self.client.get(reverse("feed")), "chart--mini")
 
     def test_no_chart_does_not_swap_program(self):
         # У отмеченной экономики один год, у неотмеченной физики два: берём экономику, график не нужен
@@ -533,14 +526,14 @@ class FeaturedTileTests(PagesTestCase):
         phys = self.program(self.b, self.phys, "Физика", SAFE)
         self.add_year(phys, SAFE - 5)
         self.login({"economics": ("on", "manual")})
-        detail = self.pages()[1]
-        self.assertEqual(detail.context["featured"]["program"].name, "Экономика")
-        self.assertFalse(detail.context["featured"]["chart"]["has_chart"])
+        feed = self.pages()[0]
+        self.assertEqual(feed.context["featured"]["program"].name, "Экономика")
+        self.assertFalse(feed.context["featured"]["chart"]["has_chart"])
 
 
 class UniversityAreasTests(PagesTestCase):
-    """Области вуза: порядок (выбранные первыми), плитка «Области» (3 строки), чипы карточек (3 и «ещё N областей»),
-    «Области в базе». Цвет типа у всех, подложка и скрытый текст «выбрана вами» — только у выбранных."""
+    """Области вуза: порядок (выбранные первыми), чипы карточек (3 и «ещё N областей»), строки программ на странице
+    вуза (плитки «Области» больше нет). Цвет типа у всех, отметка и скрытый текст «выбрана вами» — только у выбранных."""
 
     # код направления → сколько программ; области: история (social), дизайн (artistic), архитектура (realistic),
     # биология (investigative), математика (conventional), медиа и филология (artistic)
@@ -605,44 +598,36 @@ class UniversityAreasTests(PagesTestCase):
         self.program(self.a, self.econ, "Экономика")
         self.assertNotIn("more-note", self.client.get(reverse("feed")).content.decode())
 
-    def test_tile_three_rows_colored_chosen_first_with_mark_and_more(self):
+    def test_university_rows_colored_chosen_only_marked(self):
         self.big()
         self.login({"philology": ("on", "manual")})
         response = self.client.get(reverse("university_detail", args=["big"]))
-        self.assertEqual(len(response.context["university_areas"]), 3)
-        self.assertEqual(response.context["university_areas_more"], 4)
-        rows, block = markup.tile_rows(response.content.decode())
-        self.assertEqual(rows, [
-            (" c--artistic", True, True, "Лингвистика и филология"),  # выбранная первой: подложка и скрытый текст
-            (" c--social", False, False, "История и политология"),
-            (" c--artistic", False, False, "Дизайн и искусство"),
-        ])
-        self.assertRegex(block, r'<p class="more-note">ещё <span class="num">4</span></p>')
-        self.assertNotRegex(block, r"<a [^>]*>ещё")
-        self.assertIn("Количество программ в области", block)
+        html = response.content.decode()
+        self.assertNotIn("uni-areas", html)  # плитки «Области» нет
+        self.assertNotIn("university_areas", response.context)
+        rows = markup.program_rows(html)
+        chosen = [(cls, hidden, name) for cls, is_chosen, hidden, name in rows if is_chosen]
+        self.assertEqual(chosen, [(" c--artistic", True, "45.03.01 №0")])  # только программа филологии
+        self.assertTrue(all(cls.startswith(" c--") for cls, *_ in rows))  # цвет типа у всех строк
 
-    def test_tile_guest_all_colored_none_chosen(self):
+    def test_university_rows_guest_colored_none_chosen(self):
         self.big()
-        rows, _ = markup.tile_rows(self.client.get(reverse("university_detail", args=["big"])).content.decode())
-        self.assertEqual(rows, [
-            (" c--social", False, False, "История и политология"),
-            (" c--artistic", False, False, "Дизайн и искусство"),
-            (" c--realistic", False, False, "Архитектура и строительство"),
-        ])
+        rows = markup.program_rows(self.client.get(reverse("university_detail", args=["big"])).content.decode())
+        self.assertEqual(len(rows), sum(self.BIG.values()))
+        self.assertFalse(any(is_chosen or hidden for _, is_chosen, hidden, _ in rows))
+        self.assertTrue(all(cls.startswith(" c--") for cls, *_ in rows))
 
     def test_one_area(self):
         self.program(self.a, self.phys, "Физика")
         response = self.client.get(reverse("university_detail", args=["a"]))
-        self.assertEqual([a["code"] for a in response.context["university_areas"]], ["physics"])
-        self.assertEqual(response.context["university_areas_more"], 0)
+        self.assertNotIn("university_areas", response.context)
         self.assertNotIn("more-note", response.content.decode())
         self.assertEqual(markup.chips(self.client.get(reverse("feed")).content.decode()),
                          [(" c--investigative", False, False, "Физика и энергетика")])
 
     def test_no_areas(self):
         response = self.client.get(reverse("university_detail", args=["a"]))
-        self.assertEqual(response.context["university_areas"], [])
-        self.assertContains(response, "Области пока не указаны.")
+        self.assertNotContains(response, "Области пока не указаны.")  # плитки «Области» нет
         self.assertNotIn("card__tags", self.client.get(reverse("feed")).content.decode())
 
     def test_podbor_colored_for_all_without_chosen_mark(self):
@@ -682,14 +667,15 @@ class WordingTests(PagesTestCase):
         self.assertNotIn("Интересы</legend>", html)
         self.assertNotIn("Отметьте, что интересно", html)
 
-    def test_feed_bars_card_named_types(self):
+    def test_feed_without_types_card(self):
+        """Карточки «Ваши типы интересов» на ленте больше нет; «интересы» и «типы» по-прежнему не смешиваются."""
         from apps.quiz.testing import make_quiz_result
         self.program(self.a, self.cs, "IT", SAFE)
         user = self.login({"it": ("on", "manual")})
         make_quiz_result(user, ["realistic"], ["it"])
         html = self.client.get(reverse("feed")).content.decode()
-        self.assertIn('<h2 class="card__title">Ваши типы интересов</h2>', html)
-        self.assertNotIn('<h2 class="card__title">Ваши интересы</h2>', html)
+        self.assertNotIn("Ваши типы интересов", html)
+        self.assertNotIn("Ваши интересы", html)
 
     def test_guide_texts(self):
         html = self.client.get(reverse("guide")).content.decode()

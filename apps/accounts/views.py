@@ -233,7 +233,6 @@ def profile(request):
         "lead_types": profile.lead_types,  # цвет полос «Результат теста»: все типы с отмеченными областями
         # Есть только результат старого теста: «Тест обновился — пройдите заново» (план адаптивного теста, 7.3)
         "quiz_outdated": result is None and request.user.quiz_results.exists(),
-        "figure_areas": recs_scoring.figure_areas(profile),
     }
     if result:
         context["types"] = quiz_services.ranked_types(result.scores)  # полосы «Результат теста»

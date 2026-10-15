@@ -19,7 +19,7 @@
   <section class="section" aria-label="Создатели">
     <ul class="compose about-team">
       {% for person in team %}
-        <li class="card card--glass span-m c--{{ person.color }} about-person">
+        <li class="card span-m c--{{ person.color }} about-person">
           <span class="about-person__mark" aria-hidden="true">{{ person.initials }}</span>
           <h2 class="card__title">{{ person.name }}</h2>
           <p class="about-person__role">{{ person.role }}</p>

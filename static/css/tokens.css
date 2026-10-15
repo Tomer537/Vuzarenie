@@ -12,7 +12,6 @@
   --fw-bold: 700;
   --fw-heavy: 800;
 
-  --fs-display: clamp(44px, 6vw + 1rem, 88px);
   --fs-h1: clamp(32px, 4vw + 0.5rem, 56px);
   --fs-h2: clamp(24px, 2vw + 0.75rem, 32px);
   --fs-h3: 24px;
@@ -25,7 +24,6 @@
   --fs-score: clamp(32px, 3vw + 1rem, 56px);
 
   /* межстрочный и разрядка к шкале (таблица 5.2) [допущение: токены] */
-  --lh-display: 1.02;  --ls-display: -0.035em;
   --lh-h1: 1.06;       --ls-h1: -0.03em;
   --lh-h2: 1.15;       --ls-h2: -0.02em;
   --lh-h3: 1.2;        --ls-h3: -0.015em;
@@ -34,7 +32,6 @@
   --lh-body: 1.5;
   --lh-small: 1.45;
   --lh-caption: 1.4;   --ls-caption: 0.01em;
-  --ls-score: -0.03em;
   --measure: 68ch;                              /* длина строки текста */
 
   /* ---------- форма (раздел 6) ---------- */
@@ -60,24 +57,10 @@
   /* тест: постоянная высота карточки (план дизайна теста v2, 2.4) [допущение: токены] */
   --quiz-scene-lines: 2;                        /* сцена: место на две строки; от 768 px (карточка 640 px) — одна, pages.css */
   --quiz-plate-lines: 3;                        /* плитка — под самое длинное занятие банка (70 знаков) */
-  /* маршрут прогресса теста (план дизайна теста v2, 3.1) [допущение: токены] */
-  --route-line: 1.75px;
-  --route-dash: 3 7;                            /* пунктир пути впереди */
-  --route-stop: 7px;                            /* остановка: круг радиусом 3.5 */
-  --route-stop-line: 1.5px;
-  --route-mark: 36px;                          /* 32 + 4 px (полшага 6.3): финиш главной и широкого теста, 12.2 [допущение, 09.10] */
-  --route-compact-h: 24px;                      /* компактный маршрут до 1024 px */
-  --route-mark-compact: var(--sp-5);            /* 24 px: компактный финиш, 12.2 [допущение, 09.10] */
-  /* фигуры пары на тесте (план дизайна теста v2, 4.2) [допущение: токены] */
-  --qfig-phone: 72px;                           /* до 1024 px — ближняя для телефона (64–80) */
-  --qfig-reach: 240px;                          /* дальше от карточки фигура не уходит даже на широком экране */
-  --exams-width: 560px;                         /* карточка ввода баллов ЕГЭ [допущение, промт подбора 4.3] */
   --exam-input: 88px;                           /* узкое поле балла: «100» и запас на отступы */
 
   /* размеры элементов управления (12.4, 12.6, 6.4) [допущение: токены] */
   --control-h: 40px;
-  --control-h-lg: 48px;
-  --field-h: 44px;
   --icon-btn: 44px;                             /* 40 от 600 px */
   --icon-size: 20px;
   --logo-size: 28px;                           /* 24 + 4 px (полшага 6.3): знак в шапке, 12.2 [допущение, 09.10] */
@@ -92,9 +75,7 @@
 
   /* внутренние отступы компонентов (12.1, 12.4, 12.6, 12.8, 12.14) [допущение: токены] */
   --btn-pad-y: 10px;
-  --btn-pad-x: 18px;
   --btn-pad-y-lg: 12px;
-  --btn-pad-x-lg: 22px;
   --field-pad-y: 10px;
   --field-pad-x: 14px;
   --tag-pad-y: 4px;
@@ -126,17 +107,11 @@
 
   /* движение: величины (11.3) [допущение: токены] */
   --press-scale: .98;
-  --lift: -2px;                                 /* подъём карточки при наведении */
-  --reveal-shift: 16px;                         /* всплытие блоков */
+  --reveal-shift: 16px;                         /* сдвиг раскрытия сводок на телефоне (mobile.js) */
   --step-shift: 16px;                           /* смена вопроса теста */
-  --pick-dim: .3;                               /* невыбранная плитка в тесте гаснет до .3 (план дизайна теста v2, 5) */
-  --pick-half: .5;                              /* «Не могу выбрать»: обе плитки до .5 */
-
-  --glass-blur: 13px;
 
   /* ---------- движение (раздел 11) ---------- */
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --ease-float: ease-in-out;
   --dur-press: 100ms;
   --dur-fast: 150ms;
   --dur-base: 200ms;
@@ -144,52 +119,10 @@
   --dur-tip-wait: 500ms;                        /* [допущение] пауза перед подсказкой шапки: не мигает при проходе курсора */
   --dur-tip: 280ms;                             /* [допущение] появление подсказки шапки */
   --dur-slow: 400ms;
-  --dur-reveal: 500ms;
-  --dur-draw: 800ms;
-  --dur-route: 600ms;                           /* дорисовка маршрута теста (план дизайна теста v2, 3.3) [допущение] */
-  --dur-fig-move: 1000ms;                       /* переезд фигур пары теста (план дизайна теста v2, 4.3) [допущение] */
   --dur-pick: 120ms;                            /* отклик выбора в тесте (план дизайна теста v2, 5) [допущение: токен] */
   --stagger-pair: 50ms;                         /* вторая плитка нового вопроса приходит с задержкой [допущение: токен] */
   --quiz-settle: 150ms;                         /* ответ раньше этого после вставки вопроса не принимается (Глеб, 04.10) */
-  --stagger: 60ms;                              /* шаг очереди: пункты меню, всплытие */
-  --stagger-bars: 90ms;                         /* шаг полос и строк результата */
-
-  /* ---------- фигуры (9.3, 9.4) ---------- */
-  /* размер по глубине: телефон, от 600 px — планшет, от 1024 px — десктоп.
-     Гигантская — верх диапазона 9.3: середина была мелкой (решение Глеба, 02.10.2026) */
-  --fig-giant: 320px;
-  --fig-near: 72px;
-  --fig-mid: 52px;
-  --fig-far: 36px;
-  --fig-first-screen: 480px;                    /* ниже — слоты обычных фигур, выше заголовок первого экрана [допущение] */
-  --fig-giant-stroke: 1.5px;                    /* гигантские: толщина в пикселях */
-  --fig-giant-visible: 0.7;                     /* видимая доля гигантской у края экрана (было 0.5) */
-  --fig-draw-wait: 1200ms;                      /* прорисовка не началась — гигантская проявляется сама [допущение] */
-  /* цикл плавания по глубине (середина диапазона) */
-  --float-giant: 29s;
-  --float-near: 15s;
-  --float-mid: 17.5s;
-  --float-far: 20.5s;
-  /* амплитуда плавания */
-  --float-x: 18px;
-  --float-y: -14px;
-  --float-rot-from: -2deg;
-  --float-rot-to: 3deg;
-  --float-giant-x: 10px;
-  --float-giant-y: -8px;
-  --float-giant-rot-from: -1deg;
-  --float-giant-rot-to: 1.5deg;
-  /* «тихие» страницы: плавание на 30% медленнее */
-  --quiet-slow: 1.3;
-  /* Параллакс (11.4): насколько фигура отстаёт от прокрутки, доля scrollY.
-     Фигуры лежат за контентом, поэтому дальние отстают сильнее ближних.
-     [допущение: в 9.3 коэффициенты 0.05 / 0.10 / 0.20 / 0.30 идут от гигантской к ближней,
-     то есть ближние отставали бы сильнее; план просит подобрать знак и величину глазами.
-     Ближняя, средняя и дальняя — как в этапе A; гигантская — самая дальняя] */
-  --parallax-near: 0.10;
-  --parallax-mid: 0.20;
-  --parallax-far: 0.30;
-  --parallax-giant: 0.35;
+  --stagger: 60ms;                              /* шаг очереди: пункты меню */
 
   /* ---------- зерно бумаги (PROMPT 3.4): SVG-шум плиткой 220×220, цвет шума — в темах (--grain) ---------- */
   --grain-size: 220px;
@@ -197,40 +130,27 @@
   /* ---------- слои (раздел 2) ---------- */
   --z-grain: 0;                                 /* [допущение] зерно на body::before */
   --z-page: 1;                                  /* [допущение] .page над зерном */
-  --z-figures: 0;
   --z-content: 1;
   --z-header: 50;
   --z-nav: 100;
   --z-toast: 200;
 }
 
-/* Базовые значения выше — для телефона. Планшет и десктоп (6.4, 9.3, 12) */
+/* Базовые значения выше — для телефона. Планшет и десктоп */
 @media (min-width: 600px) {
   :root {
     --icon-btn: 40px; --header-h: 64px; --card-pad: 24px;
-    --fig-giant: 520px; --fig-near: 100px; --fig-mid: 72px; --fig-far: 48px;
   }
-}
-@media (min-width: 1024px) {
-  :root { --fig-giant: 640px; }
 }
 
 /* ---------- тёмная тема (по умолчанию) ----------
-   Бумага и чернила (PROMPT 3.3). Тема приходит с сервера в data-theme; :root — запасной вариант без него.
-   [этап 1] --surface-2…5, --divider, --line-strong, стекло, --fig-*, --route-*, --c-*-tint — старые токены,
-   пока на них держатся старые компоненты; на этапе 2 (чистка) неиспользуемые удаляются. */
+   Бумага и чернила (PROMPT 3.3). Тема приходит с сервера в data-theme; :root — запасной вариант без него. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #161412;                                /* бумага */
   --surface-1: #1E1B18;                         /* чуть темнее бумаги */
-  --surface-2: #23201C;                         /* [этап 1] */
-  --surface-3: #2A2622;                         /* [этап 1] */
-  --surface-4: #302C27;                         /* [этап 1] */
-  --surface-5: #37322C;                         /* [этап 1] */
   --line: #2D2925;                              /* тонкие линии */
-  --divider: var(--line);                       /* [этап 1] */
-  --line-strong: #6A635A;                       /* [этап 1] */
   --text: #EEE8DE;                              /* чернила */
   --text-2: #A39B8F;                            /* пояснения */
   --text-3: #6A635A;                            /* невыбранное, продолжение абзаца */
@@ -242,16 +162,7 @@
   --danger-hover: #F2B4B4;                      /* [допущение] наведение на опасную главную кнопку */
   --on-danger: #161412;                         /* [допущение] текст на заливке --danger */
   --field-bg: #211E1A;                          /* поле поиска и ввода */
-  --glass-bg: rgba(30, 27, 24, 0.54);           /* [этап 1] */
-  --glass-bg-hover: rgba(35, 32, 28, 0.66);     /* [этап 1] */
-  --glass-fallback: rgba(30, 27, 24, 0.92);     /* [этап 1] */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.82  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --fig-op-giant: 0.10;
-  --fig-op-near: 0.31;
-  --fig-op-mid: 0.23;
-  --fig-op-far: 0.17;
-  --route-op: 0.42;
-  --route-op-ahead: 0.16;
 
   /* вспышка (4.1): в тёмной теме свет — белый центр перетекает в цвет луча */
   --flash-stub: #3D3832;                        /* серые лучи */
@@ -265,12 +176,6 @@
   --c-social:        #EE8FB6; --c-social-ink:        #EE8FB6; --c-social-core:        #F4EFE7;
   --c-enterprising:  #E8BE5A; --c-enterprising-ink:  #E8BE5A; --c-enterprising-core:  #F4EFE7;
   --c-conventional:  #62C49F; --c-conventional-ink:  #62C49F; --c-conventional-core:  #F4EFE7;
-  --c-realistic-tint: rgba(240, 153, 111, 0.14);     /* [этап 1] */
-  --c-investigative-tint: rgba(125, 182, 238, 0.14); /* [этап 1] */
-  --c-artistic-tint: rgba(174, 151, 242, 0.14);      /* [этап 1] */
-  --c-social-tint: rgba(238, 143, 182, 0.14);        /* [этап 1] */
-  --c-enterprising-tint: rgba(232, 190, 90, 0.14);   /* [этап 1] */
-  --c-conventional-tint: rgba(98, 196, 159, 0.14);   /* [этап 1] */
 }
 
 /* ---------- светлая тема: тёплая бумага ---------- */
@@ -278,13 +183,7 @@
   color-scheme: light;
   --bg: #F1EDE6;
   --surface-1: #E8E3DA;
-  --surface-2: #E0DAD0;                         /* [этап 1] */
-  --surface-3: #D7D0C5;                         /* [этап 1] */
-  --surface-4: #CEC7BB;                         /* [этап 1] */
-  --surface-5: #C5BDB0;                         /* [этап 1] */
   --line: #D8D2C7;
-  --divider: var(--line);                       /* [этап 1] */
-  --line-strong: #8C8479;                       /* [этап 1] */
   --text: #1B1815;
   --text-2: #6C655C;
   --text-3: #ABA397;
@@ -296,16 +195,7 @@
   --danger-hover: #802C2C;                      /* [допущение] */
   --on-danger: #F6F3EE;                         /* [допущение] */
   --field-bg: #E9E4DB;
-  --glass-bg: rgba(232, 227, 218, 0.62);        /* [этап 1] */
-  --glass-bg-hover: rgba(224, 218, 208, 0.72);  /* [этап 1] */
-  --glass-fallback: rgba(232, 227, 218, 0.95);  /* [этап 1] */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --fig-op-giant: 0.13;
-  --fig-op-near: 0.39;
-  --fig-op-mid: 0.30;
-  --fig-op-far: 0.22;
-  --route-op: 0.53;
-  --route-op-ahead: 0.21;
 
   /* вспышка: в светлой теме чёрной сердцевины нет — выбранный луч целиком своего цвета, как краска на бумаге */
   --flash-stub: #CBC4B8;
@@ -318,19 +208,13 @@
   --c-social:        #DE5F95; --c-social-ink:        #C0447A; --c-social-core:        var(--c-social);
   --c-enterprising:  #D9A11A; --c-enterprising-ink:  #9C7206; --c-enterprising-core:  var(--c-enterprising);
   --c-conventional:  #2E9E78; --c-conventional-ink:  #217C5C; --c-conventional-core:  var(--c-conventional);
-  --c-realistic-tint: rgba(226, 115, 63, 0.16);      /* [этап 1] */
-  --c-investigative-tint: rgba(62, 142, 219, 0.16);  /* [этап 1] */
-  --c-artistic-tint: rgba(138, 107, 224, 0.16);      /* [этап 1] */
-  --c-social-tint: rgba(222, 95, 149, 0.16);         /* [этап 1] */
-  --c-enterprising-tint: rgba(217, 161, 26, 0.16);   /* [этап 1] */
-  --c-conventional-tint: rgba(46, 158, 120, 0.16);   /* [этап 1] */
 }
 
 /* Класс типа на элементе: компонент берёт --c (луч, линия), --c-ink (текст на бумаге, заливка .fill).
    Ставит фильтр type_class (apps/recs/templatetags/recs_tags.py). */
-.c--realistic     { --c: var(--c-realistic);     --c-tint: var(--c-realistic-tint);     --c-ink: var(--c-realistic-ink); }
-.c--investigative { --c: var(--c-investigative); --c-tint: var(--c-investigative-tint); --c-ink: var(--c-investigative-ink); }
-.c--artistic      { --c: var(--c-artistic);      --c-tint: var(--c-artistic-tint);      --c-ink: var(--c-artistic-ink); }
-.c--social        { --c: var(--c-social);        --c-tint: var(--c-social-tint);        --c-ink: var(--c-social-ink); }
-.c--enterprising  { --c: var(--c-enterprising);  --c-tint: var(--c-enterprising-tint);  --c-ink: var(--c-enterprising-ink); }
-.c--conventional  { --c: var(--c-conventional);  --c-tint: var(--c-conventional-tint);  --c-ink: var(--c-conventional-ink); }
+.c--realistic     { --c: var(--c-realistic); --c-ink: var(--c-realistic-ink); }
+.c--investigative { --c: var(--c-investigative); --c-ink: var(--c-investigative-ink); }
+.c--artistic      { --c: var(--c-artistic); --c-ink: var(--c-artistic-ink); }
+.c--social        { --c: var(--c-social); --c-ink: var(--c-social-ink); }
+.c--enterprising  { --c: var(--c-enterprising); --c-ink: var(--c-enterprising-ink); }
+.c--conventional  { --c: var(--c-conventional); --c-ink: var(--c-conventional-ink); }

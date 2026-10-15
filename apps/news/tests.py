@@ -203,17 +203,19 @@ class LatestMixedTests(TestCase):
     def test_limit(self):
         self.assertEqual(len(services.latest_mixed(limit=4)), 4)
 
-    def test_guide_shows_ticker(self):
+    def test_guide_shows_news_list(self):
+        """Новости вузов в гайде — строками (бегущей ленты больше нет)."""
         response = self.client.get(reverse("guide"))
-        self.assertContains(response, "ticker__track")
+        self.assertContains(response, "guide-news")
+        self.assertNotContains(response, "ticker")
         self.assertContains(response, "Новость 0-0")
         # Новость ведёт не на сайт вуза, а на вкладку «Новости» его страницы у нас
         self.assertContains(response, reverse("university_detail", args=["u0"]) + "#news")
         self.assertNotContains(response, "https://u0.ru/0")
 
-    def test_guide_without_news_has_no_ticker(self):
+    def test_guide_without_news_has_no_news_block(self):
         NewsItem.objects.all().delete()
-        self.assertNotContains(self.client.get(reverse("guide")), "ticker")
+        self.assertNotContains(self.client.get(reverse("guide")), "guide-news")
 
 
 class UniversityNewsTabTests(TestCase):
