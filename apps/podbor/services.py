@@ -480,6 +480,8 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
       unfit    — [{"item"…}] не подходят по предметам (до 10, для блока «Почему нет X»)
       unfit_count, low_count — сколько не подошло по предметам и сколько «не хватает много»
       total    — сколько программ прошло фильтры города, цены и областей
+      shown    — сколько из них во вкладках подбора: группы и «Без оценки» (без «не хватает много» и «не подходят
+                 предметы») — это число пишет «Найдено N»
       has_exams — введены ли баллы
     """
     from apps.recs.scoring import diversify, rank_items  # здесь: recs сам импортирует этот модуль
@@ -521,6 +523,7 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
         "unfit_count": len(unfit),
         "low_count": sum(1 for i in items if i["group"] == "low"),
         "total": len(items),
+        "shown": sum(len(g["items"]) for g in groups) + len(unknown),
         "has_exams": bool(exams["scores"]),
     }
 

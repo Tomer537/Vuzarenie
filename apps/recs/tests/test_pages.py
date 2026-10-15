@@ -14,7 +14,7 @@ from apps.scores.models import ProgramSubject
 
 from . import markup
 
-from .test_scoring import DREAM, EXAMS, SAFE, ScoringTestCase
+from .test_scoring import DREAM, EXAMS, LOW, SAFE, ScoringTestCase
 
 
 class PagesTestCase(ScoringTestCase):
@@ -866,6 +866,32 @@ class PodborPaperTests(PagesTestCase):
         self.assertIn('class="save" title="Войдите, чтобы сохранить">В список</a>', html)  # гость — ссылка на вход
         self.assertNotIn("Как посчитали", html)
         self.assertNotIn("program-card", html)
+
+    def test_found_count_equals_tabs(self):
+        """«Найдено N» = сумма вкладок: программы «не хватает много» и «не подходят предметы» во вкладках не видны
+        и не считаются — ни при загрузке, ни в ответе живого обновления (тот же HTML, что берёт live-podbor.js)."""
+        self.program(self.a, self.phys, "Физика надёжно", SAFE)
+        self.program(self.a, self.econ, "Экономика мечта", DREAM)
+        self.program(self.b, self.design, "Дизайн без данных")
+        self.program(self.b, self.econ, "Экономика далеко", LOW)  # не хватает много
+        unfit = self.program(self.b, self.phys, "Физика с физикой", SAFE)
+        ProgramSubject.objects.create(program=unfit, subject=self.subjects["physics"])  # физики в баллах нет
+        user = self.login()
+        save_user_exams(user, EXAMS["scores"], 0)
+
+        def check(response):
+            html = response.content.decode()
+            tabs = html[html.index('data-tabs="local"'):html.index("</nav>", html.index('data-tabs="local"'))]
+            in_tabs = sum(int(n) for n in re.findall(r"<span>(\d+)</span>", tabs))
+            self.assertEqual(response.context["result"]["shown"], in_tabs)
+            self.assertIn(f'data-live="results" data-total="{in_tabs}"', html)
+            return in_tabs
+
+        self.assertEqual(check(self.page("?all=1")), 3)  # надёжно, мечта, без оценки
+        self.assertGreater(self.page("?all=1").context["result"]["total"], 3)  # всего после фильтров больше
+        response = self.client.post(reverse("interests_save"), {"only_areas": "on", "city": "", "place": "any",
+                                                                "max_fee": ""}, follow=True)
+        self.assertEqual(check(response), 3)
 
     def test_more_button_style(self):
         for n in range(11):
