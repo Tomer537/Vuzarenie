@@ -22,14 +22,8 @@
 .card__title a::after { content: ""; position: absolute; inset: 0; }
 .card__title a:hover { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-/* Город над названием */
-.card__meta { order: -1; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .card > p:not([class]) { color: var(--text-2); }
-.card__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-/* Чипы и подпись под ними — один блок (в подвале выделенной карточки это один элемент ряда) */
-.card__areas { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
-/* Подпись «ещё N» / «ещё N областей» под списком областей: карточки вузов, плитка «Области», «Области в базе» */
-.more-note { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+
 /* Низ карточек в ряду совпадает (7.2): к низу прижимается только подвал карточки,
    остальное содержимое стоит сверху. [допущение: в 14.3 было space-between на всей
    карточке — тогда в вытянутой карточке заголовок и список расходятся по высоте] */
@@ -46,8 +40,7 @@
 .card__actions { display: flex; align-items: center; gap: var(--sp-3); }
 .card__actions a { white-space: nowrap; }
 /* Кнопки и ссылки внутри кликабельной карточки — поверх растянутой ссылки */
-.card__actions > *,
-.card__tags a { position: relative; z-index: 1; }
+.card__actions > * { position: relative; z-index: 1; }
 
 /* Отзыв: строка на бумаге, снизу тонкая линия (над списком — 1.5 px, pages.css .uni-reviews) */
 .comment:not(.comment--reply) { border-bottom: 1px solid var(--line); }
@@ -132,7 +125,6 @@
    Текстовые кнопки (.btn--text) не подчёркиваются — у них подложка при наведении (12.4). */
 .prose a,
 .note a,
-.empty a:not(.btn),
 .field__hint a,
 .checkbox a,
 .table a,
@@ -146,7 +138,6 @@
 }
 .prose a:hover,
 .note a:hover,
-.empty a:not(.btn):hover,
 .field__hint a:hover,
 .checkbox a:hover,
 .table a:hover,
@@ -357,35 +348,6 @@
 /* С ДВИ — контур с точкой в центре: «ещё одно испытание» (не путать с мечтой — пустым контуром) */
 .chance--dvi { background: radial-gradient(circle closest-side, var(--text) 55%, transparent 62%); }
 
-/* ===== Метки ===== */
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--tag-pad-y) var(--tag-pad-x);
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-  white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease);
-}
-a.tag:hover { color: var(--text); }
-.tag .dot { margin-right: var(--sp-2); }
-/* «Выбрано вами» (.is-chosen) — только чернилами; заливка цветом типа (.fill) — на экранах по своим этапам */
-.tag.is-chosen { color: var(--text); }
-
-/* Точка типа: в списках рядом с областью. Без свечения */
-.dot {
-  flex: none;
-  display: inline-block;
-  width: var(--dot);
-  height: var(--dot);
-  border-radius: var(--r-round);
-  background: var(--c);
-}
-
 /* ===== Список со строками: тонкие линии между строками ===== */
 .list { list-style: none; }
 .list__row {
@@ -405,299 +367,10 @@ a.tag:hover { color: var(--text); }
 }
 .list__row.is-chosen .list__name { color: var(--text); }
 
-/* ===== Числа с подписью (12.11): подпись над числом, числа одной линией =====
-   <dl class="stats"><div class="stat"><dt>Проходной, бюджет, 2025</dt><dd class="num">262</dd></div></dl> */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--stat-min)), 1fr));
-  gap: var(--sp-4) var(--sp-5);
-}
-.stat { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--sp-1); }
-.stat dt {
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-}
-.stat dd {
-  margin: 0;
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
-  letter-spacing: var(--ls-h2);
-  font-weight: var(--fw-semibold);
-}
-
-/* ===== Полосы по типам (10.2, 12.13): название и процент, под ними полоса =====
-   Цвет полосы — тип строки (c--<тип>), без класса — нейтральная. Без анимации роста. */
-.bars { display: flex; flex-direction: column; gap: var(--sp-4); list-style: none; }
-.bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--sp-2) var(--sp-4);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-/* Полосы типов цветные всегда. «Главное» — яркостью: главные на полной яркости (название и процент --text),
-   остальные (.bar--dim) тем же цветом типа, но слабее (заливка с прозрачностью), название и процент --text-2.
-   Главных нет — .bar--dim нет ни у кого, все полосы яркие */
-.bar__name, .bar__value { color: var(--text); }
-.bar--dim .bar__name, .bar--dim .bar__value { color: var(--text-2); }
-.bar--dim .bar__fill { opacity: var(--bar-dim-opacity, 0.5); }
-.bar__track {
-  grid-column: 1 / -1;
-  height: var(--bar-h);
-  overflow: hidden;
-  border-radius: var(--r-sm);
-  background: var(--line);
-}
-.bar__fill {
-  display: block;
-  width: var(--value);
-  height: 100%;
-  border-radius: inherit;
-  background: var(--c);
-}
-
-/* ===== Линейный график (10.2, 10.3): templates/components/_chart_line.html =====
-   Цвет — --c типа области (c--<тип> на обёртке), без него — цвет текста.
-   Холст тянется по ширине, линия держит 2 px (non-scaling-stroke); точка и годы — HTML поверх. */
-.chart { position: relative; color: var(--c, var(--text)); }
-.chart__plot { position: relative; }
-.chart__svg { display: block; width: 100%; height: var(--chart-h); overflow: visible; }
-.chart--mini .chart__svg { height: var(--chart-mini-h); }
-.chart__line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--chart-line);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.chart__line--paid { stroke-dasharray: var(--chart-dash); }
-.chart__dot {
-  position: absolute;
-  width: calc(var(--chart-dot) * 2);
-  height: calc(var(--chart-dot) * 2);
-  border-radius: var(--r-round);
-  background: currentColor;
-  transform: translate(-50%, -50%);
-}
-/* Базовая линия и подписи годов (--fs-caption, --text-3), без сетки */
-/* Числа у точек бюджетной линии (values=True): над точкой, последнее — --text, остальные — --text-2.
-   Место над линией — поле у .chart__plot (проценты у точки считаются от самого холста, поле их не сдвигает) */
-.chart--values .chart__plot { margin-top: var(--sp-5); }
-.chart__value {
-  position: absolute;
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  transform: translate(-50%, calc(-100% - var(--sp-2)));
-  white-space: nowrap;
-}
-.chart__value:first-child { transform: translate(0, calc(-100% - var(--sp-2))); }
-.chart__value:last-child { color: var(--text); transform: translate(-100%, calc(-100% - var(--sp-2))); }
-@media (max-width: 599.98px) {
-  .chart--dense .chart__value:not(:first-child):not(:last-child) { display: none; }
-}
-.chart__years {
-  position: relative;
-  height: calc(var(--fs-caption) * var(--lh-caption) + var(--sp-2));
-  margin-top: var(--sp-1);
-  border-top: 1px solid var(--line);
-}
-.chart__year {
-  position: absolute;
-  top: var(--sp-1);
-  color: var(--text-3);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-.chart__year:first-child { transform: none; }
-.chart__year:last-child { transform: translateX(-100%); }
-.chart__legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-2); color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
-.chart__key { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.chart__swatch { width: var(--sp-5); border-top: var(--chart-line) solid var(--c, var(--text)); }
-.chart__swatch--paid { border-top-style: dashed; }
-
-/* ===== Карточка вуза (12.10): includes/university_card.html (до этапа 8) =====
-   Город и лайк сверху (в разметке заголовок первым — так его читает программа экрана). */
-.uni-card__top {
-  order: -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-block: calc(-1 * var(--sp-2));   /* лайк 40–44 px не раздувает строку города */
-}
-.uni-card .card__tags { margin-top: var(--sp-1); }
-.uni-card__counts { margin-top: auto; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.uni-card .card__footer .uni-card__counts { margin-top: 0; }
-
-/* ===== Карточка программы (промт подбора 4.1): роль «данные», размер M =====
-   Сверху вниз: вуз и город, название, область, два числа, причины, «В мой список».
-   Группа шансов — подписью, не цветом; цвет типа только у точки области. */
-/* Название — обычная ссылка на строку программы на странице вуза, а не растянутая на всю
-   карточку (.card__title a::after из components.css): иначе любой клик мимо «Как посчитали»
-   уводит на вуз. Клик по названию ведёт на #program-<id> — там tabs.js откроет вкладку
-   «Программы», раскроет папку факультета и подсветит саму строку. */
-.program-card .card__title a::after { content: none; }
-.program-card__area {
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-.program-card__area .dot { margin-right: var(--sp-2); vertical-align: 0.1em; }
-
-/* Два числа рядом: проходной и запас — общий блок .stats в две равные колонки:
-   длинная подпись переносится внутри своей колонки, числа стоят на одной линии */
-.program-card__nums { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--sp-2); }
-
-.program-card__problem { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-
-/* Из чего сложилась сумма: «чек» на подложке на ступень светлее карточки (4.1) —
-   предмет слева, балл справа столбиком, итог под чертой */
-.program-card__sum {
-  display: grid;
-  gap: var(--sp-1);
-  margin: 0;
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-.program-card__sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
-.program-card__sum-row dt { min-width: 0; }
-.program-card__sum-row dd { flex: none; margin: 0; }
-.program-card__sum-total {
-  margin-top: var(--sp-1);
-  padding-top: var(--sp-2);
-  border-top: 1px solid var(--line);
-  color: var(--text);
-  font-weight: var(--fw-semibold);
-}
-
-/* Причины: тихий список со строками (12.9), мельче основного текста */
-.program-card__reasons { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.program-card__reasons .list__row { padding-block: var(--sp-2); }
-
-.program-card__chart { display: flex; flex-direction: column; gap: var(--sp-2); }
-.program-card__chart-label {
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-}
-
-/* «Как посчитали»: строка со стрелкой, раскрывается как строки программ (disclosure.js). Поверх растянутой ссылки названия */
-.program-card__how { --disclosure-dur: var(--dur-slow); position: relative; z-index: 1; }
-.program-card__how-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  /* Зона клика крупнее: промах мимо текста не должен уводить на вуз, а саму строку — легче заметить и попасть */
-  padding-block: var(--sp-4);
-  border-top: 1px solid var(--line);
-  color: var(--text-2);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  list-style: none;
-  cursor: pointer;
-}
-.program-card__how-summary::-webkit-details-marker { display: none; }
-.program-card__how-summary:hover { color: var(--text); }
-.program-card__how-summary:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-md); }
-.program-card__how-chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  transition: transform var(--disclosure-dur) var(--ease);
-}
-.program-card__how[open]:not(.is-closing) .program-card__how-chevron { transform: rotate(180deg); }
-.program-card__how-body { display: flex; flex-direction: column; gap: var(--sp-3); padding-block: var(--sp-2); }
-
-/* Выбранная область («Мои области» или чип фильтра) — чернилами */
-.program-card__area.is-chosen { color: var(--text); }
-/* Название забирает свободное место, область и числа прижаты к низу: в ряду они стоят на одной линии */
-.program-card .card__title { flex: 1 0 auto; }
-.program-card__part { display: flex; flex-direction: column; gap: var(--sp-2); }
-
-/* Выбранная карточка (её панель открыта под рядом): ступенью светлее, как главная */
-.program-card.is-open {
-  background: var(--surface-1);
-}
-.program-card.is-open .program-card__how-chevron { transform: rotate(180deg); }
-
 /* Панель «Как посчитали» под рядом карточек (podbor-detail.js): вставляется в сетку на всю ширину после последней
    карточки ряда, поэтому ряды остаются ровными. Раскрывается по высоте (grid-template-rows 0fr → 1fr) и проявляется;
    «выступ» сверху указывает на открытую карточку (--notch — её центр). На телефоне ряд — одна карточка, панель под ней */
 @property --notch { syntax: "<length>"; inherits: true; initial-value: 0px; }
-.program-detail {
-  position: relative;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  scroll-margin-block: calc(var(--header-space) + var(--header-offset) + var(--sp-4)) var(--sp-4);
-  transition: grid-template-rows var(--dur-slow) var(--ease), opacity var(--dur-base) var(--ease), --notch var(--dur-slow) var(--ease);
-}
-.program-detail.is-open { grid-template-rows: 1fr; opacity: 1; }
-.program-detail__inner { min-height: 0; overflow: hidden; }
-.program-detail::before {
-  /* Указатель на открытую карточку: ромб того же цвета, что карточка и панель; острие касается низа карточки.
-     --notch — центр карточки; при переключении на соседнюю карточку ряда указатель плавно переезжает */
-  content: "";
-  position: absolute;
-  top: calc(var(--sp-2) * -1);
-  left: calc(var(--notch) - (var(--sp-4) + var(--sp-1)) / 2);
-  width: calc(var(--sp-4) + var(--sp-1));
-  height: calc(var(--sp-4) + var(--sp-1));
-  border-radius: var(--r-sm);
-  background: var(--surface-1);
-  transform: rotate(45deg);
-}
-.program-detail__panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  padding: var(--card-pad);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-}
-.program-detail__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
-.program-detail__title { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.program-detail__title strong { color: var(--text); font-weight: var(--fw-semibold); }
-.program-detail__close {
-  flex: none;
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  align-self: center;
-  display: grid;
-  place-items: center;
-  width: var(--control-h);
-  height: var(--control-h);
-  margin: calc(var(--sp-2) * -1);
-  border-radius: var(--r-md);
-  color: var(--text-2);
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-.program-detail__close:hover { background: var(--surface-1); color: var(--text); }
-.program-detail__close:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
-.program-detail__close svg { width: var(--icon-size); height: var(--icon-size); }
-.program-detail__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--sp-5); }
-@media (prefers-reduced-motion: reduce) {
-  .program-detail { transition: none; }
-}
-
-.program-card .card__footer { flex-wrap: wrap; }
-.program-card__actions { margin-left: auto; }
 
 /* ===== Вкладки (PROMPT 3.5): 600 18 px, невыбранная --text-3, выбранная --text с линией 2 px снизу =====
    Ряд не прокручивается (в Safari до 18.2 overflow давал полосу прокрутки): длинный ряд переносится на вторую строку. */
@@ -741,51 +414,6 @@ a.tag:hover { color: var(--text); }
 /* ===== Лайк (12.5): кнопка-иконка, контур → заливка цветом текста =====
    Тот же приём у закладки программы («В мой список»): сердечко — вуз, закладка — программа */
 .like-form { display: inline-flex; margin: 0; }
-.like {
-  display: inline-grid;
-  place-items: center;
-  width: var(--icon-btn);
-  height: var(--icon-btn);
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
-}
-.like:hover { background: var(--surface-1); color: var(--text); }
-.like:active { transform: scale(var(--press-scale)); }
-.like__icon {
-  width: 26px;
-  height: 26px;
-  fill: transparent;
-  stroke: currentColor;
-  stroke-width: var(--icon-stroke);
-  stroke-linejoin: round;
-  transition: fill var(--dur-base) var(--ease);
-}
-.like[aria-pressed="true"] .like__icon { fill: currentColor; }
-/* Анимация лайка и закладки (like.js) — одна на обоих: значок мягко «входит» из чуть меньшего размера
-   с лёгким пружинящим выходом на место, а заливка проявляется плавно. Без колец и вспышек.
-   Так же и при снятии, заливка при этом уходит. Та же анимация в главе «Мой список» на главной (pages.css, .keep) */
-@keyframes like-in {
-  0% { transform: scale(.8); }
-  100% { transform: scale(1); }
-}
-.like__icon { transform-box: fill-box; transform-origin: center; }
-.like--pop .like__icon { animation: like-in 380ms cubic-bezier(.34, 1.56, .64, 1); }
-@media (prefers-reduced-motion: reduce) {
-  .like--pop .like__icon { animation: none; }
-}
-.like__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 /* ===== Таблица (12.11): строки через разделители, цифры справа ===== */
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: var(--lh-small); }
@@ -807,23 +435,6 @@ a.tag:hover { color: var(--text); }
 .table tbody th { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: 0; }
 .table tbody tr:last-child > * { border-bottom: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
-
-/* ===== Пустое состояние (12.15): фигура, заголовок, фраза, одна вторичная кнопка ===== */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-7) var(--card-pad);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  color: var(--text-2);
-  text-align: center;
-}
-.empty__title { color: var(--text); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
-.empty .btn { margin-top: var(--sp-2); }
-/* Короткая строка-заглушка внутри карточки или вкладки — без своей подложки */
-.card .empty { padding: var(--sp-5) 0; background: none; }
 
 /* ===== Отзывы строками (PROMPT 6.7): имя 600 15 px и дата 13 px в одну строку, ниже текст 17 px ===== */
 .comment { padding: 18px 0 20px; }
@@ -1022,14 +633,14 @@ a.tag:hover { color: var(--text); }
   .btn { max-width: 100%; white-space: normal; }
   .checkbox { min-height: var(--tap); }
   .select__option { min-height: var(--tap); }
-  .program-detail__close { width: var(--tap); height: var(--tap); }
+
   .site-footer__links a { display: inline-flex; align-items: center; min-height: var(--tap); }
   .comment__reply summary { min-height: var(--tap); padding-block: var(--sp-3); }
   .comment__who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .comment__edit { flex: none; }
   .comment__text { overflow-wrap: anywhere; }
   .card__footer { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
-  .card__title, .card__meta { overflow-wrap: anywhere; }
+  .card__title { overflow-wrap: anywhere; }
 
   /* Ряд вкладок по 12.7: прокручивается внутри страницы, кегль не сжимается. */
   .tabs {
@@ -1042,72 +653,12 @@ a.tag:hover { color: var(--text); }
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs a, .tabs [role="tab"] { min-height: var(--tap); margin-bottom: 0; font-size: var(--fs-tab); }
-  .program-card__how-summary { min-height: var(--tap); }
 
-  .mobile-card__footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--tap);
-    gap: var(--sp-2) var(--sp-3);
-    border-top: 1px solid var(--line);
-    padding-top: var(--sp-1);
-  }
-  .mobile-card__footer > .tag { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
-  .mobile-card__footer > .program-card__how { grid-column: 1; grid-row: 1; min-width: 0; }
-  .mobile-card__footer > .program-card__actions { grid-column: 2; grid-row: 1; margin: 0; }
-  .mobile-card__footer:has(> .tag) > .program-card__how,
-  .mobile-card__footer:has(> .tag) > .program-card__actions { grid-row: 2; }
-  .mobile-card__footer .program-card__how-summary { border-top: 0; }
-
-  /* mobile.js добавляет details только на телефоне и возвращает исходный h2
-     при расширении окна. Содержимое не скрывается, пока скрипт не запущен. */
-  .mobile-fold__details { min-width: 0; }
-  .mobile-fold__toggle {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--icon-size);
-    align-items: center;
-    gap: var(--sp-1) var(--sp-3);
-    width: 100%;
-    min-height: var(--tap);
-    margin-block: calc(-1 * var(--sp-2));
-    padding-block: var(--sp-2);
-    border: 0;
-    border-radius: var(--r-md);
-    background: none;
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    text-align: left;
-    list-style: none;
-    cursor: pointer;
-  }
-  .mobile-fold__toggle::-webkit-details-marker { display: none; }
-  .mobile-fold__toggle > :first-child { min-width: 0; grid-column: 1; }
-  .mobile-fold__body { display: flow-root; }
-  .mobile-fold__chevron {
-    flex: none;
-    width: var(--icon-size);
-    height: var(--icon-size);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: var(--icon-stroke);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    color: var(--text-2);
-    grid-column: 2;
-    grid-row: 1;
-    transition: transform var(--dur-slow) var(--ease);
-  }
-  .is-expanded .mobile-fold__chevron { transform: rotate(180deg); }
-  .mobile-fold__state { grid-column: 1 / -1; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-}
-@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
-  .mobile-fold__chevron { transition: none; }
 }
 
 /* ===== Уменьшенное движение: без подъёма и сжатия ===== */
 @media (prefers-reduced-motion: reduce) {
   .btn:active,
-  .like:active,
   .nav-panel__link { transform: none; }
   .nav-panel,
   .nav-panel__link { transition-duration: 0.01ms; transition-delay: 0s; }
@@ -1207,6 +758,7 @@ a.tag:hover { color: var(--text); }
   border-bottom: 1.5px solid var(--text);
 }
 .block__h h3,
+.block__title,
 .fac h3 { font-size: 22px; font-weight: var(--fw-bold); letter-spacing: -.025em; }
 .fac {
   display: flex;

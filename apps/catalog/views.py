@@ -241,6 +241,23 @@ def _feed_stats(items):
     return stats
 
 
+def _set_line_numbers(university, row, has_areas):
+    """Числа строки вуза (includes/_university_line.html) из строки _feed_stats."""
+    university.in_areas = row["mine"]
+    university.fit = row["fit"]
+    # Число справа: самый низкий проходной в областях человека (без областей — по всем программам вуза)
+    university.min_score = row["min_mine"] if has_areas else row["min_all"]
+
+
+def university_lines(universities, items, has_areas):
+    """Строки вузов вне ленты (понравившиеся в профиле): те же числа, что в ленте, из уже оценённых программ
+    (items — evaluate_programs), без запросов. У вузов должен быть .programs_count. Возвращает тот же список."""
+    stats = _feed_stats(items)
+    for university in universities:
+        _set_line_numbers(university, stats[university.id], has_areas)
+    return universities
+
+
 def feed(request):
     """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр «Вузы в [городе], где есть программы по [вашим областям]»,
     сортировка «По вашим баллам» / «По алфавиту» и строки вузов.
@@ -265,10 +282,7 @@ def feed(request):
         row = stats[university.id]
         if city and university.city != city or mine and not row["mine"]:
             continue
-        university.in_areas = row["mine"]
-        university.fit = row["fit"]
-        # Число справа: самый низкий проходной в областях человека (без областей — по всем программам вуза)
-        university.min_score = row["min_mine"] if has_areas else row["min_all"]
+        _set_line_numbers(university, row, has_areas)
         universities.append(university)
 
     def name(university):

@@ -46,18 +46,6 @@ class UniversityPageTests(ProfilePagesTestCase):
         self.assertIsNotNone(context["programs"][0].chart)  # график для подробностей строки на месте
         self.assertNotIn("featured", context)  # плитки «Проходной» в шапке больше нет
 
-    def test_featured_best_with_passing(self):
-        """Витрина (лучшая программа отмеченной области с проходным, apps.recs.scoring.featured): ни лента,
-        ни страница вуза её больше не выводят — проверяем саму функцию."""
-        self.program(self.a, self.phys, "Физика без данных")
-        self.program(self.a, self.phys, "Физика реально", REAL)
-        self.program(self.a, self.econ, "Экономика надёжно", SAFE)
-        self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        from apps.recs.scoring import evaluate_programs, featured
-        profile = self.profile(interests={"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertEqual(featured(evaluate_programs(profile), profile)["program"].name, "Физика реально")
-        self.assertNotIn("featured", self.client.get(reverse("university_detail", args=["a"])).context)
-
 
 def fit_names(response):
     """Названия программ вуза, которые «подходят» (catalog.views.is_fit — то же определение, что в счётчиках папок)."""
@@ -106,7 +94,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertNotContains(response, "Введите баллы")
 
     def test_paid_chance_says_paid(self):
-        """Шанс посчитан по платным местам — у числа «проходной 2025, платное» (строка), «на платное» («Мой список»)."""
+        """Шанс посчитан по платным местам — у числа «проходной 2025, платное» (строка), то же в «Моём списке» профиля."""
         paid = self.program(self.a, self.phys, "Физика платно")
         for code in ("russian", "math"):
             ProgramSubject.objects.create(program=paid, subject=self.subjects[code])
@@ -116,7 +104,10 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertContains(response, '<span>проходной 2025, платное · <em>запас +20</em></span>', count=1)
         self.assertNotContains(response, "Надёжно на платное")
-        self.assertContains(self.client.get(reverse("profile")), "Надёжно на платное")  # карточка с show_group
+        # «Мой список» в профиле — та же строка программы: группа словом в мете, у числа «платное»
+        profile = self.client.get(reverse("profile"))
+        self.assertContains(profile, " · надёжно · ")
+        self.assertContains(profile, "<span>проходной 2025, платное · <em>запас +20</em></span>", count=1)
 
     def faculty_with(self, programs):
         faculty = Faculty.objects.create(university=self.a, short_name="ФА", name="Факультет")
@@ -214,7 +205,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         phys = self.program(self.a, self.phys, "Физика", SAFE)
         self.login(saved=[phys], exams=EXAMS)
         html = self.client.get(reverse("profile")).content.decode()
-        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка" ', html)
+        self.assertIn('class="save" data-like-key="program-%d" data-on="В списке" data-off="В список" aria-pressed="true">В списке</button>' % phys.id, html)
 
     def test_areas_chosen_only_for_marked(self):
         """Выбранной считается только отмеченная область: плитки «Области» нет, проверяем строки программ."""
@@ -248,11 +239,13 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(self.page().context["program_groups"][0]["fit_count"], 1)
 
     def test_card_tag_keeps_dvi_label(self):
-        """Метка группы в карточке «Моего списка» — та же _chance.html без compact: «С ДВИ», без «от N»."""
+        """Группа в «Моём списке» — словом в мете строки: «с ДВИ», без «от N»; сколько нужно — подписью у числа."""
         dvi = self.dvi_program(190)
         self.login(exams=EXAMS, saved=[dvi])
         response = self.client.get(reverse("profile"))
-        self.assertContains(response, '<span class="chance chance--dvi" aria-hidden="true"></span><span>С ДВИ</span>')
+        self.assertContains(response, " · с ДВИ · ")
+        self.assertContains(response, "<em>нужно за ДВИ от 30</em>", count=1)
+        self.assertNotContains(response, "chance")
 
     def test_dvi_enough_and_impossible(self):
         self.dvi_program(150, "ЕГЭ хватает")  # одних ЕГЭ достаточно → надёжно, ДВИ на минимум
@@ -459,6 +452,7 @@ class SavedListTests(ProfilePagesTestCase):
 
 class FavoriteUniversitiesTests(ProfilePagesTestCase):
     def test_19_order_and_stats_line(self):
+        """Понравившиеся вузы — строками как в ленте, по счёту; к строке дописано, сколько программ вуза в списке."""
         saved = self.program(self.a, self.phys, "Физика 1", SAFE)
         self.program(self.a, self.phys, "Физика 2", DREAM)
         self.program(self.b, self.econ, "Экономика", SAFE)
@@ -468,14 +462,96 @@ class FavoriteUniversitiesTests(ProfilePagesTestCase):
         self.assertEqual([u.slug for u in universities], ["a", "b"])  # А по счёту выше, хоть лайкнут позже
         self.assertEqual(universities[0].recs_stats, {"in_list": 1, "suitable": 2})
         self.assertEqual(universities[1].recs_stats, {"in_list": 0, "suitable": 0})
-        self.assertContains(response, 'В списке: <span class="num">1</span> программа · подходящих: <span class="num">2</span>')
-        self.assertContains(response, 'В списке: <span class="num">0</span> программ · подходящих: <span class="num">0</span>')
+        self.assertContains(response, '<p class="pmeta">Долгопрудный · 2 программы, <b>2</b> в ваших областях · <b>1</b> в списке</p>')
+        self.assertContains(response, '<p class="pmeta">Москва · 1 программа</p>')
 
     def test_feed_card_has_no_stats_line(self):
         self.program(self.a, self.phys, "Физика")
         self.program(self.b, self.phys, "Физика")
         self.login(liked=[self.a])
-        self.assertNotContains(self.client.get(reverse("feed")), "В списке:")
+        self.assertNotContains(self.client.get(reverse("feed")), "в списке</p>")
+
+class ProfilePaperTests(ProfilePagesTestCase):
+    """Профиль на бумаге (docs/redesign-v5/PROMPT.md, 6.8): верх с типами и вспышкой, баллы, «Мой список», новости."""
+
+    def page(self):
+        return self.client.get(reverse("profile")).content.decode()
+
+    def test_without_test_scores_and_list(self):
+        self.login()
+        html = self.page()
+        self.assertIn('<p class="comp prof__types">Тест ещё не пройден. <a href="/test/">Пройти тест</a></p>', html)
+        flash = re.search(r'<svg class="flash prof__flash"[^>]*>', html).group(0)
+        self.assertNotIn("data-lit", flash)  # без теста вспышка серая
+        self.assertIn('<form method="post" action="/logout/">', html)  # «Выйти» — форма POST
+        self.assertIn("Баллы ещё не введены.", html)
+        self.assertIn(">Ввести</a>", html)
+        self.assertIn('<span class="label">0 программ</span>', html)
+        self.assertIn("Пока пусто.", html)
+        self.assertIn("Сохранённых программ нет.", html)
+        self.assertIn("Понравившихся вузов нет.", html)
+        self.assertNotIn("Новости ваших вузов", html)
+        for gone in ('class="bar', 'class="card', "program-card", "uni-card", 'class="like'):
+            self.assertNotIn(gone, html)
+
+    def test_outdated_test(self):
+        from apps.quiz.testing import make_quiz_result
+        user = self.login()
+        make_quiz_result(user, ["social"], [], version=1)  # только результат старого теста
+        self.assertIn('<p class="comp prof__types">Тест обновился — пройдите заново. '
+                      '<a href="/test/?again=1">Пройти тест</a></p>', self.page())
+
+    def test_three_types_and_date(self):
+        from apps.quiz.testing import make_quiz_result
+        user = self.login()
+        result = make_quiz_result(user, ["investigative", "social", "artistic"], [])
+        html = self.page()
+        self.assertIn('<span class="fill is-on c--investigative">Исследователь</span>, '
+                      '<span class="fill is-on c--social">Социальный</span> и '
+                      '<span class="fill is-on c--artistic">Творец</span>.', html)
+        self.assertIn(f'<span class="g">Тест пройден {result.created_at.day} ', html)
+        self.assertIn('data-lit="investigative social artistic"', html)  # горят сразу: без data-play
+
+    def test_scores_bonus_and_best_three(self):
+        user = self.login()
+        podbor_services.save_user_exams(user, {"russian": 96, "biology": 98, "chemistry": 92, "math": 74}, 5)
+        html = self.page()
+        nums = re.search(r'<div class="nums">(.*?)</div>\s*</section>', html, re.S).group(1)
+        self.assertEqual(re.findall(r"<b>([^<]*)</b><span>([^<]*)</span>", nums), [
+            ("96", "русский язык"), ("74", "математика (профильная)"), ("92", "химия"), ("98", "биология"),
+            ("+5", "за достижения"), ("286", "лучшая сумма трёх")])  # предметы по порядку сайта; 98 + 96 + 92
+        self.assertIn('<div class="sum"><b>286</b>', html)
+        self.assertIn(">Изменить</a>", html)
+
+    def test_list_groups_always_four_extra_only_when_not_zero(self):
+        safe = self.program(self.a, self.phys, "Физика надёжно", SAFE)
+        dream = self.program(self.a, self.econ, "Экономика мечта", DREAM)
+        unknown = self.program(self.b, self.phys, "Физика без данных")
+        self.login(exams=EXAMS, saved=[safe, dream])
+        html = self.page()
+        self.assertIn('<span class="label">2 программы</span>', html)
+
+        def groups_of(html):
+            block = html[html.index('id="list-title"'):html.index('id="my-programs"')]
+            return re.findall(r"<div><b>(\d+)</b><span>([^<]*)</span></div>", block)
+        groups = groups_of(html)
+        self.assertEqual(groups, [("1", "надёжно"), ("0", "реально"), ("1", "мечта"), ("0", "с ДВИ")])
+        SavedProgram.objects.create(user=User.objects.get(), program=unknown)
+        self.assertEqual(groups_of(self.page())[-1], ("1", "без оценки"))
+        # Программы — строки подбора с группой в мете
+        self.assertIn(" · надёжно · ", self.page())
+
+    def test_news_rows_of_liked_universities(self):
+        from apps.news.models import NewsItem, NewsSource
+        source = NewsSource.objects.create(university=self.a, url="https://a.example.com/rss/")
+        NewsItem.objects.create(source=source, university=self.a, title="День открытых дверей",
+                                url="https://a.example.com/1", url_hash="1", status="published")
+        self.login(liked=[self.a])
+        html = self.page()
+        self.assertIn("Новости ваших вузов", html)
+        self.assertIn('<h3 class="uni-news__title"><a href="https://a.example.com/1" target="_blank" rel="noopener">'
+                      "День открытых дверей</a></h3>", html)
+        self.assertIn('<a href="/university/a/#news">А университет</a>', html)
 
 
 class ProgramsTabFitTests(ProfilePagesTestCase):
@@ -712,7 +788,7 @@ class ChosenStylesTests(TestCase):
         """Выбранная строка и метка — только чернилами (--text), без подложки."""
         components = self.css()["components.css"]
         self.assertIn(".list__row.is-chosen .list__name { color: var(--text); }", components)
-        self.assertIn(".tag.is-chosen { color: var(--text); }", components)
+        self.assertNotIn(".tag", components)  # меток-чипов больше нет вовсе: выбранное — заливка .fill
         self.assertNotIn(".list__row.is-chosen {", components)
 
     def test_no_glow_anywhere(self):

@@ -367,7 +367,10 @@ class ViewTests(PodborTestCase):
         response = self.client.get(reverse("profile"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["saved"]), 1)
-        self.assertEqual(response.context["exams_total"], 255)
+        self.assertEqual(response.context["best_sum"], 255)  # сумма трёх лучших, как во фразе подбора
+        self.assertEqual(response.context["bonus"], 3)
+        self.assertContains(response, '<div class="sum"><b>255</b><span>лучшая сумма трёх</span></div>')
+        self.assertContains(response, '<div><b>+3</b><span>за достижения</span></div>')
 
         self.client.post(reverse("toggle_saved", args=[self.prog.pk]))
         self.assertFalse(SavedProgram.objects.exists())

@@ -550,7 +550,39 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .uni-reviews__rules { margin-top: 14px; max-width: 60ch; }
 .uni-reviews { margin-top: 32px; border-top: 1.5px solid var(--text); }
 
-/* ===== Профиль (13, промт подбора 4.5) [допущение: композиция в 13] ===== */
+/* ===== Профиль (PROMPT 6.8, эталон screens/7-profil-*): верх сеткой 1fr 220px — имя, сильные типы и вспышка;
+   ниже блоки «Мои баллы ЕГЭ», «Мой список» (числа, вкладки Программы | Вузы), «Новости ваших вузов» ===== */
+.prof { padding-bottom: 88px; }
+.prof__top { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 24px 56px; align-items: center; }
+.prof__bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.prof__links { display: flex; align-items: baseline; gap: 20px; font-size: 15px; }
+.prof__links a,
+.prof__links button { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: none; cursor: pointer; }
+.prof__links a:hover,
+.prof__links button:hover { color: var(--text); }
+.prof__links form { margin: 0; }
+.prof__who { min-width: 0; }
+.prof__who .big { overflow-wrap: anywhere; }
+.prof__types { margin-top: 28px; }
+.prof__types a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--text-3); text-underline-offset: .14em; }
+.prof__types a:hover { text-decoration-color: var(--text); }
+.prof__flash { width: 100%; max-width: 220px; justify-self: end; }
+@media (max-width: 700px) {
+  .prof__top { grid-template-columns: minmax(0, 1fr); }
+  .prof__flash { max-width: 180px; justify-self: start; }
+}
+.prof__empty { padding-top: 18px; font-size: 17px; color: var(--text-2); }
+.prof__empty a { color: var(--text); text-decoration: underline; text-decoration-color: var(--text-3); text-underline-offset: .2em; }
+/* Подсказки по балансу списка: тихие строки под числами */
+.prof__hints { margin-top: 14px; list-style: none; font-size: 15px; color: var(--text-2); }
+.prof__hints li { padding: 4px 0; }
+.prof__tabs { margin-top: 40px; }
+/* Строки сразу под рядом вкладок: у первой нет линии сверху, она уже есть у ряда */
+.prof__news { border-top: 0; }
+.prof__news .uni-news__meta a { color: inherit; text-decoration: none; }
+.prof__news .uni-news__meta a:hover { color: var(--text); }
+
+/* Шапка настроек и баллов ЕГЭ (вид — этап 11) */
 .profile-head .lead { margin-top: var(--sp-3); }
 .profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
 .profile-head__actions form { margin: 0; }
@@ -563,29 +595,6 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 }
 .settings-main { align-self: start; }
 .settings-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
-
-.my-top { display: flex; flex-direction: column; gap: var(--gap-tight); }
-.my-list__counts { max-width: var(--measure); }
-.my-list__hints { display: flex; flex-direction: column; gap: var(--sp-2); color: var(--text-2); list-style: none; }
-.my-list__hints li { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
-.my-exams__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
-.my-exams__stats { --stat-min: 100px; }
-.my-exams__stats .stat dd { font-size: var(--fs-h3); line-height: var(--lh-h3); }
-
-.my-result__date { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-/* Строка-итог теста, как заголовок результата (план дизайна теста v2, 7.1) */
-.my-result__summary { margin-top: var(--sp-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); font-weight: var(--fw-semibold); }
-
-/* Вкладки «Программы | Вузы»: панель — обёртка, сетка внутри (display у панели перебил бы hidden) */
-.my-panel { padding-top: var(--sp-5); }
-.my-unis__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-tight); }
-@media (min-width: 600px) {
-  .my-unis__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1000px) {
-  .my-unis__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.my-news .list__name { color: var(--text); }
 
 /* ===== Главная (PROMPT 6.2, эталон screens/1-glavnaya-*): подпись, заголовок со вспышкой, крупный абзац;
    ниже выбор областей абзацем и справа итог с кнопками (на < 900 px — одной колонкой) ===== */
@@ -745,13 +754,9 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 /* Поиск вузов в ленте (feed-search.js): поле в шапке, здесь строка итога и подсветка в названиях */
 .feed-search__count { margin-top: var(--sp-3); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .feed-search__count[hidden] { display: none; }
-.uni-card mark { background: var(--line); color: inherit; border-radius: 3px; padding-inline: 1px; }
+
 /* Режим результатов: лента — ровная сетка одинаковых карточек */
 .is-searching [data-search-hide] { display: none; }
-/* Вуз-фаворит в результатах поиска — обычная карточка: без программы и графика */
-.uni-card--featured.is-result .uni-card__program,
-.uni-card--featured.is-result .uni-card__score,
-.uni-card--featured.is-result .uni-card__no-score { display: none; }
 
 /* Согласованная мобильная компоновка: только телефон (< 600 px).
    Цвета, шрифт, сетка одного потока и --section-gap остаются по v3.
@@ -760,15 +765,6 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
   .main { --card-pad: var(--sp-4); padding-block: var(--sp-5); }
   .main > .section:first-child { margin-top: var(--sp-4); }
 
-  /* Карточка программы: вся информация и раскрытие сохраняются. */
-  .program-card { gap: var(--sp-2); }
-  .program-card .card__title { flex: none; }
-  .program-card__nums { gap: var(--sp-3); margin-top: var(--sp-1); }
-  .program-card__nums .stat dd { font-size: var(--fs-h3); line-height: var(--lh-h3); }
-  .program-card__how-summary { padding-block: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-  .program-card .card__footer { margin-top: 0; }
-  .program-detail__title { overflow-wrap: anywhere; }
-
   .profile-head h1,
   .profile-head .lead { overflow-wrap: anywhere; }
   .settings-side .list__name { overflow-wrap: anywhere; }
@@ -776,15 +772,6 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
   /* 12.4: у текстовой кнопки после другой кнопки нет левой компенсации.
      Здесь между кнопками находится форма выхода, поэтому нужен отдельный селектор. */
   .profile-head__actions > .btn + form > .btn--text { margin-inline-start: 0; }
-
-  /* Сводки остаются перед вкладками профиля, но подробности раскрываются. */
-  .my-result .card__footer,
-  .my-exams .card__footer { justify-content: flex-end; }
-  .my-exams__head .card__title { width: 100%; }
-  .my-list__counts .list__row { padding-block: var(--sp-2); }
-  .my-list__hints li { padding: var(--sp-2) var(--sp-3); }
-  .my-news .list__row { flex-wrap: wrap; gap: var(--sp-1); }
-  .my-news .list__value { width: 100%; text-align: left; }
 
   /* Формы: кнопки во всю ширину. */
   .exams-actions { align-items: stretch; }
