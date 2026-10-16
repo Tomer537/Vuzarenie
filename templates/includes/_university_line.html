@@ -1,4 +1,4 @@
-{% load recs_tags %}{% comment %}
+{% load recs_tags labels_tags %}{% comment %}
   Строка вуза на бумаге (docs/redesign-v5/PROMPT.md, 6.6): лента вузов, позже — «Вузы» в профиле.
     [ МГУ  им. М. В. Ломоносова ]                        [ 258 ]
     [ Москва · 40 программ, 2 в ваших областях ]          [ самый низкий проходной в ваших областях ]
@@ -9,7 +9,7 @@
 <div class="prog" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}"{% if index > 9 %} data-extra{% endif %}>
   <div class="row row--2">
     <div>
-      <p class="pname"><a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name }}</a>{% if university.short_name and university.short_name != university.name %}<small>{{ university.name }}</small>{% endif %}</p>
+      <p class="pname"><a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name|initials }}</a>{% if university.short_name and university.short_name != university.name %}<small>{{ university.name|initials }}</small>{% endif %}</p>
       <p class="pmeta">{{ university.city }} · {{ university.programs_count }} {{ university.programs_count|plural:"программа,программы,программ" }}{% if has_areas and university.in_areas %}, <b>{{ university.in_areas }}</b> в ваших областях{% endif %}</p>
     </div>
     <div class="pscore">

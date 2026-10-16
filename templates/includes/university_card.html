@@ -12,10 +12,10 @@
   У всех меток цветная точка типа; выбранная область (a.marked) — ещё с подложкой и рамкой (includes/_area_chips.html).
   Вся карточка кликабельна (ссылка на заголовке), лайк — отдельная кнопка поверх.
 {% endcomment %}
-{% load recs_tags %}
+{% load recs_tags labels_tags %}
 <article class="card uni-card{% if card_class %} {{ card_class }}{% endif %}" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}"{% if extra %} data-extra{% endif %}>
   <h3 class="card__title">
-    <a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name }}</a>
+    <a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name|initials }}</a>
   </h3>
   <div class="uni-card__top">
     <p class="card__meta">{{ university.city }}</p>

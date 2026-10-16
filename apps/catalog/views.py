@@ -95,8 +95,9 @@ def group_by_faculty(programs, profile):
 
     У каждой программы должен быть .item (evaluate_programs). К группе дописываются:
       count      — число программ;
-      fit_count  — сколько программ подходит этому человеку (is_fit).
-    Папки всегда закрыты: открывает их только клик или якорь #program-<id> (tabs.js).
+      fit_count  — сколько программ подходит этому человеку (is_fit);
+      open       — папка открыта сразу: у человека есть области и в папке есть подходящие («N из M подходят», N > 0).
+    Без областей все папки закрыты; закрытую открывает клик или якорь #program-<id> (tabs.js).
     """
     if not any(p.faculty_id for p in programs):
         return None
@@ -109,15 +110,18 @@ def group_by_faculty(programs, profile):
     )
     if None in groups:
         order.append(None)
-    return [
-        {
+    has_areas = bool(profile.interests_on)
+    result = []
+    for f in order:
+        fit_count = sum(is_fit(p.item, profile) for p in groups[f])
+        result.append({
             "faculty": f,
             "programs": groups[f],
             "count": len(groups[f]),
-            "fit_count": sum(is_fit(p.item, profile) for p in groups[f]),
-        }
-        for f in order
-    ]
+            "fit_count": fit_count,
+            "open": has_areas and fit_count > 0,
+        })
+    return result
 
 
 def _prepare_row(program, has_scores):
@@ -196,7 +200,7 @@ def university_detail(request, slug):
         "programs": programs,
         "summary": summary,  # {"lead", "rest", "ask_exams"} — labels.uni_summary
         # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся папки, нет — плоский список.
-        # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "fit_count"}];
+        # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "fit_count", "open"}];
         # None — ни одна программа не привязана к факультету
         "program_groups": group_by_faculty(programs, profile),
         "has_scores": has_scores,

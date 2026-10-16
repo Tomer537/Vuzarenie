@@ -13,7 +13,7 @@
   Контекст: university, programs (у каждой .item, .chart и данные строки из _prepare_row), summary,
   program_groups (факультеты или None), has_scores, saved_ids, liked_ids, comments, comment_form, news, photos.
 {% endcomment %}
-{% load static recs_tags %}
+{% load static recs_tags labels_tags %}
 
 {% block title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузорение{% endblock %}
 {% block description %}{{ university.short_name|default:university.name }}{% if university.city %}, {{ university.city }}{% endif %}: программы, проходные баллы и места по годам, новости и отзывы. {{ university.description|striptags|truncatechars:110 }}{% endblock %}
@@ -45,8 +45,8 @@
         {% if university.website %}<a href="{{ university.website }}" class="save" target="_blank" rel="noopener">Сайт вуза ↗</a>{% endif %}
       </div>
     </div>
-    {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" id="uni-title">{{ title }}</h1>{% endwith %}
-    {% if university.short_name and university.short_name != university.name %}<p class="uni-fullname">{{ university.name }}</p>{% endif %}
+    {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" id="uni-title">{{ title|initials }}</h1>{% endwith %}
+    {% if university.short_name and university.short_name != university.name %}<p class="uni-fullname">{{ university.name|initials }}</p>{% endif %}
     <p class="comp lightup uni-sum">{{ summary.lead }}{% if summary.rest or summary.ask_exams %} <span class="g">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}">Введите баллы</a>, чтобы увидеть шансы.{% endif %}</span>{% endif %}</p>
 
     <nav class="tabs uni-tabs" aria-label="Разделы страницы" data-tabs>
@@ -59,8 +59,8 @@
 
     {% comment %}
       ===== Программы: факультеты — <details class="faculty">, заголовок .fac: линия 1.5 px, название и одна подпись
-      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Папки закрыты, пока их не
-      раскроют или не перейдут по #program-<id>. Строки — catalog/_program_row.html, одна и та же в папках и в
+      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Сразу открыты папки, где есть
+      подходящие программы в ваших областях; остальные — по клику или по #program-<id>. Строки — catalog/_program_row.html, одна и та же в папках и в
       плоском списке (вуз без факультетов). Под списком — оговорка о проходных прошлых лет =====
     {% endcomment %}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
@@ -69,7 +69,7 @@
         {% if program_groups %}
           <div class="uni-faculties">
             {% for group in program_groups %}
-              <details class="faculty">
+              <details class="faculty"{% if group.open %} open{% endif %}>
                 <summary class="fac">
                   <span class="fac__text"><h3>{% if group.faculty %}{% if group.faculty.short_name %}<span class="fac__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</h3>
                   {# Одна подпись: «12 из 20 подходят» / «все 20 подходят» / «1 программа, подходит» (нет подходящих — просто число программ) #}
@@ -101,7 +101,7 @@
         <p class="uni-about">{{ university.description|linebreaksbr }}</p>
       {% else %}
         {# Описания нет — одна тихая строка: что за вуз и где его сайт #}
-        <p class="uni-about">{{ university.name }}, {{ university.city }}.{% if university.website %} <a href="{{ university.website }}" target="_blank" rel="noopener">Сайт вуза</a>{% endif %}</p>
+        <p class="uni-about">{{ university.name|initials }}, {{ university.city }}.{% if university.website %} <a href="{{ university.website }}" target="_blank" rel="noopener">Сайт вуза</a>{% endif %}</p>
       {% endif %}
       {% if university.map_lat %}
         <section class="uni-map" aria-labelledby="map-title">

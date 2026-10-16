@@ -1,4 +1,4 @@
-{% load recs_tags %}
+{% load recs_tags labels_tags %}
 {% comment %}
   Карточка программы (промт подбора 4.1; визуальный план v3, 7.2 и 12.1): подбор и «Мой список».
   Роль — данные: крупные числа и короткие причины. Размер M.
@@ -23,7 +23,7 @@
   <h3 class="card__title">
     <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a>
   </h3>
-  <p class="card__meta">{{ item.university.short_name|default:item.university.name }}, {{ item.university.city }}</p>
+  <p class="card__meta">{{ item.university.short_name|default:item.university.name|initials }}, {{ item.university.city }}</p>
   {% if item.program.subtitle %}<p class="card__meta">{{ item.program.subtitle }}</p>{% endif %}
 
   {% if item.area or item.direction.code %}

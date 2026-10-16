@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static labels_tags %}
 {% comment %}
   Профиль: личный кабинет без повторов с подбором и страницей результата.
     имя, email, «Настройки» и «Выйти» (внутри страницы, не в шапке)
@@ -165,7 +165,7 @@
           {% for item in news|slice:":4" %}
             <li class="list__row list__row--link">
               <a href="{{ item.url }}" class="list__name" target="_blank" rel="noopener">{{ item.title }}</a>
-              <span class="list__value">{{ item.university.short_name|default:item.university.name }}{% if item.published_at %} · {{ item.published_at|date:"j E" }}{% endif %}</span>
+              <span class="list__value">{{ item.university.short_name|default:item.university.name|initials }}{% if item.published_at %} · {{ item.published_at|date:"j E" }}{% endif %}</span>
             </li>
           {% endfor %}
         </ul>

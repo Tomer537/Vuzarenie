@@ -14,6 +14,18 @@
 // Без JS — ссылки-якоря на группы, группы идут подряд. С JS: tablist / tab / tabpanel, видна одна группа,
 // ←/→ и Home/End переключают; адрес не меняется. Живой подбор подменяет результаты целиком и вызывает
 // window.navTabs(новый узел, hash выбранной вкладки) — выбранная группа сохраняется, если она ещё есть.
+// Ряд вкладок, который не помещается (телефон), прокручивается вбок внутри себя (components.css); выбранная
+// вкладка подкручивается в видимую часть ряда целиком. Страница вбок не прокручивается.
+{
+const keepVisible = (tab) => {
+  const list = tab.parentElement;
+  if (list.scrollWidth <= list.clientWidth) return;
+  const box = list.getBoundingClientRect();
+  const rect = tab.getBoundingClientRect();
+  if (rect.left < box.left) list.scrollLeft -= box.left - rect.left;
+  else if (rect.right > box.right) list.scrollLeft += rect.right - box.right;
+};
+
 (() => {
   function init(root = document, keep = '') {
     const lists = root.matches?.('[data-tabs="local"]') ? [root] : [...root.querySelectorAll('[data-tabs="local"]')];
@@ -28,7 +40,8 @@
           tab.tabIndex = i === index ? 0 : -1;
           panels[i].hidden = i !== index;
         });
-        if (focus) tabs[index].focus();
+        keepVisible(tabs[index]);
+    if (focus) tabs[index].focus();
       };
       tabs.forEach((tab, i) => {
         tab.id = tab.id || `tab-${panels[i].id}`;
@@ -91,6 +104,7 @@
     });
     if (mode === 'push' && location.hash !== hash) history.pushState(null, '', hash);
     else if (mode) history.replaceState(null, '', hash);
+    keepVisible(tabs[index]);
     if (focus) tabs[index].focus();
   }
 
@@ -202,3 +216,4 @@
     else window.addEventListener('load', settleInitial, { once: true });
   }
 })();
+}
