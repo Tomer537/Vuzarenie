@@ -1,21 +1,22 @@
 {% extends "base.html" %}
 {% comment %}
-  Смена почты, шаг 1: новая почта + текущий пароль. Черновик. Данные: form (email, password), user.email.
+  Смена почты, шаг 1: новая почта + текущий пароль. Страница на бумаге (.sheet, PROMPT 6.9). Данные: form (email, password), user.email.
 {% endcomment %}
 
 {% block title %}Смена почты — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <h1>Смена почты</h1>
-    <p class="note">Текущая почта: <strong>{{ user.email }}</strong>. Укажите новую почту и подтвердите её кодом из письма.</p>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Настройки</p></div>
+    <h1 class="big" id="sheet-title">Смена почты</h1>
+    <p class="sheet__note">Текущая почта: <strong>{{ user.email }}</strong>. Укажите новую почту и подтвердите её кодом из письма.</p>
 
     {% for message in messages %}
-      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+      <p class="sheet__message{% if message.level_tag == 'error' %} sheet__message--error{% endif %}" role="status">{{ message }}</p>
     {% endfor %}
 
-    <form method="post" class="form" novalidate>
+    <form method="post" class="form sheet__form" novalidate>
       {% csrf_token %}
       {% for error in form.non_field_errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
 
@@ -34,9 +35,9 @@
       </div>
 
       <div class="form__actions">
-        <button type="submit" class="btn btn--primary">Получить код</button>
-        <a href="{% url 'profile_edit' %}" class="btn">Отмена</a>
+        <button type="submit" class="btn">Получить код</button>
+        <a href="{% url 'profile_edit' %}" class="btn btn--ghost">Отмена</a>
       </div>
     </form>
-  </div>
+  </section>
 {% endblock %}

@@ -1,53 +1,16 @@
-/* Компоненты: кнопки, поля, метки, списки, вкладки, лайк, таблица, пустое состояние, комментарии,
-   шапка и меню телефона, озарение (вспышка, заливка, проявление), строки на бумаге.
-   Эталон: docs/redesign-v5/PROMPT.md, разделы 3–4. Только токены из tokens.css.
+/* Компоненты: кнопки, поля, вкладки, шапка страницы, отзывы, шапка сайта и меню телефона, озарение (вспышка,
+   заливка, проявление), строки на бумаге. Эталон: docs/redesign-v5/PROMPT.md, разделы 3–4. Только токены из tokens.css.
 
    Контент лежит прямо на бумаге: без плиток, теней, стекла и свечений. Иерархия — типографикой,
    списки разделены тонкими линиями --line, начало блока — линия 1.5 px цвета --text. */
-
-/* ===== Карточка → блок на бумаге (этап 2): без подложки и скругления, сверху тонкая линия.
-   Экраны переходят на строки (.prog, .row) по своим этапам; .card остаётся, пока его не заменят. ===== */
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-4) 0 0;
-  border-top: 1px solid var(--line);
-}
-.card--primary { border-top: 1.5px solid var(--text); }
-
-.card__title { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); text-wrap: balance; }
-.card--primary .card__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
-.card__title a::after { content: ""; position: absolute; inset: 0; }
-.card__title a:hover { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-
-.card > p:not([class]) { color: var(--text-2); }
-
-/* Низ карточек в ряду совпадает (7.2): к низу прижимается только подвал карточки,
-   остальное содержимое стоит сверху. [допущение: в 14.3 было space-between на всей
-   карточке — тогда в вытянутой карточке заголовок и список расходятся по высоте] */
-.card__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-4);
-  margin-top: auto;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-.card__actions { display: flex; align-items: center; gap: var(--sp-3); }
-.card__actions a { white-space: nowrap; }
-/* Кнопки и ссылки внутри кликабельной карточки — поверх растянутой ссылки */
-.card__actions > * { position: relative; z-index: 1; }
 
 /* Отзыв: строка на бумаге, снизу тонкая линия (над списком — 1.5 px, pages.css .uni-reviews) */
 .comment:not(.comment--reply) { border-bottom: 1px solid var(--line); }
 
 /* ===== Кнопки (PROMPT 3.6) =====
    .btn — пилюля с заливкой чернилами (основная). .btn--ghost — прозрачная с рамкой, .btn--sm — 38 px,
-   .btn--text — без рамки и фона, цвет --text-2. .btn--primary и .btn--lg — прежние имена, теперь то же, что .btn. */
+   .btn--text — без рамки и фона, цвет --text-2. .btn--primary — прежнее имя, нужно только для
+   .btn--primary.btn--danger (залитая красная кнопка удаления). */
 .btn {
   --btn-bg: var(--accent);
   --btn-fg: var(--on-accent);
@@ -76,8 +39,6 @@
 .btn:hover { --btn-bg: var(--accent-hover); color: var(--btn-fg); }
 .btn:active { transform: scale(var(--press-scale)); }
 
-.btn--primary,
-.btn--lg { /* прежние имена: вид основной кнопки */ }
 
 .btn--ghost { --btn-fg: var(--text); background: transparent; border-color: var(--text); }
 .btn--ghost:hover { background: var(--surface-1); }
@@ -123,7 +84,6 @@
 
 /* ===== Ссылки в тексте: подчёркнуты тонко (1 px, --text-3), при наведении подчёркивание --text =====
    Текстовые кнопки (.btn--text) не подчёркиваются — у них подложка при наведении (12.4). */
-.prose a,
 .note a,
 .field__hint a,
 .checkbox a,
@@ -136,7 +96,6 @@
   text-underline-offset: var(--sp-1);
   transition: text-decoration-color var(--dur-fast) var(--ease);
 }
-.prose a:hover,
 .note a:hover,
 .field__hint a:hover,
 .checkbox a:hover,
@@ -179,39 +138,12 @@
 .input:focus,
 .form textarea:focus { border-color: var(--text); }
 
-/* Ошибка: рамка поля, значок «!» в круге и текст. Смысл не только цветом */
+/* Ошибка (PROMPT 6.9): рамка поля --danger и тихая строка под полем 14 px тем же цветом — без значка и подложки.
+   Смысл не только цветом: у поля aria-invalid, текст ошибки связан с ним через aria-describedby */
 .field:has(.field__error) .input,
 .input[aria-invalid="true"] { border-color: var(--danger); }
 .field__error,
-.form__error {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  color: var(--danger);
-}
-/* Общая ошибка формы — на подложке, без рамки */
-.form__error {
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
-}
-/* Значок «!» в круге (12.17): контур круга — часть значка, а не рамка */
-.field__error::before,
-.form__error::before {
-  content: "!";
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: var(--error-icon);
-  height: var(--error-icon);
-  border: var(--border) solid currentColor;
-  border-radius: var(--r-round);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
-}
+.form__error { font-size: 14px; line-height: 1.4; color: var(--danger); }
 
 /* Чекбокс согласия: 20 px, рамка --text-3; отмеченный — заливка --accent, галочка --on-accent */
 .checkbox {
@@ -332,45 +264,20 @@
   .select__list, .select__chevron { transition: none; }
 }
 
-/* Значок группы шансов: форма, а не цвет (1.2.4, 1.2.5).
-   Надёжно — круг, реально — половина, с ДВИ — контур с точкой, мечта — контур, не посчитать — пунктирный контур. */
-.chance {
-  flex: none;
-  display: inline-block;
-  width: var(--chance-size);
-  height: var(--chance-size);
-  border: var(--border-strong) solid var(--text);
-  border-radius: var(--r-round);
-}
-.chance--safe { background: var(--text); }
-.chance--real { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
-.chance--unknown { border-style: dashed; border-color: var(--text-3); }
-/* С ДВИ — контур с точкой в центре: «ещё одно испытание» (не путать с мечтой — пустым контуром) */
-.chance--dvi { background: radial-gradient(circle closest-side, var(--text) 55%, transparent 62%); }
-
-/* ===== Список со строками: тонкие линии между строками ===== */
-.list { list-style: none; }
-.list__row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-3) 0;
-  border-top: 1px solid var(--line);
-}
-.list__row:first-child { border-top: 0; }
-.list__name { flex: 1; min-width: 0; }
-.list__value { color: var(--text-2); font-variant-numeric: tabular-nums; }
-.list__row--link { position: relative; }
-.list__row--link a::after { content: ""; position: absolute; inset: 0; }
-@media (hover: hover) {
-  .list__row--link:hover .list__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-}
-.list__row.is-chosen .list__name { color: var(--text); }
-
 /* Панель «Как посчитали» под рядом карточек (podbor-detail.js): вставляется в сетку на всю ширину после последней
    карточки ряда, поэтому ряды остаются ровными. Раскрывается по высоте (grid-template-rows 0fr → 1fr) и проявляется;
    «выступ» сверху указывает на открытую карточку (--notch — её центр). На телефоне ряд — одна карточка, панель под ней */
 @property --notch { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+/* ===== Шапка страницы как в профиле (PROMPT 6.8, 6.9): [ подпись ] слева, справа тихие ссылки 15 px --text-2
+   (ссылки и кнопки форм, например «Выйти»); ниже h1 ===== */
+.page-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.page-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; font-size: 15px; }
+.page-links a,
+.page-links button { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: none; cursor: pointer; }
+.page-links a:hover,
+.page-links button:hover { color: var(--text); }
+.page-links form { margin: 0; }
 
 /* ===== Вкладки (PROMPT 3.5): 600 18 px, невыбранная --text-3, выбранная --text с линией 2 px снизу =====
    Ряд не прокручивается (в Safari до 18.2 overflow давал полосу прокрутки): длинный ряд переносится на вторую строку. */
@@ -459,9 +366,6 @@
 }
 .comment__reply summary:hover { color: var(--text); }
 .comment__reply form { margin-top: var(--sp-3); }
-
-.comment-form { max-width: var(--measure); }
-.comment-form .btn { align-self: flex-start; }
 
 /* ===== Шапка (PROMPT 6.1): одна строка на бумаге, снизу тонкая линия =====
    Вне .page: с JS fixed, без JS sticky у корня. Фон — бумага с тем же зерном, что у страницы (плитка от окна,
@@ -629,7 +533,7 @@
 
 /* Мобильная переработка Глеба: < 600 px. Полная версия сохраняет правила выше. */
 @media (max-width: 599.98px) {
-  .btn:not(.btn--lg) { min-height: var(--tap); }
+
   .btn { max-width: 100%; white-space: normal; }
   .checkbox { min-height: var(--tap); }
   .select__option { min-height: var(--tap); }
@@ -639,8 +543,6 @@
   .comment__who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .comment__edit { flex: none; }
   .comment__text { overflow-wrap: anywhere; }
-  .card__footer { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
-  .card__title { overflow-wrap: anywhere; }
 
   /* Ряд вкладок по 12.7: прокручивается внутри страницы, кегль не сжимается. */
   .tabs {

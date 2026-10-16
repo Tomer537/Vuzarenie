@@ -787,11 +787,12 @@ class ChosenStylesTests(TestCase):
             self.assertNotIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
 
     def test_chosen_marked_by_ink_only(self):
-        """Выбранная строка и метка — только чернилами (--text), без подложки."""
-        components = self.css()["components.css"]
-        self.assertIn(".list__row.is-chosen .list__name { color: var(--text); }", components)
-        self.assertNotIn(".tag", components)  # меток-чипов больше нет вовсе: выбранное — заливка .fill
-        self.assertNotIn(".list__row.is-chosen {", components)
+        """Выбранное — без подложки: строк-списков (.list__row) и меток-чипов (.tag) больше нет вовсе,
+        выбранное отмечает только заливка слова .fill."""
+        for name, text in self.css().items():
+            self.assertNotIn(".list__row", text, name)
+            self.assertNotIn(".tag", text, name)
+            self.assertNotIn(".is-chosen {", text, name)
 
     def test_no_glow_anywhere(self):
         css = self.css()

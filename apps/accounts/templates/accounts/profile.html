@@ -23,9 +23,9 @@
 {% block content %}
   <section class="prof" aria-labelledby="prof-name">
     <div class="prof__top">
-      <div class="prof__bar">
+      <div class="page-bar">
         <p class="label">Профиль</p>
-        <div class="prof__links">
+        <div class="page-links">
           <a href="{% url 'profile_edit' %}">Настройки</a>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

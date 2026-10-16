@@ -59,10 +59,7 @@ h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--l
 h4 { font-size: var(--fs-h4); line-height: var(--lh-h4); }
 h1, h2 { text-wrap: balance; }
 
-.lead { font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--text-2); }
 .small { font-size: var(--fs-small); line-height: var(--lh-small); }
-.caption { font-size: var(--fs-caption); line-height: var(--lh-caption); letter-spacing: var(--ls-caption); }
-.prose { max-width: var(--measure); }
 
 /* Роли текста (PROMPT 3.5): значения из эталона docs/redesign-v5/preview-v5.html дословно.
    Иерархия — только типографикой: крупное название, мелкое пояснение, крупное число. */

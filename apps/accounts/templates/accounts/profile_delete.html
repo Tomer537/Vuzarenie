@@ -1,17 +1,18 @@
 {% extends "base.html" %}
 {% comment %}
-  Удаление аккаунта. Черновик. Данные: form (password, confirm).
+  Удаление аккаунта. Страница на бумаге (.sheet, PROMPT 6.9). Данные: form (password, confirm).
 {% endcomment %}
 
 {% block title %}Удаление аккаунта — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <h1>Удаление аккаунта</h1>
-    <p class="note">Аккаунт <strong>{{ user.email }}</strong> удалится сразу и навсегда. Восстановить его не получится.</p>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Настройки</p></div>
+    <h1 class="big" id="sheet-title">Удаление аккаунта</h1>
+    <p class="sheet__note">Аккаунт <strong>{{ user.email }}</strong> удалится сразу и навсегда. Восстановить его не получится.</p>
 
-    <form method="post" class="form" novalidate>
+    <form method="post" class="form sheet__form" novalidate>
       {% csrf_token %}
       <div class="field">
         <label for="id_password" class="field__label">Пароль</label>
@@ -30,8 +31,8 @@
 
       <div class="form__actions">
         <button type="submit" class="btn btn--primary btn--danger">Удалить аккаунт</button>
-        <a href="{% url 'profile_edit' %}" class="btn">Отмена</a>
+        <a href="{% url 'profile_edit' %}" class="btn btn--ghost">Отмена</a>
       </div>
     </form>
-  </div>
+  </section>
 {% endblock %}

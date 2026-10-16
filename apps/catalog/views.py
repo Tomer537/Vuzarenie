@@ -315,7 +315,7 @@ def feed(request):
 
 
 def _type_tiles(areas, types, lead_types):
-    """«Компас интересов»: шесть типов с областями, числом программ и ссылкой в подбор.
+    """Шесть типов для гайда: название, короткая фраза (6.4), области, число программ и ссылка в подбор.
 
     areas — top_areas (только области с программами); у типа без таких областей строки нет."""
     by_type = {}
@@ -329,6 +329,7 @@ def _type_tiles(areas, types, lead_types):
         tiles.append({
             "code": t.code,
             "name": t.name,
+            "phrase": labels.TYPE_PHRASES.get(t.code, ""),  # «разбираться, как всё устроено» (PROMPT 6.4)
             "areas": mine,
             "programs_count": sum(a["programs_count"] for a in mine),
             "marked": t.code in lead_types,
@@ -356,12 +357,12 @@ GUIDE_UNIVERSITIES = 3  # карточек в главе «Вузы»
 GUIDE_POOL = 12  # из скольких лучших по профилю вузов выбираем случайные
 
 
-def _guide_universities(profile):
+def _guide_universities(profile, items):
     """Вузы для главы «Вузы» в инструкции: каждый раз случайные, чтобы не показывать одни и те же.
-    Есть тест или баллы — выбираем из GUIDE_POOL лучших по профилю, иначе из всех вузов с программами."""
+    Есть тест или баллы — выбираем из GUIDE_POOL лучших по профилю, иначе из всех вузов с программами.
+    items — уже оценённые программы (evaluate_programs)."""
     universities = list(_with_counts(University.objects.all()).filter(programs_count__gt=0))
     if profile.type_scores or profile.has_exams:
-        items = recs_scoring.evaluate_programs(profile)
         universities = recs_scoring.rank_universities(universities, items, profile)[:GUIDE_POOL]
     return random.sample(universities, min(GUIDE_UNIVERSITIES, len(universities)))
 
@@ -395,15 +396,18 @@ def guide(request):
     areas = quiz_services.top_areas(direction_codes, profile.all_areas, n=None, marked=profile.interests_on)
     types = list(InterestType.objects.all())
 
-    summary = None
-    if profile.has_exams:
-        summary = _result_summary(recs_scoring.evaluate_programs(profile))
-    samples = _guide_universities(profile)
+    items = recs_scoring.evaluate_programs(profile)
+    summary = _result_summary(items) if profile.has_exams else None
+    # Глава «Вузы»: строки как в ленте (includes/_university_line.html) — с числами из тех же оценённых программ
+    has_areas = bool(profile.interests_on)
+    samples = university_lines(_guide_universities(profile, items), items, has_areas)
 
     return render(request, "guide.html", {
         "summary": summary,  # None, пока баллы не введены
         "groups": [g for g in podbor_services.GROUPS if g[0] != "dvi"],  # глава «Подбор» для гостя: (код, название, подсказка)
         "samples": samples,
+        "has_areas": has_areas,
+        "saved_ids": profile.saved_program_ids,  # «В список» / «В списке» у трёх лучших программ
         "type_tiles": _type_tiles(areas, types, profile.lead_types),
         "news": news_services.latest_mixed(),
         "stats": {
