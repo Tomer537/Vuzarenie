@@ -6,14 +6,13 @@
 import json
 import secrets
 import time
-from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.db.models import Count
 from django.urls import reverse
 
 from apps.catalog.labels import TYPE_PHRASES, join_ru
-from apps.catalog.models import Direction, Program
+from apps.catalog.models import Direction
 
 from . import config, engine
 from .bank import load_bank
@@ -301,29 +300,3 @@ def top_areas(direction_codes, areas, n=2, marked=()):
     ]
 
 
-def attach_areas(universities, n=3, areas=None, marked=()):
-    """Каждому вузу из списка добавляет метки областей для карточки. Один запрос на всех.
-
-    areas  — уже загруженные all_areas() (например, profile.all_areas), чтобы не читать их ещё раз;
-    marked — выбранные области (profile.interests_on): они идут первыми (top_areas).
-    Дописывает .areas — первые n областей (чипы); цветные только отмеченные (a["marked"]);
-    .areas_more — сколько областей не поместилось в чипы («ещё N областей»).
-    """
-    areas = areas if areas is not None else all_areas()
-    codes = defaultdict(list)
-    for uni_id, code in Program.objects.filter(
-        university_id__in=[u.id for u in universities]
-    ).values_list("university_id", "direction__code"):
-        codes[uni_id].append(code)
-    for u in universities:
-        every = top_areas(codes[u.id], areas, None, marked)
-        u.areas, u.areas_more = every[:n], max(len(every) - n, 0)
-    return universities
-
-
-def result_area_codes(result):
-    """Коды областей для фигур на страницах после теста (результат, лента, профиль).
-
-    Подходящие области теста (result.top_areas), лучшая первой; теста или явного типа нет — пусто (смесь).
-    """
-    return list(result.top_areas) if result else []

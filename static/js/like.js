@@ -1,37 +1,22 @@
-// Лайк вуза и закладка программы без перезагрузки страницы. Форма с data-like-form работает и без JS
-// (POST → редирект). С JS: значок меняется сразу, запрос уходит в фоне (X-Requested-With: fetch,
+// «Нравится» у вуза и «В список» у программы без перезагрузки страницы. Форма с data-like-form работает и без JS
+// (POST → редирект). С JS: кнопка меняется сразу, запрос уходит в фоне (X-Requested-With: fetch,
 // ответ {"liked": bool}). Ключ data-like-key ("uni-<slug>", "program-<id>") есть у формы и у её кнопок;
-// все кнопки с тем же ключом на странице обновляются вместе, подписи берутся из data-on / data-off кнопки.
+// все кнопки с тем же ключом на странице обновляются вместе: aria-pressed и текст из data-on / data-off.
 // Запросы одного ключа идут по очереди, после каждого состояние берём из ответа сервера. Не вышло (сеть,
-// вышли из аккаунта) — обычная отправка формы. Анимация: у значка .like__icon при включении «вход с пружиной»
-// (.like--pop), и при выключении тоже, см. components.css.
+// вышли из аккаунта) — обычная отправка формы.
 (() => {
   if (!window.fetch) return;
   const queues = new Map(); // key → цепочка запросов
 
   const buttons = (key) => document.querySelectorAll(`button[data-like-key="${CSS.escape(key)}"]`);
 
-  const paint = (key, liked, animate) => {
+  const paint = (key, liked) => {
     buttons(key).forEach((button) => {
       const text = liked ? button.dataset.on : button.dataset.off;
       button.setAttribute('aria-pressed', String(liked));
-      if (text) {
-        button.title = text;
-        const label = button.querySelector('.like__label');
-        if (label) label.textContent = text;
-        else if (!button.querySelector('.like__icon')) button.textContent = text; // текстовая кнопка
-      }
-      if (animate && button.querySelector('.like__icon')) {
-        button.classList.remove('like--pop');
-        void button.offsetWidth; // перезапуск анимации при быстрых кликах
-        button.classList.add('like--pop');
-      }
+      if (text) button.textContent = text;
     });
   };
-
-  document.addEventListener('animationend', (event) => {
-    if (event.target.matches?.('.like__icon')) event.target.closest('.like')?.classList.remove('like--pop');
-  });
 
   document.addEventListener('submit', (event) => {
     const form = event.target;
@@ -41,7 +26,7 @@
     if (!first) return;
     event.preventDefault();
     try { sessionStorage.removeItem('vuzorenie:scroll'); } catch (error) { /* keep-scroll.js: страница не перезагружается */ }
-    paint(key, first.getAttribute('aria-pressed') !== 'true', true); // сразу, не дожидаясь сервера
+    paint(key, first.getAttribute('aria-pressed') !== 'true'); // сразу, не дожидаясь сервера
 
     const send = async () => {
       try {
@@ -52,7 +37,7 @@
           credentials: 'same-origin',
         });
         if (!response.ok || !(response.headers.get('content-type') || '').includes('json')) throw new Error('not json');
-        paint(key, (await response.json()).liked, false);
+        paint(key, (await response.json()).liked);
       } catch (error) {
         form.submit(); // как без JS: страница перезагрузится и покажет настоящее состояние
       }

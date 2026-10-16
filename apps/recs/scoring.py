@@ -10,7 +10,6 @@ item — словарь из evaluate (как карточка подбора). 
 import math
 
 from apps.podbor import services as podbor_services
-from apps.quiz import services as quiz_services
 from apps.scores.models import PassingScore, ProgramSubject
 
 from . import weights
@@ -324,63 +323,6 @@ def is_marked(item, profile):
     цвет типа есть у всех (type_class), выбранные получают подложку с рамкой (item["marked"], .is-chosen)."""
     area = profile.area_for(item["program"].direction.code)
     return area is not None and area.code in profile.interests_on
-
-
-def featured(items, profile=None):
-    """Витрина: лучшая по счёту программа с числом проходного. Нет таких — None.
-
-    С profile сначала берём лучшую среди программ отмеченных областей («Мои области»), и только если таких
-    нет — лучшую вообще. Без profile — просто лучшую.
-    Программы исключённых областей (счёт 0) витриной не бывают: человек сам сказал «не моё».
-    items уже отсортированы (evaluate_programs / rank_items), поэтому берём первую подходящую.
-    Нет графика (один год) — не повод брать другую программу: плитка остаётся с числом.
-    """
-    candidates = [i for i in items if has_passing(i) and i["score"] > 0]
-    if profile is not None:
-        marked = next((i for i in candidates if is_marked(i, profile)), None)
-        if marked is not None:
-            return marked
-    return candidates[0] if candidates else None
-
-
-def showcase(universities, items, profile):
-    """Порядок вузов для ленты и главной и витрина (план, 8; карта кода, Р5).
-
-    Вуз витрины первым (в шаблоне выделенная карточка — это первый вуз и программа витрины),
-    остальные — по счёту. Возвращает (вузы, витрина или None).
-    """
-    ranked = rank_universities(universities, items, profile)
-    best = featured(items, profile)
-    if best is not None:
-        ranked.sort(key=lambda u: u.id != best["university"].id)  # sort устойчивый: остальные по счёту
-    return ranked, best
-
-
-def lead_title(lead_types, type_names):
-    """Заголовок «Ваши типы интересов»: все ведущие типы в порядке полос — «Практик, исследователь и творец»."""
-    names = [type_names[t] for t in lead_types if t in type_names]
-    if not names:
-        return ""
-    names = [names[0]] + [n.lower() for n in names[1:]]
-    if len(names) == 1:
-        return names[0]
-    return ", ".join(names[:-1]) + " и " + names[-1]
-
-
-# ---------- Цвет на экране: один набор — ведущие типы профиля ----------
-
-def figure_areas(profile):
-    """Коды областей для фоновых фигур: «Мои области» в порядке ведущих типов, внутри типа — тяжелее первой.
-
-    figures_for берёт области по порядку и останавливается на трёх типах (не больше трёх цветов,
-    визуальный план 1.3) — значит, на фигурах первые три ведущих типа по порядку полос.
-    Ведущих типов нет — как раньше: по результату теста, а без теста — пусто (смесь).
-    """
-    if not profile.lead_types:
-        return quiz_services.result_area_codes(profile.quiz_result)
-    codes = [c for c in profile.interests_on if profile.areas[c].type_code in profile.lead_types]
-    return sorted(codes, key=lambda c: (profile.lead_types.index(profile.areas[c].type_code),
-                                        -profile.areas[c].weight))
 
 
 def is_suitable(item, profile):

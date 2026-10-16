@@ -135,8 +135,9 @@ class SaveViewTests(ViewsTestCase):
         podbor = self.client.get(reverse("podbor"))
         self.assertEqual(podbor.context["selected_areas"], [])
         self.assertTrue(podbor.context["can_reset"])  # есть что вернуть к тесту
-        # Ведущих типов нет (их показывает профиль), лента — без фильтра «по вашим областям», инструкция без подсветки
-        self.assertEqual(self.client.get(reverse("profile")).context["lead_types"], [])
+        # Ведущих типов нет: в профиле вузы без «в ваших областях», лента — без фильтра «по вашим областям»,
+        # инструкция без подсветки
+        self.assertFalse(self.client.get(reverse("profile")).context["has_areas"])
         feed = self.client.get(reverse("feed"))
         self.assertFalse(feed.context["has_areas"])
         self.assertNotContains(feed, "вашим областям")

@@ -12,7 +12,7 @@ from apps.quiz.testing import quiz_result_data
 from apps.recs import weights
 from apps.recs.profile import UserContext, build_profile
 from apps.recs.scoring import (
-    chance_factor, diversify, evaluate_programs, featured, passing_per_exam, perspective, rank_universities, reasons_for,
+    chance_factor, diversify, evaluate_programs, passing_per_exam, perspective, rank_universities, reasons_for,
     university_stats,
 )
 from apps.recs.store import SessionStore
@@ -191,13 +191,6 @@ class ProgramScoreTests(ScoringTestCase):
         item = next(i for i in self.items(p) if i["program"].name == "Информатика Б")
         # Не больше двух: «Вуз в избранном» не влезает
         self.assertEqual(reasons_for(item, p), ["Отмечено вами", "Похоже на сохранённое: 09.03.01 в А университет"])
-
-    def test_featured_only_with_passing(self):
-        self.program(self.a, self.phys, "Физика без данных")
-        self.assertIsNone(featured(self.items(self.profile(interests={"physics": ("on", "manual")}))))
-        self.program(self.b, self.econ, "Экономика с проходным", SAFE)
-        best = featured(self.items(self.profile(interests={"physics": ("on", "manual")})))
-        self.assertEqual(best["program"].name, "Экономика с проходным")
 
 
 class StrengthOrderTests(ScoringTestCase):

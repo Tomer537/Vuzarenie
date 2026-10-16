@@ -29,7 +29,7 @@
     return Number.isFinite(value) ? value : fallback;
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const SELECTOR = 'details.faculty, details.prow, details.program-card__how';
+  const SELECTOR = 'details.faculty, details.prow';
 
   const running = new WeakMap(); // <details> → { animation, opening, stopScroll }
   const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
@@ -95,8 +95,7 @@
   }
 
   const contentOf = (details) => details.querySelector(
-    details.matches('.faculty') ? ':scope > .faculty__programs'
-      : details.matches('.program-card__how') ? ':scope > .program-card__how-body' : ':scope > .pbody',
+    details.matches('.faculty') ? ':scope > .faculty__programs' : ':scope > .pbody',
   );
 
   function settle(details, content) {
