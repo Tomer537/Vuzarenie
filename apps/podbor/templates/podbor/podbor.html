@@ -18,7 +18,7 @@
   Контекст: form, area_choices, selected_areas, sentence_areas, sentence_city, best_sum, exams, bonus, has_exams,
   uni_options, selected_unis, result, saved_ids, can_reset.
 {% endcomment %}
-{% load static recs_tags %}
+{% load static recs_tags labels_tags %}
 
 {% block title %}Подбор программ по баллам ЕГЭ и интересам — Вузорение{% endblock %}
 {% block description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}
@@ -121,8 +121,8 @@
                 <li data-search="{{ u.search }}">
                   <label class="unis-dialog__item">
                     <input type="checkbox" name="{{ form.unis.html_name }}" value="{{ u.slug }}"{% if u.slug in selected_unis %} checked{% endif %}>
-                    <span class="unis-dialog__short">{{ u.short_name|default:u.name }}</span>
-                    {% if u.short_name %}<span class="unis-dialog__name">{{ u.name }}</span>{% endif %}
+                    <span class="unis-dialog__short">{{ u.short_name|default:u.name|initials }}</span>
+                    {% if u.short_name %}<span class="unis-dialog__name">{{ u.name|initials }}</span>{% endif %}
                     <span class="unis-dialog__city">{{ u.city }}</span>
                   </label>
                 </li>

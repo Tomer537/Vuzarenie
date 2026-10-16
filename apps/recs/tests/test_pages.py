@@ -842,6 +842,29 @@ class PodborPaperTests(PagesTestCase):
         session["exam_scores"] = EXAMS
         session.save()
 
+    def test_initials_not_torn_from_surname(self):
+        """«им. Н. Э. Баумана» переносится только целиком: неразрывные пробелы после «им.»/«имени» и инициалов —
+        в коротком и полном имени на странице вуза, в ленте и в строке программы. В атрибутах поиска — обычные."""
+        from apps.catalog.labels import glue_initials
+
+        nb = " "
+        self.assertEqual(glue_initials("МГТУ им. Н. Э. Баумана"), f"МГТУ им.{nb}Н.{nb}Э.{nb}Баумана")
+        self.assertEqual(glue_initials("университет имени М. В. Ломоносова"), f"университет имени{nb}М.{nb}В.{nb}Ломоносова")
+        self.assertEqual(glue_initials("МГУ им. Ломоносова"), f"МГУ им.{nb}Ломоносова")
+        self.assertEqual(glue_initials("НИУ ВШЭ"), "НИУ ВШЭ")
+        uni = University.objects.create(name="Университет имени Н. Э. Баумана", short_name="МГТУ им. Н. Э. Баумана",
+                                        slug="bm", city="Москва")
+        self.program(uni, self.phys, "Физика", SAFE)
+        short, full = f"МГТУ им.{nb}Н.{nb}Э.{nb}Баумана", f"Университет имени{nb}Н.{nb}Э.{nb}Баумана"
+        page = self.client.get(reverse("university_detail", args=["bm"])).content.decode()
+        self.assertIn(f'id="uni-title">{short}</h1>', page)
+        self.assertIn(f'<p class="uni-fullname">{full}</p>', page)
+        feed = self.client.get(reverse("feed")).content.decode()
+        self.assertIn(f">{short}</a><small>{full}</small>", feed)
+        self.assertIn('data-short="МГТУ им. Н. Э. Баумана"', feed)
+        self.guest_exams()
+        self.assertIn(f"<b>{short}</b>", self.page("?all=1").content.decode())
+
     def test_uni_summary_numbers_in_words(self):
         """Абзац под названием вуза (PROMPT 6.7): числа до десяти словами, падеж после «по», «Обе/Все/Она»."""
         from apps.catalog.labels import uni_summary

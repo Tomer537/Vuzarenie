@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load recs_tags %}
+{% load recs_tags labels_tags %}
 {% comment %}
   «Как пользоваться»: пять глав — что в сервисе есть и что делать дальше. Ввода здесь нет: все действия — кнопки.
   Плитки, ленты, колода, бегущая строка и маршрут на фоне убраны (редизайн v5, этап 2); вид глав — этап 11.
@@ -97,7 +97,7 @@
                   <li class="list__row list__row--link">
                     <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="list__name">
                       <span class="home-result__program">{{ item.program.title }}</span>
-                      <span class="home-result__uni">{{ item.university.short_name|default:item.university.name }}</span>
+                      <span class="home-result__uni">{{ item.university.short_name|default:item.university.name|initials }}</span>
                     </a>
                     <span class="list__value">{% include "components/_chance.html" with item=item compact=True %}</span>
                   </li>
@@ -135,7 +135,7 @@
             <ul class="list">
               {% for u in samples %}
                 <li class="list__row list__row--link">
-                  <a href="{% url 'university_detail' u.slug %}" class="list__name">{{ u.short_name|default:u.name }}</a>
+                  <a href="{% url 'university_detail' u.slug %}" class="list__name">{{ u.short_name|default:u.name|initials }}</a>
                   <span class="list__value">{{ u.city }}, <span class="num">{{ u.programs_count }}</span> {{ u.programs_count|plural:"программа,программы,программ" }}</span>
                 </li>
               {% endfor %}
@@ -148,7 +148,7 @@
             <ul class="list">
               {% for item in news %}
                 <li class="list__row list__row--link">
-                  <a href="{% url 'university_detail' item.university.slug %}#news" class="list__name"><span class="guide-news__uni">{{ item.university.short_name|default:item.university.name }}</span> {{ item.title }}</a>
+                  <a href="{% url 'university_detail' item.university.slug %}#news" class="list__name"><span class="guide-news__uni">{{ item.university.short_name|default:item.university.name|initials }}</span> {{ item.title }}</a>
                 </li>
               {% endfor %}
             </ul>

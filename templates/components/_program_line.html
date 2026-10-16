@@ -12,7 +12,7 @@
   <div class="row">
     <div>
       <p class="pname"><a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a></p>
-      <p class="pmeta"><b>{{ item.university.short_name|default:item.university.name }}</b>{% if item.direction.level %} · {{ item.direction.level|lower }}{% endif %}{% if show_group %} · {% if item.group == "safe" %}надёжно{% elif item.group == "real" %}реально{% elif item.group == "dream" %}мечта{% elif item.group == "dvi" %}с ДВИ{% elif item.group == "low" %}не хватает баллов{% elif item.group == "unfit" %}не подходят предметы{% else %}без оценки{% endif %}{% endif %}{% if item.area %} · <span class="a fill is-on c--{{ item.type_code }}">{{ item.area.code|area_short:item.area.name }}</span>{% endif %}</p>
+      <p class="pmeta"><b>{{ item.university.short_name|default:item.university.name|initials }}</b>{% if item.direction.level %} · {{ item.direction.level|lower }}{% endif %}{% if show_group %} · {% if item.group == "safe" %}надёжно{% elif item.group == "real" %}реально{% elif item.group == "dream" %}мечта{% elif item.group == "dvi" %}с ДВИ{% elif item.group == "low" %}не хватает баллов{% elif item.group == "unfit" %}не подходят предметы{% else %}без оценки{% endif %}{% endif %}{% if item.area %} · <span class="a fill is-on c--{{ item.type_code }}">{{ item.area.code|area_short:item.area.name }}</span>{% endif %}</p>
     </div>
     {% include "components/_pscore.html" %}
     {% if user.is_authenticated %}

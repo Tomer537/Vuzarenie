@@ -365,19 +365,28 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(len(re.findall(r'<details class="faculty">', html)), 2)
         self.assertNotRegex(html, r'<details class="(?:faculty|prow)"[^>]*\sopen')
 
-    def test_nothing_open_without_anchor(self):
-        # Одна папка, есть подходящие программы, есть витрина: всё равно ни одной раскрытой папки и строки
-        folder = Faculty.objects.create(university=self.a, short_name="ФА", name="Единственный", position=1)
-        for name in ("Физика надёжно", "Физика реально"):
-            program = self.program(self.a, self.phys, name, SAFE)
+    def test_folders_with_my_fitting_programs_open(self):
+        """Папка открыта сразу, если в ней есть подходящие программы ваших областей («N из M подходят», N > 0);
+        остальные закрыты, строки программ закрыты всегда. Без областей закрыто всё (test_faculties_closed_by_default)."""
+        mine = Faculty.objects.create(university=self.a, short_name="ФА", name="Физика", position=1)
+        other = Faculty.objects.create(university=self.a, short_name="ФБ", name="Экономика", position=2)
+        for name, direction, folder in (("Физика надёжно", self.phys, mine), ("Физика реально", self.phys, mine),
+                                        ("Экономика надёжно", self.econ, other)):
+            program = self.program(self.a, direction, name, SAFE)
             Program.objects.filter(pk=program.pk).update(faculty=folder)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
-        self.assertTrue(fit_names(response))
+        self.assertEqual([(g["faculty"], g["fit_count"], g["open"]) for g in response.context["program_groups"]],
+                         [(mine, 2, True), (other, 0, False)])
         html = response.content.decode()
+        self.assertEqual(len(re.findall(r'<details class="faculty" open>', html)), 1)
         self.assertEqual(len(re.findall(r'<details class="faculty">', html)), 1)
-        self.assertEqual(len(re.findall(r'<details class="prow"', html)), 2)
-        self.assertNotRegex(html, r'<details class="(?:faculty|prow)"[^>]*\sopen')
+        self.assertEqual(len(re.findall(r'<details class="prow"', html)), 3)
+        self.assertNotRegex(html, r'<details class="prow"[^>]*\sopen')
+        # Области есть, но подходящих в папке нет (баллов не хватает) — папка закрыта
+        Program.objects.filter(faculty=mine).update(faculty=other)
+        PassingScore.objects.filter(program__faculty=other).update(score=LOW)
+        self.assertEqual([g["open"] for g in self.page().context["program_groups"]], [False])
 
     def test_saved_button_returns_to_row(self):
         program = self.program(self.a, self.phys, "Физика", SAFE)
