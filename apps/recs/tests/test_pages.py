@@ -663,6 +663,13 @@ class PaperPagesTests(PagesTestCase):
         self.assertIn('<span class="fill is-on">Исследователь</span>', html)
         self.assertIn('<p class="pmeta">Разбираться, как всё устроено · Физика и энергетика</p>', html)
         self.assertEqual(html.count('<h2 class="big"'), 5)  # пять глав
+        # Глава 5 называет кнопки сайта, а не прежние значки
+        self.assertIn("Сохраняйте программы кнопкой «В список», а вузы — кнопкой «Нравится».", html)
+        self.assertNotIn("закладкой", html)
+        for name in ("terms", "privacy"):  # опечатка «2026 г..» исправлена
+            page = self.client.get(reverse(name)).content.decode()
+            self.assertIn("Действует с 6 октября 2026 г. ", page)
+            self.assertNotIn("г..", page)
         self.assertFalse(__import__("pathlib").Path("templates/components/_chance.html").exists())
 
 
