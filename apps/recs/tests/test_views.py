@@ -345,7 +345,8 @@ class GuestTests(ViewsTestCase):
         code = re.search(r"\d{6}", mail.outbox[-1].subject).group()
         self.client.post(reverse("register_confirm"), {"code": code})
         user = User.objects.get(email="new@a.ru")
-        self.assertEqual(set(self.interests(user)), {"physics", "chemistry", "biology", "medicine"})
+        # Первые четыре области Исследователя по названию; IT теперь тоже Исследователь (PROMPT 8)
+        self.assertEqual(set(self.interests(user)), {"biology", "medicine", "it", "physics"})
 
 
 class BackfillTests(ViewsTestCase):

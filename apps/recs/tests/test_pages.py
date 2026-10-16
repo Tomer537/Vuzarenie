@@ -319,7 +319,7 @@ class LeadTypesTests(PagesTestCase):
     # Пять «Моих интересов» пяти разных типов, веса по убыванию
     FIVE = {
         "physics": ("on", "manual"),      # investigative 1.0
-        "it": ("on", "manual"),           # realistic 1.0
+        "engineering": ("on", "manual"),  # realistic 1.0 (IT с этапа 12 — исследователь)
         "economics": ("on", "quiz"),      # conventional 0.7
         "law": ("on", "quiz"),            # enterprising 0.7
         "design": ("off", "manual"),      # artistic — исключена, не считается
@@ -342,7 +342,8 @@ class LeadTypesTests(PagesTestCase):
         self.assertEqual(p.lead_types, ["conventional", "investigative", "enterprising", "realistic"])
 
     def test_guide_tiles_marked_from_lead_types(self):
-        for direction, name in [(self.phys, "Физика"), (self.cs, "IT"), (self.econ, "Экономика"),
+        engineering = Direction.objects.create(code="15.03.01", name="Машиностроение")
+        for direction, name in [(self.phys, "Физика"), (engineering, "Машиностроение"), (self.econ, "Экономика"),
                                 (self.design, "Дизайн")]:
             self.program(self.a, direction, name, SAFE)
         law = Direction.objects.create(code="40.03.01", name="Юриспруденция")
@@ -414,7 +415,7 @@ class ScreenColorsTests(PagesTestCase):
 
     # Баг 05.10.2026: восемь областей пяти типов, всё вручную (веса равны), тест как у Глеба
     EIGHT = {code: ("on", "manual") for code in
-             ["it", "physics", "math", "economics", "philology", "design", "management", "law"]}
+             ["engineering", "physics", "math", "economics", "philology", "design", "management", "law"]}
     SCORES = {"realistic": 79, "investigative": 67, "conventional": 60, "enterprising": 47,
               "artistic": 23, "social": 23}
 
@@ -440,7 +441,7 @@ class ScreenColorsTests(PagesTestCase):
 
         user = self.login({"it": ("on", "manual")})
         make_quiz_result(user, ["social"], ["psychology"], scores={**self.SCORES, "social": 95})
-        self.assertEqual(self.lead_types(), ["realistic"])  # плитки гайда — по отмеченным областям
+        self.assertEqual(self.lead_types(), ["investigative"])  # плитки гайда — по отмеченным областям (IT — исследователь)
         profile = self.client.get(reverse("profile")).content.decode()
         self.assertEqual(self.types_line(profile), [("social", "Социальный")])  # профиль — по тесту
         self.assertEqual(self.flash_lit(profile), "social")
@@ -450,9 +451,9 @@ class ScreenColorsTests(PagesTestCase):
 
         self.program(self.a, self.cs, "IT", SAFE)
         user = self.login({"it": ("on", "manual")})
-        make_quiz_result(user, ["realistic"], ["it"])
+        make_quiz_result(user, ["investigative"], ["it"])
         response = self.client.get(reverse("feed"))
-        self.assertEqual(self.lead_types(), ["realistic"])
+        self.assertEqual(self.lead_types(), ["investigative"])  # IT — исследователь
         self.assertNotContains(response, "cycle сдвигается")  # комментарий шаблона не вылез на страницу
         self.assertNotContains(response, "{#")
 
@@ -560,7 +561,7 @@ class WordingTests(PagesTestCase):
         from apps.quiz.testing import make_quiz_result
         self.program(self.a, self.cs, "IT", SAFE)
         user = self.login({"it": ("on", "manual")})
-        make_quiz_result(user, ["realistic"], ["it"])
+        make_quiz_result(user, ["investigative"], ["it"])
         html = self.client.get(reverse("feed")).content.decode()
         self.assertNotIn("Ваши типы интересов", html)
         self.assertNotIn("Ваши интересы", html)
