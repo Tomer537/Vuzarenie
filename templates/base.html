@@ -4,7 +4,7 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="114" %}
+{% with asset_v="115" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
@@ -47,7 +47,6 @@
   <link rel="preload" href="{% static 'fonts/inter-tight-cyrillic-400.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ asset_v }}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/layers.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}?v={{ asset_v }}">

@@ -16,19 +16,16 @@
   --fs-h2: clamp(24px, 2vw + 0.75rem, 32px);
   --fs-h3: 24px;
   --fs-h4: 20px;
-  --fs-lead: 18px;
   --fs-body: 17px;
   --fs-small: 14px;
   --fs-tab: 15px;                               /* [допущение] вкладки, 12.7 */
   --fs-caption: 12px;
-  --fs-score: clamp(32px, 3vw + 1rem, 56px);
 
   /* межстрочный и разрядка к шкале (таблица 5.2) [допущение: токены] */
   --lh-h1: 1.06;       --ls-h1: -0.03em;
   --lh-h2: 1.15;       --ls-h2: -0.02em;
   --lh-h3: 1.2;        --ls-h3: -0.015em;
   --lh-h4: 1.25;       --ls-h4: -0.01em;
-  --lh-lead: 1.55;
   --lh-body: 1.5;
   --lh-small: 1.45;
   --lh-caption: 1.4;   --ls-caption: 0.01em;
@@ -47,12 +44,9 @@
 
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
   --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
-  --section-gap: clamp(64px, 8vw, 128px);
-  --gap-tight: 12px;                            /* между карточками одной композиции */
 
   --container: 1200px;
   --gutter: 20px;                               /* поля контейнера на всех ширинах (PROMPT 3.5) */
-  --auth-width: 420px;                          /* карточка входа и регистрации, 13 */
   --quiz-width: 640px;                          /* блок вопроса теста, 12.12 */
   --exam-input: 88px;                           /* узкое поле балла: «100» и запас на отступы */
 
@@ -61,7 +55,6 @@
   --icon-btn: 44px;                             /* 40 от 600 px */
   --icon-size: 20px;
   --logo-size: 28px;                           /* 24 + 4 px (полшага 6.3): знак в шапке, 12.2 [допущение, 09.10] */
-  --chance-size: 12px;                          /* значок группы шансов: круг, половина, контур [допущение] */
   --tap: 44px;                                  /* минимальная область нажатия */
   --header-h: 80px;                             /* шапка: 20 + 40 (поиск) + 20, PROMPT 6.1 */
   --header-space: var(--header-h);              /* фактическая высота шапки, уточняет header.js */
@@ -72,9 +65,7 @@
   --btn-pad-y-lg: 12px;
   --field-pad-y: 10px;
   --field-pad-x: 14px;
-  --card-pad: 20px;                             /* 24 от 600 px */
   --checkbox-size: 20px;
-  --error-icon: 16px;                           /* «!» в круге у ошибки */
   --map-pin: 28px;                              /* метка вуза на карте [допущение] */
   --map-pin-dot: 10px;                          /* точка внутри метки [допущение] */
 
@@ -110,7 +101,7 @@
 /* Базовые значения выше — для телефона. Планшет и десктоп */
 @media (min-width: 600px) {
   :root {
-    --icon-btn: 40px; --card-pad: 24px;
+    --icon-btn: 40px;
   }
 }
 

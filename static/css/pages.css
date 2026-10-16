@@ -1,40 +1,54 @@
 /* Особенности страниц. Компоненты — в components.css, значения — токены из tokens.css.
-   План: docs/Визуальный-план-v3.md, разделы 12 и 13. Все страницы на композициях v3 (этапы 2–9). */
+   План: docs/redesign-v5/PROMPT.md, раздел 6: все страницы на бумаге — строки, линии, крупный текст. */
 
-/* ===== Первый раздел страницы: воздух над заголовком первого экрана (7.1) =====
-   Между разделами — --section-gap (layout.css). */
-.main > .section:first-child { margin-top: var(--sp-8); }
+/* ===== Остальные страницы на бумаге (PROMPT 6.9): шапка как в профиле (.page-bar, h1.big), под ней абзац .comp
+   или тихая строка; формы — узкой колонкой на полях 3.6; документы — текстом до 68ch с линиями над разделами ===== */
+.sheet { padding-bottom: 88px; }
+.sheet .big { margin-top: 22px; overflow-wrap: anywhere; }
+/* Длинный заголовок документа («Политика обработки персональных данных») — кеглем меньше .big */
+.sheet .big--doc { font-size: clamp(34px, 5vw, 64px); line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
+.sheet__lead { margin-top: 28px; }
+.sheet__note { margin-top: 18px; max-width: 60ch; font-size: 17px; color: var(--text-2); }
+.sheet__note strong { color: var(--text); font-weight: var(--fw-semibold); }
+.sheet__message { margin-top: 18px; font-size: 15px; color: var(--text-2); }
+.sheet__message--error { color: var(--danger); }
+/* Форма — колонка до 440 px; кнопки в строку: основная пилюля и «Отмена» прозрачной */
+.sheet__form { max-width: 440px; margin-top: 40px; }
+.sheet__form textarea { min-height: 160px; }
+.sheet__form > .btn,
+.sheet__after > .btn { align-self: flex-start; }
+.sheet__after { margin-top: 24px; font-size: 15px; color: var(--text-2); }
+.sheet__after + .sheet__after { margin-top: 8px; }
+.sheet__after .btn--text { padding: 0; }
+.sheet a:not([class]),
+.field__hint a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--text-3); text-underline-offset: .2em; }
+.sheet a:not([class]):hover,
+.field__hint a:hover { text-decoration-color: var(--text); }
+.sheet .page-links a { color: var(--text-2); text-decoration: none; }
+.sheet .page-links a:hover { color: var(--text); }
+.sheet__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: 32px; }
 
-/* ===== Вход и регистрация: одна стеклянная карточка по центру ===== */
-.auth {
-  max-width: var(--auth-width);
-  margin-inline: auto;
-  padding: var(--sp-5);
-}
-@media (min-width: 600px) {
-  .auth { padding: var(--sp-6); }
-}
-.auth > * + * { margin-top: var(--sp-5); }
-.auth h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+/* Блок на странице: заголовок 22 px и линия 1.5 px снизу (.block, .block__h — как в профиле) */
+.sheet .block:first-of-type { margin-top: 48px; }
+.sheet__text { margin-top: 18px; max-width: 60ch; font-size: 17px; }
+/* Строки «название — действие» (аккаунт в настройках) */
+.sheet__rows { list-style: none; }
+.sheet__rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px var(--sp-4); padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+.sheet__rows li > span { min-width: 0; overflow-wrap: anywhere; }
 
-/* ===== Политика (13): текст до 68ch ===== */
-.policy .lead { margin-top: var(--sp-3); }
-.policy__text { margin-top: var(--sp-7); }
-.policy__text h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
-.policy__text h2 + p { margin-top: var(--sp-3); }
-.policy__text p + h2 { margin-top: var(--sp-6); }
-.policy__text ul { margin-top: var(--sp-3); padding-left: var(--sp-5); list-style: disc; }
-.policy__text li + li { margin-top: var(--sp-2); }
-.policy__text ul + h2, .policy__text ul + p { margin-top: var(--sp-4); }
-.policy__text p + ul { margin-top: var(--sp-3); }
-.policy__text p + p { margin-top: var(--sp-3); }
+/* Документы: текст 17 px до 68ch, разделы — h2 22 px с линией 1.5 px сверху */
+.doc { max-width: var(--measure); margin-top: 48px; font-size: 17px; line-height: 1.55; }
+.doc h2 { margin-top: 40px; padding-top: 14px; border-top: 1.5px solid var(--text); font-size: 22px; font-weight: var(--fw-bold); line-height: 1.25; letter-spacing: -.025em; }
+.doc h2:first-child { margin-top: 0; }
+.doc p,
+.doc ul { margin-top: 12px; }
+.doc ul { padding-left: 20px; list-style: disc; }
+.doc li + li { margin-top: 6px; }
 
-/* ===== 404 (13): короткое состояние по центру (5) ===== */
-.not-found { padding-block: var(--sp-8); text-align: center; }
-.not-found .display { text-wrap: balance; }
-.not-found .lead { max-width: var(--measure); margin: var(--sp-4) auto 0; text-wrap: pretty; }
-.not-found__code { font-size: var(--fs-score); line-height: 1; font-weight: 600; color: var(--text-2); margin-bottom: var(--sp-4); }
-.not-found__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-4); margin-top: var(--sp-6); }
+/* О проекте: почта справа в строке создателя; ссылки на документы под контактом */
+.about-person__mail { font-size: 15px; color: var(--text-2); overflow-wrap: anywhere; text-decoration: none; }
+.about-person__mail:hover { color: var(--text); }
+.about-docs { margin-top: 18px; }
 
 /* ===== Тест (PROMPT 6.3, эталон screens/2-test-*): колонка до 900 px слева.
    Сверху мини-вспышка 52 px и счётчик, ниже сцена крупно, два занятия строками через «или» ===== */
@@ -240,35 +254,37 @@
   .row > .save-form { justify-self: start; }
 }
 
-/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3): карточки в .compose, как профиль и настройки =====
-   Предмет — строка «название — узкое поле». Баллы сохраняются сами (exams-autosave.js). */
-.exams-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
-.exams-actions [data-autosave-status]:empty { display: none; }
-
+/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3; PROMPT 6.9): блоки «Предметы» и «Достижения» под линией 1.5 px,
+   предмет — строка «название — узкое поле» через тонкую линию, на ≥ 700 px в две колонки.
+   Баллы сохраняются сами (exams-autosave.js), статус — тихой строкой рядом с кнопкой ===== */
 .exams__subjects {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-3) var(--sp-5);
+  column-gap: 48px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-@media (min-width: 600px) {
+@media (min-width: 700px) {
   .exams__subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
+.exams__error { margin-top: 14px; }
 .exam-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--exam-input);
   align-items: center;
-  gap: var(--sp-1) var(--sp-3);
+  gap: 6px var(--sp-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
 }
-.exam-field__label { font-size: var(--fs-small); line-height: var(--lh-small); }
+.exam-field__label { font-size: 17px; }
 .exam-field__input { text-align: center; }
 .exam-field__hint,
 .exam-field__error { grid-column: 1 / -1; }
 .exam-field:has(.field__error) .input { border-color: var(--danger); }
+.exams-actions__status { font-size: 15px; color: var(--text-2); }
+.exams-actions__status:empty { display: none; }
 
 /* ===== Страница вуза (PROMPT 6.7, эталон screens/6-vuz-*): город и пилюли, имя крупно, полное имя, крупный абзац;
    вкладки как в подборе: Программы | О вузе | Новости | Фото | Отзывы (tabs.js) ===== */
@@ -371,9 +387,6 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 @media (prefers-reduced-motion: reduce) {
   .fac__chevron { transition: none; }
 }
-
-/* Шанс словами (components/_chance.html): значок-форма и подпись, нейтрально — «Мой список», гайд */
-.chance-label { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
 
 /* ===== О вузе: описание 17 px до 60ch, карта, город и ссылка на карты ===== */
 .uni-about { max-width: 60ch; font-size: 17px; }
@@ -554,13 +567,7 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
    ниже блоки «Мои баллы ЕГЭ», «Мой список» (числа, вкладки Программы | Вузы), «Новости ваших вузов» ===== */
 .prof { padding-bottom: 88px; }
 .prof__top { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 24px 56px; align-items: center; }
-.prof__bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
-.prof__links { display: flex; align-items: baseline; gap: 20px; font-size: 15px; }
-.prof__links a,
-.prof__links button { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: none; cursor: pointer; }
-.prof__links a:hover,
-.prof__links button:hover { color: var(--text); }
-.prof__links form { margin: 0; }
+.prof__top > .page-bar { grid-column: 1 / -1; }
 .prof__who { min-width: 0; }
 .prof__who .big { overflow-wrap: anywhere; }
 .prof__types { margin-top: 28px; }
@@ -582,19 +589,12 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .prof__news .uni-news__meta a { color: inherit; text-decoration: none; }
 .prof__news .uni-news__meta a:hover { color: var(--text); }
 
-/* Шапка настроек и баллов ЕГЭ (вид — этап 11) */
-.profile-head .lead { margin-top: var(--sp-3); }
-.profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
-.profile-head__actions form { margin: 0; }
-
-/* Настройки: форма «Основное» в две колонки, справа стопка карточек (как .my-top) */
-.settings-message { margin-top: var(--sp-4); }
+/* ===== Настройки (PROMPT 6.9): форма «Основное» в две колонки (на ≥ 700 px), остальное — блоками как в профиле ===== */
+.settings-form { max-width: 720px; margin-top: 24px; }
 .settings-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 @media (min-width: 700px) {
   .settings-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); align-items: start; }
 }
-.settings-main { align-self: start; }
-.settings-side { display: flex; flex-direction: column; gap: var(--gap-tight); }
 
 /* ===== Главная (PROMPT 6.2, эталон screens/1-glavnaya-*): подпись, заголовок со вспышкой, крупный абзац;
    ниже выбор областей абзацем и справа итог с кнопками (на < 900 px — одной колонкой) ===== */
@@ -624,92 +624,23 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .go__n b { font-weight: var(--fw-semibold); color: var(--text); }
 .go .btn { width: 100%; }
 
-/* ===== Как пользоваться: главы с текстом и сценой ===== */
-.guide-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
-
-/* «Ваш результат» (глава «Подбор», баллы введены): три числа и три лучших варианта из разных вузов */
-.home-result__counts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
+/* ===== Как пользоваться (PROMPT 6.9): заголовок .display, главы — [ Шаг N ], h2.big, абзац .comp, кнопка,
+   ниже содержимое главы строками на бумаге (типы, группы, вузы, новости) ===== */
+.guide__title { margin-top: 22px; max-width: 14ch; text-wrap: balance; }
+.chap { margin-top: 120px; scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
+.chap .big { margin-top: 18px; text-wrap: balance; }
+.chap > .comp { margin-top: 24px; }
+.chap__note { margin-top: 14px; max-width: 60ch; font-size: 15px; color: var(--text-2); }
+.chap__list { margin-top: 40px; border-top: 1.5px solid var(--text); }
+.chap .block { margin-top: 48px; }
+/* Тип интересов: название залито цветом своего типа; ссылка без подчёркивания, при наведении — тоньше линией */
+.guide-type .pname a:hover { text-decoration: underline; text-decoration-color: var(--text-3); }
+.guide-group .pmeta { max-width: 60ch; }
+.guide-keep .pmeta { margin-top: 0; font-size: 17px; color: var(--text); }
+.guide-keep .row { align-items: center; }
+@media (max-width: 700px) {
+  .chap { margin-top: 88px; }
 }
-.home-result__count { display: flex; flex-direction: column; gap: var(--sp-1); }
-.home-result__count dt { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.home-result__count dd { margin: 0; font-size: var(--fs-score); line-height: 1; letter-spacing: var(--ls-h2); font-weight: var(--fw-semibold); }
-.home-result__top .list__name { display: flex; flex-direction: column; color: var(--text); }
-.home-result__uni { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.home-result__top .list__value { font-size: var(--fs-small); text-align: right; }
-
-/* Главы друг за другом: текст + сцена. Маршрут на фоне убран (этап 2); вид глав — этап 11 */
-.story { position: relative; }
-
-.chapter {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  gap: var(--sp-6);
-  padding-block: var(--sp-7);
-  scroll-margin-top: calc(var(--header-space) + var(--header-offset));
-}
-@media (min-width: 1024px) {
-  .chapter { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--sp-7); }
-  .chapter--wide { grid-template-columns: minmax(0, 1fr); align-content: center; }
-  .chapter--wide .chapter__text { max-width: var(--measure); }
-}
-.chapter__step { color: var(--text-3); font-size: var(--fs-small); line-height: var(--lh-small); margin-bottom: var(--sp-2); }
-.chapter__text .lead { margin-top: var(--sp-3); }
-.chapter__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
-.chapter__scene > .card { height: 100%; }
-.chapter__note { max-width: var(--measure); margin-top: var(--sp-4); color: var(--text-2); }
-.chapter__extra { min-width: 0; }
-@media (min-width: 1024px) { .chapter__extra { grid-column: 1 / -1; } }
-
-/* Глава «Интересы»: шесть типов строками — название, под ним области, справа число программ */
-.guide-type .list__name { display: flex; flex-direction: column; gap: var(--sp-1); color: var(--text); }
-.guide-type__name { font-weight: var(--fw-semibold); }
-.guide-type__areas { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-
-/* Глава «Вузы»: новости строками, вуз — перед заголовком */
-.guide-news__title { font-size: var(--fs-h4); line-height: var(--lh-h4); margin-bottom: var(--sp-3); }
-.guide-news__uni { color: var(--text-2); }
-
-/* Глава «Подбор» для гостя: три зоны строками */
-.scale { display: flex; flex-direction: column; gap: var(--sp-4); }
-.scale__title { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
-.scale__zones { display: flex; flex-direction: column; list-style: none; }
-.scale__zone { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
-.scale__zone:first-child { border-top: 0; }
-.scale__hint { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-
-/* Глава «Мой список»: закладка и сердечко — значок и подпись, без анимации */
-.keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
-@media (max-width: 599px) { .keep { grid-template-columns: minmax(0, 1fr); } }
-.keep__item { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
-.keep__icon { width: 48px; height: 48px; margin-bottom: var(--sp-2); color: var(--text); }
-.keep__title { font-weight: var(--fw-semibold); }
-.keep__text { color: var(--text-2); }
-
-.home-loop > p:not([class]) { max-width: var(--measure); }
-
-/* ===== О проекте: создатели ===== */
-.about-head .lead { max-width: var(--measure); margin-top: var(--sp-4); }
-.about-team { list-style: none; padding: 0; }
-.about-person { align-items: flex-start; gap: var(--sp-4); }
-.about-person__mark {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-round);
-  color: var(--c-ink);
-  font-size: var(--fs-h3);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--ls-h3);
-}
-.about-person__mail { color: var(--text-2); overflow-wrap: anywhere; }
-.about-person__mail:hover { color: var(--text); }
-.about-person__role { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
 /* Фильтр по вузам: кнопка и окно с поиском (unis-filter.js) */
 .unis-open { display: flex; align-items: center; justify-content: space-between; text-align: start; cursor: pointer; }
@@ -758,28 +689,7 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 /* Режим результатов: лента — ровная сетка одинаковых карточек */
 .is-searching [data-search-hide] { display: none; }
 
-/* Согласованная мобильная компоновка: только телефон (< 600 px).
-   Цвета, шрифт, сетка одного потока и --section-gap остаются по v3.
-   Компактные сцены и сводки — допущения, согласованные Глебом в чате. */
+/* Телефон (< 600 px): меньше воздуха над и под содержимым страницы */
 @media (max-width: 599.98px) {
-  .main { --card-pad: var(--sp-4); padding-block: var(--sp-5); }
-  .main > .section:first-child { margin-top: var(--sp-4); }
-
-  .profile-head h1,
-  .profile-head .lead { overflow-wrap: anywhere; }
-  .settings-side .list__name { overflow-wrap: anywhere; }
-  .settings-side .list__row > .btn { flex: none; }
-  /* 12.4: у текстовой кнопки после другой кнопки нет левой компенсации.
-     Здесь между кнопками находится форма выхода, поэтому нужен отдельный селектор. */
-  .profile-head__actions > .btn + form > .btn--text { margin-inline-start: 0; }
-
-  /* Формы: кнопки во всю ширину. */
-  .exams-actions { align-items: stretch; }
-
-  /* Пять глав остаются на месте; сцены занимают меньше высоты. */
-  .chapter { gap: var(--sp-5); padding-block: var(--sp-5); }
-  .chapter__actions { margin-top: var(--sp-4); }
-  .keep__item { display: grid; grid-template-columns: var(--sp-7) minmax(0, 1fr); column-gap: var(--sp-4); }
-  .keep__icon { grid-row: 1 / span 2; width: var(--sp-7); height: var(--sp-7); margin: 0; }
-  .keep__text { grid-column: 2; }
+  .main { padding-block: var(--sp-5); }
 }

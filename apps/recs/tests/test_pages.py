@@ -609,6 +609,63 @@ class WordingTests(PagesTestCase):
         self.assertIs(annotate(dict(raw), self.profile(interests={"physics": ("on", "manual")}))["marked"], True)
 
 
+class PaperPagesTests(PagesTestCase):
+    """Остальные страницы на бумаге (docs/redesign-v5/PROMPT.md, 6.9): шапка как в профиле, без карточек, плиток
+    и сетки композиций; формы на полях 3.6, ошибка — тихой строкой под полем."""
+
+    GONE = ('class="card', 'class="compose', 'class="auth"', 'class="section', "chance", 'class="list', "keep__",
+            "scale__", "chapter", 'class="lead"', 'class="prose')
+
+    def assert_paper(self, response, title):
+        html = response.content.decode()
+        self.assertIn('<div class="page-bar">', html)
+        self.assertRegex(html, r'<h1 class="(big|big big--doc|display guide__title)" id="(sheet|guide)-title">' + re.escape(title))
+        for gone in self.GONE:
+            self.assertNotIn(gone, html, gone)
+
+    def test_public_pages(self):
+        pages = {"guide": "Подберите вуз по баллам ЕГЭ", "about": "Команда Вузорения", "login": "Вход",
+                 "register": "Регистрация", "password_reset": "Восстановление пароля", "exams": "Баллы ЕГЭ",
+                 "privacy": "Политика обработки персональных данных", "terms": "Пользовательское соглашение",
+                 "consent": "Согласие на обработку персональных данных"}
+        for name, title in pages.items():
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                self.assert_paper(response, title)
+        missing = self.client.get("/no-such-page/")
+        self.assertEqual(missing.status_code, 404)
+        self.assertContains(missing, '<p class="label">404</p>', status_code=404)
+        self.assertContains(missing, '<h1 class="big" id="sheet-title">Такой страницы нет</h1>', status_code=404)
+
+    def test_settings_pages(self):
+        self.login()
+        for name, title in {"profile_edit": "Настройки", "profile_email": "Смена почты",
+                            "profile_password": "Смена пароля", "profile_delete": "Удаление аккаунта"}.items():
+            with self.subTest(page=name):
+                self.assert_paper(self.client.get(reverse(name)), title)
+
+    def test_form_error_quiet_line_under_field(self):
+        response = self.client.post(reverse("register"), {"email": "x@example.com", "name": "Аня",
+                                                          "password1": "pass12345!", "password2": "other12345!"})
+        html = response.content.decode()
+        self.assertIn('<form method="post" class="form sheet__form" novalidate>', html)
+        self.assertRegex(html, r'aria-invalid="true"[^>]*>\s*(<p[^>]*field__hint[^>]*>.*?</p>\s*)?<p class="field__error" id="id_\w+_error">')
+        import pathlib
+        components = pathlib.Path("static/css/components.css").read_text()
+        self.assertNotIn('content: "!"', components)  # без значка «!» в круге
+        self.assertIn(".field__error,\n.form__error { font-size: 14px; line-height: 1.4; color: var(--danger); }", components)
+
+    def test_guide_types_as_rows_with_phrases(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        html = self.client.get(reverse("guide")).content.decode()
+        self.assertIn('<div class="prog guide-type c--investigative">', html)
+        self.assertIn('<span class="fill is-on">Исследователь</span>', html)
+        self.assertIn('<p class="pmeta">Разбираться, как всё устроено · Физика и энергетика</p>', html)
+        self.assertEqual(html.count('<h2 class="big"'), 5)  # пять глав
+        self.assertFalse(__import__("pathlib").Path("templates/components/_chance.html").exists())
+
+
 class HeaderFooterTests(PagesTestCase):
     """Шапка и подвал (docs/redesign-v5/PROMPT.md, 6.1)."""
 
