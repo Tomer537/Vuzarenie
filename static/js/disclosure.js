@@ -1,7 +1,7 @@
 // Плавное раскрытие папок факультетов и строк программ на странице вуза (визуальный план v3, 11.3, 12.19).
 // <details> остаётся: без JS и при «уменьшить движение» всё раскрывается мгновенно, как обычный <details>.
 // С JS клик (и Enter/Space — они тоже дают click) по summary перехватывается: содержимое — не сам <details>, а его
-// блок (.faculty__programs, .program-row__body) — растёт по высоте от 0 и проявляется (opacity, лёгкий сдвиг как у
+// блок (.faculty__programs, .pbody) — растёт по высоте от 0 и проявляется (opacity, лёгкий сдвиг как у
 // .reveal) за --disclosure-dur (400 мс, --ease, как у меню телефона). Закрытие — обратно: на время анимации <details>
 // остаётся open, но получает .is-closing — стили «открыто» (заливка, стрелка) снимаются сразу, а атрибут open
 // снимается, когда содержимое свернулось.
@@ -11,7 +11,7 @@
 // Быстрые повторные клики: анимация разворачивается с текущей высоты, а не с начала.
 // Программное раскрытие (tabs.js: переход по #program-<id>) — мгновенное, через window.navDisclosure.open():
 // оно же обрывает идущую анимацию, чтобы закрытие не спрятало только что открытую строку.
-// Кнопка «В мой список» и ссылки внутри summary строку не раскрывают — у них своё действие.
+// Кнопка «В список» и ссылки внутри summary строку не раскрывают — у них своё действие.
 //
 // Прокрутка страницы идёт синхронно с анимацией и по её же кривой: каждый кадр читаем eased-прогресс самой
 // WAAPI-анимации (effect.getComputedTiming().progress) — ни своей длительности, ни своего easing нет.
@@ -29,7 +29,7 @@
     return Number.isFinite(value) ? value : fallback;
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const SELECTOR = 'details.faculty, details.program-row, details.program-card__how';
+  const SELECTOR = 'details.faculty, details.prow, details.program-card__how';
 
   const running = new WeakMap(); // <details> → { animation, opening, stopScroll }
   const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
@@ -96,7 +96,7 @@
 
   const contentOf = (details) => details.querySelector(
     details.matches('.faculty') ? ':scope > .faculty__programs'
-      : details.matches('.program-card__how') ? ':scope > .program-card__how-body' : ':scope > .program-row__body',
+      : details.matches('.program-card__how') ? ':scope > .program-card__how-body' : ':scope > .pbody',
   );
 
   function settle(details, content) {

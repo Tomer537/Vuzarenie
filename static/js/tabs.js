@@ -1,12 +1,12 @@
-// Вкладки страницы вуза (визуальный план v3, 12.7).
+// Вкладки страницы вуза (PROMPT 6.7: «Программы» первая и открыта по умолчанию) и профиля.
 // Без JS вкладки — обычные ссылки-якоря, все разделы видны подряд.
 // С JS: role="tablist" / "tab" / "tabpanel", aria-selected, видна одна панель,
 // стрелки ←/→ и Home/End переключают, активная вкладка — в адресе (#programs).
 // Клик по вкладке пишет адрес через replaceState (без записи в истории) и страницу не прокручивает.
-// Ссылки-плитки [data-tab-link] (верх страницы вуза) открывают вкладку через pushState и плавно
+// Ссылки [data-tab-link] открывают вкладку через pushState и плавно
 // прокручивают к ряду вкладок; «назад» возвращает прежнюю вкладку (popstate / hashchange).
 //
-// Строка программы (#program-<id>: ссылки из подбора, «Моего списка», плитки «Проходной»): открывается вкладка «Программы», папка факультета и сама строка,
+// Строка программы (#program-<id>: ссылки из подбора и «Моего списка»): открывается вкладка «Программы», папка факультета и сама строка,
 // строка встаёт под шапку (scroll-margin-top в pages.css) и на 2 с подсвечивается (.is-target).
 // Адрес остаётся #program-<id>. Такой программы на странице нет — просто вкладка «Программы».
 // Старый #scores (вкладки «Баллы» больше нет) открывает «Программы».
@@ -121,7 +121,7 @@
       else d.open = true;
     }
     target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
-    const row = target.matches('.program-row') ? target.closest('.program') : null;
+    const row = target.matches('.prow') ? target.closest('.prog') : null;
     if (!row) return;
     clearTimeout(flashTimer);
     flashed?.classList.remove('is-target');

@@ -927,7 +927,7 @@ class PodborPaperTests(PagesTestCase):
         self.assertRegex(html, r"<b>140</b>\s*<span>проходной 2025 · <em>запас \+20</em></span>")
         self.assertRegex(html, r"<b>170</b>\s*<span>проходной 2025 · <em>не хватает 10</em></span>")
         self.assertRegex(html, r"<b>190</b>\s*<span>проходной 2025 · <em>нужно за ДВИ от 30</em></span>")
-        self.assertRegex(html, r'(?s)Экономика без данных</a>.*?<div class="pscore">\s*<span>нет данных</span>')
+        self.assertRegex(html, r'(?s)Экономика без данных</a>.*?<span class="pscore">\s*<span>нет данных</span>')
         self.assertIn('class="save" title="Войдите, чтобы сохранить">В список</a>', html)  # гость — ссылка на вход
         self.assertNotIn("Как посчитали", html)
         self.assertNotIn("program-card", html)
@@ -971,7 +971,9 @@ class TabsMarkupTests(PagesTestCase):
     def test_university_tabs_five_links_no_scroll_container_hint(self):
         self.program(self.a, self.phys, "Физика")
         html = self.client.get(reverse("university_detail", args=["a"])).content.decode()
-        nav = html[html.index('<nav class="tabs"'):]
+        nav = html[html.index('<nav class="tabs uni-tabs"'):]
         nav = nav[:nav.index("</nav>")]
         self.assertGreaterEqual(len(re.findall(r"<a href=\"#", nav)), 3)
+        # «Программы» первая (PROMPT 6.7): без хеша tabs.js открывает первую вкладку
+        self.assertEqual(re.findall(r'<a href="#(\w+)"', nav), ["programs", "about", "news", "reviews"])
         self.assertIn('aria-label="Разделы страницы"', nav)

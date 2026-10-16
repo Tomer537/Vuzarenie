@@ -270,15 +270,120 @@
 .exam-field__error { grid-column: 1 / -1; }
 .exam-field:has(.field__error) .input { border-color: var(--danger); }
 
-/* ===== Страница вуза: город, название, действия; вкладки О вузе | Программы | Новости | Фото | Отзывы (tabs.js).
-   Плитки шапки убраны (этап 2); композиция по эталону — этап 9. ===== */
-.uni-head__city { color: var(--text-2); }
-.uni-head__title h1 { margin-top: var(--sp-2); }
-.uni-head__title .lead { margin-top: var(--sp-3); }
-.uni-head__actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
-@media (min-width: 1024px) {
-  .uni-head__actions { justify-content: flex-end; }
+/* ===== Страница вуза (PROMPT 6.7, эталон screens/6-vuz-*): город и пилюли, имя крупно, полное имя, крупный абзац;
+   вкладки как в подборе: Программы | О вузе | Новости | Фото | Отзывы (tabs.js) ===== */
+.uni { padding-bottom: 88px; }
+.uni-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-3) var(--sp-4); }
+.uni-bar__acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.uni-bar__acts .like-form .save,
+.uni-bar__acts > .save { margin-top: 0; }
+.uni-name { margin-top: 22px; overflow-wrap: anywhere; }
+/* Имя длиннее 10 знаков («МГТУ им. Н. Э. Баумана», вуз без сокращения): кегль как у имени в профиле (.big) —
+   в .giant такое имя ломается на две строки и наезжает на полное имя */
+.uni-name--long { font-size: clamp(44px, 7vw, 94px); line-height: .92; letter-spacing: -.05em; text-wrap: balance; }
+.uni-fullname { margin-top: 20px; max-width: 60ch; font-size: 17px; color: var(--text-2); }
+.uni-sum { margin-top: 36px; max-width: 38ch; }
+.uni-sum a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+.uni-tabs { margin-top: 48px; }
+
+/* Панели. Без JS идут подряд со своими заголовками; с JS заголовок повторяет вкладку — только для чтения с экрана */
+.tabs__count { color: var(--text-3); }
+.uni-panel { margin-top: 28px; }
+.uni-panel + .uni-panel { margin-top: 56px; }
+[role="tabpanel"].uni-panel { margin-top: 28px; }
+[role="tabpanel"]:focus-visible { outline-offset: var(--sp-2); }
+[role="tabpanel"] > .uni-panel__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
+.uni-panel__title { margin-bottom: var(--sp-4); font-size: 22px; font-weight: var(--fw-bold); letter-spacing: -.025em; }
+.uni-empty { font-size: 17px; color: var(--text-2); }
+
+/* ===== Программы: факультеты <details class="faculty"> с заголовком .fac, строки catalog/_program_row.html =====
+   Раскрытие папок и строк плавное (static/js/disclosure.js): высота содержимого и проявление за --disclosure-dur.
+   JS на время закрытия вешает .is-closing; без JS и при «уменьшить движение» — мгновенно, как обычный <details> */
+.faculty, .uprog { --disclosure-dur: var(--dur-slow); }
+/* Закрытые папки идут плотно: заголовок .fac (линия 1.5 px, название 22 px, подпись) и стрелка справа */
+.faculty .fac { flex-wrap: nowrap; margin-top: 0; padding-block: 14px 16px; list-style: none; cursor: pointer; }
+/* Название и подпись переносятся внутри своего блока, стрелка всегда справа в первой строке */
+.fac__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-width: 0; }
+.faculty + .faculty { margin-top: 12px; }
+.faculty .fac::-webkit-details-marker { display: none; }
+/* .fac span из components.css (подпись 15 px) не должен касаться обёртки и кода в заголовке */
+.fac .fac__text { font-size: inherit; color: var(--text); }
+.fac h3 .fac__code { font-size: inherit; color: var(--text-3); }
+.fac__chevron {
+  flex: none;
+  align-self: flex-start;
+  width: 20px;
+  height: 20px;
+  margin: 4px 0 0 auto;
+  color: var(--text-3);
+  transition: transform var(--disclosure-dur) var(--ease), color var(--dur-fast) var(--ease);
+}
+.fac:hover .fac__chevron { color: var(--text); }
+.faculty[open]:not(.is-closing) .fac__chevron { transform: rotate(180deg); }
+.faculty__programs { padding-bottom: 8px; }
+/* Вуз без факультетов: над списком линия 1.5 px, как над папкой */
+.uni-progs { border-top: 1.5px solid var(--text); }
+.uni-progs__note { margin-top: 24px; }
+
+/* Строка программы: сетка .row (название и мета | число | «В список»), без ссылки в названии; вся строка — summary */
+.prow { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
+.prow__sum { list-style: none; }
+summary.prow__sum { cursor: pointer; }
+.prow__sum::-webkit-details-marker { display: none; }
+summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.prow__main, .prow__main .pname, .prow__main .pmeta { display: block; min-width: 0; }
+.prow__fact + .prow__fact::before { content: " · "; }
+/* Строка, на которую перешли по #program-<id> (tabs.js): на бумаге чуть темнее на 2 с */
+.prog.is-target { background: var(--surface-1); }
+
+/* Раскрытая часть: две колонки 1.3fr / 1fr (на телефоне одна), внизу служебная строка во всю ширину */
+.pbody { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px 48px; margin-top: 24px; }
+@media (max-width: 700px) { .pbody { grid-template-columns: minmax(0, 1fr); } }
+.pbody__col { min-width: 0; }
+.pbody__col:empty { display: none; }
+.pbody__h { margin-bottom: 10px; font-size: 13px; font-weight: var(--fw-medium); color: var(--text-2); }
+.pbody__text { max-width: 60ch; margin-bottom: 18px; font-size: 17px; }
+.pbody__problem { margin-top: 12px; font-size: 15px; color: var(--text-2); }
+.ex { list-style: none; font-size: 17px; }
+.ex li { padding: 3px 0; }
+.ex .m,
+.choice .m { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.choice { margin-top: 12px; font-size: 16px; color: var(--text-2); }
+.choice div { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; color: var(--text); }
+/* Проходной по годам: линия 100×38 без осей и заливки, рядом годы (12 px) и баллы (17 px), последний жирным */
+.hist { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px; font-size: 17px; font-variant-numeric: tabular-nums; }
+.hist small { display: block; font-size: 12px; color: var(--text-3); }
+.hist svg { flex: none; width: 100px; height: 38px; overflow: visible; }
+.hist polyline { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pfacts { margin-top: 14px; list-style: none; font-size: 15px; color: var(--text-2); }
+.pfacts li { padding: 2px 0; }
+.pfacts b { font-weight: var(--fw-semibold); color: var(--text); }
+.pbody .svc { grid-column: 1 / -1; }
+.pbody .svc a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fac__chevron { transition: none; }
+}
+
+/* Шанс словами (components/_chance.html): значок-форма и подпись, нейтрально — «Мой список», гайд */
+.chance-label { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+
+/* ===== О вузе: описание 17 px до 60ch, карта, город и ссылка на карты ===== */
+.uni-about { max-width: 60ch; font-size: 17px; }
+.uni-place { margin-top: 14px; font-size: 15px; color: var(--text-2); }
+.uni-about a,
+.uni-place a,
+.uni-reviews__login a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--text-3); text-underline-offset: .2em; }
+.uni-about a:hover,
+.uni-place a:hover,
+.uni-reviews__login a:hover { text-decoration-color: var(--text); }
 
 /* Карта вуза (uni-map.js) во вкладке «О вузе»: прямоугольник на бумаге, радиус 4 px как у фото.
    Фон --surface-1 виден, пока грузятся тайлы, и без JS. Кнопки и подпись © — пилюли на бумаге с рамкой --line.
@@ -377,347 +482,13 @@
   text-align: center;
 }
 
-/* Вкладки и панели. Без JS панели идут подряд со своими заголовками;
-   с JS заголовок панели повторяет вкладку — оставляем его только для программ чтения с экрана */
-.tabs__count { color: var(--text-2); }
-.uni-panel { margin-top: var(--sp-6); }
-.uni-panel + .uni-panel { margin-top: var(--sp-8); }
-[role="tabpanel"].uni-panel { margin-top: var(--sp-6); }
-[role="tabpanel"]:focus-visible { outline-offset: var(--sp-2); border-radius: var(--r-lg); }
-[role="tabpanel"] > .uni-panel__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.uni-panel__title { margin-bottom: var(--sp-5); }
-.uni-panel__count { color: var(--text-2); font-weight: var(--fw-regular); }
-
-/* ===== Программы: папки факультетов, строки программ (12.19) =====
-   Размеры текста: --fs-body (названия, число проходного), --fs-small (адрес, шанс, подписи),
-   --fs-caption — только маленькие заголовки блоков в подробностях (как .stat dt) и источник */
-/* Тихая строка над списком программ: «выбранных областей здесь нет», «баллов не хватает», «введите баллы ЕГЭ» */
-.uni-programs__note { margin-bottom: var(--sp-5); }
-.uni-programs { padding-block: var(--sp-2); }
-.uni-programs__year,
-.uni-programs__legend { margin-bottom: var(--sp-3); }
-.uni-programs__year:has(+ .uni-programs__legend) { margin-bottom: var(--sp-1); }
-.uni-programs__disclaimer { margin-top: var(--sp-5); }
-
-/* Шанс словами (components/_chance.html): значок-форма и подпись, нейтрально */
-.chance-label { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
-
-/* Раскрытие папок и строк плавное (static/js/disclosure.js): высота содержимого, проявление, стрелка и заливка идут
-   одной длительностью --disclosure-dur [допущение: псевдоним --dur-slow, как у меню телефона]. JS на время закрытия
-   вешает на <details> класс .is-closing: стили «открыто» снимаются сразу, содержимое сворачивается, потом
-   снимается атрибут open. Без JS и при «уменьшить движение» — мгновенно, как у обычного <details>.
-   Исключение из 11.1 [допущение]: здесь анимируется высота — иначе список не раскрыть плавно */
-.faculty, .program { --disclosure-dur: var(--dur-slow); }
-
-/* Факультеты: <details> на факультет, строки через тонкую линию. Без заливок (этап 2; вид .fac — этап 9).
-   У вуза без факультетов (ЦУ) этого блока нет — плоский список */
-.faculty { position: relative; border-top: 1px solid var(--line); }
-.faculty:first-child { border-top: 0; }
-/* Код и название — --fs-body; справа точки типов и одна подпись --fs-small (колонка фиксированной ширины:
-   точки во всех папках стоят друг под другом), стрелка — крайняя */
-.faculty__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-  min-height: var(--tap);
-  padding: var(--sp-3) 0;
-  list-style: none;
-  cursor: pointer;
-}
-.faculty__summary::-webkit-details-marker { display: none; }
-.faculty__name { flex: 1 1 16em; min-width: 0; }
-.faculty__code { font-weight: var(--fw-semibold); }
-.faculty__areas { display: inline-flex; gap: var(--sp-1); }
-.faculty__count {
-  min-width: 17ch;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  text-align: right;
-  white-space: nowrap;
-}
-.faculty__chevron {
-  flex-shrink: 0;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: var(--text-2);
-  transition: transform var(--disclosure-dur) var(--ease);
-}
-.faculty[open]:not(.is-closing) .faculty__chevron { transform: rotate(180deg); }
-.faculty__summary:hover .faculty__chevron { color: var(--text); }
-.faculty__programs { padding-bottom: var(--sp-2); }
-
-/* Строка программы (catalog/_program_row.html): <li class="program"> → <details class="program-row">.
-   Строки через тонкую линию, без подложек; выбранная область — без света (этап 2; вид строки — этап 9) */
-.program { position: relative; border-top: 1px solid var(--line); }
-.program:first-child { border-top: 0; }
-/* Прямая ссылка на программу: название остаётся под закреплённой шапкой на всех ширинах. */
-.program-row { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
-/* Строка, на которую перешли по #program-<id>: на бумаге чуть темнее */
-.program.is-target { background: var(--surface-1); }
-
-/* Свёрнутая строка — сетка 2×2 и колонки действий. Колонки чисел и кнопки фиксированной ширины (ch, без px):
-   числа и шанс во всех строках стоят ровно друг под другом по правому краю, кнопка и стрелка — по центру двух строк */
-.program-row__summary {
-  --program-nums: 28ch;
-  --program-save: var(--icon-btn);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--program-nums) var(--program-save) var(--icon-size);
-  grid-template-areas:
-    "name score save chev"
-    "meta aside save chev"
-    "subj subj .    .";
-  align-items: baseline;
-  column-gap: var(--sp-4);
-  row-gap: var(--sp-1);
-  padding-block: var(--sp-3);
-  list-style: none;
-}
-summary.program-row__summary { cursor: pointer; }
-.program-row__summary::-webkit-details-marker { display: none; }
-.program-row__name { grid-area: name; color: var(--text); }
-.program-row__score {
-  grid-area: score;
-  justify-self: end;
-  font-weight: var(--fw-semibold);
-  white-space: nowrap;
-}
-.program-row__meta {
-  grid-area: meta;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-.program-row__meta .dot { margin-right: var(--sp-2); }
-.program-row__subjects { grid-area: subj; }
-.program-row__aside {
-  grid-area: aside;
-  min-width: 0;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  text-align: right;
-}
-.program-row__aside .chance-label { color: var(--text); vertical-align: top; white-space: normal; text-align: left; }
-/* «ИУ7 · бакалавриат», «платное · 2024 · Надёжно +105»: точки между фактами — в CSS, шаблон не собирает строку из кусков */
-.program-row__fact + .program-row__fact::before { content: "·"; margin-inline: var(--sp-2); }
-.program-row__save { grid-area: save; align-self: center; justify-self: center; }
-.program-row__chevron {
-  grid-area: chev;
-  align-self: center;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: var(--text-2);
-  transition: transform var(--disclosure-dur) var(--ease);
-}
-.program-row[open]:not(.is-closing) .program-row__chevron { transform: rotate(180deg); }
-summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
-
-/* Подробности: только заполненное, одинаковый шаг --sp-4 между блоками; левый край — по названию.
-   Текст --fs-small, заголовки блоков и подписи пар — как .stat dt (--fs-caption, --text-2) */
-.program-row__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  padding-bottom: var(--sp-4);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-}
-.program-row__pairs {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--sp-2) var(--sp-5);
-}
-.program-row__pairs > div { display: contents; }
-.program-row__pairs dd { margin: 0; }
-.program-row__pairs dt,
-.program-row__label {
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  letter-spacing: var(--ls-caption);
-  font-weight: var(--fw-regular);
-}
-.program-row__text { max-width: var(--measure); }
-.program-row__cols { display: grid; gap: var(--sp-4) var(--sp-6); grid-template-columns: minmax(0, 1fr); }
-/* Всегда две равные колонки: если «Что сдавать» нет, график остаётся половинной ширины, а не растягивается */
-@media (min-width: 768px) {
-  .program-row__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.program-row__col { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
-/* График вдвое ниже полного; цвет — область строки (c--<тип> на <li>) */
-.program-row__chart .chart__svg { height: calc(var(--chart-h) / 2); }
-.program-row__you { color: var(--text-2); }
-/* Два года — словами вместо графика: «2024 — 253 · 2025 — 255»; платное второй строкой */
-.program-row__history { display: flex; flex-direction: column; gap: var(--sp-1); }
-.program-row__history-kind { margin-right: var(--sp-2); color: var(--text-2); }
-.program-row__exam-list { list-style: none; }
-.program-row__or { color: var(--text-2); font-weight: var(--fw-semibold); }
-.program-row__problem { color: var(--text-2); }
-.program-row__source { color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
-.program-row__source a { text-decoration: underline; text-underline-offset: 0.2em; }
-
-/* Телефон: заголовок папки — название и точки в первой строке, подпись под ними слева, стрелка в углу */
-@media (max-width: 599.98px) {
-  .faculty__summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto var(--icon-size);
-    grid-template-areas: "name areas chev" "count count count";
-    align-items: center;
-  }
-  .faculty__name { grid-area: name; }
-  .faculty__areas { grid-area: areas; }
-  .faculty__count { grid-area: count; min-width: 0; text-align: left; }
-  .faculty__chevron { grid-area: chev; }
-}
-
-/* Телефон: название на всю ширину (стрелка в углу поверх, а не в колонке кнопки); мета слева и кнопка справа
-   в одной строке; ниже «число · шанс» на всю ширину — длинная подпись («платное · 2024 · Надёжно +105 · и ДВИ»)
-   помещается, а если нет — переносится, а не обрезается. Высота строки от кнопки не растёт */
-@media (max-width: 599.98px) {
-  .program-row__summary {
-    position: relative;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "name  name  name"
-      "meta  meta  save"
-      "subj  subj  subj"
-      "score aside aside";
-    align-items: start;
-    column-gap: var(--sp-3);
-    row-gap: var(--sp-2);
-  }
-  .program-row__name { padding-inline-end: calc(var(--icon-size) + var(--sp-2)); }
-  .program-row__chevron { position: absolute; top: var(--sp-3); right: 0; }
-  .program-row__score { justify-self: start; align-self: baseline; }
-  .program-row__meta { align-self: center; }
-  .program-row__aside { align-self: baseline; text-align: left; }
-  .program-row__aside .program-row__fact { display: inline; }
-  /* Нет числа проходного — шанс начинается от левого края, без пустой колонки */
-  .program-row__summary:not(:has(.program-row__score)) {
-    grid-template-areas:
-      "name  name  name"
-      "meta  meta  save"
-      "subj  subj  subj"
-      "aside aside aside";
-  }
-  /* Узкая мета переносится по словам, а не рвёт «·» на начало строки: точки заменяет промежуток */
-  .program-row__meta { column-gap: var(--sp-3); }
-  .program-row__meta .program-row__fact + .program-row__fact::before { content: none; }
-}
-
-/* «Уменьшить движение»: подсветка и стрелки без перехода */
-@media (prefers-reduced-motion: reduce) {
-  .faculty,
-  .faculty::before,
-  .program,
-  .program::after,
-  .program-row__chevron,
-  .faculty__chevron { transition: none; }
-}
-
-/* Предметы ЕГЭ (12.18): «Русский язык, математика, физика или информатика».
-   Запятые и заглавная буква — в CSS, чтобы шаблон не собирал строку из кусков */
-.subjects {
-  display: flex;
-  flex-wrap: wrap;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  list-style: none;
-}
-.subjects > :not(:last-child)::after { content: ","; margin-right: var(--sp-1); }
-.subjects > :first-child::first-letter { text-transform: uppercase; }
-
-/* Новости: «газетная» сетка (components/_news_grid.html, _news_card.html).
-   Блоки по 7 новостей идут столбиком, каждый блок — своя сетка из стопок:
-     десктоп:  [ главная  главная ][ C ]     зеркальный:  [ C ][ главная  главная ]
-               [    A   ][   B    ][ C ]                  [ C ][    A   ][   B    ]
-     планшет:  главная на всю ширину, ниже C слева, A и B друг под другом справа;
-     телефон:  одна колонка, стопки «растворяются» (display: contents) и карточки
-               идут по порядку даты — его задаёт style="order: N" в разметке. */
-.news-grid { display: flex; flex-direction: column; gap: var(--gap-tight); }
-.news-grid__more { align-self: center; }
-.news-block {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap-tight);
-}
-.news-block > *,
-.news-stack > * { min-width: 0; }
-.news-stack { display: contents; }
-
-/* Анонс обрезается по строкам; сколько строк — задаёт тип карточки через --clamp */
-.news-card > p:not([class]) {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--clamp);
-  line-clamp: var(--clamp);
-  overflow: hidden;
-}
-.news-card--lead { --clamp: 5; --news-h: var(--news-h-lead); }
-.news-card--column { --clamp: 8; --news-h: var(--news-h-column); }
-.news-card--note { --news-h: var(--news-h-note); }
-.news-card--middle { --clamp: 3; --news-h: var(--news-h-middle); }
-
-/* Вариант высоты по id новости: s / m / l — 0, 1 или 2 шага сверх минимума типа */
-.news-card--s { --news-step: 0; }
-.news-card--m { --news-step: 1; }
-.news-card--l { --news-step: 2; }
-
-@media (min-width: 600px) {
-  /* Планшет: главная на всю ширину и без минимальной высоты, ниже две стопки */
-  .news-block {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "lead lead"
-      "c    a"
-      "c    b";
-  }
-  .news-card--lead { grid-area: lead; }
-  .news-stack--a { grid-area: a; }
-  .news-stack--b { grid-area: b; }
-  .news-stack--c { grid-area: c; }
-
-  /* Стопка — колонка карточек. Сетка растягивает стопку до низа блока,
-     а последняя карточка забирает остаток (flex-grow), поэтому низ блока ровный */
-  .news-stack { display: flex; flex-direction: column; gap: var(--gap-tight); }
-  .news-stack > :last-child { flex-grow: 1; }
-  .news-stack > .news-card { min-height: calc(var(--news-h) + var(--news-h-step) * var(--news-step)); }
-
-  /* Анонса нет — пустую высоту не держим */
-  .news-stack > .news-card--bare { min-height: 0; }
-}
-
-@media (min-width: 1024px) {
-  /* Десктоп: три стопки одинаковой ширины, главная — на ширину двух */
-  .news-block {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      "lead lead c"
-      "a    b    c";
-  }
-  .news-block--mirror {
-    grid-template-areas:
-      "c lead lead"
-      "c a    b";
-  }
-  .news-card--lead:not(.news-card--bare) { min-height: calc(var(--news-h) + var(--news-h-step) * var(--news-step)); }
-  .news-card--lead .card__title { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
-}
-.uni-news__source { margin-top: var(--sp-5); }
+/* ===== Новости строками: заголовок 20 px 600, ниже дата и источник 13 px; линии между строками ===== */
+.uni-news { border-top: 1.5px solid var(--text); }
+.uni-news__row { padding: 16px 0 18px; border-bottom: 1px solid var(--line); }
+.uni-news__title { font-size: 20px; font-weight: var(--fw-semibold); line-height: 1.25; letter-spacing: -.02em; }
+.uni-news__title a { text-decoration: none; }
+.uni-news__title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.uni-news__meta { margin-top: 6px; font-size: 13px; color: var(--text-2); }
 
 /* Вкладка «Фото»: «кирпичная» раскладка на всю ширину, как в Яндекс Картах — колонки, фото своей высоты
    без обрезки, идут сверху вниз. Колонок: телефон 2, планшет 3, десктоп 4 (при 1200 px фото ~290 px).
@@ -763,14 +534,21 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   width: 100%;
   height: auto;                  /* своя высота: вертикальные фото выше, горизонтальные ниже */
 }
-.uni-photos__empty[hidden] { display: none; }
-.uni-photos__source { margin-top: var(--sp-5); }
-.uni-photos__source-link { white-space: nowrap; }
-.uni-photos__source-link svg { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }
+.uni-photos__item img {
+  display: block;
+  width: 100%;
+  height: auto;                  /* своя высота: вертикальные фото выше, горизонтальные ниже */
+}
+.uni-photos__source { margin-top: 16px; }
+.uni-photos__source a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 
-/* Отзывы: форма и список (8), правила сбоку (4) */
-.uni-reviews { display: flex; flex-direction: column; gap: var(--sp-4); }
-.uni-rules { align-self: start; }
+/* ===== Отзывы: форма (поля 3.6), правило одной строкой, отзывы строками через линию ===== */
+.uni-review-form { max-width: 60ch; gap: var(--sp-4); }
+.uni-review-form .btn { align-self: flex-start; }
+.uni-reviews__message,
+.uni-reviews__login { margin-bottom: var(--sp-4); font-size: 17px; color: var(--text-2); }
+.uni-reviews__rules { margin-top: 14px; max-width: 60ch; }
+.uni-reviews { margin-top: 32px; border-top: 1.5px solid var(--text); }
 
 /* ===== Профиль (13, промт подбора 4.5) [допущение: композиция в 13] ===== */
 .profile-head .lead { margin-top: var(--sp-3); }
@@ -991,8 +769,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   .program-card .card__footer { margin-top: 0; }
   .program-detail__title { overflow-wrap: anywhere; }
 
-  .uni-head__title h1,
-  .uni-head__title .lead,
   .profile-head h1,
   .profile-head .lead { overflow-wrap: anywhere; }
   .settings-side .list__name { overflow-wrap: anywhere; }
@@ -1000,22 +776,6 @@ summary.program-row__summary:hover .program-row__chevron { color: var(--text); }
   /* 12.4: у текстовой кнопки после другой кнопки нет левой компенсации.
      Здесь между кнопками находится форма выхода, поэтому нужен отдельный селектор. */
   .profile-head__actions > .btn + form > .btn--text { margin-inline-start: 0; }
-  .uni-head__actions { justify-content: flex-end; }
-  .program-row__name { overflow-wrap: anywhere; }
-  .faculty__summary { padding-block: var(--sp-2); gap: var(--sp-1) var(--sp-2); }
-  .program-row__summary { padding-block: var(--sp-2); row-gap: var(--sp-1); }
-  .program-row__summary:not(:has(.program-row__subjects)) {
-    grid-template-areas: "name name name" "meta meta save" "score aside aside";
-  }
-  .program-row__summary:not(:has(.program-row__score)):not(:has(.program-row__subjects)) {
-    grid-template-areas: "name name name" "meta meta save" "aside aside aside";
-  }
-  .program-row__chevron { top: var(--sp-2); }
-  .program-row__body { gap: var(--sp-3); padding-bottom: var(--sp-3); }
-  .program-row__pairs { display: flex; flex-direction: column; gap: var(--sp-2); }
-  .program-row__pairs > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
-  .program-row__pairs dd { min-width: 0; overflow-wrap: anywhere; }
-  .program-row__cols { gap: var(--sp-3); }
 
   /* Сводки остаются перед вкладками профиля, но подробности раскрываются. */
   .my-result .card__footer,

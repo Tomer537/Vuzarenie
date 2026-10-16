@@ -11,6 +11,8 @@ from .models import PassingScore
 # Размеры графиков (совпадают с viewBox в шаблоне _chart_line.html)
 FULL = {"width": 320, "height": 120, "top": 10, "bottom": 100, "pad": 8}
 MINI = {"width": 160, "height": 48, "top": 4, "bottom": 44, "pad": 4}
+# Линия «Проходной по годам» в строке программы на странице вуза (PROMPT 6.7): 100×38, без осей и подписей
+SPARK = {"width": 100, "height": 38, "top": 4, "bottom": 34, "pad": 4}
 
 # Ось Y не уже этой доли максимального балла
 MIN_SPAN_SHARE = 0.12
