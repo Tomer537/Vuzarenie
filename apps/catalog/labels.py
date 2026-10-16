@@ -75,3 +75,62 @@ def join_ru(parts):
         return "".join(parts)
     before = parts[-2]
     return ", ".join(parts[:-1]) + (", и " if "," in before else " и ") + parts[-1]
+
+
+# ---------- Фраза под названием вуза (PROMPT 6.7): «40 программ. Две из них в ваших областях, …» ----------
+
+NUM_WORDS = ["", "одна", "две", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять"]
+NUM_WORDS_DATIVE = ["", "одной", "двум", "трём", "четырём", "пяти", "шести", "семи", "восьми", "девяти", "десяти"]
+
+
+def number_word(n, dative=False):
+    """Число до десяти словами в женском роде («две», «по двум»), больше — цифрами."""
+    words = NUM_WORDS_DATIVE if dative else NUM_WORDS
+    return words[n] if 0 < n < len(words) else str(n)
+
+
+def _programs_word(n):
+    """«программа», «программы», «программ» — без импорта podbor (labels импортирует quiz, quiz — podbor)."""
+    if n % 10 == 1 and n % 100 != 11:
+        return "программа"
+    return "программы" if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else "программ"
+
+
+def _cap(text):
+    return text[:1].upper() + text[1:]
+
+
+def uni_summary(total, mine, enough, has_areas, has_exams):
+    """Крупный абзац под названием вуза: {"lead": начало чернилами, "rest": серое продолжение,
+    "ask_exams": дописать «Введите баллы, чтобы увидеть шансы.» ссылкой на баллы}.
+
+    total — программ в вузе, mine — из них в областях человека, enough — из mine надёжно или реально.
+    Нет областей — только «40 программ.»; нет баллов — вместо шансов просьба ввести баллы."""
+    if not total:
+        return {"lead": "Программ пока нет.", "rest": "", "ask_exams": False}
+    lead = f"{_cap(number_word(total))} {_programs_word(total)}."
+    if not has_areas:
+        return {"lead": lead, "rest": "", "ask_exams": False}
+    if not mine:
+        return {"lead": lead, "rest": "В ваших областях нет ни одной.", "ask_exams": False}
+
+    if mine == total:
+        where = "Она в вашей области" if total == 1 else "Обе в ваших областях" if total == 2 else "Все в ваших областях"
+    elif mine == 1:
+        where = "Одна из них в вашей области"
+    else:
+        where = f"{_cap(number_word(mine))} из них в ваших областях"
+    if not has_exams:
+        return {"lead": lead, "rest": f"{where}.", "ask_exams": True}
+
+    if not enough:
+        chances = "по ней пока не хватает баллов" if mine == 1 else "по ним пока не хватает баллов"
+    else:
+        if mine == 1:
+            whom = "по ней"
+        elif enough == mine:
+            whom = "по обеим" if mine == 2 else "по всем"
+        else:
+            whom = f"по {number_word(enough, dative=True)} из них"
+        chances = f"{whom} ваших баллов хватает"
+    return {"lead": lead, "rest": f"{where}, {chances}.", "ask_exams": False}

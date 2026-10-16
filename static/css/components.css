@@ -49,8 +49,8 @@
 .card__actions > *,
 .card__tags a { position: relative; z-index: 1; }
 
-/* Комментарий: блок на бумаге, сверху тонкая линия */
-.comment:not(.comment--reply) { border-top: 1px solid var(--line); }
+/* Отзыв: строка на бумаге, снизу тонкая линия (над списком — 1.5 px, pages.css .uni-reviews) */
+.comment:not(.comment--reply) { border-bottom: 1px solid var(--line); }
 
 /* ===== Кнопки (PROMPT 3.6) =====
    .btn — пилюля с заливкой чернилами (основная). .btn--ghost — прозрачная с рамкой, .btn--sm — 38 px,
@@ -825,38 +825,18 @@ a.tag:hover { color: var(--text); }
 /* Короткая строка-заглушка внутри карточки или вкладки — без своей подложки */
 .card .empty { padding: var(--sp-5) 0; background: none; }
 
-/* ===== Комментарии (12.14) ===== */
-.comment { padding: var(--comment-pad-y) var(--comment-pad-x); }
-.comment__head { display: flex; align-items: center; gap: var(--sp-3); }
-.comment__author { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); }
-.comment__meta { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.comment__date { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
-.comment__text { margin-top: var(--sp-2); color: var(--text); }
-.comment__edit { margin-inline-start: 0; }  /* подложка «Изменить» не встаёт вплотную к дате */
+/* ===== Отзывы строками (PROMPT 6.7): имя 600 15 px и дата 13 px в одну строку, ниже текст 17 px ===== */
+.comment { padding: 18px 0 20px; }
+.comment__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); }
+.comment__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.comment__author { font-size: 15px; font-weight: var(--fw-semibold); }
+.comment__meta { font-size: 15px; color: var(--text-2); }
+.comment__date { font-size: 13px; color: var(--text-2); }
+.comment__text { margin-top: 6px; max-width: 60ch; font-size: 17px; color: var(--text); }
+.comment__edit { margin-left: auto; }
 
-/* Аватар-буква: круг на --surface-1, без рамки и фото */
-.avatar {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: var(--avatar);
-  height: var(--avatar);
-  border-radius: var(--r-round);
-  background: var(--surface-1);
-  color: var(--text);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
-}
-
-/* Ответ: вложенная подложка на ступень светлее, без линии слева [допущение] */
-.comment--reply {
-  margin-top: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
-}
-.comment--reply .avatar { background: var(--surface-1); }
+/* Ответ: отступ слева и тонкая линия, без подложки */
+.comment--reply { margin-top: 14px; padding: 2px 0 2px 18px; border-left: 1px solid var(--line); }
 
 .comment__reply { margin-top: var(--sp-3); }
 .comment__reply summary {
@@ -867,7 +847,7 @@ a.tag:hover { color: var(--text); }
   transition: color var(--dur-fast) var(--ease);
 }
 .comment__reply summary:hover { color: var(--text); }
-.comment__reply .comment-form { margin-top: var(--sp-3); }
+.comment__reply form { margin-top: var(--sp-3); }
 
 .comment-form { max-width: var(--measure); }
 .comment-form .btn { align-self: flex-start; }

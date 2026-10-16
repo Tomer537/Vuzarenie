@@ -292,7 +292,11 @@ class FacultyProgramsTests(TestCase):
         self.assertContains(response, 'class="faculty"', count=3)
         self.assertContains(response, "Другие программы")
         # Полное название кафедры с длинным тире видно в заголовке программы.
-        self.assertContains(response, '<span class="program-row__name">ИУ7 — Программное обеспечение ЭВМ и ИТ</span>')
+        self.assertContains(response, '<span class="pname">ИУ7 — Программное обеспечение ЭВМ и ИТ</span>')
+        # Заголовок папки — .fac: код факультета и название, без точек типов
+        self.assertRegex(response.content.decode(),
+                         r'<summary class="fac">\s*<span class="fac__text"><h3><span class="fac__code">ИУ</span> Информатика и системы управления</h3>')
+        self.assertNotContains(response, 'class="dot')
         self.assertNotContains(response, "ИУ7 - ")
         # Без баллов и областей папки закрыты (открывает только клик или #program-<id>)
         self.assertNotContains(response, 'class="faculty" open')

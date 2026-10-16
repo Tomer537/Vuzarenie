@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 {% comment %}
-  Страница вуза (визуальный план v3, 13; 12.7, 12.11, 12.14, 12.18).
-    Город, название (h1, колонки 1–8), справа лайк и «Сайт вуза».
-    Плитки шапки убраны (редизайн v5, этап 2); композиция шапки и вкладок — этап 9.
-    Карта — во вкладке «О вузе», только если у вуза задана «Точка на карте» (uni-map.js); без JS — ссылка на OpenStreetMap.
-    Вкладки (12): О вузе | Программы | Новости | Фото (если есть) | Отзывы — без JS все разделы подряд (tabs.js).
-      Вкладки «Баллы» больше нет: проходные по годам (график или два года словами), места и источник — в подробностях
-      строки программы; старый #scores tabs.js открывает как «Программы».
-  Контекст: university, programs (у каждой .item, .chart, .type_code и данные строки из _prepare_row),
-  program_groups (факультеты или None), has_scores, scores_year, any_fit, interests_empty, saved_ids,
-  liked_ids, comments, comment_form, news, photos.
+  Страница вуза (docs/redesign-v5/PROMPT.md, 6.7; эталон screens/6-vuz-*).
+    [ Москва ]                                                     (Нравится) (Сайт вуза ↗)
+    МГУ — короткое имя крупно (.giant), под ним полное имя, если отличается
+    «40 программ. Две из них в ваших областях, по обеим ваших баллов хватает.» — .comp.lightup (labels.uni_summary)
+    Вкладки (tabs.js, вид как в подборе): Программы (открыта по умолчанию) | О вузе | Новости | Фото (если есть) | Отзывы.
+      Без JS все разделы идут подряд. Старый #scores открывает «Программы».
+    Программы — факультеты <details class="faculty"> с заголовком .fac («N из M подходят»), строки
+      catalog/_program_row.html; у вуза без факультетов — плоский список.
+    О вузе — описание (60ch), карта (uni-map.js, только если задана «Точка на карте»), город и ссылка на карты.
+    Новости — строками, сразу 9, дальше «Показать ещё» (podbor-more.js). Фото — сетка. Отзывы — форма и строки.
+  Контекст: university, programs (у каждой .item, .chart и данные строки из _prepare_row), summary,
+  program_groups (факультеты или None), has_scores, saved_ids, liked_ids, comments, comment_form, news, photos.
 {% endcomment %}
 {% load static recs_tags %}
 
@@ -26,135 +28,125 @@
 
 
 {% block content %}
-  <section class="section uni-head">
-    <div class="compose">
-      <div class="span-xl uni-head__title">
-        <p class="uni-head__city">{{ university.city }}</p>
-        <h1>{{ university.short_name|default:university.name }}</h1>
-        {% if university.short_name %}<p class="lead">{{ university.name }}</p>{% endif %}
-      </div>
-      <div class="span-m uni-head__actions">
-        {% include "components/like_button.html" %}
-        {% if university.website %}
-          <a href="{{ university.website }}" class="btn" target="_blank" rel="noopener">Сайт вуза</a>
+  <section class="uni" aria-labelledby="uni-title">
+    <div class="uni-bar">
+      <p class="label">{{ university.city }}</p>
+      <div class="uni-bar__acts">
+        {# «Нравится» — лайк вуза (like.js: data-like-key, текст из data-on / data-off), без JS — форма #}
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'toggle_favorite' university.slug %}" class="like-form" data-keep-scroll data-like-form data-like-key="uni-{{ university.slug }}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="save" data-like-key="uni-{{ university.slug }}" data-on="Нравится" data-off="Нравится" aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}">Нравится</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="save" title="Войдите, чтобы отметить вуз">Нравится</a>
         {% endif %}
+        {% if university.website %}<a href="{{ university.website }}" class="save" target="_blank" rel="noopener">Сайт вуза ↗</a>{% endif %}
       </div>
     </div>
-  </section>
+    {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" id="uni-title">{{ title }}</h1>{% endwith %}
+    {% if university.short_name and university.short_name != university.name %}<p class="uni-fullname">{{ university.name }}</p>{% endif %}
+    <p class="comp lightup uni-sum">{{ summary.lead }}{% if summary.rest or summary.ask_exams %} <span class="g">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}">Введите баллы</a>, чтобы увидеть шансы.{% endif %}</span>{% endif %}</p>
 
-  <section class="section uni-tabs">
-    <nav class="tabs" aria-label="Разделы страницы" data-tabs>
+    <nav class="tabs uni-tabs" aria-label="Разделы страницы" data-tabs>
+      <a href="#programs">Программы{% if programs %} <span class="tabs__count">{{ programs|length }}</span>{% endif %}</a>
       <a href="#about">О вузе</a>
-      <a href="#programs">Программы</a>
-      <a href="#news">Новости</a>
-      {% if photos %}<a href="#photos">Фото <span class="num tabs__count">{{ photos|length }}</span></a>{% endif %}
-      <a href="#reviews">Отзывы{% if university.comments_count %} <span class="num tabs__count">{{ university.comments_count }}</span>{% endif %}</a>
+      <a href="#news">Новости{% if news %} <span class="tabs__count">{{ news|length }}</span>{% endif %}</a>
+      {% if photos %}<a href="#photos">Фото <span class="tabs__count">{{ photos|length }}</span></a>{% endif %}
+      <a href="#reviews">Отзывы{% if university.comments_count %} <span class="tabs__count">{{ university.comments_count }}</span>{% endif %}</a>
     </nav>
 
-    {# ===== О вузе ===== #}
-    <section id="about" class="uni-panel" aria-labelledby="about-title">
-      <h2 id="about-title" class="uni-panel__title">О вузе</h2>
-      {% if university.description %}
-        <p class="prose">{{ university.description|linebreaksbr }}</p>
-      {% else %}
-        {# Описания нет — одна тихая строка: что за вуз и где его сайт #}
-        <p class="note">{{ university.name }}, {{ university.city }}.{% if university.website %} <a href="{{ university.website }}" target="_blank" rel="noopener">Сайт вуза</a>{% endif %}</p>
-      {% endif %}
-    {% if university.map_lat %}
-      <section class="uni-map" aria-labelledby="map-title">
-        <h2 id="map-title" class="visually-hidden">На карте</h2>
-        <div class="uni-map__canvas" data-map data-lat="{{ university.map_lat }}" data-lon="{{ university.map_lon }}"></div>
-        {# Группа кнопок справа вверху. Ссылка в разметке — работает без JS; с JS над ней встают +/− (uni-map.js) #}
-        <div class="uni-map__controls" data-map-controls>
-          <a class="btn btn--icon" href="https://www.openstreetmap.org/?mlat={{ university.map_lat }}&amp;mlon={{ university.map_lon }}#map=17/{{ university.map_lat }}/{{ university.map_lon }}" target="_blank" rel="noopener" aria-label="Открыть в OpenStreetMap" title="Открыть в OpenStreetMap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg>
-          </a>
-        </div>
-      </section>
-    {% endif %}
-    </section>
-
     {% comment %}
-      ===== Программы. Сверху, если нужно, одна тихая строка: «выбранных областей здесь нет», «баллов не хватает» или «введите баллы ЕГЭ».
-      Над списком одна тихая строка «Проходной — бюджет, 2025, если не указано другое» (scores_year): в строках только отклонения.
-      Есть факультеты — папка <details class="faculty"> на факультет: код и название, справа точки типов интересов (подсказка — области типа)
-      и одна подпись: «13 программ» или с баллами «12 из 20 подходят» / «все 20 подходят». Папки закрыты, пока человек их не раскроет или не перейдёт по #program-<id>.
-      Строки программ — catalog/_program_row.html, одна и та же в папках и в плоском списке (вуз без факультетов).
-      Под списком — оговорка о проходных прошлых лет (12.11) =====
+      ===== Программы: факультеты — <details class="faculty">, заголовок .fac: линия 1.5 px, название и одна подпись
+      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Папки закрыты, пока их не
+      раскроют или не перейдут по #program-<id>. Строки — catalog/_program_row.html, одна и та же в папках и в
+      плоском списке (вуз без факультетов). Под списком — оговорка о проходных прошлых лет =====
     {% endcomment %}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
-      <h2 id="programs-title" class="uni-panel__title">Программы <span class="num uni-panel__count">{{ programs|length }}</span></h2>
+      <h2 id="programs-title" class="uni-panel__title">Программы</h2>
       {% if programs %}
-        {% if interests_empty %}
-          <p class="note uni-programs__note">В этом вузе нет программ по выбранным областям.</p>
-        {% elif has_scores and not any_fit %}
-          <p class="note uni-programs__note">По вашим баллам и интересам подходящих программ не найдено. Проходные баллы и оценки шансов указаны ниже.</p>
-        {% endif %}
-        {% if not has_scores %}
-          <p class="note uni-programs__note"><a href="{% url 'exams' %}?next={{ request.path|add:'#programs'|urlencode }}">Введите баллы ЕГЭ</a> для оценки шансов</p>
-        {% endif %}
-
-        {% if scores_year %}
-          <p class="note uni-programs__year">Проходной — бюджет, <span class="num">{{ scores_year }}</span>, если не указано другое</p>
-          {% if has_scores %}<p class="note uni-programs__legend">+ — запас баллов над проходным прошлого года; ДВИ — вступительное испытание вуза</p>{% endif %}
-        {% endif %}
-
         {% if program_groups %}
-          <div class="card uni-programs uni-faculties">
+          <div class="uni-faculties">
             {% for group in program_groups %}
               <details class="faculty">
-                <summary class="faculty__summary">
-                  <span class="faculty__name">{% if group.faculty %}{% if group.faculty.short_name %}<span class="faculty__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</span>
-                  {% if group.type_codes %}
-                    <span class="faculty__areas">{% for t in group.type_codes %}<span class="dot c--{{ t.type_code }}" role="img" aria-label="{{ t.names }}" title="{{ t.names }}"></span>{% endfor %}</span>
-                  {% endif %}
+                <summary class="fac">
+                  <span class="fac__text"><h3>{% if group.faculty %}{% if group.faculty.short_name %}<span class="fac__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</h3>
                   {# Одна подпись: «12 из 20 подходят» / «все 20 подходят» / «1 программа, подходит» (нет подходящих — просто число программ) #}
-                  <span class="faculty__count">{% if group.fit_count and group.count == 1 %}1 программа, подходит{% elif group.fit_count and group.fit_count == group.count %}все <span class="num">{{ group.count }}</span> подходят{% elif group.fit_count %}<span class="num">{{ group.fit_count }}</span> из <span class="num">{{ group.count }}</span> {{ group.fit_count|plural:"подходит,подходят,подходят" }}{% else %}<span class="num">{{ group.count }}</span> {{ group.count|plural:"программа,программы,программ" }}{% endif %}</span>
+                  <span class="fac__count">{% if group.fit_count and group.count == 1 %}1 программа, подходит{% elif group.fit_count and group.fit_count == group.count %}все <span class="num">{{ group.count }}</span> подходят{% elif group.fit_count %}<span class="num">{{ group.fit_count }}</span> из <span class="num">{{ group.count }}</span> {{ group.fit_count|plural:"подходит,подходят,подходят" }}{% else %}<span class="num">{{ group.count }}</span> {{ group.count|plural:"программа,программы,программ" }}{% endif %}</span></span>
                   {# Tabler Icons (MIT): chevron-down #}
-                  <svg class="faculty__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  <svg class="fac__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
-                <ul class="list faculty__programs">
+                <div class="faculty__programs">
                   {% for program in group.programs %}{% include "catalog/_program_row.html" %}{% endfor %}
-                </ul>
+                </div>
               </details>
             {% endfor %}
           </div>
         {% else %}
-          <div class="card uni-programs">
-            <ul class="list">
-              {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
-            </ul>
+          <div class="uni-progs">
+            {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
           </div>
         {% endif %}
-        <p class="note uni-programs__disclaimer">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
+        <p class="svc uni-progs__note">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
       {% else %}
-        <p class="note">Программы пока не внесены.</p>
+        <p class="uni-empty">Программы пока не внесены.</p>
       {% endif %}
     </section>
 
-    {# ===== Новости: «газетная» сетка блоками по 7 (components/_news_grid.html) ===== #}
+    {# ===== О вузе: описание, карта (если задана точка), город и ссылка на карты ===== #}
+    <section id="about" class="uni-panel" aria-labelledby="about-title">
+      <h2 id="about-title" class="uni-panel__title">О вузе</h2>
+      {% if university.description %}
+        <p class="uni-about">{{ university.description|linebreaksbr }}</p>
+      {% else %}
+        {# Описания нет — одна тихая строка: что за вуз и где его сайт #}
+        <p class="uni-about">{{ university.name }}, {{ university.city }}.{% if university.website %} <a href="{{ university.website }}" target="_blank" rel="noopener">Сайт вуза</a>{% endif %}</p>
+      {% endif %}
+      {% if university.map_lat %}
+        <section class="uni-map" aria-labelledby="map-title">
+          <h3 id="map-title" class="visually-hidden">На карте</h3>
+          <div class="uni-map__canvas" data-map data-lat="{{ university.map_lat }}" data-lon="{{ university.map_lon }}"></div>
+          {# Группа кнопок справа вверху. Ссылка в разметке — работает без JS; с JS над ней встают +/− (uni-map.js) #}
+          <div class="uni-map__controls" data-map-controls>
+            <a class="btn btn--icon" href="https://www.openstreetmap.org/?mlat={{ university.map_lat }}&amp;mlon={{ university.map_lon }}#map=17/{{ university.map_lat }}/{{ university.map_lon }}" target="_blank" rel="noopener" aria-label="Открыть в OpenStreetMap" title="Открыть в OpenStreetMap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg>
+            </a>
+          </div>
+        </section>
+      {% endif %}
+      {# Адреса в базе нет — город и ссылка на карты #}
+      <p class="uni-place">{{ university.city }}{% if university.yandex_maps_url %} · <a href="{{ university.yandex_maps_url }}" target="_blank" rel="noopener noreferrer">Открыть на Яндекс Картах ↗</a>{% elif university.map_lat %} · <a href="https://www.openstreetmap.org/?mlat={{ university.map_lat }}&amp;mlon={{ university.map_lon }}#map=17/{{ university.map_lat }}/{{ university.map_lon }}" target="_blank" rel="noopener">Открыть на карте ↗</a>{% endif %}</p>
+    </section>
+
+    {# ===== Новости строками: заголовок, дата и источник; сразу 9, дальше «Показать ещё» по 12 (podbor-more.js) ===== #}
     <section id="news" class="uni-panel" aria-labelledby="news-title">
       <h2 id="news-title" class="uni-panel__title">Новости</h2>
       {% if news %}
-        {% include "components/_news_grid.html" %}
-        <p class="note uni-news__source">Источник новостей — сайт вуза{% if university.website %}. Все новости — на <a href="{{ university.website }}" target="_blank" rel="noopener">сайте вуза</a>{% endif %}.</p>
+        <div class="uni-news" data-more>
+          {% for item in news %}
+            <article class="uni-news__row"{% if forloop.counter > 9 %} data-extra{% endif %}>
+              <h3 class="uni-news__title"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></h3>
+              <p class="uni-news__meta">{% if item.published_at %}<time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time> · {% endif %}сайт вуза</p>
+            </article>
+          {% endfor %}
+          {% include "podbor/_more.html" with total=news|length %}
+        </div>
       {% else %}
-        <p class="note">Новостей пока нет.</p>
+        <p class="uni-empty">Новостей пока нет.</p>
       {% endif %}
     </section>
 
     {% comment %}
-      ===== Фото: «кирпичная» сетка на всю ширину, под ней одной строкой источник и ссылка на Яндекс Карты.
-      Фото своей высоты без обрезки, просто картинки, клика нет. 1–2 фото — ряд вместо колонок (uni-photos--few).
-      width/height у <img> (если известны) — браузер заранее знает пропорцию, сетка не прыгает при загрузке.
-      Битые фото отсеивает сервер (is_broken, check_photos), так что числа сразу точные; удалённые с Яндекса
-      после проверки страхует uni-photos.js: прячет фото и пересчитывает числа [data-photo-count].
-      Вкладки нет, если фото не собраны (python manage.py fetch_photos).
+      ===== Фото: «кирпичная» сетка на всю ширину (фото своей высоты, радиус 4 px), под ней источник 12 px.
+      width/height у <img> (если известны) — сетка не прыгает при загрузке. Битые фото отсеивает сервер (is_broken,
+      check_photos); удалённые с Яндекса после проверки страхует uni-photos.js: прячет фото и пересчитывает число
+      во вкладке. Вкладки нет, если фото не собраны (python manage.py fetch_photos).
       photo.src — свой файл или ссылка на Яндекс (referrerpolicy="no-referrer" обязателен для Яндекса) =====
     {% endcomment %}
     {% if photos %}
       <section id="photos" class="uni-panel" aria-labelledby="photos-title">
-        <h2 id="photos-title" class="uni-panel__title">Фото <span class="num uni-panel__count" data-photo-count>{{ photos|length }}</span></h2>
+        <h2 id="photos-title" class="uni-panel__title">Фото <span class="visually-hidden" data-photo-count>{{ photos|length }}</span></h2>
         <ul class="uni-photos{% if photos|length <= 2 %} uni-photos--few{% endif %}" role="list" data-photo-grid>
           {% for photo in photos %}
             <li>
@@ -166,72 +158,64 @@
             </li>
           {% endfor %}
         </ul>
-        <p class="note uni-photos__empty" data-photo-empty hidden>Фото не загрузились.</p>
-        {# Источник обязателен: фото чужие. Тихо, одной строкой под сеткой #}
-        <p class="note uni-photos__source">
-          Фото с Яндекс Карт, авторы — пользователи карт{% if university.yandex_maps_url %} ·
-          <a href="{{ university.yandex_maps_url }}" class="uni-photos__source-link" target="_blank" rel="noopener noreferrer">Открыть на Яндекс Картах <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></a>{% endif %}
-        </p>
+        <p class="uni-empty" data-photo-empty hidden>Фото не загрузились.</p>
+        {# Источник обязателен: фото чужие #}
+        <p class="svc uni-photos__source">Фото с Яндекс Карт, авторы — пользователи карт{% if university.yandex_maps_url %} · <a href="{{ university.yandex_maps_url }}" target="_blank" rel="noopener noreferrer">Открыть на Яндекс Картах ↗</a>{% endif %}</p>
       </section>
     {% endif %}
 
-    {# ===== Отзывы (12.14, 13): форма и список (8), правила сбоку (4) ===== #}
+    {# ===== Отзывы: форма (поля как в 3.6), правило одной строкой, отзывы строками через линию ===== #}
     <section id="reviews" class="uni-panel" aria-labelledby="reviews-title">
-      <h2 id="reviews-title" class="uni-panel__title">Отзывы{% if university.comments_count %} <span class="num uni-panel__count">{{ university.comments_count }}</span>{% endif %}</h2>
-      <div class="compose">
-        <div class="span-xl uni-reviews">
-          {% for message in messages %}
-            <p class="note" role="status">{{ message }}</p>
-          {% endfor %}
+      <h2 id="reviews-title" class="uni-panel__title">Отзывы</h2>
+      {% for message in messages %}
+        <p class="uni-reviews__message" role="status">{{ message }}</p>
+      {% endfor %}
 
-          {% if user.is_authenticated %}
-            <form method="post" action="{% url 'add_comment' university.slug %}" class="form comment-form">
-              {% csrf_token %}
-              <label for="{{ comment_form.text.id_for_label }}" class="field__label">{{ comment_form.text.label }}</label>
-              {{ comment_form.text }}
-              <button type="submit" class="btn btn--primary">Отправить</button>
-            </form>
-          {% else %}
-            <p class="note"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить отзыв.</p>
-          {% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_comment' university.slug %}" class="form uni-review-form">
+          {% csrf_token %}
+          <div class="field">
+            <label for="{{ comment_form.text.id_for_label }}" class="field__label">{{ comment_form.text.label }}</label>
+            {{ comment_form.text }}
+          </div>
+          <button type="submit" class="btn btn--sm">Отправить</button>
+        </form>
+      {% else %}
+        <p class="uni-reviews__login"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить отзыв.</p>
+      {% endif %}
+      <p class="svc uni-reviews__rules">Пишите по делу и уважительно, без оскорблений, рекламы и личных данных. Отзывы, которые нарушают правила, команда скрывает.</p>
 
-          {% for comment in comments %}
-            <article class="comment" id="comment-{{ comment.pk }}">
-              {% if comment.status == "deleted" %}
-                <p class="comment__meta">Отзыв удалён автором</p>
-              {% else %}
-                {% include "comments/_comment_body.html" %}
-              {% endif %}
+      <div class="uni-reviews">
+        {% for comment in comments %}
+          <article class="comment" id="comment-{{ comment.pk }}">
+            {% if comment.status == "deleted" %}
+              <p class="comment__meta">Отзыв удалён автором</p>
+            {% else %}
+              {% include "comments/_comment_body.html" %}
+            {% endif %}
 
-              {% for reply in comment.visible_replies %}
-                <div class="comment comment--reply" id="comment-{{ reply.pk }}">
-                  {% include "comments/_comment_body.html" with comment=reply %}
-                </div>
-              {% endfor %}
+            {% for reply in comment.visible_replies %}
+              <div class="comment comment--reply" id="comment-{{ reply.pk }}">
+                {% include "comments/_comment_body.html" with comment=reply %}
+              </div>
+            {% endfor %}
 
-              {% if user.is_authenticated %}
-                {# <details> раскрывает форму без JavaScript #}
-                <details class="comment__reply">
-                  <summary>Ответить</summary>
-                  <form method="post" action="{% url 'add_comment' university.slug %}" class="form comment-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="parent" value="{{ comment.pk }}">
-                    <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"></textarea>
-                    <button type="submit" class="btn">Ответить</button>
-                  </form>
-                </details>
-              {% endif %}
-            </article>
-          {% empty %}
-            <p class="note">Отзывов пока нет.</p>
-          {% endfor %}
-        </div>
-
-        <aside class="card span-m uni-rules">
-          <h3 class="card__title">Правила общения</h3>
-          <p>Пишите по делу и уважительно. Без оскорблений, рекламы и личных данных.</p>
-          <p>Команда проверяет отзывы и скрывает те, что нарушают правила.</p>
-        </aside>
+            {% if user.is_authenticated %}
+              {# <details> раскрывает форму без JavaScript #}
+              <details class="comment__reply">
+                <summary>Ответить</summary>
+                <form method="post" action="{% url 'add_comment' university.slug %}" class="form uni-review-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="parent" value="{{ comment.pk }}">
+                  <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"></textarea>
+                  <button type="submit" class="btn btn--ghost btn--sm">Ответить</button>
+                </form>
+              </details>
+            {% endif %}
+          </article>
+        {% empty %}
+          <p class="uni-empty">Отзывов пока нет.</p>
+        {% endfor %}
       </div>
     </section>
   </section>
@@ -251,6 +235,6 @@
     <script src="{% static 'vendor/maplibre-gl/maplibre-gl.js' %}" defer></script>
     <script src="{% static 'js/uni-map.js' %}?v={{ asset_v }}" defer></script>
   {% endif %}
-  <script src="{% static 'js/news-grid.js' %}?v={{ asset_v }}" defer></script>
+  {% if news|length > 9 %}<script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>{% endif %}
   {% if photos %}<script src="{% static 'js/uni-photos.js' %}?v={{ asset_v }}" defer></script>{% endif %}
 {% endblock %}

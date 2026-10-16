@@ -29,5 +29,5 @@ def tile_rows(html):
 
 
 def program_rows(html):
-    """Строки вкладки «Программы»: цвет, выбрана, скрытый текст, название."""
-    return _rows(r'<li class="program([^"]*)">.*?<span class="program-row__name">([^<]*?)' + _HID + "</span>", html, re.S)
+    """Строки вкладки «Программы» (catalog/_program_row.html): цвет, выбрана, скрытый текст, название."""
+    return _rows(r'<div class="prog uprog([^"]*)">.*?<span class="pname">([^<]*?)' + _HID + "</span>", html, re.S)

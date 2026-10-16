@@ -5,8 +5,7 @@
   Нужны: item (docs/Подбор-контекст.md), saved_ids.
   Необязательно: index — номер в группе подбора: с десятой ставим data-extra («Показать ещё», podbor-more.js);
   show_group=True — группа шансов словом в пояснении («МГППУ · надёжно · Психология»), для «Моего списка».
-  Подпись у числа: «запас +12» / «не хватает 5»; с ДВИ — «нужно за ДВИ от 75»; надёжно, но с ДВИ — «запас +12 · и ДВИ».
-  Проходного нет — «нет данных» без числа. Платные места — «проходной 2025, платное».
+  Число и подпись у него — components/_pscore.html (та же, что в строке программы на странице вуза).
   Область — короткое имя (labels.AREA_SHORT), всегда залита цветом своего типа; программы без области — без слова.
 {% endcomment %}
 <div class="prog"{% if index > 9 %} data-extra{% endif %}>
@@ -15,14 +14,7 @@
       <p class="pname"><a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a></p>
       <p class="pmeta"><b>{{ item.university.short_name|default:item.university.name }}</b>{% if item.direction.level %} · {{ item.direction.level|lower }}{% endif %}{% if show_group %} · {% if item.group == "safe" %}надёжно{% elif item.group == "real" %}реально{% elif item.group == "dream" %}мечта{% elif item.group == "dvi" %}с ДВИ{% elif item.group == "low" %}не хватает баллов{% elif item.group == "unfit" %}не подходят предметы{% else %}без оценки{% endif %}{% endif %}{% if item.area %} · <span class="a fill is-on c--{{ item.type_code }}">{{ item.area.code|area_short:item.area.name }}</span>{% endif %}</p>
     </div>
-    <div class="pscore">
-      {% if item.place.score %}
-        <b>{{ item.place.score }}</b>
-        <span>проходной {{ item.place.year }}{% if item.place.place_type == "paid" %}, платное{% endif %}{% if item.group == "dvi" %} · <em>{% if item.dvi.enough %}за ДВИ хватит минимума{% else %}нужно за ДВИ от {{ item.dvi.need }}{% endif %}</em>{% elif item.diff is not None %} · <em>{% if item.diff < 0 %}не хватает {{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}запас +{{ item.diff }}{% endif %}{% if item.dvi %} · и ДВИ{% endif %}</em>{% endif %}</span>
-      {% else %}
-        <span>нет данных</span>
-      {% endif %}
-    </div>
+    {% include "components/_pscore.html" %}
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'toggle_saved' item.program.id %}" class="save-form" data-keep-scroll data-like-form data-like-key="program-{{ item.program.id }}">
         {% csrf_token %}
