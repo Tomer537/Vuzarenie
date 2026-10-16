@@ -92,10 +92,9 @@
       </nav>
 
       <div id="my-programs" class="prof__panel">
+        {# Пустой список уже назван над вкладками («Пока пусто…»): здесь без второй строки #}
         {% for item in saved %}
           {% include "components/_program_line.html" with show_group=True %}
-        {% empty %}
-          <p class="prof__empty">Сохранённых программ нет.</p>
         {% endfor %}
       </div>
 

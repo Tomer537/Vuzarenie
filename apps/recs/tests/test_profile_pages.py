@@ -488,7 +488,9 @@ class ProfilePaperTests(ProfilePagesTestCase):
         self.assertIn(">Ввести</a>", html)
         self.assertIn('<span class="label">0 программ</span>', html)
         self.assertIn("Пока пусто.", html)
-        self.assertIn("Сохранённых программ нет.", html)
+        self.assertNotIn("Сохранённых программ нет.", html)  # пустой список назван один раз — над вкладками
+        panel = html[html.index('id="my-programs"'):html.index('id="my-unis"')]
+        self.assertNotIn("prof__empty", panel)
         self.assertIn("Понравившихся вузов нет.", html)
         self.assertNotIn("Новости ваших вузов", html)
         for gone in ('class="bar', 'class="card', "program-card", "uni-card", 'class="like'):
