@@ -147,3 +147,10 @@ def latest_year():
         year = PassingScore.objects.aggregate(year=Max("year"))["year"] or LATEST_YEAR_DEFAULT
         cache.set(LATEST_YEAR_KEY, year, LATEST_YEAR_TTL)
     return year
+
+
+def cached_latest_year():
+    """Год для подвала без запроса к базе: из кэша latest_year, нет в кэше — LATEST_YEAR_DEFAULT.
+    Для ответов, которые не должны трогать базу (вход недоступен, apps.accounts.login_throttle)."""
+    year = cache.get(LATEST_YEAR_KEY)
+    return LATEST_YEAR_DEFAULT if year is None else year

@@ -149,6 +149,23 @@ class LoginSecurityTests(TestCase):
         self.assertEqual(response.status_code, 503)
         check.assert_not_called()
 
+    def test_redis_failure_page_on_paper_same_status(self):
+        """Вход недоступен — страница сайта на бумаге (PROMPT 6.9): тот же текст, код 503 и заголовки,
+        шапка и подвал base.html, «На главную»; к базе не обращаемся (год подвала — из кэша)."""
+        with patch.object(self.redis, "eval", side_effect=redis.ConnectionError), self.assertNumQueries(0):
+            response = self.post("Correct-password-42")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response["Retry-After"], "60")
+        self.assertEqual(response["Cache-Control"], "no-store")
+        self.assertTrue(response["Content-Type"].startswith("text/html"))
+        html = response.content.decode()
+        self.assertIn('<p class="label">Аккаунт</p>', html)
+        self.assertIn('<h1 class="big" id="sheet-title">Вход временно недоступен</h1>', html)
+        self.assertIn('<p class="comp sheet__lead">Попробуйте через минуту.</p>', html)
+        self.assertIn('class="btn">На главную</a>', html)
+        self.assertIn('class="site-header"', html)
+        self.assertIn('class="site-footer"', html)
+
     def test_redis_finish_failure_does_not_return_login_cookie(self):
         original = self.redis.eval
 
