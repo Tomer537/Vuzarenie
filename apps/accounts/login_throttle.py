@@ -9,7 +9,6 @@ import redis
 from django.conf import settings
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
-from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.crypto import salted_hmac
 
@@ -88,15 +87,27 @@ def login_succeeded(sender, request, **kwargs):
         request._login_throttle_success = True
 
 
-def unavailable(request):
-    """503 «Вход временно недоступен»: страница на бумаге (docs/redesign-v5/PROMPT.md, 6.9), без запросов к базе —
-    год в подвале только из кэша, пароль не проверяется."""
+def refused(request, heading, text, status, retry_after):
+    """Отказ входа страницей на бумаге (docs/redesign-v5/PROMPT.md, 6.9; accounts/login_refused.html). Без запросов
+    к базе — год в подвале только из кэша, пароль не проверяется. Код и заголовки ответа — как у прежнего текста."""
     response = render(
-        request, "accounts/login_unavailable.html", {"footer_year": cached_latest_year}, status=503,
+        request, "accounts/login_refused.html",
+        {"heading": heading, "text": text, "footer_year": cached_latest_year}, status=status,
     )
-    response["Retry-After"] = "60"
+    response["Retry-After"] = str(retry_after)
     response["Cache-Control"] = "no-store"
     return response
+
+
+def unavailable(request):
+    """503: защита не может проверить попытки (Redis недоступен) — вход закрыт."""
+    return refused(request, "Вход временно недоступен", "Попробуйте через минуту.", 503, 60)
+
+
+def too_many(request, wait):
+    """429: слишком много попыток с этого адреса; wait — секунд до следующей попытки."""
+    minutes = (wait + 59) // 60
+    return refused(request, "Слишком много попыток входа", f"Попробуйте через {minutes} мин.", 429, wait)
 
 
 class LoginThrottleMiddleware:
@@ -146,13 +157,6 @@ class LoginThrottleMiddleware:
             logger.warning("Login throttle Redis unavailable; refusing login (%s)", type(error).__name__)
             return unavailable(request)
         if wait:
-            minutes = (wait + 59) // 60
-            response = HttpResponse(
-                f"Слишком много попыток входа. Попробуйте через {minutes} мин.",
-                status=429, content_type="text/plain; charset=utf-8",
-            )
-            response["Retry-After"] = str(wait)
-            response["Cache-Control"] = "no-store"
-            return response
+            return too_many(request, wait)
         request._login_throttle_reservation = (client, keys, token)
         return None
