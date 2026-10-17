@@ -1,30 +1,27 @@
-// Поиск вузов в ленте: строка под заголовком, всегда видна. Ищем по короткому и обычному названию и городу,
+// Поиск вузов в ленте: поле поиска в шапке (форма [data-site-search], docs/redesign-v5/PROMPT.md 6.1). На других
+// страницах форма просто открывает /feed/?q=…, здесь фильтрует ленту на лету. Ищем по короткому и обычному названию и городу,
 // без учёта регистра и «ё», с поправкой на раскладку (layout-fix.js) и мелкие опечатки; все слова запроса должны найтись.
-// Пока запрос не пуст, лента превращается в ровную сетку одинаковых карточек (вуз-фаворит — одна из них, график интересов
-// и приглашение теста скрыты), результаты идут по релевантности, совпадения подсвечены. Карточки не «переезжают»:
-// сетка целиком мягко проявляется. Запрос хранится в адресе (?q=). Клавиши: «/» — в поиск, Esc — очистить.
-// Пока строка не в фокусе и пуста, в ней сам «печатается» пример запроса. Без JS поиска нет (блок скрыт).
+// Пока запрос не пуст, вместо ленты — список подходящих строк вузов по релевантности, совпадения в названии подсвечены;
+// список подменяется сразу, без анимации. Запрос хранится в адресе (?q=). Клавиши: «/» — в поиск, Esc — очистить.
+// Без JS форма в шапке отправляется, и сервер отдаёт ленту с тем же ?q= (фильтрует уже этот скрипт после загрузки).
 (() => {
-  const box = document.querySelector('[data-feed-search]');
+  const box = document.querySelector('[data-site-search]');
   if (!box) return;
   const input = box.querySelector('input');
-  const clear = box.querySelector('.feed-search__clear');
   const counter = document.querySelector('[data-search-count]');
-  const cards = [...document.querySelectorAll('article[data-search]')];
+  const cards = [...document.querySelectorAll('[data-search-grid] [data-search]')];  // строки вузов
   const extras = [...document.querySelectorAll('[data-search-hide]')];
   const empty = document.querySelector('[data-search-empty]');
-  const sections = [...document.querySelectorAll('section[aria-label]')].filter((s) => s.querySelector('article[data-search]'));
+  const sections = [...document.querySelectorAll('[data-search-grid]')];
   if (!cards.length) return;
 
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'cubic-bezier(.2,.7,.2,1)';
   const lower = (s) => s.toLowerCase().replace(/ё/g, 'е');
   const norm = (s) => lower(s).replace(/\s+/g, ' ').trim();
   const variants = (w) => (window.navQueryVariants ? window.navQueryVariants(w) : [w]).map(norm);
   const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const index = cards.map((card, order) => {
-    const title = card.querySelector('.card__title a');
+    const title = card.querySelector('.pname a');
     return {
       card, order, title, titleText: title ? title.textContent : '',
       short: norm(card.dataset.short || ''), name: norm(card.dataset.name || ''), city: norm(card.dataset.city || ''),
@@ -100,40 +97,27 @@
     item.title.innerHTML = html + escapeHtml(text.slice(pos));
   };
 
-  // Сетка результатов: все подходящие карточки одинакового размера. Создаётся один раз, пустая — скрыта.
+  // Список результатов: подходящие строки по релевантности. Создаётся один раз, пустой — скрыт.
   const results = document.createElement('section');
-  results.className = 'section';
+  results.className = 'unis__list';
   results.setAttribute('aria-label', 'Результаты поиска');
   results.hidden = true;
-  const grid = document.createElement('div');
-  grid.className = 'compose';
-  results.append(grid);
-  const anchor = document.querySelector('.feed-searchbar');
-  anchor.after(results);
+  sections[0].before(results);
 
   const toResults = (item) => {
-    // Карточка ниже первого экрана ещё ждёт всплытия при прокрутке (motion.js, .reveal — прозрачная):
-    // в результатах она должна быть видна сразу
-    item.card.classList.remove('reveal', 'is-visible');
-    item.card.style.transitionDelay = '';
-    item.card.classList.remove('span-xl');
-    item.card.classList.add('span-m', 'is-result');
     item.card.hidden = false;  // свёрнутые «Показать ещё» (data-extra) тоже ищутся
-    grid.append(item.card);
+    results.append(item.card);
   };
   const toHome = (item) => {
-    item.card.className = item.home.className.replace(/\s*\b(reveal|is-visible)\b/g, '');
+    item.card.className = item.home.className;
     if (item.title) item.title.textContent = item.titleText;
   };
-  // Вернуть карточки на свои места в исходном порядке (вуз-фаворит — первым в своей композиции)
+  // Вернуть строки на свои места в исходном порядке — перед блоком «Показать ещё»
   const restore = () => {
     index.forEach((item) => {
       toHome(item);
       item.card.hidden = item.wasHidden;  // лента снова свёрнута, как до поиска
-    });
-    index.forEach((item) => {
-      if (item.order === 0) item.home.parent.prepend(item.card);
-      else item.home.parent.append(item.card);
+      item.home.parent.insertBefore(item.card, item.home.parent.querySelector(':scope > [data-more-box]'));
     });
   };
 
@@ -146,16 +130,10 @@
   };
 
   let searching = false;
-  const fade = () => {
-    if (reduceMotion.matches) return;
-    results.getAnimations().forEach((an) => an.cancel());
-    results.animate([{ opacity: 0.5, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE });
-  };
 
   const filter = () => {
     const words = norm(input.value).split(' ').filter(Boolean);
     const active = words.length > 0;
-    clear.hidden = input.value === '';
 
     if (!active) {
       if (searching) {
@@ -191,7 +169,7 @@
       document.documentElement.classList.add('is-searching');
     }
     index.forEach((item) => toHome(item));
-    grid.replaceChildren();
+    results.replaceChildren();
     ranked.forEach(({ item }) => {
       toResults(item);
       highlight(item, words);
@@ -201,7 +179,6 @@
     counter.textContent = ranked.length ? `Найдено: ${ranked.length} ${plural(ranked.length)}` : '';
     counter.hidden = ranked.length === 0;
     if (empty) empty.hidden = ranked.length > 0;
-    if (ranked.length) fade();
   };
 
   // Запрос в адресе: ссылкой можно поделиться, при обновлении страницы он не теряется
@@ -212,52 +189,17 @@
     history.replaceState(null, '', url);
   };
 
-  // ===== «Печатающийся» пример в пустой строке =====
-  let typing = null;
-  const samples = (() => {
-    const pool = [...new Set(index.flatMap((i) => [i.card.dataset.short, i.card.dataset.city]).filter(Boolean))];
-    const pick = pool.sort(() => Math.random() - 0.5).slice(0, 5);
-    return pick.length ? pick : ['МГУ', 'Москва'];
-  })();
-  const basePlaceholder = input.placeholder;
-  const stopTyping = () => {
-    clearTimeout(typing);
-    typing = null;
-    input.placeholder = basePlaceholder;
-  };
-  const startTyping = () => {
-    if (reduceMotion.matches || typing || document.activeElement === input || input.value) return;
-    let word = 0;
-    let pos = 0;
-    let deleting = false;
-    const step = () => {
-      const text = samples[word % samples.length];
-      pos += deleting ? -1 : 1;
-      input.placeholder = pos > 0 ? text.slice(0, pos) : ' ';
-      let delay = deleting ? 35 : 85;
-      if (!deleting && pos === text.length) { deleting = true; delay = 1500; }
-      else if (deleting && pos === 0) { deleting = false; word += 1; delay = 450; }
-      typing = setTimeout(step, delay);
-    };
-    typing = setTimeout(step, 600);
-  };
-  input.addEventListener('focus', stopTyping);
-  input.addEventListener('blur', () => { if (!input.value) startTyping(); });
-
-  box.hidden = false;
-
   // Ищем не на каждую букву, а когда пользователь перестал печатать (DEBOUNCE мс тишины).
   // Очистка строки, Esc, «×» и Enter срабатывают сразу.
   const DEBOUNCE = 300;
   let timer = null;
   const run = () => { clearTimeout(timer); filter(); syncUrl(); };
   input.addEventListener('input', () => {
-    clear.hidden = input.value === '';
     clearTimeout(timer);
     if (!input.value.trim()) run();
     else timer = setTimeout(run, DEBOUNCE);
   });
-  clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
+  box.addEventListener('submit', (event) => { event.preventDefault(); run(); });  // здесь форма не уходит на сервер
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       if (input.value) { input.value = ''; run(); } else input.blur();
@@ -273,5 +215,5 @@
   });
 
   const initial = new URLSearchParams(location.search).get('q');
-  if (initial) { input.value = initial; filter(); } else startTyping();
+  if (initial) { input.value = initial; filter(); }
 })();

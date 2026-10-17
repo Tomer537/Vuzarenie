@@ -31,8 +31,8 @@
 | Адрес | Имя | View | Что делает |
 |---|---|---|---|
 | `/test/` | `quiz` | `views.quiz` | GET: есть результат и нет `?again=1` → redirect на результат; иначе все 24 вопроса. POST: проверка, что отвечено всё, счёт, `QuizResult` (если вошёл), сессия, `take_quiz` → redirect на результат |
-| `/test/result/` | `quiz_result` | `views.result` | нет результата → redirect на `/test/`; иначе `result_context` + `figure_areas` |
-| `/dev/figures/` | — | `views.dev_figures` | только при DEBUG, к тесту не относится |
+| `/test/result/` | `quiz_result` | `views.result` | нет результата → redirect на `/test/`; иначе `result_context` |
+| `/dev/flash/` | `dev_flash` | `views.dev_flash` | только при DEBUG: проверочная страница основы редизайна (вспышка, заливка, проявление абзаца, кнопки и строки), к тесту не относится |
 
 Новых адресов `/test/answer/` и `/test/restart/` пока нет. Имена `quiz` и `quiz_result` используются в шапке, ленте, главной, профиле, подборе — их сохраняем.
 
@@ -49,7 +49,6 @@
 - `services.py` — старый счёт (`read_answers`, `calculate_scores`, `CHOICES`, `MAX_POINTS`), чтение результата (`get_scores(request)`, `has_result`, `SESSION_KEY = "quiz_scores"`), страница результата (`ranked_types`, `areas_for`, `result_context`, `result_area_codes`), плюс функции областей вузов (`all_areas`, `area_for_direction`, `top_areas`, `university_areas`, `attach_areas`) — их тест не касается, не трогаем.
 - `signals.py` — `user_logged_in`: забирает `quiz_scores` из сессии и создаёт `QuizResult`. После него (порядок `INSTALLED_APPS`) срабатывает `recs.signals.move_guest_interests`.
 - `admin.py` — `InterestTypeAdmin` с `QuestionInline`, `QuestionAdmin`, `QuizResultAdmin` (только чтение `scores`).
-- `figures.py` + `templatetags/figures.py` — фигуры фона, берут коды областей снаружи; результат теста сами не читают.
 - `tests.py` — 5 тестов редиректа `/test/` ↔ `/test/result/` и повторного прохождения (POST ответов по `Question`).
 - `fixtures/quiz.json` — 6 типов, 16 областей, 24 вопроса.
 
@@ -64,7 +63,6 @@
 | `recs/interests.py` `take_quiz`, `replace_with_quiz`, `reset_to_quiz`, `differs_from_quiz`, `apply_quiz` | области из `quiz_areas` | принимают результат вместо `type_scores` |
 | `quiz/views.py` `quiz` | после теста `take_quiz(store, scores)` | → `take_quiz(store, result)` в `services.finish` |
 | `quiz/services.py` `result_context`, `areas_for` | `strong_types`, `quiz_areas` | → `top_types`, `top_areas`, `confidence`, `reason` |
-| `quiz/services.py` `result_area_codes` | области сильных типов — фигуры результата и фигуры без ведущих типов (`recs/scoring.figure_areas`) | → `top_areas` |
 | `recs/profile.py` `get_profile`, `profile_for_user` | `get_scores` / `quiz_results.first().scores` → `context.type_scores`; `strong_types` для `recs_explain`; `has_interest_signals` | → последний результат версии 2 |
 | `recs/views.py` `interests_reset` | `get_scores(request)` → `reset_to_quiz` | → текущий результат |
 | `podbor/views.py` `podbor` | `get_scores(request)`: `has_quiz`, `differs_from_quiz` | → текущий результат |
@@ -76,7 +74,7 @@
 | `recs/management/commands/recs_backfill.py` | `apply_quiz(store, user.quiz_results.first().scores)` | версия 2 |
 | `recs/management/commands/recs_personas.py` | создаёт `QuizResult(scores=…)` и `apply_quiz` | персонажам нужен результат версии 2 с `top_types` / `top_areas` |
 
-Фигуры: `figures_for` результат не читает — коды областей ему передают `result_area_codes` и `recs/scoring.figure_areas`, поэтому достаточно поменять `result_area_codes`.
+Фигуры: `result_area_codes` и `recs/scoring.figure_areas` удалены редизайном (16.10.2026) вместе с фигурами на страницах; результат теста теперь показывают вспышка и заливка (`docs/Визуальный-план-v4.md`, 7).
 
 Ссылки «Пройти тест» / «Пройти заново» (`{% url 'quiz' %}` и `{% url 'quiz' %}?again=1`) есть в шапке, на главной, в ленте, в профиле и в подборе.
 

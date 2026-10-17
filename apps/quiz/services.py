@@ -3,15 +3,18 @@
 Логика выбора пар и счёта — в engine.py (без Django). Здесь — то, что связывает её с сессией и базой
 (план адаптивного теста, 5.1, 10). Функции областей вузов ниже к тесту не относятся.
 """
+import json
 import secrets
 import time
-from collections import defaultdict
+from urllib.parse import urlencode
 
 from django.db.models import Count
+from django.urls import reverse
 
-from apps.catalog.models import Direction, Program
+from apps.catalog.labels import TYPE_PHRASES, join_ru
+from apps.catalog.models import Direction
 
-from . import config, engine, figures
+from . import config, engine
 from .bank import load_bank
 from .models import InterestArea, InterestType, QuizItem, QuizResult
 
@@ -67,7 +70,23 @@ def start_run(request):
     return run
 
 
-def question_context(request, run, snapshot):
+FLASH_FULL_ANSWERS = 6  # столько ответов за тип — его луч мини-вспышки горит полностью (PROMPT 8)
+
+
+def flash_levels(run, bank):
+    """Доли лучей мини-вспышки теста: {тип: min(1, ответов за тип / 6)} по ответам этого прохождения.
+
+    Ответ «за тип» — выбранное занятие этого типа; «Не могу выбрать» не считается. Все типы банка, нули тоже:
+    quiz.js гасит луч, если доля стала нулевой (после «Начать заново»)."""
+    counts = dict.fromkeys(bank.type_areas, 0)
+    for answer in run["answers"]:
+        item = bank.items.get(answer.get(answer["choice"])) if answer["choice"] in (engine.A, engine.B) else None
+        if item is not None and item.type_code in counts:
+            counts[item.type_code] += 1
+    return {code: round(min(1, n / FLASH_FULL_ANSWERS), 3) for code, n in counts.items()}
+
+
+def question_context(request, run, snapshot, bank):
     """Всё для блока вопроса quiz/_question.html. Запоминает, когда вопрос показан, и прогресс."""
     pair = snapshot.pending
     texts = QuizItem.objects.in_bulk([pair.a, pair.b])
@@ -80,11 +99,15 @@ def question_context(request, run, snapshot):
         "prompt": pair.prompt,
         "item_a": texts[pair.a].text,
         "item_b": texts[pair.b].text,
+        # Тип занятия (свой у общего, главный тип области у занятия области) — цвет заливки ответа; нет — пусто
+        "item_a_type": bank.items[pair.a].type_code if pair.a in bank.items else "",
+        "item_b_type": bank.items[pair.b].type_code if pair.b in bank.items else "",
+        # Мини-вспышка у счётчика: JSON {тип: 0..1}, в data-levels блока вопроса
+        "levels": json.dumps(flash_levels(run, bank)),
         "step": snapshot.step,
         "number": answered + 1,
         "remaining": snapshot.remaining,
         "progress": round(run["progress_max"] * 100),
-        "figures": figures.pair_figures(texts[pair.a], texts[pair.b], answered + 1),  # план дизайна теста v2, 8.1
     }
 
 
@@ -96,7 +119,7 @@ def current_question(request, run, bank=None):
     if snapshot.pending is None:
         finish(request, run, snapshot)
         return snapshot, None
-    return snapshot, question_context(request, run, snapshot)
+    return snapshot, question_context(request, run, snapshot, bank)
 
 
 def submit_answer(request, choice, step):
@@ -205,6 +228,8 @@ def result_context(result, interests_on=(), all_areas_mode=False):
     (result.top_areas). confidence: clear / mixed / unclear, reason — причина unclear.
     При unclear top и areas пустые: страница пишет «Явного типа нет», чипы не отмечаются.
     likely — при too_fast сильные типы по процентам (1–3) для строки «Похоже на: …», иначе пусто.
+    Для страницы на бумаге (PROMPT 6.4): у области .programs_count (сумма по направлениям), top_phrase —
+    короткие фразы сильных типов, giant_chars — длина самого длинного названия, podbor_url — подбор с областями.
     interests_on, all_areas_mode — «Мои области» сейчас (коды on и режим «все области»): при unclear
     страница пишет, что на самом деле стоит в подборе. my_areas — эти области (InterestArea) по порядку
     в базе; в режиме «все области» пусто — интересы не учитываются.
@@ -212,12 +237,26 @@ def result_context(result, interests_on=(), all_areas_mode=False):
     types = ranked_types(result.scores)
     by_code = {t.code: t for t in types}
     top = [by_code[code] for code in result.top_types if code in by_code]
+    areas = areas_for(result)
+    for area in areas:
+        # «34 программы» в строке области: у каждой программы одна область, поэтому сумма по направлениям
+        area.programs_count = sum(d.programs_count for d in area.directions)
     return {
         "types": types,
         "top": top,
         "top_codes": [t.code for t in top],
+        "top_codes_str": " ".join(t.code for t in top),  # вспышка результата: горят сильные, сильнейший первым
+        # «Вам интересно разбираться, как всё устроено, и помогать людям» (PROMPT 6.4)
+        "top_phrase": join_ru([TYPE_PHRASES.get(t.code, "") for t in top]),
+        # Самая длинная строка-слово огромного заголовка в буквах: шрифт уменьшается, чтобы слово не вылезало
+        # за край. У трёх типов за первым именем стоит запятая — она на той же строке
+        "giant_chars": max((len(t.name) + (1 if i == 0 and len(top) == 3 else 0) for i, t in enumerate(top)), default=0),
+        # «Смотреть программы» — подбор с областями результата (временный фильтр)
+        "podbor_url": reverse("podbor") + (
+            "?" + urlencode([("areas", a.code) for a in areas] + [("only_areas", "on")]) if areas else ""
+        ),
         "likely": likely_types(result, types),
-        "areas": areas_for(result),
+        "areas": areas,
         "confidence": result.confidence,
         "reason": result.reason,
         "my_areas": [] if all_areas_mode else list(
@@ -226,7 +265,7 @@ def result_context(result, interests_on=(), all_areas_mode=False):
     }
 
 
-# ---------- Области вузов и программ (цвет по типу, визуальный план v3) ----------
+# ---------- Области вузов и программ (цвет по типу, docs/Визуальный-план-v4.md, раздел 2) ----------
 
 def all_areas():
     """Все области с их типом. Один запрос; дальше сопоставление идёт в Python."""
@@ -261,29 +300,3 @@ def top_areas(direction_codes, areas, n=2, marked=()):
     ]
 
 
-def attach_areas(universities, n=3, areas=None, marked=()):
-    """Каждому вузу из списка добавляет метки областей для карточки. Один запрос на всех.
-
-    areas  — уже загруженные all_areas() (например, profile.all_areas), чтобы не читать их ещё раз;
-    marked — выбранные области (profile.interests_on): они идут первыми (top_areas).
-    Дописывает .areas — первые n областей (чипы); цветные только отмеченные (a["marked"]);
-    .areas_more — сколько областей не поместилось в чипы («ещё N областей»).
-    """
-    areas = areas if areas is not None else all_areas()
-    codes = defaultdict(list)
-    for uni_id, code in Program.objects.filter(
-        university_id__in=[u.id for u in universities]
-    ).values_list("university_id", "direction__code"):
-        codes[uni_id].append(code)
-    for u in universities:
-        every = top_areas(codes[u.id], areas, None, marked)
-        u.areas, u.areas_more = every[:n], max(len(every) - n, 0)
-    return universities
-
-
-def result_area_codes(result):
-    """Коды областей для фигур на страницах после теста (результат, лента, профиль).
-
-    Подходящие области теста (result.top_areas), лучшая первой; теста или явного типа нет — пусто (смесь).
-    """
-    return list(result.top_areas) if result else []

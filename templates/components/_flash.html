@@ -1,0 +1,11 @@
+{% load static %}{% comment %}
+  Вспышка «озарение» (docs/redesign-v5/PROMPT.md, 4.1): логотип из шести лучей, луч = тип Холланда.
+  Рисует static/js/flash.js; без JS виден серый логотип (запасной вид внутри).
+  Параметры {% include "components/_flash.html" with … %}:
+    lit    — горящие типы через пробел: "investigative social"
+    levels — JSON с долями 0..1: '{"social": 0.5}' (тест)
+    play   — instant (по умолчанию, сразу без анимации), load (по очереди при загрузке), view (по очереди при появлении)
+    order, start, step — порядок лучей, задержка первого и шаг в мс для load и view
+    label  — подпись для скринридера; пусто — вспышка декоративная (aria-hidden)
+    class  — класс размера у места
+{% endcomment %}<svg class="flash{% if class %} {{ class }}{% endif %}" data-flash viewBox="0 0 1254 1254" fill="currentColor" style="color: var(--flash-stub)"{% if lit %} data-lit="{{ lit }}"{% endif %}{% if levels %} data-levels="{{ levels }}"{% endif %}{% if play %} data-play="{{ play }}"{% endif %}{% if order %} data-order="{{ order }}"{% endif %}{% if start %} data-start="{{ start }}"{% endif %}{% if step %} data-step="{{ step }}"{% endif %}{% if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true"{% endif %} focusable="false"><use href="{% static 'img/logo.svg' %}#mark"/></svg>

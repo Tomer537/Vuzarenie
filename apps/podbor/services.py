@@ -103,6 +103,14 @@ def exams_list(exams):
     return rows
 
 
+def best_three_sum(exams):
+    """Сумма трёх лучших результатов ЕГЭ — «для суммы 286» во фразе подбора и «лучшая сумма трёх» в профиле
+    (docs/redesign-v5/PROMPT.md, 8). Не exams_total: тот складывает все предметы. Без достижений.
+    Баллов нет — None."""
+    scores = sorted(exams.get("scores", {}).values(), reverse=True)
+    return sum(scores[:3]) if scores else None
+
+
 # ---------- Расчёт по одной программе ----------
 
 def exam_total(program_subjects, exams):
@@ -382,7 +390,6 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         # Если данных о местах нет совсем — оставляем (группа unknown): мы просто не знаем.
         "excluded": (bool(places) and not candidates) or (place == "paid" and over_budget),
         "chart": score_chart(scores, size=MINI),
-        "chart_full": score_chart(scores),  # для раскрытия карточки: с подписями годов и числами у точек
     }
     item["reasons"], item["notes"] = _reasons(item)
     return item
@@ -472,6 +479,8 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
       unfit    — [{"item"…}] не подходят по предметам (до 10, для блока «Почему нет X»)
       unfit_count, low_count — сколько не подошло по предметам и сколько «не хватает много»
       total    — сколько программ прошло фильтры города, цены и областей
+      shown    — сколько из них во вкладках подбора: группы и «Без оценки» (без «не хватает много» и «не подходят
+                 предметы») — это число пишет «Найдено N»
       has_exams — введены ли баллы
     """
     from apps.recs.scoring import diversify, rank_items  # здесь: recs сам импортирует этот модуль
@@ -513,6 +522,7 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
         "unfit_count": len(unfit),
         "low_count": sum(1 for i in items if i["group"] == "low"),
         "total": len(items),
+        "shown": sum(len(g["items"]) for g in groups) + len(unknown),
         "has_exams": bool(exams["scores"]),
     }
 

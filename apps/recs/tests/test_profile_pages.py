@@ -43,16 +43,8 @@ class UniversityPageTests(ProfilePagesTestCase):
         context = self.client.get(reverse("university_detail", args=["a"])).context
         # 13: исключённый дизайн внизу, но на странице есть
         self.assertEqual(self.names(context["programs"]), ["Физика", "Экономика", "Дизайн"])
-        self.assertIsNotNone(context["programs"][0].chart)  # график для вкладки «Баллы» на месте
-        self.assertIsNone(context["featured"])  # единственная с проходными — исключённая
-
-    def test_featured_best_with_passing(self):
-        self.program(self.a, self.phys, "Физика без данных")
-        self.program(self.a, self.phys, "Физика реально", REAL)
-        self.program(self.a, self.econ, "Экономика надёжно", SAFE)
-        self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        context = self.client.get(reverse("university_detail", args=["a"])).context
-        self.assertEqual(context["featured"]["program"].name, "Физика реально")
+        self.assertIsNotNone(context["programs"][0].chart)  # график для подробностей строки на месте
+        self.assertNotIn("featured", context)  # плитки «Проходной» в шапке больше нет
 
 
 def fit_names(response):
@@ -74,15 +66,15 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(fit_names(response), [])
         self.assertFalse(response.context["has_scores"])
-        self.assertContains(response, "Введите баллы ЕГЭ")  # одна тихая строка на вкладку
         self.assertContains(response, f'id="program-{program.id}"')
-        # Без баллов — предметы в строке и проходной, шанса нет; «бюджет, 2025» написано один раз над списком
-        self.assertContains(response, 'program-row__subjects')
-        self.assertContains(response, "проходной </span>140")
-        self.assertEqual(response.context["scores_year"], 2025)
-        self.assertContains(response, 'Проходной — бюджет, <span class="num">2025</span>, если не указано другое', count=1)
-        self.assertNotContains(response, "у вас")
-        self.assertNotContains(response, "проходной, бюджет")  # повтор под числом убран
+        # Без баллов — у числа только «проходной 2025», без запаса; предметы — в «Что сдавать» раскрытой строки
+        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2025</span></span>')
+        self.assertContains(response, "Что сдавать")
+        self.assertNotContains(response, "запас")
+        self.assertNotContains(response, "Как посчитали")
+        # Гость без областей: абзац под названием — только число программ, без просьбы ввести баллы (PROMPT 6.7)
+        self.assertContains(response, '<p class="comp lightup uni-sum">Одна программа.</p>')
+        self.assertNotContains(response, "Введите баллы")
 
     def test_with_scores_chance_instead_of_subjects(self):
         safe = self.program(self.a, self.phys, "Физика надёжно", SAFE)
@@ -91,19 +83,18 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(fit_names(response), ["Физика надёжно"])  # без «не хватает много»
         self.assertContains(response, f'id="program-{safe.id}"')
-        # Короткий вид: «Надёжно +20» — в строке и плитке «Проходной»; сумма ЕГЭ — в парах подробностей
-        self.assertContains(response, 'Надёжно <span class="num">+20</span>', count=2)
-        summary = re.search(r"<summary.*?</summary>", response.content.decode(), re.S).group(0)
-        self.assertNotIn("у вас", summary)
-        self.assertContains(response, '<dt>Ваша сумма ЕГЭ</dt><dd><span class="num">160</span></dd>')
-        self.assertNotContains(response, "у вас")
-        self.assertNotContains(response, 'program-row__subjects')  # предметы — в подробностях строки
+        # Шанс — подписью у числа в строке; из чего сложилась сумма — «Как посчитали» в раскрытой части
+        self.assertContains(response, '<span>проходной 2025 · <em>запас +20</em></span>', count=1)
+        self.assertContains(response, '<span>проходной 2025 · <em>не хватает 30</em></span>', count=1)  # 160 против 190
+        html = response.content.decode()
+        summary = re.search(r"<summary.*?</summary>", html, re.S).group(0)
+        self.assertNotIn("Как посчитали", summary)
+        self.assertRegex(html, r"<li>Как посчитали: русский язык 80 \+ [^<]*80 = <b>160</b></li>")
         self.assertContains(response, "Что сдавать")
-        self.assertNotContains(response, "Введите баллы ЕГЭ")
-        self.assertContains(response, "<span>Не хватает <span class=\"num\">30</span></span>")  # 160 против 190, коротко
+        self.assertNotContains(response, "Введите баллы")
 
     def test_paid_chance_says_paid(self):
-        """Шанс посчитан по платным местам — в подписи «на платное» (строка, плитка, «Мой список»)."""
+        """Шанс посчитан по платным местам — у числа «проходной 2025, платное» (строка), то же в «Моём списке» профиля."""
         paid = self.program(self.a, self.phys, "Физика платно")
         for code in ("russian", "math"):
             ProgramSubject.objects.create(program=paid, subject=self.subjects[code])
@@ -111,36 +102,39 @@ class ProgramsTabTests(ProfilePagesTestCase):
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         self.login(exams=EXAMS, saved=[paid])
         response = self.page()
-        # В строке и плитке тип мест подписан рядом («платное», «Проходной, платное, 2025») — в шансе его нет;
-        self.assertContains(response, '<span class="program-row__fact">платное</span>')
-        self.assertNotContains(response, 'Надёжно на платное')
-        self.assertContains(response, 'Надёжно <span class="num">+20</span>', count=2)  # строка и плитка
-        self.assertContains(self.client.get(reverse("profile")), "Надёжно на платное")  # карточка с show_group
+        self.assertContains(response, '<span>проходной 2025, платное · <em>запас +20</em></span>', count=1)
+        self.assertNotContains(response, "Надёжно на платное")
+        # «Мой список» в профиле — та же строка программы: группа словом в мете, у числа «платное»
+        profile = self.client.get(reverse("profile"))
+        self.assertContains(profile, " · надёжно · ")
+        self.assertContains(profile, "<span>проходной 2025, платное · <em>запас +20</em></span>", count=1)
 
     def faculty_with(self, programs):
         faculty = Faculty.objects.create(university=self.a, short_name="ФА", name="Факультет")
         for direction, name in programs:
             Program.objects.create(university=self.a, direction=direction, name=name, faculty=faculty)
 
-    def test_faculty_dots_colored_by_type_most_frequent_first(self):
+    def test_faculty_header_without_dots_area_word_colored(self):
+        """Точек типов в заголовке факультета больше нет (PROMPT 6.7): цвет типа — у слова области в строке,
+        у всех строк и у гостя, и у вошедшего; залита только выбранная область."""
         math = Direction.objects.create(code="01.03.02", name="Прикладная математика и информатика")
         self.faculty_with([(self.econ, "Экономика 1"), (self.econ, "Экономика 2"), (math, "Математика"),
                            (self.phys, "Физика"), (self.design, "Дизайн")])
-        # Точки не зависят от отмеченности (в том числе у гостя): по одной на тип, частые первыми, серой нет
         for interests in (None, {"physics": ("on", "manual")}):
             if interests:
                 self.login(interests)
             response = self.page()
-            dots = response.context["program_groups"][0]["type_codes"]
-            # Самая частая (экономика и математика, один тип) первой; у равных порядок как в списке программ
-            self.assertEqual(dots[0], {"type_code": "conventional", "names": "Экономика и финансы, Математика и анализ данных"})
-            self.assertEqual({d["type_code"] for d in dots[1:]}, {"investigative", "artistic"})
+            self.assertNotIn("type_codes", response.context["program_groups"][0])
             html = response.content.decode()
-            header = html[html.index('class="faculty__areas"'):]
-            header = header[:header.index("</span></span>")]
-            classes = re.findall(r'class="dot([^"]*)"', header)
-            self.assertEqual(classes[0], " c--conventional")
-            self.assertEqual(sorted(classes[1:]), [" c--artistic", " c--investigative"])
+            header = html[html.index('<summary class="fac">'):]
+            header = header[:header.index("</summary>")]
+            self.assertNotIn("dot", header)
+            rows = {name: cls for cls, _, _, name in markup.program_rows(html)}
+            self.assertEqual(rows, {"Экономика 1": " c--conventional", "Экономика 2": " c--conventional",
+                                    "Математика": " c--conventional", "Физика": " c--investigative",
+                                    "Дизайн": " c--artistic"})
+            filled = re.findall(r'<span class="a fill is-on">([^<]*)</span>', html)
+            self.assertEqual(filled, ["Физика"] if interests else [])
 
     def test_program_rows_colored_for_all_chosen_only_for_marked_areas(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -157,8 +151,9 @@ class ProgramsTabTests(ProfilePagesTestCase):
             (" c--investigative", True, True, "Физика"), (" c--conventional", False, False, "Экономика")]))
         panel = html[html.index('id="programs"'):html.index('id="news"')]
         self.assertEqual(panel.count("выбрана вами"), 1)  # во вкладке «Программы» — только у строки физики
-        # Плитка «Проходной» цветная
-        self.assertRegex(html, r'<article class="[^"]*uni-key c--(?:investigative|conventional)[^"]*">')
+        # Плиток шапки («Проходной», «Области») больше нет — цвет выбранного только в строках
+        self.assertNotIn("uni-key", html)
+        self.assertNotIn("uni-areas", html)
 
     def test_no_top_block_and_no_leftover_context(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -166,11 +161,11 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertNotIn("top_matches", response.context)
         html = response.content.decode()
-        for leftover in ("Вам здесь подходят", "uni-top", "top-title"):
+        for leftover in ("Вам здесь подходят", "uni-top", "top-title", "uni-tile", "uni-key", "uni-areas", "uni-side"):
             self.assertNotIn(leftover, html)
-        # Вкладка открывается сразу строкой/фразой про проходные, без пустого места: первым после заголовка идёт содержимое
+        # Вкладка открывается сразу списком: первым после заголовка идёт список, без тихих строк над ним
         panel = html[html.index('id="programs-title"'):]
-        self.assertRegex(panel, r'</h2>\s*(<p class="note uni-programs__year">|<p class="note uni-programs__note">|<div class="card uni-programs)')
+        self.assertRegex(panel, r'</h2>\s*(<div class="uni-faculties">|<div class="uni-progs">)')
 
     def test_folder_counter_equals_chosen_rows_without_scores(self):
         # Без баллов «подходит» = совпадение с выбранной областью: счётчик папки и подсвеченные строки совпадают
@@ -193,32 +188,33 @@ class ProgramsTabTests(ProfilePagesTestCase):
         html = self.page().content.decode()
 
         def button(name):
-            row = next(r for r in html.split('<li class="program')[1:] if f'<span class="program-row__name">{name}' in r)
-            m = re.search(r'<button type="submit" form="save-\d+" class="([^"]*)" aria-pressed="(\w+)" title="([^"]*)"', row)
+            row = next(r for r in html.split('<div class="prog uprog')[1:] if f'<span class="pname">{name}' in r)
+            m = re.search(r'<button type="submit" form="save-\d+" class="([^"]*)" aria-pressed="(\w+)"[^>]*>([^<]*)</button>', row)
             return m.groups()
-        # Программа в списке: закладка нажата («Убрать из списка»); не в списке: контур («В мой список»)
-        self.assertEqual(button("Физика"), ("like program-row__save", "true", "Убрать из списка"))
-        self.assertEqual(button("Экономика"), ("like program-row__save", "false", "В мой список"))
+        # Программа в списке: пилюля залита («В списке»); не в списке: контур («В список»)
+        self.assertEqual(button("Физика"), ("save", "true", "В списке"))
+        self.assertEqual(button("Экономика"), ("save", "false", "В список"))
         # Кнопки лежат внутри summary и привязаны к отдельной форме (клик по кнопке строку не раскрывает)
         self.assertEqual(len(re.findall(r'<form method="post" action="/program/\d+/save/" id="save-\d+" hidden', html)), 2)
         # Состояние «в списке» не зависит от выбранности: после сохранения экономики она тоже «В списке»
         SavedProgram.objects.create(user=User.objects.get(), program=econ)
         html = self.page().content.decode()
-        self.assertEqual(button("Экономика"), ("like program-row__save", "true", "Убрать из списка"))
+        self.assertEqual(button("Экономика"), ("save", "true", "В списке"))
 
     def test_saved_card_in_profile_uses_same_saved_state(self):
         phys = self.program(self.a, self.phys, "Физика", SAFE)
         self.login(saved=[phys], exams=EXAMS)
         html = self.client.get(reverse("profile")).content.decode()
-        self.assertIn('<button type="submit" class="like" aria-pressed="true" title="Убрать из списка" ', html)
+        self.assertIn('class="save" data-like-key="program-%d" data-on="В списке" data-off="В список" aria-pressed="true">В списке</button>' % phys.id, html)
 
-    def test_tile_areas_chosen_only_for_marked(self):
+    def test_areas_chosen_only_for_marked(self):
+        """Выбранной считается только отмеченная область: плитки «Области» нет, проверяем строки программ."""
         self.program(self.a, self.phys, "Физика")
         self.program(self.a, self.econ, "Экономика")
         self.login({"economics": ("on", "manual")})
-        rows, _ = markup.tile_rows(self.page().content.decode())
-        self.assertEqual(rows, [(" c--conventional", True, True, "Экономика и финансы"),
-                                (" c--investigative", False, False, "Физика и энергетика")])
+        rows = markup.program_rows(self.page().content.decode())
+        self.assertEqual(sorted(rows), [(" c--conventional", True, True, "Экономика"),
+                                        (" c--investigative", False, False, "Физика")])
 
     def dvi_program(self, passing, name="С ДВИ", direction=None):
         """Программа, где кроме русского и математики нужно творческое испытание вуза (ДВИ). EXAMS дают 160."""
@@ -230,13 +226,10 @@ class ProgramsTabTests(ProfilePagesTestCase):
         dvi = self.dvi_program(190)  # ЕГЭ 160, проходной 190 → за ДВИ нужно 30
         self.login(exams=EXAMS)
         response = self.page()
-        self.assertEqual(response.context["any_fit"], True)
         self.assertEqual(fit_names(response), ["С ДВИ"])
         self.assertEqual([(p, p.item["group"]) for p in response.context["programs"]], [(dvi, "dvi")])
-        self.assertNotContains(response, "По вашим баллам и интересам подходящих программ не найдено")
-        # Коротко «С ДВИ · от 30» (значок .chance--dvi) — в строке и плитке «Проходной»;
-        # полный текст — в подробностях
-        self.assertContains(response, 'chance--dvi" aria-hidden="true"></span><span>С ДВИ · от <span class="num">30</span>', count=2)
+        # Коротко «нужно за ДВИ от 30» — подписью у числа; полный текст — в раскрытой части (под «Что сдавать»)
+        self.assertContains(response, '<span>проходной 2025 · <em>нужно за ДВИ от 30</em></span>', count=1)
         summary = re.search(r"<summary.*?</summary>", response.content.decode(), re.S).group(0)
         self.assertNotIn("Нужно сдать ДВИ", summary)
         self.assertContains(response, "минимум на 30 баллов (бюджет")
@@ -246,27 +239,33 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(self.page().context["program_groups"][0]["fit_count"], 1)
 
     def test_card_tag_keeps_dvi_label(self):
-        """Метка группы в карточке «Моего списка» — та же _chance.html без compact: «С ДВИ», без «от N»."""
+        """Группа в «Моём списке» — словом в мете строки: «с ДВИ», без «от N»; сколько нужно — подписью у числа."""
         dvi = self.dvi_program(190)
         self.login(exams=EXAMS, saved=[dvi])
         response = self.client.get(reverse("profile"))
-        self.assertContains(response, '<span class="chance chance--dvi" aria-hidden="true"></span><span>С ДВИ</span>')
+        self.assertContains(response, " · с ДВИ · ")
+        self.assertContains(response, "<em>нужно за ДВИ от 30</em>", count=1)
+        self.assertNotContains(response, "chance")
 
     def test_dvi_enough_and_impossible(self):
         self.dvi_program(150, "ЕГЭ хватает")  # одних ЕГЭ достаточно → надёжно, ДВИ на минимум
         self.dvi_program(400, "Не хватит", self.econ)
         self.login(exams=EXAMS)
         response = self.page()
-        self.assertContains(response, "Не хватит даже с ДВИ")
+        self.assertContains(response, "<em>не хватит даже с ДВИ</em>")
         self.assertEqual(fit_names(response), ["ЕГЭ хватает"])  # «не хватит» не подходит
-        self.assertContains(response, 'Надёжно <span class="num">+10</span>')
+        self.assertContains(response, "<em>запас +10 · и ДВИ</em>")
 
     def test_no_fit_phrase_only_when_nothing_fits(self):
+        """«Пока не хватает баллов» в абзаце под названием — только если ни по одной программе ваших областей
+        баллов не хватает; хватает хоть по одной — абзац говорит, по скольким."""
         self.program(self.a, self.phys, "Физика низко", LOW)
-        self.login(exams=EXAMS)
-        self.assertContains(self.page(), "По вашим баллам и интересам подходящих программ не найдено")
-        self.dvi_program(190)
-        self.assertNotContains(self.page(), "По вашим баллам и интересам подходящих программ не найдено")
+        self.login({"physics": ("on", "manual")}, exams=EXAMS)
+        self.assertContains(self.page(), "Она в вашей области, по ней пока не хватает баллов.")
+        self.program(self.a, self.phys, "Физика надёжно", SAFE)
+        response = self.page()
+        self.assertNotContains(response, "пока не хватает баллов")
+        self.assertContains(response, "Обе в ваших областях, по одной из них ваших баллов хватает.")
 
     def test_short_reasons_in_row(self):
         unfit = self.program(self.a, self.phys, "Нужна физика", SAFE)
@@ -276,11 +275,11 @@ class ProgramsTabTests(ProfilePagesTestCase):
             ProgramSubject.objects.create(program=no_scores, subject=self.subjects[code])
         self.login(exams=EXAMS)
         response = self.page()
-        self.assertContains(response, "<span>Нужен ЕГЭ: Физика</span>")
-        self.assertContains(response, "<span>Нет проходных</span>")
-        # Короткая причина совпадает с полным текстом, «Нет проходных» строка уже сказала — в подробностях их нет
-        self.assertNotContains(response, '<p class="program-row__problem">Нужен ЕГЭ: Физика')
-        self.assertNotContains(response, 'program-row__problem">Нет проходных баллов')
+        self.assertContains(response, "<span>проходной 2025 · <em>нужен ЕГЭ: Физика</em></span>")
+        self.assertContains(response, "<span>нет данных</span>")
+        # Короткая причина совпадает с полным текстом, «нет данных» строка уже сказала — в подробностях их нет
+        self.assertNotContains(response, '<p class="pbody__problem">Нужен ЕГЭ: Физика')
+        self.assertNotContains(response, 'pbody__problem">Нет проходных баллов')
 
     def test_study_form_only_when_not_full_time(self):
         full = self.program(self.a, self.phys, "Очная", SAFE)
@@ -292,38 +291,47 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertTrue(full.id)
 
     def test_deviations_from_budget_and_last_year(self):
-        usual = self.program(self.a, self.phys, "Бюджет 2025", SAFE)
+        """У числа всегда год и тип мест, если это не бюджет: «проходной 2025» / «проходной 2024, платное»."""
+        self.program(self.a, self.phys, "Бюджет 2025", SAFE)
         paid = self.program(self.a, self.econ, "Платное 2024")
         PassingScore.objects.create(program=paid, year=2024, place_type="paid", score=SAFE,
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         response = self.page()
-        self.assertEqual(response.context["scores_year"], 2025)
-        programs = {p.name: p for p in response.context["programs"]}
-        self.assertEqual((programs[usual.name].score_kind, programs[usual.name].score_year), (None, None))
-        self.assertEqual((programs[paid.name].score_kind, programs[paid.name].score_year), ("платное", 2024))
-        self.assertContains(response, '<span class="program-row__fact">платное</span><span class="program-row__fact num">2024</span>')
+        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2025</span></span>', count=1)
+        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2024, платное</span></span>', count=1)
+        # Бюджета нет — «Проходной по годам» по платному, с пометкой
+        self.assertContains(response, '<p class="pbody__h">Проходной по годам, платное</p>', count=1)
 
     def test_chart_values_in_details(self):
         program = self.program(self.a, self.phys, "С графиком", SAFE)
         for year, score in ((2023, 130), (2024, 150)):
             PassingScore.objects.create(program=program, year=year, place_type="budget", score=score,
                                         source_url="https://example.com", checked_at=date(2026, 9, 30))
-        response = self.page()
-        self.assertContains(response, "Проходной по годам")
-        self.assertContains(response, 'class="chart__value num"', count=3)  # числа у точек бюджетной линии
-        self.assertNotContains(response, "chart--dense")
-        self.assertNotContains(response, "<table")  # таблицы по годам нет — числа на графике
-        for year in range(2018, 2023):  # 8 лет: на телефоне подписываем только первую и последнюю точки
+        html = self.page().content.decode()
+        self.assertIn("Проходной по годам", html)
+        hist = re.search(r'<div class="hist">(.*?)</div></div>', html, re.S).group(1)
+        # Линия 100×38 без осей и подписей, рядом годы с баллами, последний жирным
+        self.assertIn('<svg viewBox="0 0 100 38" aria-hidden="true"><polyline points="', hist)
+        self.assertEqual(re.findall(r"<small>(\d+)</small>(?:<b>)?(\d+)", hist),
+                         [("2023", "130"), ("2024", "150"), ("2025", "140")])
+        self.assertIn("<small>2025</small><b>140</b>", hist)
+        self.assertNotIn("<table", html)
+        self.assertNotIn("chart__value", html)
+        for year in range(2018, 2023):  # 8 лет: числами — последние четыре, линия — по всем
             PassingScore.objects.create(program=program, year=year, place_type="budget", score=100 + year % 7,
                                         source_url="https://example.com", checked_at=date(2026, 9, 30))
-        self.assertContains(self.page(), "chart--dense")
+        html = self.page().content.decode()
+        hist = re.search(r'<div class="hist">(.*?)</div></div>', html, re.S).group(1)
+        self.assertEqual(re.findall(r"<small>(\d+)</small>", hist), ["2022", "2023", "2024", "2025"])
+        self.assertEqual(len(re.search(r'points="([^"]*)"', hist).group(1).split()), 8)
 
     def test_with_scores_nothing_fits(self):
         self.program(self.a, self.phys, "Физика низко", LOW)
         self.login(exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), [])
-        self.assertContains(response, "По вашим баллам и интересам подходящих программ не найдено")
+        self.assertContains(response, "<em>не хватает 30</em>")  # 160 против 190 — подписью у числа
+        self.assertContains(response, '<p class="comp lightup uni-sum">Одна программа.</p>')  # областей нет
 
     def test_interests_without_scores(self):
         phys = self.program(self.a, self.phys, "Физика")
@@ -331,7 +339,10 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.login({"physics": ("on", "manual")})
         response = self.page()
         self.assertEqual(fit_names(response), ["Физика"])
-        self.assertContains(response, "Введите баллы ЕГЭ")  # шансов нет — строка про баллы остаётся
+        # Шансов нет — в абзаце просьба ввести баллы ссылкой на /exams/ с возвратом сюда
+        self.assertContains(response, 'Две программы. <span class="g">Одна из них в вашей области. '
+                                      '<a href="/exams/?next=/university/a/">Введите баллы</a>, чтобы увидеть шансы.</span>')
+        self.assertTrue(phys.id)
 
     def test_faculties_closed_by_default(self):
         first = Faculty.objects.create(university=self.a, short_name="ФА", name="Первый", position=1)
@@ -345,21 +356,30 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual([(g["faculty"], g["fit_count"]) for g in groups], [(first, 0), (second, 1)])
         html = self.page().content.decode()
         self.assertEqual(len(re.findall(r'<details class="faculty">', html)), 2)
-        self.assertNotRegex(html, r'<details class="(?:faculty|program-row)"[^>]*\sopen')
+        self.assertNotRegex(html, r'<details class="(?:faculty|prow)"[^>]*\sopen')
 
-    def test_nothing_open_without_anchor(self):
-        # Одна папка, есть подходящие программы, есть витрина: всё равно ни одной раскрытой папки и строки
-        folder = Faculty.objects.create(university=self.a, short_name="ФА", name="Единственный", position=1)
-        for name in ("Физика надёжно", "Физика реально"):
-            program = self.program(self.a, self.phys, name, SAFE)
+    def test_folders_with_my_fitting_programs_open(self):
+        """Папка открыта сразу, если в ней есть подходящие программы ваших областей («N из M подходят», N > 0);
+        остальные закрыты, строки программ закрыты всегда. Без областей закрыто всё (test_faculties_closed_by_default)."""
+        mine = Faculty.objects.create(university=self.a, short_name="ФА", name="Физика", position=1)
+        other = Faculty.objects.create(university=self.a, short_name="ФБ", name="Экономика", position=2)
+        for name, direction, folder in (("Физика надёжно", self.phys, mine), ("Физика реально", self.phys, mine),
+                                        ("Экономика надёжно", self.econ, other)):
+            program = self.program(self.a, direction, name, SAFE)
             Program.objects.filter(pk=program.pk).update(faculty=folder)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
-        self.assertTrue(fit_names(response))
+        self.assertEqual([(g["faculty"], g["fit_count"], g["open"]) for g in response.context["program_groups"]],
+                         [(mine, 2, True), (other, 0, False)])
         html = response.content.decode()
+        self.assertEqual(len(re.findall(r'<details class="faculty" open>', html)), 1)
         self.assertEqual(len(re.findall(r'<details class="faculty">', html)), 1)
-        self.assertEqual(len(re.findall(r'<details class="program-row"', html)), 2)
-        self.assertNotRegex(html, r'<details class="(?:faculty|program-row)"[^>]*\sopen')
+        self.assertEqual(len(re.findall(r'<details class="prow"', html)), 3)
+        self.assertNotRegex(html, r'<details class="prow"[^>]*\sopen')
+        # Области есть, но подходящих в папке нет (баллов не хватает) — папка закрыта
+        Program.objects.filter(faculty=mine).update(faculty=other)
+        PassingScore.objects.filter(program__faculty=other).update(score=LOW)
+        self.assertEqual([g["open"] for g in self.page().context["program_groups"]], [False])
 
     def test_saved_button_returns_to_row(self):
         program = self.program(self.a, self.phys, "Физика", SAFE)
@@ -367,7 +387,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(response.context["saved_ids"], {program.id})
         self.assertContains(response, f'name="next" value="/university/a/#program-{program.id}"')
-        self.assertContains(response, 'aria-pressed="true" title="Убрать из списка"')
+        self.assertContains(response, 'class="save" aria-pressed="true"')
         redirect = self.client.post(reverse("toggle_saved", args=[program.id]),
                                     {"next": f"/university/a/#program-{program.id}"})
         self.assertRedirects(redirect, f"/university/a/#program-{program.id}", fetch_redirect_response=False)
@@ -378,7 +398,8 @@ class ProgramsTabTests(ProfilePagesTestCase):
         podbor = self.client.get(reverse("podbor"))
         self.assertContains(podbor, f'href="/university/a/#program-{program.id}"')  # _program_card
         page = self.page()
-        self.assertContains(page, f'href="#program-{program.id}" class="uni-tile__link"')  # плитка «Проходной»
+        self.assertContains(page, f'id="program-{program.id}"')  # строка, на которую ведут ссылки
+        self.assertNotContains(page, "uni-tile__link")  # плиток шапки больше нет
         self.assertNotContains(page, "#scores")  # вкладки «Баллы» больше нет
 
     def test_disclosure_script_loaded_before_tabs(self):
@@ -391,16 +412,16 @@ class ProgramsTabTests(ProfilePagesTestCase):
     def test_no_query_per_program(self):
         """Число запросов страницы вуза не зависит от числа программ и не выросло с переделкой вкладки.
 
-        Гость — 13, вошедший с баллами и программой в списке — 21 (из них 2 — уровни программ и вузов
+        Гость — 12, вошедший с баллами и программой в списке — 20 (из них 2 — уровни программ и вузов
         для счёта, на всю базу сразу): шанс и «В мой список» берутся из уже посчитанного профиля и программ.
         """
         saved = self.program(self.a, self.phys, "Физика", SAFE)
         for k in range(5):
             self.program(self.a, self.econ, f"Экономика {k}", REAL + k)
-        with self.assertNumQueries(13):
+        with self.assertNumQueries(12):  # без запроса фигур (слоя фигур больше нет)
             self.page()
         self.login(exams=EXAMS, saved=[saved])
-        with self.assertNumQueries(21):
+        with self.assertNumQueries(20):
             self.page()
 
 
@@ -431,6 +452,7 @@ class SavedListTests(ProfilePagesTestCase):
 
 class FavoriteUniversitiesTests(ProfilePagesTestCase):
     def test_19_order_and_stats_line(self):
+        """Понравившиеся вузы — строками как в ленте, по счёту; к строке дописано, сколько программ вуза в списке."""
         saved = self.program(self.a, self.phys, "Физика 1", SAFE)
         self.program(self.a, self.phys, "Физика 2", DREAM)
         self.program(self.b, self.econ, "Экономика", SAFE)
@@ -440,14 +462,98 @@ class FavoriteUniversitiesTests(ProfilePagesTestCase):
         self.assertEqual([u.slug for u in universities], ["a", "b"])  # А по счёту выше, хоть лайкнут позже
         self.assertEqual(universities[0].recs_stats, {"in_list": 1, "suitable": 2})
         self.assertEqual(universities[1].recs_stats, {"in_list": 0, "suitable": 0})
-        self.assertContains(response, 'В списке: <span class="num">1</span> программа · подходящих: <span class="num">2</span>')
-        self.assertContains(response, 'В списке: <span class="num">0</span> программ · подходящих: <span class="num">0</span>')
+        self.assertContains(response, '<p class="pmeta">Долгопрудный · 2 программы, <b>2</b> в ваших областях · <b>1</b> в списке</p>')
+        self.assertContains(response, '<p class="pmeta">Москва · 1 программа</p>')
 
     def test_feed_card_has_no_stats_line(self):
         self.program(self.a, self.phys, "Физика")
         self.program(self.b, self.phys, "Физика")
         self.login(liked=[self.a])
-        self.assertNotContains(self.client.get(reverse("feed")), "В списке:")
+        self.assertNotContains(self.client.get(reverse("feed")), "в списке</p>")
+
+class ProfilePaperTests(ProfilePagesTestCase):
+    """Профиль на бумаге (docs/redesign-v5/PROMPT.md, 6.8): верх с типами и вспышкой, баллы, «Мой список», новости."""
+
+    def page(self):
+        return self.client.get(reverse("profile")).content.decode()
+
+    def test_without_test_scores_and_list(self):
+        self.login()
+        html = self.page()
+        self.assertIn('<p class="comp prof__types">Тест ещё не пройден. <a href="/test/">Пройти тест</a></p>', html)
+        flash = re.search(r'<svg class="flash prof__flash"[^>]*>', html).group(0)
+        self.assertNotIn("data-lit", flash)  # без теста вспышка серая
+        self.assertIn('<form method="post" action="/logout/">', html)  # «Выйти» — форма POST
+        self.assertIn("Баллы ещё не введены.", html)
+        self.assertIn(">Ввести</a>", html)
+        self.assertIn('<span class="label">0 программ</span>', html)
+        self.assertIn("Пока пусто.", html)
+        self.assertNotIn("Сохранённых программ нет.", html)  # пустой список назван один раз — над вкладками
+        panel = html[html.index('id="my-programs"'):html.index('id="my-unis"')]
+        self.assertNotIn("prof__empty", panel)
+        self.assertIn("Понравившихся вузов нет.", html)
+        self.assertNotIn("Новости ваших вузов", html)
+        for gone in ('class="bar', 'class="card', "program-card", "uni-card", 'class="like'):
+            self.assertNotIn(gone, html)
+
+    def test_outdated_test(self):
+        from apps.quiz.testing import make_quiz_result
+        user = self.login()
+        make_quiz_result(user, ["social"], [], version=1)  # только результат старого теста
+        self.assertIn('<p class="comp prof__types">Тест обновился — пройдите заново. '
+                      '<a href="/test/?again=1">Пройти тест</a></p>', self.page())
+
+    def test_three_types_and_date(self):
+        from apps.quiz.testing import make_quiz_result
+        user = self.login()
+        result = make_quiz_result(user, ["investigative", "social", "artistic"], [])
+        html = self.page()
+        self.assertIn('<span class="fill is-on c--investigative">Исследователь</span>, '
+                      '<span class="fill is-on c--social">Социальный</span> и '
+                      '<span class="fill is-on c--artistic">Творец</span>.', html)
+        self.assertIn(f'<span class="g">Тест пройден {result.created_at.day} ', html)
+        self.assertIn('data-lit="investigative social artistic"', html)  # горят сразу: без data-play
+
+    def test_scores_bonus_and_best_three(self):
+        user = self.login()
+        podbor_services.save_user_exams(user, {"russian": 96, "biology": 98, "chemistry": 92, "math": 74}, 5)
+        html = self.page()
+        nums = re.search(r'<div class="nums">(.*?)</div>\s*</section>', html, re.S).group(1)
+        self.assertEqual(re.findall(r"<b>([^<]*)</b><span>([^<]*)</span>", nums), [
+            ("96", "русский язык"), ("74", "математика (профильная)"), ("92", "химия"), ("98", "биология"),
+            ("+5", "за достижения"), ("286", "лучшая сумма трёх")])  # предметы по порядку сайта; 98 + 96 + 92
+        self.assertIn('<div class="sum"><b>286</b>', html)
+        self.assertIn(">Изменить</a>", html)
+
+    def test_list_groups_always_four_extra_only_when_not_zero(self):
+        safe = self.program(self.a, self.phys, "Физика надёжно", SAFE)
+        dream = self.program(self.a, self.econ, "Экономика мечта", DREAM)
+        unknown = self.program(self.b, self.phys, "Физика без данных")
+        self.login(exams=EXAMS, saved=[safe, dream])
+        html = self.page()
+        self.assertIn('<span class="label">2 программы</span>', html)
+
+        def groups_of(html):
+            block = html[html.index('id="list-title"'):html.index('id="my-programs"')]
+            return re.findall(r"<div><b>(\d+)</b><span>([^<]*)</span></div>", block)
+        groups = groups_of(html)
+        self.assertEqual(groups, [("1", "надёжно"), ("0", "реально"), ("1", "мечта"), ("0", "с ДВИ")])
+        SavedProgram.objects.create(user=User.objects.get(), program=unknown)
+        self.assertEqual(groups_of(self.page())[-1], ("1", "без оценки"))
+        # Программы — строки подбора с группой в мете
+        self.assertIn(" · надёжно · ", self.page())
+
+    def test_news_rows_of_liked_universities(self):
+        from apps.news.models import NewsItem, NewsSource
+        source = NewsSource.objects.create(university=self.a, url="https://a.example.com/rss/")
+        NewsItem.objects.create(source=source, university=self.a, title="День открытых дверей",
+                                url="https://a.example.com/1", url_hash="1", status="published")
+        self.login(liked=[self.a])
+        html = self.page()
+        self.assertIn("Новости ваших вузов", html)
+        self.assertIn('<h3 class="uni-news__title"><a href="https://a.example.com/1" target="_blank" rel="noopener">'
+                      "День открытых дверей</a></h3>", html)
+        self.assertIn('<a href="/university/a/#news">А университет</a>', html)
 
 
 class ProgramsTabFitTests(ProfilePagesTestCase):
@@ -488,8 +594,8 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         self.login(exams=EXAMS)
         response = self.page()
         self.assertEqual(response.context["program_groups"][0]["fit_count"], 2)
-        self.assertTrue(response.context["any_fit"])
-        self.assertFalse(response.context["interests_empty"])
+        self.assertContains(response, '<span class="num">2</span> из <span class="num">3</span> подходят')
+        self.assertContains(response, '<p class="comp lightup uni-sum">Три программы.</p>')  # областей нет — только число
 
     def test_one_saved_program_is_not_an_interest(self):
         saved = self.program(self.b, self.phys, "Физика Б", SAFE)
@@ -512,23 +618,26 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), [])
-        self.assertContains(response, "В этом вузе нет программ по выбранным областям")
-        self.assertNotContains(response, "По вашим баллам и интересам подходящих программ не найдено")
+        self.assertContains(response, "Одна программа. <span class=\"g\">В ваших областях нет ни одной.</span>")
+        self.assertNotContains(response, "не хватает баллов")
         # без баллов — то же
         self.client.logout()
         User.objects.all().delete()
         self.login({"physics": ("on", "manual")})
-        self.assertContains(self.page(), "В этом вузе нет программ по выбранным областям")
+        self.assertContains(self.page(), "В ваших областях нет ни одной.")
 
-    def test_about_tile_is_always_a_link(self):
+    def test_about_tab_without_description(self):
+        """Вкладка «О вузе» есть всегда; без описания в ней короткая справка, плиток шапки нет."""
         self.a.description = ""
         self.a.website = "https://a.example.com"
         self.a.save()
         response = self.page()
-        self.assertContains(response, '<a href="#about" class="uni-tile__link" data-tab-link>О вузе</a>')
-        self.assertContains(response, "Описание пока не добавлено.", count=1)  # в плитке; во вкладке — справка
+        self.assertContains(response, '<a href="#about">О вузе</a>')
+        self.assertNotContains(response, "uni-tile__link")
+        self.assertNotContains(response, "Описание пока не добавлено.")
         self.assertContains(response, f"{self.a.name}, {self.a.city}.")
-        self.assertContains(response, 'rel="noopener">Сайт вуза</a>', count=2)  # шапка и вкладка
+        self.assertContains(response, 'class="save" target="_blank" rel="noopener">Сайт вуза ↗</a>', count=1)  # пилюля вверху
+        self.assertContains(response, 'rel="noopener">Сайт вуза</a>', count=1)  # вкладка
 
     def test_safe_with_dvi_says_and_dvi(self):
         program = self.program(self.a, self.design, "Дизайн с ДВИ", 140)  # ЕГЭ 160 хватает, но нужно ещё ДВИ
@@ -537,44 +646,51 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         response = self.page()
         item = response.context["programs"][0].item
         self.assertEqual((item["group"], bool(item["dvi"])), ("safe", True))
-        # строка: значок «надёжно» и пометка; плитка «Проходной» — то же
-        self.assertContains(response, 'chance chance--safe" aria-hidden="true"></span><span>Надёжно <span class="num">+20</span> · и ДВИ</span>', count=2)
+        # подпись у числа: запас и пометка
+        self.assertContains(response, "<span>проходной 2025 · <em>запас +20 · и ДВИ</em></span>", count=1)
 
     def test_form_note_in_row(self):
         part = self.program(self.a, self.phys, "Заочная физика", SAFE)
         Program.objects.filter(pk=part.pk).update(study_form="part")
         self.login(exams=EXAMS)
-        self.assertContains(self.page(), '<span class="program-row__fact">заочная</span>')
+        self.assertContains(self.page(), '<span class="prow__fact">заочная</span>')
 
-    def test_legend_only_with_scores(self):
+    def test_margin_caption_only_with_scores(self):
+        """Запас — подписью у числа только с баллами; отдельной легенды над списком нет."""
         self.program(self.a, self.phys, "Физика", SAFE)
-        legend = "+ — запас баллов над проходным прошлого года; ДВИ — вступительное испытание вуза"
-        self.assertNotContains(self.page(), legend)
+        self.assertNotContains(self.page(), "запас")
         self.login(exams=EXAMS)
-        self.assertContains(self.page(), legend, count=1)
+        response = self.page()
+        self.assertContains(response, "<em>запас +20</em>", count=1)
+        self.assertNotContains(response, "+ — запас баллов")
 
-    def test_details_pairs_order_and_exam_sum(self):
+    def test_details_order_and_exam_sum(self):
+        """Срок — в строке после уровня, перед областью; стоимость и сумма ЕГЭ — строками в раскрытой части."""
         program = self.program(self.a, self.phys, "Физика", SAFE)
         Program.objects.filter(pk=program.pk).update(department="ФН7 - Физика", duration_years=4, tuition_fee=300000)
         self.login(exams=EXAMS)
         html = self.page().content.decode()
-        pairs = re.search(r'<dl class="program-row__pairs">(.*?)</dl>', html, re.S).group(1)
-        labels = re.findall(r"<dt>(.*?)</dt>", pairs)
-        self.assertEqual(labels, ["Направление", "Область", "Срок", "Стоимость", "Ваша сумма ЕГЭ"])  # кафедры в строке нет
+        self.assertIn('<span class="pmeta"><span class="prow__fact">бакалавриат</span><span class="prow__fact">4 года</span>'
+                      '<span class="prow__fact"><span class="a fill">Физика</span></span></span>', html)
+        facts = re.findall(r"<li>(.*?)</li>", re.search(r'<ul class="pfacts">(.*?)</ul>', html, re.S).group(1))
+        self.assertEqual([f.split(":")[0] for f in facts], ["Платное", "Как посчитали"])
+        self.assertIn("₽ в год", facts[0])
+        self.assertTrue(facts[1].endswith("= <b>160</b>"))
         self.assertNotIn("у вас", html)
 
-    def test_two_years_as_text_not_chart(self):
+    def test_years_and_paid_in_details(self):
+        """Два года — те же годы с баллами и линия; платное — отдельной строкой, последним годом."""
         program = self.program(self.a, self.phys, "Физика", 253)
         for year, kind, score in [(2024, "budget", 251), (2024, "paid", 180), (2025, "paid", 190)]:
             PassingScore.objects.create(program=program, year=year, place_type=kind, score=score,
                                         source_url="https://example.com", checked_at=date(2026, 9, 30))
         PassingScore.objects.filter(program=program, year=2025, place_type="budget").update(score=255)
         html = self.page().content.decode()
-        history = re.search(r'<div class="program-row__history">(.*?)</div>', html, re.S).group(1)
-        self.assertIn('<span class="num">2024</span> — <span class="num">251</span>', history)
-        self.assertIn('<span class="num">2025</span> — <span class="num">255</span>', history)
-        self.assertIn("платное", history)
-        self.assertNotIn("program-row__chart", html)  # график в подробностях не рисуем (мини в плитке остаётся)
+        hist = re.search(r'<div class="hist">(.*?)</div></div>', html, re.S).group(1)
+        self.assertIn("<div><small>2024</small>251</div>", hist)
+        self.assertIn("<div><small>2025</small><b>255</b>", hist)
+        self.assertIn("<polyline", hist)
+        self.assertIn("<li>Платное: проходной 2025 — 190</li>", html)
 
     def test_details_only_when_something_to_show(self):
         """Строка раскрывается, если в подробностях есть что-то кроме направления и «нет проходных / предметы не указаны»."""
@@ -590,47 +706,47 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
 
 
 class ProgramsTabPhrasesTests(ProfilePagesTestCase):
-    """Фразы над списком программ не путаются: «С вашими баллами…» и «По вашим интересам…» не бывают вместе."""
-
-    SCORES = "По вашим баллам и интересам подходящих программ не найдено"
-    INTERESTS = "В этом вузе нет программ по выбранным областям"
+    """Абзац под названием вуза (PROMPT 6.7, labels.uni_summary) в каждом случае один и не путается:
+    областей нет — только число программ; области есть — сколько в них и хватает ли баллов."""
 
     def page(self):
         return self.client.get(reverse("university_detail", args=["a"]))
 
-    def assertPhrases(self, response, scores=False, interests=False):
-        self.assertEqual((self.SCORES in response.content.decode(), self.INTERESTS in response.content.decode()),
-                         (scores, interests))
+    def summary(self, response):
+        html = response.content.decode()
+        start = html.index('<p class="comp lightup uni-sum">')
+        return re.sub(r"<[^>]+>", "", html[start:html.index("</p>", start)])
 
     def test_1_scores_no_interests_no_fit(self):
         self.program(self.a, self.phys, "Физика", LOW)
         self.login(exams=EXAMS)
-        self.assertPhrases(self.page(), scores=True)
+        self.assertEqual(self.summary(self.page()), "Одна программа.")
 
     def test_2_interests_without_such_areas(self):
         self.program(self.a, self.econ, "Экономика", LOW)  # и с баллами не проходит, но область не та
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertPhrases(self.page(), interests=True)
+        self.assertEqual(self.summary(self.page()), "Одна программа. В ваших областях нет ни одной.")
         self.client.logout()
         User.objects.all().delete()
         self.login({"physics": ("on", "manual")})  # без баллов — то же
-        self.assertPhrases(self.page(), interests=True)
+        self.assertEqual(self.summary(self.page()), "Одна программа. В ваших областях нет ни одной.")
 
     def test_3_interest_area_present_but_scores_too_low(self):
         self.program(self.a, self.phys, "Физика", LOW)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertPhrases(self.page(), scores=True)
+        self.assertEqual(self.summary(self.page()), "Одна программа. Она в вашей области, по ней пока не хватает баллов.")
 
     def test_4_scores_and_interests_match(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), ["Физика"])
-        self.assertPhrases(response)
+        self.assertEqual(self.summary(response), "Одна программа. Она в вашей области, по ней ваших баллов хватает.")
 
 
 class ChosenStylesTests(TestCase):
-    """Отметка выбранной области — один приём «градиент от точки»: токены, запасной вид и то, чего больше нет.
+    """Отметка выбранного — без света: система «градиент от точки» (--pick-*, pick-light.js, свечение точек) снята,
+    цвет типа у выбранного даёт только заливка слова .fill (docs/redesign-v5/PROMPT.md, 4.2 и 4.4).
     Проверка по исходникам стилей (рендер страницы цвет не показывает)."""
 
     def css(self):
@@ -639,102 +755,86 @@ class ChosenStylesTests(TestCase):
 
     def test_old_tokens_and_border_gone(self):
         for name, text in self.css().items():
-            for old in ("pick-ring", "--pick-bg", "--row-tint"):
+            for old in ("pick-ring", "--pick-", "--row-tint", "--c-tint", "@property --pick"):
                 self.assertNotIn(old, text, f"{old} в {name}")
 
-    def test_tokens_defined_once_with_both_themes_and_fallback(self):
+    def test_fill_is_the_only_color_mark(self):
+        """Заливка слова: граница идёт слева направо (background-position), в forced-colors текст виден."""
         components = self.css()["components.css"]
-        for token in ("--pick-from", "--pick-from-hover", "--pick-r", "--pick-glow", "--pick-x", "--pick-y",
-                      "--pick-core", "--pick-core-from", "--pick-now", "--pick-grad"):
-            self.assertIn(f"{token}:", components)
-        self.assertEqual(components.count("@property --pick-now"), 1)
-        # Основной вид — в @supports color-mix in oklch, отдельно для светлой темы; запасной (--c-tint) вне него
-        block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
-        block = block[:block.index("\n}\n")]
-        self.assertIn('[data-theme="light"] .is-chosen', block)
-        self.assertIn("color-mix(in oklch, var(--c)", block)
-        base = components[components.index(".is-chosen,\n.chip {\n  --pick-x"):components.index("@supports (background: color-mix(in oklch")]
-        self.assertIn("--pick-from: var(--c-tint);", base)
-        self.assertNotIn("color-mix", base)  # без поддержки ничего не ломается и не становится серым
-        self.assertNotIn("grey", components[components.index("--pick-glow:"):components.index("--pick-glow:") + 200])
+        fill = components[components.index(".fill {"):]
+        fill = fill[:fill.index("}")]
+        self.assertIn("background-clip: text;", fill)
+        self.assertIn("100% 0 / 200% 100% no-repeat", fill)
+        self.assertIn(".fill:has(input:checked) { background-position: 0 0; }", components)
+        self.assertIn("@media (forced-colors: active) { .fill { background: none; color: CanvasText; } }", components)
+        self.assertIn("@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }", components)
 
-    def test_light_comes_from_the_dot(self):
-        """Свет — круг (не эллипс) с центром в точке; в светлой теме он тёмный (чернила --c-ink), в тёмной — цвет типа."""
-        components = self.css()["components.css"]
-        self.assertIn("radial-gradient(circle max(1px, calc(var(--pick-r) * var(--pick-k))) at var(--pick-x) var(--pick-y)", components)
-        self.assertNotIn("ellipse", components.replace("эллипс", ""))  # свет идёт кругом, как от лампы
-        self.assertNotIn("linear-gradient(to right", components)  # прежний градиент слева направо снят
-        block = components[components.index("@supports (background: color-mix(in oklch, red, blue))"):]
-        block = block[:block.index("\n}\n")]
-        dark, light = block.split('[data-theme="light"] .is-chosen')
-        self.assertIn("var(--c) 24%", dark)
-        self.assertIn("color-mix(in oklch, var(--c) 55%, var(--c-ink))", light)
-        self.assertNotIn("0 0 12px", light)  # светлая: ободок без свечения
-
-    def test_chip_light_grows_from_the_dot(self):
-        """Отметка чипа в фильтре — анимация: круг света растёт из точки (--pick-k 0 → 1), а не раскрывается прямоугольником."""
-        components = self.css()["components.css"]
-        self.assertIn('@property --pick-k { syntax: "<number>"; inherits: true; initial-value: 1; }', components)
-        before = components[components.index(".chip::before {\n  content"):]
-        before = before[:before.index("\n}\n")]
-        self.assertIn("--pick-k: 0;", before)
-        self.assertIn("--pick-k var(--dur-reveal) var(--ease-float)", before)
-        self.assertNotIn("clip-path", before)
-        # отмена — тоже анимация: прозрачность гаснет в конце сжатия, а не сразу; включение — без задержки
-        self.assertIn("opacity var(--dur-fast) var(--ease) calc(var(--dur-reveal) - var(--dur-fast))", before)
-        self.assertIn(".chip:has(.chip__input:checked)::before { opacity: 1; --pick-k: 1; transition: opacity var(--dur-fast) var(--ease), --pick-k var(--dur-reveal) var(--ease-float); }", components)
-        # градиент пересчитывается на самом ::before (и запасной, и с ядром): иначе его --pick-k не действует
-        self.assertIn(".is-chosen,\n.chip,\n.chip::before {\n  --pick-grad:", components)
-        self.assertIn("  .chip,\n  .chip::before {", components)
-
-    def test_dot_position_is_measured_where_it_varies(self):
-        """Плитка типа (инструкция) и строка программы (страница вуза): центр света замеряет pick-light.js."""
+    def test_no_chip_pills_left(self):
+        """Пилюль-чипов с точками и рамками больше нет: области в подборе — абзац .cloud с .fill, как на главной."""
         import pathlib
-        script = pathlib.Path("static/js/pick-light.js").read_text()
-        for needle in ("--pick-x", "--pick-y", ".program.is-chosen", ".type-tile.is-chosen"):
-            self.assertIn(needle, script)
-        for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/guide.html"):
-            self.assertIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
-        pages = self.css()["pages.css"]
-        self.assertIn("--pick-y: 3.1rem;", pages)  # запасные значения без JS
-        self.assertIn("--pick-y: calc(var(--card-pad) + 72px", pages)
+        for name, text in self.css().items():
+            self.assertNotIn(".chip", text, name)
+        podbor = pathlib.Path("apps/podbor/templates/podbor/podbor.html").read_text()
+        self.assertNotIn("chip", podbor)
+        self.assertIn('<p class="cloud">', podbor)
+        self.assertIn('<label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden"', podbor)
 
-    def test_glow_only_on_chosen_dot(self):
+    def test_dot_light_script_removed(self):
+        """pick-light.js (замер центра света) удалён и нигде не подключается."""
+        import pathlib
+        self.assertFalse(pathlib.Path("static/js/pick-light.js").exists())
+        for page in ("apps/catalog/templates/catalog/university_detail.html", "templates/guide.html"):
+            self.assertNotIn("js/pick-light.js", pathlib.Path(page).read_text(), page)
+
+    def test_chosen_marked_by_ink_only(self):
+        """Выбранное — без подложки: строк-списков (.list__row) и меток-чипов (.tag) больше нет вовсе,
+        выбранное отмечает только заливка слова .fill."""
+        for name, text in self.css().items():
+            self.assertNotIn(".list__row", text, name)
+            self.assertNotIn(".tag", text, name)
+            self.assertNotIn(".is-chosen {", text, name)
+
+    def test_no_glow_anywhere(self):
         css = self.css()
-        # Светится точка выбранной области и точка отмеченного чипа фильтра — больше нигде
-        self.assertEqual(css["components.css"].count("box-shadow: var(--pick-glow)"), 2)
-        self.assertIn(".is-chosen .dot { box-shadow: var(--pick-glow); }", css["components.css"])
-        self.assertIn(".chip:has(.chip__input:checked) .dot { box-shadow: var(--pick-glow); }", css["components.css"])
+        for name, text in css.items():
+            self.assertNotIn("box-shadow", text, name)  # ни свечения точек, ни теней
+            self.assertNotIn("backdrop-filter", text, name)  # ни стекла
         self.assertNotIn("program-row__save {\n  --btn-bg", css["pages.css"])  # закладка строки не тонируется
 
 
 class StoryAnimationsTests(TestCase):
-    """Анимации главной не должны дёргать ленту предметов: маршрут и лента — в своих слоях, пунктир не 60 раз в секунду."""
+    """Само по себе ничего не движется: маршрут, ленты предметов и новостей, колода и зоны шкалы убраны
+    (docs/redesign-v5/PROMPT.md, раздел 5)."""
 
     def pages(self):
         import pathlib
         return pathlib.Path("static/css/pages.css").read_text()
 
-    def test_route_has_own_layer(self):
-        pages = self.pages()
-        route = pages[pages.index(".story-route { display: none;"):]
-        self.assertIn("will-change: transform;", route[:route.index("}")])
+    def test_route_and_story_script_removed(self):
+        import pathlib
+        self.assertFalse(pathlib.Path("static/js/story.js").exists())
+        self.assertNotIn(".story-route", self.pages())
 
-    def test_route_march_in_half_pixel_steps(self):
-        self.assertIn("animation: route-march 1.4s steps(22) infinite;", self.pages())
-
-    def test_reel_track_is_composited(self):
+    def test_no_looping_animations_on_pages(self):
         pages = self.pages()
-        self.assertIn(".reel__track { animation: reel-up 28s linear infinite; will-change: transform; }", pages)
+        self.assertNotIn("@keyframes", pages)
+        self.assertNotIn("infinite", pages)
+
+    def test_reel_ticker_deck_removed(self):
+        pages = self.pages()
+        for old in (".reel", ".ticker", ".deck", ".type-tile", ".home-stats"):
+            self.assertNotIn(old, pages)
 
 
 class GrainTests(TestCase):
-    """Шум на фоне: на тёмной теме тише, на светлой громче прежнего, чтобы на глаз выглядели одинаково (замер, раздел 8.1)."""
+    """Зерно бумаги: у каждой темы свой SVG-шум (docs/redesign-v5/PROMPT.md, 3.4) — на тёмной светлый и тише,
+    на светлой тёплый тёмный; фон body берёт его из --grain."""
 
-    def test_grain_opacity_per_theme(self):
+    def test_grain_per_theme(self):
         import pathlib
         tokens = pathlib.Path("static/css/tokens.css").read_text()
         dark = tokens[tokens.index(':root,\n[data-theme="dark"] {'):tokens.index("/* ---------- светлая тема")]
         light = tokens[tokens.index("/* ---------- светлая тема"):]
-        self.assertIn("--grain-opacity: 0.0175;", dark)
-        self.assertIn("--grain-opacity: 0.02;", light)
+        self.assertIn("0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.82  0 0 0 .05 0", dark)
+        self.assertIn("0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 .08 0", light)
+        self.assertIn("background: var(--grain) repeat;", pathlib.Path("static/css/base.css").read_text())

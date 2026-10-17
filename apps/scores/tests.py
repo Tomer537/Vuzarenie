@@ -1,9 +1,13 @@
 from datetime import date
 from types import SimpleNamespace
 
-from django.test import SimpleTestCase
+from django.core.cache import cache
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
-from apps.scores.services import FULL, score_chart
+from apps.catalog.models import Direction, Program, University
+from apps.scores.models import PassingScore
+from apps.scores.services import FULL, LATEST_YEAR_DEFAULT, LATEST_YEAR_KEY, latest_year, score_chart
 
 
 def row(year, place_type, score, places=None):
@@ -64,3 +68,33 @@ class ChartScaleTests(SimpleTestCase):
             {"label": "бюджет", "values": [{"year": 2024, "score": 253}, {"year": 2025, "score": 255}]},
             {"label": "платное", "values": [{"year": 2025, "score": 190}]},
         ])
+
+
+class LatestYearTests(TestCase):
+    """Год проходных в подвале: последний в базе, кэш на час, без данных — 2025 (docs/redesign-v5/PROMPT.md, 6.1, ответ 3)."""
+
+    def setUp(self):
+        cache.delete(LATEST_YEAR_KEY)
+        self.addCleanup(cache.delete, LATEST_YEAR_KEY)
+
+    def test_default_without_scores(self):
+        self.assertEqual(latest_year(), LATEST_YEAR_DEFAULT)
+
+    def test_latest_year_and_cache(self):
+        university = University.objects.create(name="У", slug="u", city="Москва")
+        direction = Direction.objects.create(code="01.03.01", name="Математика")
+        program = Program.objects.create(university=university, direction=direction, name="Математика")
+        for year in (2023, 2024):
+            PassingScore.objects.create(program=program, year=year, place_type="budget", score=250,
+                                        source_url="https://example.com", checked_at=date(2026, 9, 1))
+        self.assertEqual(latest_year(), 2024)
+        PassingScore.objects.create(program=program, year=2025, place_type="budget", score=250,
+                                    source_url="https://example.com", checked_at=date(2026, 9, 1))
+        with self.assertNumQueries(0):
+            self.assertEqual(latest_year(), 2024)  # до истечения часа — из кэша
+        cache.delete(LATEST_YEAR_KEY)
+        self.assertEqual(latest_year(), 2025)
+
+    def test_footer_shows_year(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, f"Проходные баллы с сайтов вузов, приём {LATEST_YEAR_DEFAULT}")

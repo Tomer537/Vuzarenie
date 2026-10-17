@@ -1,7 +1,10 @@
 {% comment %}
-  Сплошная шапка и меню телефона (визуальный план v3, 12.2 и 12.3).
-  До 600 px пункты прячутся в бургер (только при работающем JS, см. nav.js);
-  без JS пункты остаются в шапке и переносятся на новую строку.
+  Шапка и меню (docs/redesign-v5/PROMPT.md, 6.1): одна строка на бумаге, снизу тонкая линия.
+  Знак и «Вузорение», ссылки «Подбор», «Вузы», «Тест», справа поиск-пилюля, тема и «Войти» (или «Профиль»).
+  Поиск — обычная форма GET /feed/?q=: в базе ищутся только вузы. На /feed/ то же поле фильтрует ленту на лету
+  (feed-search.js находит его по data-site-search).
+  С JS до 900 px ссылки уходят в меню-бургер (nav.js), до 620 px — и поиск; без JS всё остаётся в шапке
+  и переносится на новую строку. «Как пользоваться» — в подвале.
 {% endcomment %}
 {% with section=request.resolver_match.url_name %}
 <header class="site-header">
@@ -12,31 +15,28 @@
     </a>
 
     <nav class="site-header__nav" aria-label="Основное меню">
-      <a href="{% url 'podbor' %}" class="site-header__link" data-tip="Подобрать программы"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
-      <a href="{% url 'feed' %}" class="site-header__link" data-tip="Найти вуз"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
-      <a href="{% url 'quiz' %}" class="site-header__link" data-tip="Подобрать направления"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
-      <a href="{% url 'guide' %}" class="site-header__link" aria-label="Как пользоваться"{% if section == 'guide' %} aria-current="page"{% endif %}><span class="site-header__guide-full">Как пользоваться</span><span class="site-header__guide-short" aria-hidden="true">Инструкция</span></a>
+      <a href="{% url 'podbor' %}" class="site-header__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+      <a href="{% url 'feed' %}" class="site-header__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
+      <a href="{% url 'quiz' %}" class="site-header__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     </nav>
 
+    <form class="site-search site-header__search" method="get" action="{% url 'feed' %}" role="search" data-site-search>
+      {# Tabler Icons (MIT): search #}
+      <svg class="site-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="visually-hidden" for="site-search-q">Найти вуз</label>
+      <input type="search" class="site-search__input" id="site-search-q" name="q" placeholder="Найти вуз" autocomplete="off" spellcheck="false"{% if section == 'feed' %} value="{{ request.GET.q }}"{% endif %}>
+    </form>
+
     <div class="site-header__actions">
-      <button type="button" class="btn btn--icon theme-toggle site-header__wide" data-theme-toggle data-tip="Сменить тему"
+      <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle
               aria-label="{% if theme == 'light' %}Включить тёмную тему{% else %}Включить светлую тему{% endif %}">
         {% include "components/_icon_theme.html" %}
       </button>
-
       {% if user.is_authenticated %}
-        <a href="{% url 'profile' %}" class="btn btn--icon site-header__wide" aria-label="Профиль" data-tip="Баллы и избранное" data-tip-end
-           {% if section == 'profile' or section|slice:':8' == 'profile_' %}aria-current="page"{% endif %}>
-          {# Tabler Icons (MIT): user #}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="7" r="4"/>
-            <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
-          </svg>
-        </a>
+        <a href="{% url 'profile' %}" class="btn btn--text btn--sm site-header__wide"{% if section == 'profile' or section|slice:':8' == 'profile_' %} aria-current="page"{% endif %}>Профиль</a>
       {% else %}
-        <a href="{% url 'login' %}" class="btn site-header__wide">Войти</a>
+        <a href="{% url 'login' %}" class="btn btn--text btn--sm site-header__wide">Войти</a>
       {% endif %}
-
       <button type="button" class="btn btn--icon burger" data-nav-toggle
               aria-expanded="false" aria-controls="nav-panel" aria-label="Открыть меню">
         {# Tabler Icons (MIT): menu-2 и x #}
@@ -52,29 +52,34 @@
 </header>
 
 <div class="nav-panel" id="nav-panel" hidden>
+  <form class="site-search nav-panel__search" method="get" action="{% url 'feed' %}" role="search">
+    <svg class="site-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label class="visually-hidden" for="nav-search-q">Найти вуз</label>
+    <input type="search" class="site-search__input" id="nav-search-q" name="q" placeholder="Найти вуз" autocomplete="off" spellcheck="false">
+  </form>
+
   <nav class="nav-panel__nav" aria-label="Меню">
-    <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор<span class="nav-panel__hint">Подобрать программы</span></a>
-    <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы<span class="nav-panel__hint">Найти вуз</span></a>
-    <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест<span class="nav-panel__hint">Подобрать направления</span></a>
-    <a href="{% url 'guide' %}" class="nav-panel__link"{% if section == 'guide' %} aria-current="page"{% endif %}>Как пользоваться<span class="nav-panel__hint">Баллы, подбор и сохранение</span></a>
+    <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+    <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
+    <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     {% if user.is_authenticated %}
-      <a href="{% url 'profile' %}" class="nav-panel__link"{% if section == 'profile' or section|slice:':8' == 'profile_' %} aria-current="page"{% endif %}>Профиль<span class="nav-panel__hint">Баллы и избранное</span></a>
+      <a href="{% url 'profile' %}" class="nav-panel__link"{% if section == 'profile' or section|slice:':8' == 'profile_' %} aria-current="page"{% endif %}>Профиль</a>
     {% endif %}
   </nav>
 
   <div class="nav-panel__footer">
-    <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle
+    <button type="button" class="btn btn--ghost btn--sm theme-toggle" data-theme-toggle
             aria-label="{% if theme == 'light' %}Включить тёмную тему{% else %}Включить светлую тему{% endif %}">
-      {% include "components/_icon_theme.html" %}
+      {% include "components/_icon_theme.html" %}<span aria-hidden="true">Тема</span>
     </button>
     {% if user.is_authenticated %}
       <form action="{% url 'logout' %}" method="post">
         {% csrf_token %}
-        <button type="submit" class="btn">Выйти</button>
+        <button type="submit" class="btn btn--ghost btn--sm">Выйти</button>
       </form>
     {% else %}
-      <a href="{% url 'login' %}" class="btn">Войти</a>
-      <a href="{% url 'register' %}" class="btn btn--text">Регистрация</a>
+      <a href="{% url 'login' %}" class="btn btn--sm">Войти</a>
+      <a href="{% url 'register' %}" class="btn btn--text btn--sm">Регистрация</a>
     {% endif %}
   </div>
 </div>

@@ -26,12 +26,12 @@ class InterestArea(models.Model):
     """Область (например, «IT»). Связывает типы интересов с направлениями."""
 
     name = models.CharField("Название", max_length=100)
-    # Латиницей: it, math, physics… Совпадает с папкой фигур static/figures/<code>/
+    # Латиницей: it, math, physics…
     code = models.SlugField("Код", max_length=20, unique=True)
     interest_types = models.ManyToManyField(
         InterestType, related_name="areas", verbose_name="Типы интересов",
     )
-    # Тип, которому область «принадлежит»: по нему берётся цвет (визуальный план v3, 4.4).
+    # Тип, которому область «принадлежит»: по нему берётся цвет (docs/Визуальный-план-v4.md, раздел 2).
     # interest_types — для подбора по тесту (их может быть несколько), main_type — один, для цвета.
     main_type = models.ForeignKey(
         InterestType, on_delete=models.PROTECT, null=True, blank=True,

@@ -59,19 +59,22 @@
       .toString(16).padStart(2, '0'))
     .join('');
 
+  // Палитра бумаги: земля чуть темнее бумаги, здания — цвет линий, дороги светлее земли (в светлой — бумага, в тёмной — линии)
   const palette = () => {
     const css = getComputedStyle(html);
-    const surface1 = token(css, '--surface-1');
-    const surface2 = token(css, '--surface-2');
+    const light = html.dataset.theme === 'light';
+    const ground = token(css, '--surface-1');
+    const line = token(css, '--line');
+    const road = token(css, light ? '--bg' : '--line');
     return {
-      ground: surface1,
-      near: mix(surface1, surface2),
-      water: token(css, html.dataset.theme === 'light' ? '--surface-3' : '--bg'),
-      building: surface2,
-      road: token(css, '--surface-3'),
-      roadMajor: token(css, '--line'),
-      rail: token(css, '--line'),
-      boundary: token(css, '--divider'),
+      ground,
+      near: mix(ground, line),
+      water: light ? line : token(css, '--bg'),
+      building: line,
+      road,
+      roadMajor: road,
+      rail: line,
+      boundary: line,
       text: token(css, '--text-3'),
     };
   };
@@ -135,7 +138,7 @@
   pin.className = 'uni-map__pin';
   new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(point).addTo(map);
 
-  // ----- Кнопки +/−: наши .btn--icon над ссылкой «Открыть в OpenStreetMap» в одной стеклянной группе -----
+  // ----- Кнопки +/−: наши .btn--icon над ссылкой «Открыть в OpenStreetMap» в одной группе -----
   const controls = document.querySelector('[data-map-controls]');
   const ICONS = {
     in: '<path d="M12 5v14"/><path d="M5 12h14"/>',

@@ -1,30 +1,30 @@
 {% extends "base.html" %}
+{% load labels_tags %}
 
 {% block title %}Изменить отзыв — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <div>
-      <h1>Изменить отзыв</h1>
-      <p class="note">{{ comment.university.short_name|default:comment.university.name }}, {{ comment.created_at|date:"d.m.Y" }}</p>
-    </div>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Отзыв</p></div>
+    <h1 class="big" id="sheet-title">Изменить отзыв</h1>
+    <p class="sheet__note">{{ comment.university.short_name|default:comment.university.name|initials }}, {{ comment.created_at|date:"d.m.Y" }}</p>
 
-    <form method="post" class="form comment-form">
+    <form method="post" class="form sheet__form">
       {% csrf_token %}
       <label for="{{ form.text.id_for_label }}" class="field__label">{{ form.text.label }}</label>
       {{ form.text }}
       {% for error in form.text.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
       <div class="form__actions">
-        <button type="submit" class="btn btn--primary">Сохранить</button>
-        <a href="{{ back }}" class="btn">Отмена</a>
+        <button type="submit" class="btn">Сохранить</button>
+        <a href="{{ back }}" class="btn btn--ghost">Отмена</a>
       </div>
     </form>
 
     {# Удаление отдельной формой: POST, чтобы нельзя было удалить переходом по ссылке #}
-    <form method="post" action="{% url 'delete_comment' comment.pk %}">
+    <form method="post" action="{% url 'delete_comment' comment.pk %}" class="sheet__after">
       {% csrf_token %}
       <button type="submit" class="btn btn--danger">Удалить отзыв</button>
     </form>
-  </div>
+  </section>
 {% endblock %}

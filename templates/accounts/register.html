@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% comment %}
-  Регистрация (визуальный план v3, 13): одна стеклянная карточка до 420 px по центру,
-  поля, чекбокс согласия, главная кнопка, текстовая ссылка на вход. Ошибки по 12.6:
+  Регистрация (PROMPT 6.9): шапка как в профиле, форма колонкой до 440 px на полях 3.6, чекбокс согласия,
+  под формой ссылка на вход. Ошибки — тихой строкой под полем:
   у поля с ошибкой aria-invalid, а aria-describedby указывает и на подсказку, и на ошибку.
 {% endcomment %}
 
 {% block title %}Регистрация — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="auth" %}{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <h1>Регистрация</h1>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Аккаунт</p></div>
+    <h1 class="big" id="sheet-title">Регистрация</h1>
 
-    <form method="post" class="form" novalidate>
+    <form method="post" class="form sheet__form" novalidate>
       {% csrf_token %}
 
       {% for error in form.non_field_errors %}
@@ -67,9 +67,9 @@
       </div>
 
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn--primary btn--lg">Зарегистрироваться</button>
+      <button type="submit" class="btn">Зарегистрироваться</button>
     </form>
 
-    <p class="note">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
-  </div>
+    <p class="sheet__after">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
+  </section>
 {% endblock %}
