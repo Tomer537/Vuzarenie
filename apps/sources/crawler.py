@@ -53,7 +53,27 @@ SIDE_SITE_TEXT = re.compile(r"дополнительн\w*\s+(?:професси�
                             r"переподготовк|курс\w*\s+для\s+(?:взрослых|специалистов)", re.IGNORECASE)
 TRACKING = re.compile(r"^(?:utm_\w+|yclid|gclid|fbclid|from|ref)$", re.IGNORECASE)
 SKIP_FILES = re.compile(r"\.(jpe?g|png|gif|svg|webp|ico|mp4|mp3|avi|mov|zip|rar|7z|docx?|xlsx?|pptx?|css|js|xml|json)$", re.I)
-DOC_WORDS = re.compile(r"правила|pravila|при[её]м|priem|перечень|конкурс|баллы|ball", re.IGNORECASE)
+DOC_WORDS = re.compile(r"правила|pravila|при[её]м|priem|перечень|конкурс|баллы|ball|стоимост|cost", re.IGNORECASE)
+# Документы не про бакалавриат и специалитет и служебные — в конец очереди
+OTHER_LEVEL_DOC = re.compile(r"магистр|_mag|аспирант|_asp|ординатур|_ord|_spo\b|среднего\s+профессиональн|"
+                             r"расписани|raspisanie|инструкци|instrukc|сроки\s+внесени|deadline|ташкент|tashkent", re.I)
+EXAM_DOC = re.compile(r"вступительн\w*\s+испытани|_vi_", re.IGNORECASE)
+RESULTS_DOC = re.compile(r"результат\w*\s+при[её]ма", re.IGNORECASE)
+
+
+def doc_priority(url, text=""):
+    """Чем больше, тем раньше скачиваем документ: про приём на бакалавриат, свежий год — первыми.
+    У СПбГУ на одной странице по 6 PDF на каждый год с 2017-го: без этого скачались бы старые."""
+    haystack = f"{url} {text}"
+    years = [int(y) for y in re.findall(r"(?<!\d)(20[1-3]\d)(?!\d)", haystack)]
+    score = interest(url, text) + (max(years) - 2010 if years else 10)
+    if EXAM_DOC.search(haystack):  # перечень испытаний нужен только свежий, зато обязательно
+        score += 25
+    elif RESULTS_DOC.search(haystack):  # результаты приёма — за все годы: из них баллы по годам
+        score += 10
+    if OTHER_LEVEL_DOC.search(haystack):
+        score -= 30
+    return score
 
 
 def site_hosts(domain):
@@ -122,7 +142,7 @@ def sitemap_urls(content):
     return pages, nested
 
 
-def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True, log=lambda *_: None,
+def crawl(site, fetch, limit=300, max_docs=20, max_depth=4, respect_robots=True, log=lambda *_: None,
           fetch_doc=None):
     """Обходит сайт. fetch(url) → байты или исключение; fetch_doc — то же для документов
     (им можно разрешить файлы побольше), по умолчанию fetch.
@@ -156,7 +176,7 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
         seen.add(url)
         if parts.path.lower().endswith(".pdf"):
             if DOC_WORDS.search(f"{url} {text}"):
-                docs_queue.append((-interest(url, text), url))
+                docs_queue.append((-doc_priority(url, text), url))
             return
         if SKIP_FILES.search(parts.path) or SKIP.search(url) or depth > max_depth:
             result["skipped"] += 1

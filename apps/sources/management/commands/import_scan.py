@@ -11,13 +11,20 @@
                    (собрано в октябре 2026 → 2026), это видно в поле «Откуда год». Свой год — --admission-year
   таблицы страниц → проходные и средние баллы, места, цены. Год — из шапки или заголовка таблицы;
                    нет нигде — таблица не загружается, пока не указан --year
+  PDF результатов приёма по программам (СПбГУ: priem_bac_spec_2025.pdf) → конкурсы последнего года и баллы
+                   за все годы: проходной (с индивидуальными достижениями), средний, бюджет и платное.
+                   Год — из заголовка PDF. Старые годы только дописывают историю программ последнего года
+  PDF «Информация о результатах приёма за 2025 год» из /sveden/ → результаты приёма, год из заголовка
+  PDF перечня испытаний по программам → предметы ЕГЭ конкретной программы
   features.csv   → особенности конкурсов (есть коды направлений) или вуза целиком (кодов нет) — «На проверке»
   partners.csv   → партнёрские программы — «На проверке»: упоминание компании ещё не значит, что есть программа
 
 Конкурсы, которых нет в базе, создаёт сам (--no-create — не создавать): по строкам страницы баллов
 (только самого свежего года таблицы — исторические строки конкурс не создают) и по программам из /sveden/.
 Направление, которого нет в справочнике, тоже создаётся — с названием с сайта вуза.
-Ничего не удаляет, кроме устаревших программ обучения вуза (их нет в новом programs.csv).
+Удаляет только устаревшие программы обучения вуза (их нет в новом programs.csv) и, если есть PDF результатов
+приёма, конкурсы без кафедры, которых нет в приёме последнего года и в которые человек ничего не вносил
+(это старые программы из /sveden/: там перечислены и те, где набора уже нет). --keep-old — не удалять.
 Всё, что не совпало, печатает.
 Решения человека в админке («Подтверждено», «Не подтвердилось») повторная загрузка не трогает.
 """
@@ -35,11 +42,17 @@ from django.db import models, transaction
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import AdmissionResult, PassingScore, ProgramSubject, Subject
-from apps.sources import exams, features, scoretables, sveden
+from apps.sources import exams, features, pdfresults, scoretables, sveden
 from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 PENDING = ProgramFeature.Status.PENDING
 NOT_PARTNERS = {"базовая кафедра"}  # находка-подсказка, а не компания
+
+
+STUDY_FORMS = {"очная": Program.StudyForm.FULL_TIME, "очно-заочная": Program.StudyForm.MIXED,
+               "заочная": Program.StudyForm.PART_TIME}
+# «(с дополнительной квалификацией «Программист»)» — СПбГУ дописал к старым названиям программ
+EXTRA_QUALIFICATION = re.compile(r"\(\s*с\s+дополнительн\w*\s+квалификаци.*$", re.IGNORECASE)
 
 
 def read_csv(path):
@@ -94,6 +107,10 @@ class Command(BaseCommand):
                             help="Год результатов приёма из /sveden/ (по умолчанию — последняя кампания на дату сбора)")
         parser.add_argument("--no-create", action="store_true",
                             help="Не создавать конкурсы и направления, которых нет в базе — только обновлять")
+        parser.add_argument("--keep-old", action="store_true",
+                            help="Не удалять конкурсы без кафедры, которых нет в приёме последнего года (см. ниже)")
+        parser.add_argument("--reset-exams", action="store_true",
+                            help="Сначала стереть предметы ЕГЭ у всех конкурсов вуза (если прошлая загрузка записала лишнее)")
         parser.add_argument("--dry-run", action="store_true", help="Показать, что изменится, ничего не сохранять")
 
     def handle(self, *args, **options):
@@ -116,6 +133,7 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             self.load_index()
+            self.import_pdf_results()  # PDF «результаты приёма» по программам: конкурсы свежего года и баллы
             self.import_tables()   # сначала конкурсы со страницы баллов: там кафедра указана точно
             self.import_tracks()   # потом программы из /sveden/ садятся в эти конкурсы
             self.import_admission()
@@ -146,6 +164,14 @@ class Command(BaseCommand):
 
     def load_index(self):
         self.created = set()  # конкурсы, созданные этим запуском
+        self.current = None   # конкурсы из приёма последнего года (PDF результатов); None — такого PDF нет
+        self.documents = self.load_documents()
+        self.direction_names = {}
+        for code, name in Direction.objects.values_list("code", "name"):
+            self.direction_names.setdefault(code, set()).add(name)
+        for row in read_csv(self.folder / "programs.csv"):
+            if row.get("direction_name"):
+                self.direction_names.setdefault(row["direction"], set()).add(row["direction_name"])
         self.programs = list(Program.objects.filter(university=self.university).select_related("direction", "faculty"))
         self.by_key, self.by_direction = {}, {}
         for p in self.programs:
@@ -182,8 +208,11 @@ class Command(BaseCommand):
 
     def find_without_department(self, direction, name):
         """Вуз без кафедр (МФТИ): каждая программа направления — свой конкурс, ищем по названию.
-        Общий конкурс направления из старой таблицы (название = названию направления) — если он один."""
+        Общий конкурс направления из старой таблицы (название = названию направления) — если он один.
+        Есть PDF результатов приёма (СПбГУ) — только среди конкурсов последнего года."""
         candidates = self.by_direction.get(direction, [])
+        if self.current is not None:
+            candidates = [p for p in candidates if p.pk in self.current]
         clean, _ = split_faculty(name)
         wanted = {normalize(name), normalize(clean)}
         # Конкурс из прошлого запуска мог сохраниться с кодом или «(ФПМИ)» в названии — сравниваем без них
@@ -220,7 +249,7 @@ class Command(BaseCommand):
         if changed:
             program.save(update_fields=changed)
 
-    def create_program(self, direction_code, department, name="", direction_name=""):
+    def create_program(self, direction_code, department, name="", direction_name="", form=""):
         direction = self.direction(direction_code, direction_name)
         if direction is None:
             return None
@@ -230,6 +259,7 @@ class Command(BaseCommand):
         program = Program.objects.create(
             university=self.university, direction=direction, faculty=faculty,
             department=department, name=name[:255], checked_at=self.scanned,
+            study_form=STUDY_FORMS.get(form, Program.StudyForm.FULL_TIME),
         )
         self.programs.append(program)
         self.created.add(program.pk)
@@ -237,6 +267,131 @@ class Command(BaseCommand):
         self.by_direction.setdefault(direction_code, []).append(program)
         self.note("Создан конкурс", f"{direction_code} {department or program.name}")
         return program
+
+    # ---------- PDF результатов приёма по программам → конкурсы и баллы ----------
+
+    def load_documents(self):
+        """Скачанные документы и страницы папки → [(имя файла, адрес, страницы текста)]. PDF-сканы пропускаются."""
+        found = []
+        for name, url in self.sources.items():
+            if not name.startswith(("doc", "page")) or not self.source_url(url):
+                continue
+            try:
+                found.append((name, url, features.document_pages((self.folder / name).read_bytes(), name)))
+            except (OSError, ValueError) as e:
+                if name.startswith("doc"):
+                    self.note("Документы: не прочитаны", f"{name} ({url}): {e}")
+        return found
+
+    def program_name(self, direction, text):
+        """«Прикладная математика и информатика Современное программирование» → «Современное программирование»."""
+        return pdfresults.split_program(text, self.direction_names.get(direction, ()))
+
+    def match_program(self, direction, name, form="", among=None):
+        """Конкурс без кафедры по названию программы и форме обучения. among — искать только среди этих.
+        Не нашли по точному названию — без «(с дополнительной квалификацией …)», если так находится ровно один.
+        → (конкурс или None, как нашли)"""
+        candidates = [p for p in self.by_direction.get(direction, []) if among is None or p.pk in among]
+        wanted = STUDY_FORMS.get(form)
+        if wanted:
+            candidates = [p for p in candidates if p.study_form == wanted]
+        key = pdfresults.normalize(name)
+        same = [p for p in candidates if pdfresults.normalize(split_faculty(sveden.split_own_code(p.name)[1])[0]) == key]
+        if same:
+            return same[0], "exact"
+        short = pdfresults.normalize(EXTRA_QUALIFICATION.sub("", name))
+        loose = [p for p in candidates if pdfresults.normalize(EXTRA_QUALIFICATION.sub("", p.name)) == short]
+        return (loose[0], "loose") if len(loose) == 1 else (None, "")
+
+    def import_pdf_results(self):
+        tables = []
+        for name, url, pages in self.documents:
+            if not name.startswith("doc"):
+                continue
+            table = pdfresults.results_table(pages)
+            if table is None:
+                continue
+            for problem in table["problems"]:
+                self.note("PDF результатов приёма: не всё понятно", f"{name} ({url}): {problem}")
+            if table["year"] and table["rows"]:
+                tables.append((table, url))
+        if not tables:
+            return
+        tables.sort(key=lambda t: -t[0]["year"])
+        latest = tables[0][0]["year"]
+        self.note("PDF результатов приёма", ", ".join(f"{t['year']}: {len(t['rows'])} программ" for t, _ in tables))
+        self.current = set()
+        for table, url in tables:
+            year = table["year"]
+            for row in table["rows"]:
+                name = self.program_name(row["direction"], row["text"])
+                where = f"{row['direction']} {row['text'][:80]} ({row['form']}, {year})"
+                if not name:
+                    self.note("PDF результатов: не отделилось название программы от направления", where)
+                    continue
+                if year == latest:
+                    program, how = self.match_program(row["direction"], name, row["form"])
+                    if how == "loose":  # свежий год — только точное название: «Математика» без квалификации — старая программа
+                        program, how = None, ""
+                    if program is None and self.create:
+                        program = self.create_program(row["direction"], "", name=name, form=row["form"])
+                    if program is None:
+                        self.note("PDF результатов: конкурса нет в базе", where)
+                        continue
+                    self.current.add(program.pk)
+                else:  # старые годы — только история программ, которые есть в приёме последнего года
+                    program, how = self.match_program(row["direction"], name, row["form"], among=self.current)
+                    if program is None:
+                        self.count(f"PDF результатов: программ прошлых лет, которых нет в приёме {latest}")
+                        continue
+                if how == "loose":
+                    self.count("PDF результатов: строк, сопоставленных без «(с дополнительной квалификацией…)»")
+                self.save_pdf_scores(program, row, year, url)
+        self.count(f"Конкурсов в приёме {latest}", len(self.current))
+        self.remove_old_programs(latest)
+
+    def save_pdf_scores(self, program, row, year, url):
+        for place_type in ("budget", "paid"):
+            score, avg = row["values"].get(("score", place_type)), row["values"].get(("avg", place_type))
+            mark = row["marks"].get(("score", place_type), "")
+            if score is None and avg is None and not mark:
+                continue
+            item, _ = PassingScore.objects.get_or_create(
+                program=program, year=year, place_type=place_type,
+                defaults={"source_url": url, "checked_at": self.scanned},
+            )
+            if item.score is not None and score is not None and item.score != score:
+                self.note("Баллы: в базе было другое — записано как в PDF",
+                          f"{program.direction.code} {program.name[:60]}, {year}, {place_type}: было {item.score}, стало {score}")
+            item.score, item.avg_score, item.mark = score, avg, "" if score is not None else mark
+            item.source_url, item.checked_at = url, self.scanned
+            item.save()
+            self.count("Баллов из PDF записано")
+
+    def remove_old_programs(self, latest):
+        """Конкурсы без кафедры, которых нет в приёме последнего года, — старые программы из /sveden/
+        (там перечислены и программы, на которых ещё учатся, но набора уже нет). Удаляются, только если
+        у них нет ничего, что мог внести человек: баллов, описания, цены, ссылки. --keep-old — не удалять."""
+        old = [p for p in self.programs if not p.department and p.pk not in self.current]
+        if not old:
+            return
+        removable = [p for p in old if not p.description and not p.tuition_fee and not p.url and not p.scores.exists()]
+        kept = [p for p in old if p not in removable]
+        for p in kept:
+            self.note(f"Конкурсы, которых нет в приёме {latest}, — оставлены (есть баллы или данные из админки)",
+                      f"{p.direction.code} {p.name[:80]}")
+        if self.options["keep_old"]:
+            for p in removable:
+                self.note(f"Конкурсы, которых нет в приёме {latest} (--keep-old: не удалены)", f"{p.direction.code} {p.name[:80]}")
+            return
+        for p in removable:
+            p.delete()
+        self.count(f"Удалено конкурсов, которых нет в приёме {latest} (старые программы из /sveden/)", len(removable))
+        gone = {p.pk for p in removable}
+        self.programs = [p for p in self.programs if p.pk not in gone]
+        for index in (self.by_key, self.by_direction):
+            for key in index:
+                index[key] = [p for p in index[key] if p.pk not in gone]
 
     # ---------- programs.csv → программы обучения ----------
 
@@ -251,11 +406,14 @@ class Command(BaseCommand):
                 programs = self.find(t["direction"], t["department"], t["name"], faculty_wide=True)
             else:
                 programs = self.find_without_department(t["direction"], t["name"])
+            if not programs and self.current is not None and not t["department"]:
+                self.count("Программ из /sveden/ без приёма в последнем году — конкурс не создан")
+                continue
             if not programs and self.create:
                 # Конкурс — кафедра на направлении; кафедры у вуза нет — сама программа
                 created = self.create_program(t["direction"], t["department"],
                                               name="" if t["department"] else t["name"],
-                                              direction_name=t["direction_name"])
+                                              direction_name=t["direction_name"], form=t["form"].lower())
                 programs = [created] if created else []
             if not programs:
                 self.note("Программы обучения без конкурса в базе — не записаны",
@@ -282,6 +440,9 @@ class Command(BaseCommand):
     # ---------- предметы ЕГЭ: таблицы и документы ----------
 
     def import_exams(self):
+        if self.options["reset_exams"]:
+            deleted = ProgramSubject.objects.filter(program__university=self.university).delete()[0]
+            self.count("Предметов ЕГЭ стёрто перед загрузкой (--reset-exams)", deleted)
         found = []
         for t in read_csv(self.folder / "tables.csv"):
             path = self.folder / t["file"]
@@ -291,23 +452,29 @@ class Command(BaseCommand):
                 rows = list(csv.reader(f))
             found += [{**r, "source": t["source"]} for r in exams.parse_table(rows)]
         names = dict(Direction.objects.values_list("code", "name"))
-        for name, url in self.sources.items():
-            if not self.source_url(url) or not (name.startswith("doc") or name.startswith("page")):
-                continue
-            try:
-                pages = features.document_pages((self.folder / name).read_bytes(), name)
-            except (OSError, ValueError):
-                continue
-            found += [{**r, "source": url} for r in exams.parse_text(pages, names)]
+        for name, url, pages in self.documents:
+            listed = exams.parse_list(pages)  # перечень испытаний по программам (СПбГУ)
+            found += [{**r, "source": url} for r in listed or exams.parse_text(pages, names)]
         if not found:
             return
+        found.sort(key=lambda r: not r.get("text"))  # строки про одну программу точнее строк про направление
         subjects = {s.code: s for s in Subject.objects.all()}
         if not subjects:
             self.note("Предметы: справочник пуст — сначала python manage.py loaddata subjects")
             return
         done = {}
         for r in found:
-            programs = self.find(r["direction"], r["department"]) if r["department"] else self.by_direction.get(r["direction"], [])
+            if r.get("text"):  # строка про одну программу: ищем её конкурс по названию
+                name = self.program_name(r["direction"], r["text"])
+                program = self.match_program(r["direction"], name, r.get("form", ""), among=self.current)[0] if name else None
+                if program is None:
+                    self.note("Предметы: программы нет среди конкурсов вуза", f"{r['direction']} {r['text'][:80]}")
+                    continue
+                programs = [program]
+            elif r["department"]:
+                programs = self.find(r["direction"], r["department"])
+            else:
+                programs = self.by_direction.get(r["direction"], [])
             if not programs:
                 if f"{r['direction']} ({r['source']})" not in self.report.get("Предметы: направления нет среди конкурсов вуза", []):
                     self.note("Предметы: направления нет среди конкурсов вуза", f"{r['direction']} ({r['source']})")
@@ -333,6 +500,17 @@ class Command(BaseCommand):
     # ---------- admission.csv → результаты приёма ----------
 
     def import_admission(self):
+        # PDF раздела /sveden/ («Информация о результатах приёма за 2025 год») — год написан в заголовке
+        for name, url, pages in self.documents:
+            table = pdfresults.admission_table(pages) if name.startswith("doc") else None
+            if table is None:
+                continue
+            if not table["year"]:
+                self.note("Результаты приёма в PDF: в заголовке нет года — не загружены", f"{name} ({url})")
+                continue
+            for r in table["rows"]:
+                self.save_admission(r, table["year"], "", url)
+
         rows = [r for r in read_csv(self.folder / "admission.csv") if r["direction"][3:5] in ("03", "05")]
         if not rows:
             return
@@ -345,20 +523,23 @@ class Command(BaseCommand):
             self.note("Год результатов приёма", f"{year} — {note}. Другой год: --admission-year")
         source = self.source_url(self.sources.get("education.html", ""), "/sveden/education/")
         for r in rows:
-            direction = self.direction(r["direction"], r["direction_name"])
-            if direction is None:
-                self.note("Направления нет в справочнике — результат приёма пропущен", f"{r['direction']} {r['direction_name']}")
-                continue
-            AdmissionResult.objects.update_or_create(
-                university=self.university, direction=direction, year=year, form=r["form"][:50],
-                defaults={
-                    "year_note": note, "federal": to_int(r["federal"]), "regional": to_int(r["regional"]),
-                    "local": to_int(r["local"]), "paid": to_int(r["paid"]),
-                    "avg_budget": to_decimal(r["avg_budget"]), "avg_paid": to_decimal(r["avg_paid"]),
-                    "avg_raw": r["avg"][:100], "source_url": source, "checked_at": self.scanned,
-                },
-            )
-            self.count("Результатов приёма записано")
+            self.save_admission(r, year, note, source)
+
+    def save_admission(self, r, year, note, source):
+        direction = self.direction(r["direction"], r["direction_name"])
+        if direction is None:
+            self.note("Направления нет в справочнике — результат приёма пропущен", f"{r['direction']} {r['direction_name']}")
+            return
+        AdmissionResult.objects.update_or_create(
+            university=self.university, direction=direction, year=year, form=r["form"][:50],
+            defaults={
+                "year_note": note, "federal": to_int(r["federal"]), "regional": to_int(r["regional"]),
+                "local": to_int(r["local"]), "paid": to_int(r["paid"]),
+                "avg_budget": to_decimal(r["avg_budget"]), "avg_paid": to_decimal(r["avg_paid"]),
+                "avg_raw": r["avg"][:100], "source_url": source, "checked_at": self.scanned,
+            },
+        )
+        self.count("Результатов приёма записано")
 
     # ---------- таблицы страниц → баллы, места, цены ----------
 

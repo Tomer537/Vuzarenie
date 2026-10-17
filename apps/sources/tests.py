@@ -17,7 +17,7 @@ from django.test import SimpleTestCase, TestCase
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import PassingScore, Subject
 
-from . import bmstu, crawler, exams, features, scoretables, sveden, tables
+from . import bmstu, crawler, exams, features, pdfresults, scoretables, sveden, tables
 from .models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 
@@ -719,3 +719,201 @@ class ImportScanTests(TestCase):
         # Программы из /sveden/ сели в конкурсы со страницы баллов, а не создали свои
         self.assertEqual(Track.objects.get(code="10.05.01-02").program.department, "ИУ8")
         self.assertEqual(Program.objects.filter(direction__code="10.05.01").count(), 1)
+
+
+# Текст PDF СПбГУ «Информация о результатах приема … в 2025 году» (pypdf, как есть; строки сокращены)
+RESULTS_HEADER = """Информация о результатах приема на обучение в СПбГУ по образовательным программам бакалавриата и программам специалитета в {year} году
+Минимальная сумма 
+набранных баллов по 
+всем вступительным 
+испытаниям (только 
+баллы ЕГЭ и 
+дополнительных ВИ)
+Минимальная сумма набранных 
+баллов по всем вступительным 
+испытаниям (с учетом 
+индивидуальных достижений)
+Средняя сумма 
+набранных баллов 
+ЕГЭ и 
+дополнительных ВИ
+Минимальная сумма 
+набранных баллов по 
+всем вступительным 
+испытаниям (только 
+баллы ЕГЭ и 
+дополнительных ВИ)
+Минимальная сумма набранных 
+баллов по всем вступительным 
+испытаниям (с учетом 
+индивидуальных достижений)
+Средняя сумма 
+набранных баллов  
+ЕГЭ и 
+дополнительных ВИ
+Количество 
+зачисленных
+Количество 
+поданных 
+заявлений
+Количество 
+зачисленных
+Количество 
+поданных 
+заявлений
+"""
+RESULTS_2025 = RESULTS_HEADER.format(year=2025) + """01.03.01 Математика
+Математика (с дополнительной квалификацией 
+«Специалист по научно-исследовательским 
+разработкам»)
+Очная 269 279 276,33 243 253 255,50 55 1215 4 214
+01.03.02 Прикладная математика и информатика Современное программирование (с 
+дополнительной квалификацией «Программист») Очная 283 293 286,53 250 259 259,00 40 3309 8 974
+02.03.01 Математика и компьютерные науки AI360: Математика машинного обучения Очная 287 297 293,50 — — — 30 1975 0 355
+02.03.01 Математика и компьютерные науки Науки о данных очная —* —* —* 256 256 261,60 30 576
+* — в 2025 году все бюджетные места заняты зачисленными без вступительных испытаний, в пределах особой квоты
+Обучение за счет средств федерального бюджета … Обучение по договорам об образовании
+"""
+RESULTS_2024 = RESULTS_HEADER.format(year=2024) + """01.03.01 Математика Математика очная 281 285 285,25 244 245 257,13 55 667 8 102
+01.03.01 Математика Математика и механика (закрыта) очная 250 255 260,00 — — — 10 100 0 5
+Обучение за счет средств федерального бюджета … Обучение по договорам об образовании
+"""
+ADMISSION_2025 = """Информация о результатах приема за 2025 год
+Код, шифр Наименование … Уровень образования: 1) высшее образование – бакалавриат; 2) …
+01.03.01 Математика 1 1 58 0 0 4 95,16
+40.03.01 Юриспруденция 1 2 0 0 0 28 59,46
+01.04.01 Математика 3 1 20 0 0 1 90,00
+"""
+EXAM_LIST = """ПЕРЕЧЕНЬ ВСТУПИТЕЛЬНЫХ ИСПЫТАНИЙ, ЗНАЧЕНИЯ МИНИМАЛЬНЫХ БАЛЛОВ, ПРИОРИТЕТНОСТЬ ВСТУПИТЕЛЬНЫХ ИСПЫТАНИЙ
+Уровень Наименование направления Наименование программы Форма обучения Приоритетность ВИ Предметы
+бакалавриат
+01.03.02 Прикладная 
+математика и информатика
+Современное программирование (с 
+дополнительной квалификацией «Программист»)
+очная 40
+1 Математика русский 70 100 письменная*
+2 Информатика русский 60 100 письменная*
+3 Русский язык русский 60 100 письменная*
+бакалавриат 38.03.01 Экономика Экономика очная 6
+1 Математика русский 27 100 письменная*
+2 (предмет по 
+выбору 
+поступающего)
+Обществознание русский 42 100 письменная*
+История русский 32 100 письменная*
+3 Русский язык русский 36 100 письменная*
+"""
+
+
+class PdfResultsTests(SimpleTestCase):
+    def test_scores_by_program_with_year_budget_and_paid(self):
+        table = pdfresults.results_table([("стр. 1", RESULTS_2025)])
+        self.assertEqual(table["year"], 2025)
+        self.assertEqual([(c["kind"], c["place_type"]) for c in table["columns"][:6]],
+                         [("score_exams", "budget"), ("score", "budget"), ("avg", "budget"),
+                          ("score_exams", "paid"), ("score", "paid"), ("avg", "paid")])
+        first, second, ai, data = table["rows"]
+        self.assertTrue(first["text"].endswith("«Специалист по научно-исследовательским разработкам»)"))
+        self.assertIn("научно-исследовательским", first["text"])  # перенос после дефиса склеен без пробела
+        self.assertEqual(first["values"][("score", "budget")], 279)  # проходной — с индивидуальными достижениями
+        self.assertEqual(first["values"][("avg", "paid")], Decimal("255.50"))
+        self.assertEqual(second["form"], "очная")
+        self.assertIsNone(ai["values"][("score", "paid")])  # «—»: на платное не зачисляли
+        # «Количество поданных заявлений» — объединённая ячейка, в строке её нет; «—*» по сноске — льготники
+        self.assertEqual(data["values"][("score", "paid")], 256)
+        self.assertEqual(data["marks"][("score", "budget")], "benefit")
+
+    def test_program_name_is_separated_from_direction(self):
+        names = {"Фундаментальные математика и механика"}
+        self.assertEqual(pdfresults.split_program("Фундаментальная математика и механика Фундаментальная механика", names),
+                         "Фундаментальная механика")  # окончания в старых таблицах другие
+        self.assertEqual(pdfresults.split_program("Математика Математика", {"Математика"}), "Математика")
+        self.assertEqual(pdfresults.split_program("Неизвестно что", {"Математика"}), "")
+
+    def test_admission_results_pdf_has_year(self):
+        table = pdfresults.admission_table([("стр. 1", ADMISSION_2025)])
+        self.assertEqual(table["year"], 2025)
+        self.assertEqual([(r["direction"], r["form"], r["federal"], r["avg_budget"]) for r in table["rows"]],
+                         [("01.03.01", "очная", "58", "95.16"), ("40.03.01", "очно-заочная", "0", "59.46")])
+
+    def test_not_results(self):
+        self.assertIsNone(pdfresults.results_table([("", "Правила приёма\n01.03.01 Математика")]))
+        self.assertIsNone(pdfresults.admission_table([("", RESULTS_2025)]))
+
+    def test_exam_list_by_program(self):
+        rows = exams.parse_list([("", EXAM_LIST)])
+        self.assertEqual([r["direction"] for r in rows], ["01.03.02", "38.03.01"])
+        self.assertIn("Современное программирование", rows[0]["text"])
+        self.assertEqual(rows[0]["subjects"], [("math", 70, None), ("informatics", 60, None), ("russian", 60, None)])
+        self.assertEqual(rows[1]["subjects"], [("math", 27, None), ("social", 42, 1), ("history", 32, 1), ("russian", 36, None)])
+        # Приём в филиал — не наши испытания
+        self.assertEqual(exams.parse_list([("", "ПРИЕМ В ФИЛИАЛ … В ТАШКЕНТЕ\n" + EXAM_LIST)]), [])
+
+    def test_score_table_rows_are_not_exams(self):
+        names = {"03.03.02": "Физика", "45.03.01": "Филология", "01.03.02": "Прикладная математика и информатика"}
+        pages = [("", "вступительным испытаниям\n03.03.02 Физика Физика очная 247 250 259,06 — — — 50 524 0 11\n"
+                      "45.03.01 Филология Английский язык и литература\n"
+                      "01.03.02 Прикладная математика и информатика Прикладная математика, программирование и\n")]
+        self.assertEqual(exams.parse_text(pages, names), [])
+
+    def test_fresh_bachelor_documents_first(self):
+        docs = [("https://u.ru/priem_bac_spec_2017.pdf", "Информация о результатах приема"),
+                ("https://u.ru/priem_mag_2026.pdf", "Информация о результатах приема магистратуры"),
+                ("https://u.ru/priem_bac_spec_2025.pdf", "Информация о результатах приема"),
+                ("https://u.ru/bak_spec_prog_VI_2026.pdf", "Перечень программ и вступительные испытания")]
+        ranked = sorted(docs, key=lambda d: -crawler.doc_priority(*d))
+        self.assertEqual([u.rsplit("/", 1)[1] for u, _ in ranked],
+                         ["bak_spec_prog_VI_2026.pdf", "priem_bac_spec_2025.pdf", "priem_bac_spec_2017.pdf", "priem_mag_2026.pdf"])
+
+
+class ImportPdfResultsTests(TestCase):
+    """СПбГУ: конкурс — программа; баллы только в PDF; в /sveden/ и старые программы, где набора уже нет."""
+
+    def test_spbu_like_folder(self):
+        uni = University.objects.create(name="СПбГУ", slug="spbu", city="Санкт-Петербург", website="https://spbu.ru")
+        for code, name in [("01.03.01", "Математика"), ("01.03.02", "Прикладная математика и информатика"),
+                           ("02.03.01", "Математика и компьютерные науки"), ("40.03.01", "Юриспруденция")]:
+            Direction.objects.create(code=code, name=name)
+        for order, code in enumerate(["russian", "math", "informatics", "social", "history"]):
+            Subject.objects.create(code=code, name=code, order=order)
+        # Конкурс из прошлого запуска по старой программе из /sveden/ — набора на неё нет
+        Program.objects.create(university=uni, direction=Direction.objects.get(code="01.03.01"), name="Математика")
+        texts = {"doc1.pdf": RESULTS_2025, "doc2.pdf": RESULTS_2024, "doc3.pdf": ADMISSION_2025, "doc4.pdf": EXAM_LIST}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "2026-10-17"
+            folder.mkdir()
+            sources = {}
+            for name in texts:
+                (folder / name).write_bytes(b"%PDF-1.4")
+                sources[name] = f"https://abiturient.spbu.ru/{name}"
+            (folder / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+            with open(folder / "programs.csv", "w", encoding="utf-8", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["section", "direction", "direction_name", "code", "name", "department", "form", "duration", "plan_url"])
+                writer.writerow(["", "01.03.01", "Математика", "CB.5000.*", "Математика", "", "очная", "", ""])
+                writer.writerow(["", "01.03.02", "Прикладная математика и информатика", "CB.5300.*",
+                                 "Современное программирование (с дополнительной квалификацией «Программист»)", "", "очная", "", ""])
+            with mock.patch("apps.sources.features.document_pages", side_effect=lambda content, name: [("стр. 1", texts[name])]):
+                out = StringIO()
+                call_command("import_scan", str(folder), "spbu", stdout=out)
+
+        programs = Program.objects.filter(university=uni)
+        self.assertEqual(programs.count(), 4)  # конкурсы — программы приёма 2025; старая «Математика» удалена
+        self.assertFalse(programs.filter(name="Математика").exists())
+        math = programs.get(name__startswith="Математика (с дополнительной")
+        self.assertEqual(math.scores.get(year=2025, place_type="budget").score, 279)
+        self.assertEqual(math.scores.get(year=2025, place_type="paid").avg_score, Decimal("255.50"))
+        # 2024: «Математика» — та же программа до того, как к названию дописали квалификацию
+        self.assertEqual(math.scores.get(year=2024, place_type="budget").score, 285)
+        self.assertEqual(programs.get(name="Науки о данных").scores.get(year=2025, place_type="budget").mark, "benefit")
+        # Программа из /sveden/ села в свой конкурс
+        prog = programs.get(direction__code="01.03.02")
+        self.assertEqual(prog.tracks.get().code, "CB.5300.*")
+        # Предметы — по программе из перечня испытаний
+        self.assertEqual({ps.subject.code: ps.min_score for ps in prog.subjects.all()},
+                         {"math": 70, "informatics": 60, "russian": 60})
+        # Результаты приёма — с годом из заголовка PDF
+        from apps.scores.models import AdmissionResult
+        self.assertEqual(AdmissionResult.objects.get(university=uni, direction__code="01.03.01").year, 2025)
+        self.assertIn("Удалено конкурсов, которых нет в приёме 2025", out.getvalue())

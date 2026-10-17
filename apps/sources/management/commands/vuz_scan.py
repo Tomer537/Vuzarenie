@@ -30,7 +30,7 @@ from urllib.parse import urljoin, urlsplit
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.sources import crawler, features, sveden, tables
+from apps.sources import crawler, exams, features, pdfresults, sveden, tables
 
 DEFAULT_OUT = Path(settings.BASE_DIR) / "data" / "parsed"
 FOUND_COLUMNS = ["feature", "codes", "location", "source", "quote"]
@@ -277,8 +277,19 @@ class Command(BaseCommand):
         found_partners = self.mark(features.find_partners(pages), url)
         self.append_csv("features.csv", found_features, FOUND_COLUMNS)
         self.append_csv("partners.csv", found_partners, PARTNER_COLUMNS)
-        self.summary.append(f"Документ {n} ({url}): страниц {len(pages)}, особенностей: "
-                            f"{self.count(found_features) or 'нет'}, партнёров: {self.count(found_partners) or 'нет'}")
+        what = []
+        results = pdfresults.results_table(pages)
+        if results is not None:
+            what.append(f"баллы по программам за {results['year'] or '? (нет года)'}: {len(results['rows'])} строк")
+        admission = pdfresults.admission_table(pages)
+        if admission is not None:
+            what.append(f"результаты приёма за {admission['year'] or '? (нет года)'}: {len(admission['rows'])} строк")
+        listed = exams.parse_list(pages)
+        if listed:
+            what.append(f"вступительные испытания: {len(listed)} программ")
+        self.summary.append(f"Документ {n} ({url}): страниц {len(pages)}, {'; '.join(what) + '; ' if what else ''}"
+                            f"особенностей: {self.count(found_features) or 'нет'}, "
+                            f"партнёров: {self.count(found_partners) or 'нет'}")
 
     @staticmethod
     def mark(found, url):

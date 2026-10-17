@@ -32,8 +32,13 @@ SUBJECTS = [  # код как в справочнике Subject → как пи�
 ]
 SUBJECT = re.compile("|".join(f"(?P<{code}>{pattern})" for code, pattern in SUBJECTS), re.IGNORECASE)
 EXAM_HEADER = re.compile(r"испытани|предмет|\bегэ\b|экзамен", re.IGNORECASE)
+# «Учебные предметы, курсы, дисциплины (модули)» в /sveden/ — это учебный план, а не испытания
+NOT_EXAM_HEADER = re.compile(r"учебн\w*\s+предмет|дисциплин|модул|практик", re.IGNORECASE)
 CHOICE = re.compile(r"/|\bили\b|по\s+выбору|на\s+выбор", re.IGNORECASE)
 SCORE = re.compile(r"(?<![\d.])(\d{2,3})(?![\d.])")
+FILLER = re.compile(r"\b(?:и|или|по|на|выбору|выбор|поступающ\w*|егэ|балл\w*|мин\w*|профильн\w*|уров\w*|вступительн\w*|"
+                    r"испытани\w*|предмет\w*|приоритет\w*)\b|[\d\W_]+", re.IGNORECASE)
+FORM_WORD = re.compile(r"\b(?:очная|очно-заочная|заочная)\b", re.IGNORECASE)
 
 
 def parse_cell(text):
@@ -42,8 +47,8 @@ def parse_cell(text):
     result, group = [], 0
     for part in re.split(r"[;\n]|,(?=\s*[А-ЯЁA-Z])", text):
         found = list(dict.fromkeys(m.lastgroup for m in SUBJECT.finditer(part)))
-        if not found:
-            continue
+        if not found or len(FILLER.sub(" ", SUBJECT.sub(" ", part)).strip()) > 3:
+            continue  # «Б.1.12 Математический анализ II» — дисциплина, а не испытание
         scores = [int(s) for s in SCORE.findall(part) if 0 < int(s) <= 100]
         choice = len(found) > 1 and CHOICE.search(part)
         if choice:
@@ -68,7 +73,8 @@ def parse_table(rows):
     labels = [" ".join(h[i] for h in header if i < len(h)) for i in range(width)]
     subject_columns = {i: m.lastgroup for i, label in enumerate(labels)
                        if (m := SUBJECT.fullmatch(label.strip())) or (m := _only_subject(label))}
-    exam_columns = [i for i, label in enumerate(labels) if EXAM_HEADER.search(label) and i not in subject_columns]
+    exam_columns = [i for i, label in enumerate(labels)
+                    if EXAM_HEADER.search(label) and not NOT_EXAM_HEADER.search(label) and i not in subject_columns]
     if len(subject_columns) < 2 and not exam_columns:
         return []
 
@@ -111,9 +117,83 @@ def parse_text(pages, direction_names):
             name = direction_names.get(match.group(1), "")
             if name and rest.strip().lower().startswith(name.lower()):
                 rest = rest.strip()[len(name):]
+            # Строка таблицы баллов («03.03.02 Физика Физика очная 247 250 …») — не перечень испытаний:
+            # там предметы — это названия программ
+            if FORM_WORD.search(rest) or any(int(n) > 100 for n in re.findall(r"\d+", rest)):
+                continue
+            # В строке должен быть только список предметов: «… Прикладная математика, программирование» —
+            # название программы, а не испытания
+            if len(FILLER.sub(" ", SUBJECT.sub(" ", rest)).strip()) > 3:
+                continue
             subjects = _unique(parse_cell(rest))
-            if len(subjects) >= 2:
+            # На бакалавриат и специалитет испытаний не меньше трёх; два предмета в строке — скорее название
+            # («Английский язык и литература»)
+            if len(subjects) >= 3:
                 found.append({"direction": match.group(1), "department": "", "subjects": subjects})
+    return found
+
+
+# Строка перечня испытаний: «1 Информатика русский 40 100 письменная*» — приоритет, предмет, язык,
+# минимальный и максимальный балл. Без номера приоритета — ещё один предмет на выбор в том же приоритете
+LIST_LINE = re.compile(r"^\s*(?:(\d)\s+)?(.*?)\s(\d{2,3})\s+100\b")
+PRIORITY_ONLY = re.compile(r"^\s*(\d)\s*(?:\(|$)")
+LIST_HEADER = re.compile(r"приоритет\w*", re.IGNORECASE)
+
+
+def parse_list(pages):
+    """Перечень вступительных испытаний по программам (СПбГУ: «Перечень программ и вступительные испытания»):
+    строка программы (код, направление, программа, форма, план приёма), под ней испытания по приоритетам.
+    → [{"direction", "department": "", "text": направление и программа, "form", "subjects"}]
+    Несколько предметов с одним приоритетом — один на выбор."""
+    from .pdfresults import DIRECTION as CODE, FORM, joined
+
+    text = "\n".join(t for _, t in pages)
+    if not LIST_HEADER.search(text) or not EXAM_HEADER.search(text):
+        return []
+    first_code = CODE.search(text)
+    if first_code and re.search(r"филиал", text[:first_code.start()], re.IGNORECASE):
+        return []  # приём в филиал (СПбГУ в Ташкенте) — испытания там свои
+    found, block = [], None
+
+    def finish():
+        if block and block["direction"][3:5] in ("03", "05"):
+            groups = {}
+            for _, priority in block["subjects"]:
+                groups[priority] = groups.get(priority, 0) + 1
+            subjects, choice = [], {}
+            for (code, score), priority in block["subjects"]:
+                group = choice.setdefault(priority, len(choice) + 1) if groups[priority] > 1 else None
+                subjects.append((code, score, group))
+            subjects = _unique(subjects)
+            if len(subjects) >= 2:
+                head = joined(block["head"])
+                form = re.search(rf"\b({FORM})\b", head, re.IGNORECASE)
+                found.append({"direction": block["direction"], "department": "",
+                              "text": head[:form.start()].strip() if form else head,
+                              "form": form.group(1).lower() if form else "", "subjects": subjects})
+
+    for line in text.splitlines():
+        code = CODE.search(line)
+        exam = LIST_LINE.match(line)
+        if code and not exam:
+            finish()
+            block = {"direction": code.group(1), "head": [line[code.end():]], "subjects": [], "priority": None,
+                     "reading": True}
+            continue
+        if block is None:
+            continue
+        subject = SUBJECT.search(exam.group(2)) if exam else None
+        if exam and subject:
+            block["reading"] = False
+            if exam.group(1):
+                block["priority"] = exam.group(1)
+            block["subjects"].append(((subject.lastgroup, int(exam.group(3))), block["priority"] or "1"))
+        elif PRIORITY_ONLY.match(line):
+            block["reading"] = False
+            block["priority"] = PRIORITY_ONLY.match(line).group(1)
+        elif block["reading"]:
+            block["head"].append(line)
+    finish()
     return found
 
 
