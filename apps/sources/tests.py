@@ -502,7 +502,7 @@ class ScoreTablesTests(SimpleTestCase):
         r = scoretables.interpret(rows, "Баллы поступивших на платную основу обучения")
         self.assertEqual([(c["kind"], c["place_type"], c["year"]) for c in r["columns"]],
                          [("places", "paid", 2025), ("score", "paid", 2025)])  # «Макс» пропущен
-        self.assertIn({"direction": "01.03.02", "department": "ИУ9", "year": 2025, "place_type": "paid",
+        self.assertIn({"direction": "01.03.02", "direction_name": "", "department": "ИУ9", "year": 2025, "place_type": "paid",
                        "kind": "score", "value": 252}, r["records"])
 
     def test_bmstu_json_table_gets_header_with_years(self):
@@ -510,7 +510,8 @@ class ScoreTablesTests(SimpleTestCase):
         r = scoretables.interpret(table["rows"], table["title"])
         self.assertEqual({(c["year"], c["kind"], c["place_type"]) for c in r["columns"]},
                          {(y, k, p) for y in (2026, 2025) for k, p in [("score", "budget"), ("avg", "budget"), ("score", "paid")]})
-        self.assertIn({"direction": "10.05.01", "department": "ИУ8", "year": 2026, "place_type": "budget",
+        self.assertIn({"direction": "10.05.01", "direction_name": "Компьютерная безопасность", "department": "ИУ8",
+                       "year": 2026, "place_type": "budget",
                        "kind": "score", "value": 290}, r["records"])
 
     def test_year_from_title_option_or_nowhere(self):
@@ -595,13 +596,29 @@ class ImportScanTests(TestCase):
             self.assertEqual((PassingScore.objects.count(), Track.objects.count(), ProgramFeature.objects.count()), counts)
             self.assertFalse(UniversityFeature.objects.filter(university=self.uni, status="pending").exists())
 
-    def test_dry_run_and_create(self):
+    def test_dry_run_creates_nothing_and_no_create_only_updates(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.scan(tmp)
             call_command("import_scan", str(folder), "uni", "--dry-run", stdout=StringIO())
             self.assertEqual(self.ib.scores.get(year=2025).score, 270)  # ничего не сохранено
             self.assertFalse(Program.objects.filter(direction__code="10.05.03").exists())
-            call_command("import_scan", str(folder), "uni", "--create", stdout=StringIO())
-            created = Program.objects.get(direction__code="10.05.03")  # «10.05.03 ИУ8» со страницы баллов
-            self.assertEqual(created.department, "ИУ8")
-            self.assertEqual(created.scores.get(year=2026, place_type="paid").score, 229)
+            call_command("import_scan", str(folder), "uni", "--no-create", stdout=StringIO())
+            self.assertFalse(Program.objects.filter(direction__code="10.05.03").exists())
+            self.assertEqual(self.ib.scores.get(year=2025, place_type="budget").score, 275)  # существующие — обновлены
+
+    def test_creates_missing_competitions_and_directions(self):
+        Program.objects.all().delete()  # как в новой базе Docker: вуз есть, конкурсов нет
+        Direction.objects.filter(code="10.05.03").delete()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.scan(tmp)
+            call_command("import_scan", str(folder), "uni", stdout=StringIO())
+        ib3 = Program.objects.get(direction__code="10.05.03")  # «10.05.03 ИУ8» со страницы баллов
+        self.assertEqual(ib3.department, "ИУ8")
+        self.assertEqual(ib3.scores.get(year=2026, place_type="paid").score, 229)
+        self.assertEqual(Direction.objects.get(code="10.05.03").name,
+                         "Информационная безопасность автоматизированных систем")  # название — с сайта вуза
+        # У ФН7 нет данных за свежий 2026 год — исторический конкурс не создаётся
+        self.assertFalse(Program.objects.filter(direction__code="13.03.02").exists())
+        # Программы из /sveden/ сели в конкурсы со страницы баллов, а не создали свои
+        self.assertEqual(Track.objects.get(code="10.05.01-02").program.department, "ИУ8")
+        self.assertEqual(Program.objects.filter(direction__code="10.05.01").count(), 1)

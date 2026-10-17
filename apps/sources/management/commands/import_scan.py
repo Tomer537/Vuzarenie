@@ -14,8 +14,11 @@
   features.csv   → особенности конкурсов (есть коды направлений) или вуза целиком (кодов нет) — «На проверке»
   partners.csv   → партнёрские программы — «На проверке»: упоминание компании ещё не значит, что есть программа
 
+Конкурсы, которых нет в базе, создаёт сам (--no-create — не создавать): по строкам страницы баллов
+(только самого свежего года таблицы — исторические строки конкурс не создают) и по программам из /sveden/.
+Направление, которого нет в справочнике, тоже создаётся — с названием с сайта вуза.
 Ничего не удаляет, кроме устаревших программ обучения вуза (их нет в новом programs.csv).
-Конкурсов, которых нет в базе, не создаёт (только --create). Всё, что не совпало, печатает.
+Всё, что не совпало, печатает.
 Решения человека в админке («Подтверждено», «Не подтвердилось») повторная загрузка не трогает.
 """
 import csv
@@ -66,7 +69,8 @@ class Command(BaseCommand):
         parser.add_argument("--year", type=int, help="Год для таблиц баллов, где его нет ни в шапке, ни в заголовке")
         parser.add_argument("--admission-year", type=int,
                             help="Год результатов приёма из /sveden/ (по умолчанию — последняя кампания на дату сбора)")
-        parser.add_argument("--create", action="store_true", help="Создавать конкурсы, которых нет в базе")
+        parser.add_argument("--no-create", action="store_true",
+                            help="Не создавать конкурсы и направления, которых нет в базе — только обновлять")
         parser.add_argument("--dry-run", action="store_true", help="Показать, что изменится, ничего не сохранять")
 
     def handle(self, *args, **options):
@@ -75,8 +79,10 @@ class Command(BaseCommand):
             raise CommandError(f"{self.folder}: это не папка vuz_scan (нет pages.csv и programs.csv)")
         self.university = University.objects.filter(slug=options["university"]).first()
         if self.university is None:
-            raise CommandError(f"Вуза «{options['university']}» нет в базе")
+            raise CommandError(f"Вуза «{options['university']}» нет в базе. Сначала загрузите вузы: "
+                               f"python manage.py import_csv data/universities.csv data/directions.csv")
         self.options = options
+        self.create = not options["no_create"]
         try:  # дата сбора — из имени папки
             self.scanned = date.fromisoformat(self.folder.name)
         except ValueError:
@@ -87,9 +93,9 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             self.load_index()
-            self.import_tracks()
+            self.import_tables()   # сначала конкурсы со страницы баллов: там кафедра указана точно
+            self.import_tracks()   # потом программы из /sveden/ садятся в эти конкурсы
             self.import_admission()
-            self.import_tables()
             self.import_features()
             self.import_partners()
             if options["dry_run"]:
@@ -141,8 +147,16 @@ class Command(BaseCommand):
                 return same
         return candidates if len(candidates) == 1 else []
 
-    def create_program(self, direction_code, department):
-        direction = Direction.objects.filter(code=direction_code).first()
+    def direction(self, code, name=""):
+        """Направление из справочника; нет — создаём с названием с сайта вуза (если оно есть)."""
+        direction = Direction.objects.filter(code=code).first()
+        if direction is None and self.create and name:
+            direction = Direction.objects.create(code=code, name=name[:255])
+            self.note("Направления не было в справочнике — добавлено с названием с сайта вуза", f"{code} {name}")
+        return direction
+
+    def create_program(self, direction_code, department, name="", direction_name=""):
+        direction = self.direction(direction_code, direction_name)
         if direction is None:
             return None
         letters = re.match(r"[^\d\s]+", department or "")
@@ -151,7 +165,7 @@ class Command(BaseCommand):
         ).first() if department else None
         program = Program.objects.create(
             university=self.university, direction=direction, faculty=faculty,
-            department=department, checked_at=self.scanned,
+            department=department, name=name[:255], checked_at=self.scanned,
         )
         self.programs.append(program)
         self.by_key.setdefault((direction_code, program.department_code), []).append(program)
@@ -171,6 +185,12 @@ class Command(BaseCommand):
             programs = self.find(t["direction"], t["department"], t["name"], faculty_wide=True)
             if not programs and not t["department"]:
                 programs = self.find(t["direction"], name=t["name"])
+            if not programs and self.create:
+                # Конкурс — кафедра на направлении; кафедры у вуза нет — сама программа
+                created = self.create_program(t["direction"], t["department"],
+                                              name="" if t["department"] else t["name"],
+                                              direction_name=t["direction_name"])
+                programs = [created] if created else []
             if not programs:
                 self.note("Программы обучения без конкурса в базе — не записаны",
                           f"{t['code']} {t['department'] or '—'} {t['name'][:70]} ({t['section']})")
@@ -205,9 +225,8 @@ class Command(BaseCommand):
                     f"({self.scanned:%d.%m.%Y})")
             self.note("Год результатов приёма", f"{year} — {note}. Другой год: --admission-year")
         source = self.source_url(self.sources.get("education.html", ""), "/sveden/education/")
-        directions = {d.code: d for d in Direction.objects.filter(code__in=[r["direction"] for r in rows])}
         for r in rows:
-            direction = directions.get(r["direction"])
+            direction = self.direction(r["direction"], r["direction_name"])
             if direction is None:
                 self.note("Направления нет в справочнике — результат приёма пропущен", f"{r['direction']} {r['direction_name']}")
                 continue
@@ -257,6 +276,12 @@ class Command(BaseCommand):
         assigned, prices, missing = {}, {}, {}
         # Строка «итого по направлению», под которой в той же таблице идут строки кафедр, — не потеря
         with_departments = {(r["source"], r["direction"]) for r in records if r["department"]}
+        # Новый конкурс создаём только по строкам самого свежего года таблицы: исторические строки
+        # (ИУ6 на 09.03.03 в 2020–2022) — это конкурсы, которых больше нет
+        latest = {}
+        for r in records:
+            if r["year"]:
+                latest[r["source"]] = max(latest.get(r["source"], 0), r["year"])
         for r in records:
             where = f"{r['direction']} {r['department'] or '(направление целиком)'}"
             if r["kind"] == "price":
@@ -264,13 +289,15 @@ class Command(BaseCommand):
                     prices.setdefault(p.pk, (p, r["value"], r["source"]))
                 continue
             programs = self.find(r["direction"], r["department"])
-            if not programs and r["department"] and self.options["create"]:
-                created = self.create_program(r["direction"], r["department"])
+            if not programs and r["department"] and self.create and r["year"] == latest.get(r["source"]):
+                created = self.create_program(r["direction"], r["department"],
+                                              direction_name=r.get("direction_name", ""))
                 programs = [created] if created else []
             if not programs:
                 many = len(self.by_direction.get(r["direction"], []))
                 reason = (f"в таблице нет кафедры, а конкурсов направления в базе {many}" if not r["department"] and many
-                          else "такого конкурса в базе нет")
+                          else "такого конкурса в базе нет" if not self.create or not r["department"]
+                          else "конкурса нет в свежем году таблицы — старый конкурс не создаю")
                 if r["department"] or (r["source"], r["direction"]) not in with_departments:
                     missing.setdefault(f"{where}: {reason}", set()).add(r["year"])
                 continue
@@ -287,7 +314,7 @@ class Command(BaseCommand):
                 self.save_score(p, r, field, where)
 
         for line, years in missing.items():
-            self.note("Баллы: строки без конкурса в базе — не записаны (--create, чтобы создать конкурс)",
+            self.note("Баллы: строки без конкурса — не записаны",
                       f"{line} (годы: {', '.join(str(y) for y in sorted(years))})")
 
         for p, value, source in prices.values():

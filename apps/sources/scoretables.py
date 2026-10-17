@@ -94,6 +94,9 @@ def interpret(rows, title="", year=None):
         direction, department = _row_key(row, current)
         if direction is None:
             continue
+        code_cell = _first_code_cell(row)
+        # «15.05.02 Робототехника …» — название направления рядом с кодом (пригодится, если его нет в справочнике)
+        name = DIRECTION.sub("", row[code_cell]).strip(" -–—") if code_cell is not None else ""
         if department == "" and _first_code_cell(row) is not None:
             current = direction  # строка направления: под ней могут идти «кафедра …»
         for column in columns:
@@ -101,7 +104,8 @@ def interpret(rows, title="", year=None):
                 continue
             value = _value(row[column["index"]], column["kind"])
             if value is not None:
-                records.append({"direction": direction, "department": department, "year": column["year"],
+                records.append({"direction": direction, "direction_name": name, "department": department,
+                                "year": column["year"],
                                 "place_type": column["place_type"], "kind": column["kind"], "value": value})
     return {"columns": columns, "records": records, "problems": problems, "is_scores": bool(columns)}
 
