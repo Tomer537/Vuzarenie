@@ -306,7 +306,8 @@ class Command(BaseCommand):
         for r in found:
             programs = self.find(r["direction"], r["department"]) if r["department"] else self.by_direction.get(r["direction"], [])
             if not programs:
-                self.note("Предметы: направления нет среди конкурсов вуза", f"{r['direction']} ({r['source']})")
+                if f"{r['direction']} ({r['source']})" not in self.report.get("Предметы: направления нет среди конкурсов вуза", []):
+                    self.note("Предметы: направления нет среди конкурсов вуза", f"{r['direction']} ({r['source']})")
                 continue
             for program in programs:
                 if program.pk in done:

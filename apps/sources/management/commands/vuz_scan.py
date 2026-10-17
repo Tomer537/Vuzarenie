@@ -41,7 +41,13 @@ DOC_MAX_SIZE = 30_000_000  # правила приёма бывают больш
 def advice(error):
     """Что делать по тексту ошибки скачивания."""
     text = error.lower()
-    if "certificate" in text or "ssl" in text:
+    if "eof" in text or "unexpected_eof" in text:
+        # SSLEOFError: сайт молча обрывает соединение — так часто выглядит временная блокировка
+        # после многих запросов подряд (МФТИ после обхода на 300 страниц), сертификат тут ни при чём
+        return ("Сайт оборвал соединение. Обычно так он временно блокирует после многих запросов подряд. "
+                "Подождите 30–60 минут и запустите медленнее: --delay 5 --limit 150. Не помогает — "
+                "попробуйте --as-browser, другую сеть (VPN) или сохраните страницы в браузере и передайте --file")
+    if "certificate" in text:
         return ("Python не доверяет сертификату сайта. Часто это сертификат российского удостоверяющего центра "
                 "(Минцифры): его нужно добавить в доверенные — см. docs/Сбор-данных.md, раздел про сертификаты. "
                 "Или сохраните страницы в браузере и передайте --file")
@@ -58,6 +64,8 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("site", help="Домен или адрес сайта вуза: bmstu.ru")
         parser.add_argument("--limit", type=int, default=300, help="Сколько страниц обойти (по умолчанию 300)")
+        parser.add_argument("--delay", type=float, default=2,
+                            help="Пауза между запросами к сайту, секунд (по умолчанию 2; строгим сайтам — 5)")
         parser.add_argument("--no-crawl", action="store_true", help="Не обходить сайт: только /sveden/education/ и --page/--doc")
         parser.add_argument("--ignore-robots", action="store_true", help="Не смотреть robots.txt сайта")
         parser.add_argument("--page", action="append", default=[], help="Ещё страница (можно несколько)")
@@ -74,10 +82,10 @@ class Command(BaseCommand):
             raise CommandError(f"Не понял адрес сайта: {options['site']}")
         self.site = site
         self.out = Path(options["out"]) / domain / date.today().isoformat()
-        self.out.mkdir(parents=True, exist_ok=True)
-        for old in self.out.glob("*.csv"):  # повторный запуск в тот же день — без дублей
-            old.unlink()
         self.as_browser = options["as_browser"]
+        from apps.news import services
+        services.DELAY = max(options["delay"], 0.5)  # вежливость: не чаще раза в полсекунды
+        errors = []
         self.summary, self.page_rows, self.pages_saved = [], [], 0
         self.robots_blocked = []
 
@@ -108,7 +116,7 @@ class Command(BaseCommand):
                     f"обойти без учёта robots.txt (--ignore-robots — решение за командой), указать нужные страницы "
                     f"самим (--no-crawl --page …) или сохранить их из браузера (--file …)"
                 )
-            self.write_csv("errors.csv", [{"url": u, "error": e} for u, e in result["errors"]], ["url", "error"])
+            errors = result["errors"]
             for url, error in result["errors"][:5]:
                 self.summary.append(f"  ✗ {url}: {error}")
             if not result["pages"] and result["errors"]:
@@ -119,6 +127,18 @@ class Command(BaseCommand):
                 pages.append({"url": url, "content": content, "explicit": True})
         pages += [{"url": u, "content": c, "explicit": True} for u in options["page"] if (c := self.download(u)) is not None]
         docs += [{"url": u, "content": c, "explicit": True} for u in options["doc"] if (c := self.download(u, doc=True)) is not None]
+
+        if not pages and not docs:
+            # Ничего не скачали — прошлый удачный результат за сегодня не трогаем
+            self.stdout.write(self.style.ERROR("\nНичего не скачано. Прошлые результаты в папке не тронуты."))
+            for line in self.summary:
+                self.stdout.write(f"  {line}")
+            return
+        self.out.mkdir(parents=True, exist_ok=True)
+        for old in self.out.glob("*.csv"):  # повторный запуск в тот же день — без дублей
+            old.unlink()
+        if errors:
+            self.write_csv("errors.csv", [{"url": u, "error": e} for u, e in errors], ["url", "error"])
 
         education = self.pick_education(pages)
         if education is not None:

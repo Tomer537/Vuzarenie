@@ -89,6 +89,8 @@ def parse_table(rows):
                 if score or row[i].strip() in ("+", "да", "✓"):
                     subjects.append((code, int(score.group(1)) if score else None, None))
         subjects = _unique(subjects)
+        if direction[3:5] not in ("03", "05"):  # ЕГЭ сдают в бакалавриат и специалитет
+            continue
         if len(subjects) >= 2:  # меньше двух предметов — скорее всего, не набор испытаний
             found.append({"direction": direction, "department": department, "subjects": subjects})
     return found
@@ -103,7 +105,7 @@ def parse_text(pages, direction_names):
             continue
         for line in text.splitlines():
             match = DIRECTION.search(line)
-            if not match:
+            if not match or match.group(1)[3:5] not in ("03", "05"):
                 continue
             rest = line[match.end():]
             name = direction_names.get(match.group(1), "")

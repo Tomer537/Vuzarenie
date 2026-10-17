@@ -476,10 +476,28 @@ class VuzScanCrawlTests(SimpleTestCase):
             self.assertIn("программ 4", out.getvalue())
 
     @mock.patch("apps.news.services.fetch")
+    def test_failed_run_keeps_previous_results(self, fetch):
+        from apps.news.services import FetchError
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fetch.side_effect = fake_fetch
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=StringIO())
+            [folder] = (Path(tmp) / "uni.ru").iterdir()
+            self.assertTrue((folder / "programs.csv").exists())
+            # Сайт оборвал соединение (МФТИ после большого обхода) — утренний результат цел
+            fetch.side_effect = FetchError("SSLError(SSLEOFError(8, 'EOF occurred in violation of protocol'))")
+            out = StringIO()
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
+            self.assertTrue((folder / "programs.csv").exists())
+            self.assertIn("Прошлые результаты в папке не тронуты", out.getvalue())
+            self.assertIn("оборвал соединение", out.getvalue())
+            self.assertNotIn("сертификат", out.getvalue())
+
+    @mock.patch("apps.news.services.fetch")
     def test_errors_are_shown_with_advice(self, fetch):
         from apps.news.services import FetchError
 
-        fetch.side_effect = FetchError("SSLError: CERTIFICATE_VERIFY_FAILED")
+        fetch.side_effect = FetchError("SSLError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed")
         with tempfile.TemporaryDirectory() as tmp:
             out = StringIO()
             call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
