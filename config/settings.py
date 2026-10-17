@@ -29,8 +29,13 @@ load_dotenv(BASE_DIR / ".env")
 # В Docker DEBUG=0 задан в compose.yaml, а SECRET_KEY берётся из .env или создаётся сам.
 DEBUG = os.environ.get("DEBUG", "1") == "1"
 
-SECRET_KEY = os.environ.get("SECRET_KEY") or (
-    'django-insecure-+)6k90=heo0pw133oy35l_@q(*bs(ff)@do#5zk4g73wupnptq' if DEBUG else ""
+# Ключ, который docker/entrypoint.sh создал при первом старте, лежит в томе appdata.
+# Читаем его и здесь: `docker compose exec server python manage.py …` идёт мимо entrypoint.sh
+SECRET_KEY_FILE = BASE_DIR / "var" / "secret_key"
+SECRET_KEY = (
+    os.environ.get("SECRET_KEY")
+    or (SECRET_KEY_FILE.read_text().strip() if SECRET_KEY_FILE.is_file() else "")
+    or ('django-insecure-+)6k90=heo0pw133oy35l_@q(*bs(ff)@do#5zk4g73wupnptq' if DEBUG else "")
 )
 if not SECRET_KEY:
     raise ImproperlyConfigured("Задайте SECRET_KEY в окружении (при DEBUG=0 он обязателен)")

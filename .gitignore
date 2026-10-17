@@ -17,3 +17,6 @@ data/parsed/
 /*.ru/
 /*.su/
 /*.рф/
+
+# Секретный ключ, который создаёт Docker (docker/entrypoint.sh)
+/var/
