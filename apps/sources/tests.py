@@ -512,10 +512,10 @@ class VuzScanCrawlTests(SimpleTestCase):
         )
         with tempfile.TemporaryDirectory() as tmp:
             out = StringIO()
-            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)
+            call_command("vuz_scan", "uni.ru", "--out", tmp, "--respect-robots", stdout=out)
             self.assertIn("robots.txt сайта запрещает", out.getvalue())
             out = StringIO()
-            call_command("vuz_scan", "uni.ru", "--out", tmp, "--ignore-robots", stdout=out)
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=out)  # по умолчанию robots.txt не смотрим
             self.assertIn("программ 4", out.getvalue())
 
 

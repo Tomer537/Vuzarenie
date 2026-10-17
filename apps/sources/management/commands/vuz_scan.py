@@ -67,7 +67,10 @@ class Command(BaseCommand):
         parser.add_argument("--delay", type=float, default=2,
                             help="Пауза между запросами к сайту, секунд (по умолчанию 2; строгим сайтам — 5)")
         parser.add_argument("--no-crawl", action="store_true", help="Не обходить сайт: только /sveden/education/ и --page/--doc")
-        parser.add_argument("--ignore-robots", action="store_true", help="Не смотреть robots.txt сайта")
+        # robots.txt по умолчанию не смотрим — решение команды (как и для новостей, 02.10.2026):
+        # многие вузы (bmstu.ru) закрывают в нём весь сайт. Вежливость — пауза --delay между запросами
+        parser.add_argument("--respect-robots", action="store_true", help="Соблюдать robots.txt сайта")
+        parser.add_argument("--ignore-robots", action="store_true", help="Не смотреть robots.txt (так и так по умолчанию)")
         parser.add_argument("--page", action="append", default=[], help="Ещё страница (можно несколько)")
         parser.add_argument("--doc", action="append", default=[], help="Ещё документ: правила приёма и т. п.")
         parser.add_argument("--file", action="append", default=[],
@@ -100,7 +103,7 @@ class Command(BaseCommand):
             result = crawler.crawl(
                 # Ссылки на документы часто без .pdf (/file/123/download) — обход узнаёт их только скачав,
                 # поэтому и для страниц разрешаем размер документа
-                site, self.fetch_doc, limit=options["limit"], respect_robots=not options["ignore_robots"],
+                site, self.fetch_doc, limit=options["limit"], respect_robots=options["respect_robots"],
                 log=self.stdout.write, fetch_doc=self.fetch_doc,
             )
             pages += [{**p, "explicit": False} for p in result["pages"]]
@@ -113,7 +116,7 @@ class Command(BaseCommand):
                 self.summary.append(
                     f"  ↳ robots.txt сайта запрещает роботам заходить на эти страницы "
                     f"(например, {result['robots_blocked'][0]}), поэтому обход их не открывал. Варианты: "
-                    f"обойти без учёта robots.txt (--ignore-robots — решение за командой), указать нужные страницы "
+                    f"запустить без --respect-robots, указать нужные страницы "
                     f"самим (--no-crawl --page …) или сохранить их из браузера (--file …)"
                 )
             errors = result["errors"]
@@ -147,7 +150,7 @@ class Command(BaseCommand):
             blocked = [u for u in self.robots_blocked if "sveden" in u]
             if blocked:
                 self.summary.append(f"«Образование» не скачано: robots.txt сайта закрывает раздел «Сведения» "
-                                    f"({blocked[0]}). Запустите с --ignore-robots или сохраните страницу и передайте --file")
+                                    f"({blocked[0]}). Запустите без --respect-robots или сохраните страницу и передайте --file")
             else:
                 self.summary.append("«Образование» (раздел «Сведения» → «Образование») не найдено или сайт строит его "
                                     "скриптом — увеличьте --limit или сохраните страницу из браузера и передайте --file")
