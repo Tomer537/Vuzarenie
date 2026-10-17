@@ -17,7 +17,7 @@ from django.test import SimpleTestCase, TestCase
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import PassingScore, Subject
 
-from . import bmstu, crawler, exams, features, pdfresults, scoretables, sveden, tables
+from . import bmstu, crawler, exams, features, groups, pdfresults, scoretables, sveden, tables
 from .models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 
@@ -934,3 +934,54 @@ class ImportPdfResultsTests(TestCase):
         from apps.scores.models import AdmissionResult
         self.assertEqual(AdmissionResult.objects.get(university=uni, direction__code="01.03.01").year, 2025)
         self.assertIn("Удалено конкурсов, которых нет в приёме 2025", out.getvalue())
+
+
+class GroupsTests(SimpleTestCase):
+    """МФТИ: конкурс — конкурсная группа; направление — строка-раздел, школа — колонка или раздел."""
+
+    STATISTICS = [
+        ["Результаты приёма на бюджет"] * 6,
+        ["Физтех-школа", "Конкурсная группа", "Вид конкурса", "Подано заявлений",
+         "Средний балл по 300-балльной шкале с учетом ИД", "Проходной балл с учетом ИД"],
+        ["01.03.02 Прикладная математика и информатика"] * 6,
+        ["ФПМИ", "Прикладная математика и информатика", "Основные места", "2462", "310", "310"],
+        ["ФПМИ", "Прикладная математика и информатика", "Особая квота", "120", "283,9", "262"],
+        ["Результаты приёма на контракт"] * 6,
+        ["Физтех-школа", "Конкурсная группа", "Вид конкурса", "Подано заявлений",
+         "Средний балл по 300-балльной шкале с учетом ИД", "Проходной балл с учетом ИД"],
+        ["01.03.02 Прикладная математика и информатика"] * 6,
+        ["ФПМИ", "Прикладная математика и информатика", "Основные места", "837", "292", "269"],
+    ]
+    EXAMS = [
+        ["Физтех-школа прикладной математики и информатики (ФПМИ)"] * 3,
+        ["Образовательные программы", "Конкурсная группа", "Вступительные испытания (по приоритету)"],
+        ["Направление 01.03.02 Прикладная математика и информатика"] * 3,
+        ["Программы, реализуемые на русском языке"] * 3,
+        ["AI360: Передовые методы искусственного интеллекта", "Прикладная математика и информатика",
+         "Математика, информатика, русский язык"],
+        ["Computer Science/Информатика", "Computer Science for foreign citizens (для иностранных граждан)",
+         "Математика, информатика"],
+    ]
+
+    def test_statistics_year_from_address_budget_and_contract(self):
+        table = groups.parse(self.STATISTICS, "", "https://pk.mipt.ru/bachelor/statistics/2026_statistics/stat2026.htm")
+        self.assertEqual(table["year"], 2026)
+        self.assertEqual([r["values"] for r in table["rows"]], [  # квоты пропущены, проходной — по общему конкурсу
+            {("avg", "budget"): 310.0, ("score", "budget"): 310},
+            {("avg", "paid"): 292.0, ("score", "paid"): 269},
+        ])
+        self.assertEqual(table["rows"][0]["faculty"], "ФПМИ")
+
+    def test_programs_inside_groups_and_exams(self):
+        table = groups.parse(self.EXAMS, "", "https://pk.mipt.ru/bachelor/exams_2026/")
+        first, foreign = table["rows"]
+        self.assertEqual((first["faculty"], first["faculty_name"]),
+                         ("ФПМИ", "Физтех-школа прикладной математики и информатики"))
+        self.assertEqual((first["program"], first["group"]),
+                         ("AI360: Передовые методы искусственного интеллекта", "Прикладная математика и информатика"))
+        self.assertEqual(foreign["group"], "Computer Science for foreign citizens")  # без «(для иностранных граждан)»
+        self.assertEqual(exams.parse_cell("Математика, физика/информатика, русский язык"),
+                         [("math", None, None), ("physics", None, 1), ("informatics", None, 1), ("russian", None, None)])
+
+    def test_not_a_group_table(self):
+        self.assertIsNone(groups.parse([["Код", "Проходной балл"], ["01.03.02", "290"]]))

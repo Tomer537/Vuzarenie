@@ -45,7 +45,8 @@ def parse_cell(text):
     """«Математика – 75; Физика / Информатика – 75; Русский язык – 70» →
     [("math", 75, None), ("physics", 75, 1), ("informatics", 75, 1), ("russian", 70, None)]"""
     result, group = [], 0
-    for part in re.split(r"[;\n]|,(?=\s*[А-ЯЁA-Z])", text):
+    # «;», перенос строки и запятая вне скобок — разные испытания: «Математика, физика/информатика, русский язык»
+    for part in re.split(r"[;\n]|,(?![^()]*\))", text):
         found = list(dict.fromkeys(m.lastgroup for m in SUBJECT.finditer(part)))
         if not found or len(FILLER.sub(" ", SUBJECT.sub(" ", part)).strip()) > 3:
             continue  # «Б.1.12 Математический анализ II» — дисциплина, а не испытание

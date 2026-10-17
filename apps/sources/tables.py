@@ -45,8 +45,12 @@ def _title(table):
     caption = table.find("caption")
     if caption is not None:
         return _clean(caption.get_text(" "))
-    heading = table.find_previous(["h1", "h2", "h3", "h4", "h5", "p", "strong", "b"])
-    return _clean(heading.get_text(" "))[:200] if heading is not None else ""
+    # Ближайший заголовок с текстом: страницы из Word (МФТИ) полны пустых <b> и <p> со служебной разметкой
+    for heading in table.find_all_previous(["h1", "h2", "h3", "h4", "h5", "p", "strong", "b"], limit=6):
+        text = _clean(heading.get_text(" "))
+        if text:
+            return text[:200]
+    return ""
 
 
 def _span(cell, name):

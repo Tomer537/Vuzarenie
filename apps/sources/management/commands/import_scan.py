@@ -42,7 +42,7 @@ from django.db import models, transaction
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import AdmissionResult, PassingScore, ProgramSubject, Subject
-from apps.sources import exams, features, pdfresults, scoretables, sveden
+from apps.sources import exams, features, groups, pdfresults, scoretables, sveden, tables
 from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 PENDING = ProgramFeature.Status.PENDING
@@ -74,6 +74,11 @@ def split_faculty(name):
 
 def normalize(name):
     return re.sub(r"\s+", " ", (name or "").strip().lower().replace("ё", "е"))
+
+
+def program_key(name):
+    """Название программы для сравнения: «Биофизика и биоинформатика (ФБМФ)» и «… (БИТ)» — без школы в скобках."""
+    return groups.key(split_faculty(name)[0])
 
 
 def track_code(row):
@@ -133,6 +138,7 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             self.load_index()
+            self.import_groups()       # конкурсные группы (МФТИ): конкурсы, баллы, программы внутри групп
             self.import_pdf_results()  # PDF «результаты приёма» по программам: конкурсы свежего года и баллы
             self.import_tables()   # сначала конкурсы со страницы баллов: там кафедра указана точно
             self.import_tracks()   # потом программы из /sveden/ садятся в эти конкурсы
@@ -164,7 +170,9 @@ class Command(BaseCommand):
 
     def load_index(self):
         self.created = set()  # конкурсы, созданные этим запуском
-        self.current = None   # конкурсы из приёма последнего года (PDF результатов); None — такого PDF нет
+        self.current = None   # конкурсы из приёма последнего года (PDF результатов, конкурсные группы); None — нет
+        self.group_files, self.group_of, self.group_exams = set(), {}, []
+        self.groups_found = False
         self.documents = self.load_documents()
         self.direction_names = {}
         for code, name in Direction.objects.values_list("code", "name"):
@@ -223,15 +231,40 @@ class Command(BaseCommand):
         generic = [p for p in candidates if p.pk not in self.created and p.name_differs is False]
         return generic if len(candidates) == 1 and len(generic) == 1 else []
 
-    def faculty(self, short):
-        """Факультет по сокращению. Нет — создаём с одним сокращением (полное название даст таблица вуза)."""
+    def find_group(self, t):
+        """Конкурсная группа для программы из /sveden/: по таблице «программа → группа» (испытания, места);
+        нет там — единственная группа этой школы на направлении; или группа с тем же названием."""
+        direction, (name, short) = t["direction"], split_faculty(t["name"])
+        program = self.group_of.get((direction, program_key(t["name"])))
+        if program:
+            return [program]
+        current = [p for p in self.by_direction.get(direction, []) if p.pk in self.current]
+        same_name = [p for p in current if groups.key(p.name) == program_key(t["name"])]
+        if same_name:
+            return same_name[:1]
+        same_school = [p for p in current if short and p.faculty and short in (p.faculty.short_name, p.faculty.name)]
+        if len(same_school) == 1:
+            return same_school
+        self.note("Программы из /sveden/ без конкурсной группы — не записаны", f"{direction} {t['name'][:80]}")
+        return []
+
+    def faculty(self, short, full_name=""):
+        """Факультет по сокращению. Нет — создаём; полное название — если оно есть на сайте
+        («Физтех-школа радиотехники и компьютерных технологий»), иначе только сокращение.
+        Факультет, у которого было одно сокращение, получает полное название."""
         if not short:
             return None
-        found = Faculty.objects.filter(university=self.university).filter(
-            models.Q(short_name=short) | models.Q(name=short)).first()
+        faculties = Faculty.objects.filter(university=self.university)
+        found = faculties.filter(models.Q(short_name=short) | models.Q(name=short)).first()
         if found is None and self.create:
-            found = Faculty.objects.create(university=self.university, name=short)
-            self.note("Создан факультет (только сокращение — полное название можно дописать в админке)", short)
+            found = Faculty.objects.create(university=self.university, name=full_name or short,
+                                           short_name=short if full_name else "")
+            self.note("Создан факультет" + ("" if full_name else
+                      " (только сокращение — полное название можно дописать в админке)"), full_name or short)
+        elif found is not None and full_name and found.name == short and not faculties.filter(name=full_name).exists():
+            found.name, found.short_name = full_name, short
+            found.save(update_fields=["name", "short_name"])
+            self.note("Факультету дописано полное название", f"{short} — {full_name}")
         return found
 
     def tidy_program(self, program, track_name):
@@ -267,6 +300,118 @@ class Command(BaseCommand):
         self.by_direction.setdefault(direction_code, []).append(program)
         self.note("Создан конкурс", f"{direction_code} {department or program.name}")
         return program
+
+    # ---------- конкурсные группы (МФТИ) → конкурсы, баллы, программы внутри групп ----------
+
+    def table_rows(self, t):
+        with open(self.folder / t["file"], encoding="utf-8-sig", newline="") as f:
+            return list(csv.reader(f))
+
+    def table_title(self, t, rows):
+        """Заголовок таблицы из tables.csv; пустой (старый vuz_scan не видел заголовок за пустыми <b> страниц
+        из Word) — ищем ту же таблицу на сохранённой странице ещё раз."""
+        if t["title"]:
+            return t["title"]
+        page = self.folder / (t["file"].split("_table")[0] + ".html")
+        if page.exists():
+            for table in tables.find_tables(page.read_bytes()):
+                if table["rows"] == rows:
+                    return table["title"]
+        return ""
+
+    def import_groups(self):
+        parsed = []
+        for t in read_csv(self.folder / "tables.csv"):
+            if "sveden" in t["source"] or not (self.folder / t["file"]).exists():
+                continue
+            rows = self.table_rows(t)
+            table = groups.parse(rows, self.table_title(t, rows), t["source"])
+            if table is None:
+                continue
+            self.group_files.add(t["file"])  # таблицу с конкурсными группами общий разбор уже не читает
+            if not table["rows"]:
+                continue
+            for problem in table["problems"]:
+                self.note("Конкурсные группы: не всё понятно", f"{t['file']} ({t['source']}): {problem}")
+            if self.source_url(t["source"]):
+                parsed.append((table, self.source_url(t["source"])))
+        if not parsed:
+            return
+        self.groups_found = True
+        years = [table["year"] for table, _ in parsed if table["year"] and any(r["values"] for r in table["rows"])]
+        latest = max(years) if years else scoretables.last_campaign_year(self.scanned)
+
+        # Группы приёма последнего года — из таблиц этого года (статистика, места, испытания).
+        # Таблицы без года (старая страница испытаний) только дополняют их программами и предметами
+        info = {}
+        for table, url in sorted(parsed, key=lambda p: p[0]["year"] is None):
+            if table["year"] not in (latest, None):
+                continue
+            for r in table["rows"]:
+                if r["direction"][3:5] not in ("03", "05"):
+                    continue
+                group_key = (r["direction"], groups.key(r["group"]))
+                if table["year"] is None and group_key not in info:
+                    continue
+                item = info.setdefault(group_key, {
+                    "group": r["group"], "faculty": "", "faculty_name": "", "programs": [], "exams": ""})
+                item["faculty"] = item["faculty"] or r["faculty"]
+                item["faculty_name"] = item["faculty_name"] or r["faculty_name"]
+                if r["program"]:
+                    item["programs"].append(r["program"])
+                if r["exams"] and not item["exams"]:
+                    item["exams"], item["exams_source"] = r["exams"], url
+        self.current = set()
+        for (direction, group_key), item in info.items():
+            same = [p for p in self.by_direction.get(direction, [])
+                    if not p.department and groups.key(p.name) == group_key]
+            program = same[0] if same else None
+            if program is None and self.create:
+                program = self.create_program(direction, "", name=item["group"])
+            if program is None:
+                self.note("Конкурсные группы: конкурса нет в базе", f"{direction} {item['group']}")
+                continue
+            faculty = self.faculty(item["faculty"], item["faculty_name"])
+            if faculty and program.faculty_id != faculty.pk:
+                program.faculty = faculty
+                program.save(update_fields=["faculty"])
+            self.current.add(program.pk)
+            for name in item["programs"]:
+                self.group_of[(direction, program_key(name))] = program
+            if item["exams"]:
+                subjects = exams.parse_cell(item["exams"])
+                if len(subjects) >= 2:
+                    self.group_exams.append({"direction": direction, "department": "", "programs": [program],
+                                             "subjects": subjects, "source": item["exams_source"]})
+        self.count(f"Конкурсных групп в приёме {latest}", len(self.current))
+
+        # Баллы за все годы — только у групп последнего года (старые группы назывались иначе: «ФПМИ МИ»)
+        done, missing = set(), set()
+        fields = {"score": "score", "avg": "avg_score", "places": "places"}
+        for table, url in sorted(parsed, key=lambda p: -(p[0]["year"] or 0)):
+            if not table["year"]:
+                continue
+            for r in table["rows"]:
+                if not r["values"] or r["direction"][3:5] not in ("03", "05"):
+                    continue
+                same = [p for p in self.by_direction.get(r["direction"], [])
+                        if p.pk in self.current and groups.key(p.name) == groups.key(r["group"])]
+                if not same:
+                    missing.add((table["year"], r["direction"], r["group"]))
+                    continue
+                for (kind, place_type), value in r["values"].items():
+                    item = (same[0].pk, table["year"], place_type, kind)
+                    if item in done:
+                        continue
+                    done.add(item)
+                    if kind == "avg":
+                        value = to_decimal(str(value))
+                    self.save_score(same[0], {"year": table["year"], "place_type": place_type, "value": value,
+                                              "source": url}, fields[kind],
+                                    f"{r['direction']} {r['group']}")
+        if missing:
+            self.count(f"Конкурсные группы прошлых лет, которых нет в приёме {latest}", len(missing))
+        self.remove_old_programs(latest)
 
     # ---------- PDF результатов приёма по программам → конкурсы и баллы ----------
 
@@ -404,6 +549,8 @@ class Command(BaseCommand):
         for t in rows:
             if t["department"]:
                 programs = self.find(t["direction"], t["department"], t["name"], faculty_wide=True)
+            elif self.groups_found:
+                programs = self.find_group(t)
             else:
                 programs = self.find_without_department(t["direction"], t["name"])
             if not programs and self.current is not None and not t["department"]:
@@ -443,10 +590,10 @@ class Command(BaseCommand):
         if self.options["reset_exams"]:
             deleted = ProgramSubject.objects.filter(program__university=self.university).delete()[0]
             self.count("Предметов ЕГЭ стёрто перед загрузкой (--reset-exams)", deleted)
-        found = []
+        found = list(self.group_exams)  # испытания конкурсных групп — уже с конкурсом
         for t in read_csv(self.folder / "tables.csv"):
             path = self.folder / t["file"]
-            if not path.exists() or not self.source_url(t["source"]):
+            if not path.exists() or not self.source_url(t["source"]) or t["file"] in self.group_files:
                 continue
             with open(path, encoding="utf-8-sig", newline="") as f:
                 rows = list(csv.reader(f))
@@ -464,7 +611,9 @@ class Command(BaseCommand):
             return
         done = {}
         for r in found:
-            if r.get("text"):  # строка про одну программу: ищем её конкурс по названию
+            if r.get("programs"):
+                programs = r["programs"]
+            elif r.get("text"):  # строка про одну программу: ищем её конкурс по названию
                 name = self.program_name(r["direction"], r["text"])
                 program = self.match_program(r["direction"], name, r.get("form", ""), among=self.current)[0] if name else None
                 if program is None:
@@ -552,8 +701,8 @@ class Command(BaseCommand):
         records = []
         for t in tables:
             source = t["source"]
-            if "sveden/education" in source:  # программы и результаты приёма уже взяты из programs/admission.csv
-                continue
+            if "sveden/education" in source or t["file"] in self.group_files:
+                continue  # программы и результаты приёма — из programs/admission.csv, группы — import_groups
             path = self.folder / t["file"]
             if not path.exists():
                 continue
