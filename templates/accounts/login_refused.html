@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% comment %}
+  Отказ входа защитой от перебора (apps.accounts.login_throttle): страница на бумаге, как остальные (PROMPT 6.9) —
+  [ Аккаунт ], заголовок, абзац .comp, «На главную». Пароль не проверяется, запросов к базе нет (год подвала — из кэша).
+    503 — «Вход временно недоступен. Попробуйте через минуту.» (нет Redis);
+    429 — «Слишком много попыток входа. Попробуйте через N мин.»
+  Контекст: heading — первое предложение ответа, text — второе.
+{% endcomment %}
+
+{% block title %}{{ heading }} — Вузорение{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Аккаунт</p></div>
+    <h1 class="big" id="sheet-title">{{ heading }}</h1>
+    <p class="comp sheet__lead">{{ text }}</p>
+    <div class="sheet__actions">
+      <a href="{% url 'home' %}" class="btn">На главную</a>
+    </div>
+  </section>
+{% endblock %}
