@@ -45,7 +45,7 @@ def answer(request):
     snapshot, question = services.submit_answer(request, request.POST.get("choice"), request.POST.get("step"))
     if wants_json(request):
         if question is None:
-            # lead_type — цвет финиша маршрута (план дизайна теста v2, 8.2); сильных типов нет — ""
+            # lead_type — луч типа-лидера мини-вспышки загорается полностью (план дизайна теста v2, 8.2); сильных типов нет — ""
             top_types = snapshot.result.top_types if snapshot.result else []
             return JsonResponse({"redirect": reverse("quiz_result"), "lead_type": top_types[0] if top_types else ""})
         return JsonResponse({"html": render_to_string("quiz/_question.html", {"question": question}, request)})

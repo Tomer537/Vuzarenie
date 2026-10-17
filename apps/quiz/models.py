@@ -31,7 +31,7 @@ class InterestArea(models.Model):
     interest_types = models.ManyToManyField(
         InterestType, related_name="areas", verbose_name="Типы интересов",
     )
-    # Тип, которому область «принадлежит»: по нему берётся цвет (визуальный план v3, 4.4).
+    # Тип, которому область «принадлежит»: по нему берётся цвет (docs/Визуальный-план-v4.md, раздел 2).
     # interest_types — для подбора по тесту (их может быть несколько), main_type — один, для цвета.
     main_type = models.ForeignKey(
         InterestType, on_delete=models.PROTECT, null=True, blank=True,
