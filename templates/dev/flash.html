@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% comment %}
   Проверочная страница основы редизайна (docs/redesign-v5/PROMPT.md, этап 1). Только при DEBUG,
-  view — apps/quiz/views.dev_figures. Приходят areas [{code, name, type_code}], types [InterestType], themes.
+  view — apps/quiz/views.dev_flash, адрес /dev/flash/. Приходят areas [{code, name, type_code}], types [InterestType], themes.
   Каждая колонка — своя тема (data-theme на блоке включает её токены локально): вспышка, заливка слова,
   проявление абзаца, роли текста, кнопки, поле, вкладки, строка программы.
   Скрипт внизу — только для этой страницы: клик по области заливает её и зажигает луч её типа в заголовке.

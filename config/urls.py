@@ -46,10 +46,10 @@ urlpatterns = [
 
 # Служебные страницы для разработки: только при DEBUG=True
 if settings.DEBUG:
-    from apps.quiz.views import dev_figures
+    from apps.quiz.views import dev_flash
 
     urlpatterns += [
-        path("dev/figures/", dev_figures, name="dev_figures"),
+        path("dev/flash/", dev_flash, name="dev_flash"),
     ]
     # Фото вузов из media/ (на сервере их отдаёт Caddy)
     from django.conf.urls.static import static

@@ -191,7 +191,7 @@
 /* Совпадение поиска в названии (feed-search.js) — заливка цветом линии, без браузерного жёлтого */
 .pname mark { background: var(--line); color: inherit; border-radius: 2px; padding-inline: 1px; }
 
-/* ===== Проверочная страница основы редизайна (/dev/figures/, только DEBUG) =====
+/* ===== Проверочная страница основы редизайна (/dev/flash/, только DEBUG) =====
    Две колонки — светлая и тёмная тема рядом; data-theme на колонке включает токены темы локально. */
 .dev-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 0; }
 .dev-theme {

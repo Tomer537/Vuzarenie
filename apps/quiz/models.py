@@ -26,7 +26,7 @@ class InterestArea(models.Model):
     """Область (например, «IT»). Связывает типы интересов с направлениями."""
 
     name = models.CharField("Название", max_length=100)
-    # Латиницей: it, math, physics… Совпадает с папкой фигур static/figures/<code>/
+    # Латиницей: it, math, physics…
     code = models.SlugField("Код", max_length=20, unique=True)
     interest_types = models.ManyToManyField(
         InterestType, related_name="areas", verbose_name="Типы интересов",

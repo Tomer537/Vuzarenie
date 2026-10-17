@@ -74,11 +74,11 @@ def result(request):
     return render(request, "quiz/result.html", context)
 
 
-def dev_figures(request):
+def dev_flash(request):
     """Проверочная страница основы редизайна (только при DEBUG, см. config/urls.py): вспышка, заливка слова,
     проявление абзаца, кнопки и строки — в обеих темах (docs/redesign-v5/PROMPT.md, этап 1).
 
-    В шаблон templates/dev/figures.html приходят areas — [{code, name, type_code}, …] (все 16 областей)
+    В шаблон templates/dev/flash.html приходят areas — [{code, name, type_code}, …] (все 16 областей)
     и types — [InterestType] по порядку R-I-A-S-E-C.
     """
     areas = [
@@ -86,4 +86,4 @@ def dev_figures(request):
         for a in InterestArea.objects.select_related("main_type").order_by("pk")
     ]
     themes = [("light", "Светлая"), ("dark", "Тёмная")]
-    return render(request, "dev/figures.html", {"areas": areas, "types": InterestType.objects.all(), "themes": themes})
+    return render(request, "dev/flash.html", {"areas": areas, "types": InterestType.objects.all(), "themes": themes})

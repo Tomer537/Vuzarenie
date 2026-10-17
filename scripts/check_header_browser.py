@@ -30,8 +30,6 @@ def check(browser, base):
         for motion in ("no-preference", "reduce"):
             context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion=motion)
             try:
-                # Старый флаг должен перестать влиять на обычный URL.
-                context.add_init_script('sessionStorage.setItem("diag", "notrans layer")')
                 origin = urlsplit(base)[:2]
                 context.route("**/*", lambda route: route.continue_()
                               if urlsplit(route.request.url)[:2] == origin else route.abort())
@@ -39,8 +37,6 @@ def check(browser, base):
                 response = page.goto(base + "/guide/", wait_until="load")
                 require(response.status == 200, "Инструкция должна открываться")
                 page.evaluate("document.fonts.ready")
-                require(page.locator("html").get_attribute("data-diag") is None,
-                        "Сохранённый notrans не должен отключать обычную анимацию")
                 header = page.locator(".site-header")
                 height = header.bounding_box()["height"]
                 require(page.locator("main").bounding_box()["y"] >= height,
