@@ -385,6 +385,10 @@ class CrawlerTests(SimpleTestCase):
     def test_limit(self):
         self.assertEqual(len(crawler.crawl("uni.ru", fake_fetch, limit=2)["pages"]), 2)
 
+    def test_start_pages_go_first(self):
+        result = crawler.crawl("uni.ru", fake_fetch, limit=2, start=["https://uni.ru/about"])
+        self.assertIn("https://uni.ru/about", [p["url"] for p in result["pages"]])
+
     def test_menu_links_from_next_json(self):
         html = next_page({"header": {"data": [{"title": "Проходные баллы", "url": "/bachelor/previous_points"}]}})
         self.assertIn(("https://uni.ru/bachelor/previous_points", "Проходные баллы"), crawler.links(html, "https://uni.ru/"))
@@ -779,7 +783,7 @@ RESULTS_2024 = RESULTS_HEADER.format(year=2024) + """01.03.01 Математик
 Обучение за счет средств федерального бюджета … Обучение по договорам об образовании
 """
 ADMISSION_2025 = """Информация о результатах приема за 2025 год
-Код, шифр Наименование … Уровень образования: 1) высшее образование – бакалавриат; 2) …
+Код, шифр Наименование … Уровень образования: 1) высшее образование – бакалавриат; 2) … Средняя сумма набранных баллов
 01.03.01 Математика 1 1 58 0 0 4 95,16
 40.03.01 Юриспруденция 1 2 0 0 0 28 59,46
 01.04.01 Математика 3 1 20 0 0 1 90,00
@@ -836,6 +840,19 @@ class PdfResultsTests(SimpleTestCase):
         self.assertEqual(table["year"], 2025)
         self.assertEqual([(r["direction"], r["form"], r["federal"], r["avg_budget"]) for r in table["rows"]],
                          [("01.03.01", "очная", "58", "95.16"), ("40.03.01", "очно-заочная", "0", "59.46")])
+
+    def test_admission_results_pdf_with_form_rows(self):
+        text = ("федеральное государственное автономное образовательное учреждение\n"
+                "Информация о результатах приема по каждой профессии … с указанием средней суммы набранных баллов\n"
+                "№ Код Наименование Уровень Форма Результаты приема Средняя сумма\n"
+                "1 01.03.01 Математика \nБазовое \nвысшее \nобразование \nОчная 15 0 0 2 289.60 \n"
+                "Очно-заочная - - - - - \n"
+                "8 19.03.01 Биотехнология Базовое \nвысшее Очная 72 0 0 9 291.40 \n"
+                "1 01.04.01 Математика \nСпециализированное \nвысшее образование - \nмагистратура \nОчная 5 0 0 1 35.00 \n")
+        table = pdfresults.admission_table([("стр. 1", text)])
+        self.assertIsNone(table["year"])  # года нет — его поставит import_scan по дате сбора
+        self.assertEqual([(r["direction"], r["direction_name"], r["federal"], r["avg"]) for r in table["rows"]],
+                         [("01.03.01", "Математика", "15", "289.60"), ("19.03.01", "Биотехнология", "72", "291.40")])
 
     def test_not_results(self):
         self.assertIsNone(pdfresults.results_table([("", "Правила приёма\n01.03.01 Математика")]))

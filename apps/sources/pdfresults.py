@@ -196,37 +196,68 @@ ADMISSION_ROW = re.compile(
     r"(\d+(?:[.,]\d+)?|[—–-])\s*$")
 
 
+# МФТИ: «1 01.03.01 Математика Базовое высшее образование …», ниже строки по формам: «Очная 15 0 0 2 289.60»
+FORM_ROW = re.compile(rf"(?:^|\s)({FORM})\s+(\d+|[—–-])\s+(\d+|[—–-])\s+(\d+|[—–-])\s+(\d+|[—–-])\s+"
+                      r"(\d+(?:[.,]\d+)?|[—–-])\s*$", re.IGNORECASE)
+LEVEL_WORDS = re.compile(r"\s(?:базов\w*\s+высш|специализированн\w*\s+высш|высш\w*\s+образовани|бакалавриат|"
+                         r"специалитет|магистратур)", re.IGNORECASE)
+
+
 def admission_table(pages):
-    """Стандартная таблица раздела /sveden/ в PDF: код, название, уровень (1 — бакалавриат…),
-    форма (1 — очная…), зачислено на федеральный, региональный, местный бюджет и платное, средний балл.
+    """Таблица раздела /sveden/ «Информация о результатах приёма» в PDF: код, название, уровень, форма,
+    зачислено на федеральный, региональный, местный бюджет и платное, средний балл.
+    Два вида строк: всё в одной строке, уровень и форма цифрами (СПбГУ: «01.03.01 Математика 1 1 58 0 0 4 95,16»)
+    или строка направления и под ней строки по формам (МФТИ: «Очная 15 0 0 2 289.60»).
     → {"year", "rows": [как sveden.admission_results]} или None, если это не она.
-    Год — из заголовка («за 2025 год»): в отличие от HTML-таблицы, здесь он написан."""
+    Год — из заголовка («за 2025 год»); нет — None (тогда год ставит тот, кто загружает)."""
     first = pages[0][1] if pages else ""
-    if not TITLE.search(first[:300]) or not re.search(r"уровень\s+образования", first, re.IGNORECASE):
+    code = DIRECTION.search(first)
+    head = first[:code.start()] if code else first
+    if not TITLE.search(head) or not re.search(r"средн\w*\s+сумм", head, re.IGNORECASE) \
+            or re.search(r"минимальн\w*\s+сумм", head, re.IGNORECASE):
         return None
-    years = set(YEAR.findall(first.split("\n", 1)[0]))
+    title = " ".join(line for line in head.splitlines() if TITLE.search(line) or re.search(r"\bгод", line))
+    years = set(YEAR.findall(title))
     year = int(years.pop()) if len(years) == 1 else None
-    rows, buffer = [], ""
+    rows, buffer, block = [], "", None
     for line in "\n".join(t for _, t in pages).splitlines():
         line = line.strip()
-        if DIRECTION.match(line):
-            buffer = line
-        elif buffer:
-            buffer = f"{buffer} {line}"
-        else:
+        start = re.match(r"^(?:\d{1,3}\s+)?(\d{2}\.\d{2}\.\d{2})\b\s*(.*)$", line)
+        if start:
+            buffer = f"{start.group(1)} {start.group(2)}".strip()
+            block = {"direction": start.group(1), "text": start.group(2)}
+        elif block is not None:
+            form = FORM_ROW.search(line)
+            if form:
+                buffer = ""
+                block["text"] = f"{block['text']} {line[:form.start()]}".strip()
+                values = form.groups()
+                if all(not v[0].isdigit() for v in values[1:]):
+                    continue  # «-»: по этой форме не учат
+                level_text = block["text"].lower()
+                if "магистр" in level_text or "аспирант" in level_text:
+                    continue
+                name = LEVEL_WORDS.split(" " + block["text"], maxsplit=1)[0].strip()
+                rows.append(_admission_row(block["direction"], name, "", values[0].lower(), *values[1:]))
+                continue
+            block["text"] = f"{block['text']} {line}".strip()
+            buffer = f"{buffer} {line}" if buffer else ""
+        if not buffer:
             continue
         match = ADMISSION_ROW.match(buffer)
         if match:
-            buffer = ""
+            buffer, block = "", None
             code, name, level, form, federal, regional, local, paid, avg = match.groups()
-            if level not in ("1", "2"):
-                continue
-            avg = avg.replace(",", ".") if avg[0].isdigit() else ""
-            rows.append({
-                "direction": code, "direction_name": name, "level": LEVELS[level], "form": FORMS[form],
-                "federal": federal, "regional": regional, "local": local, "paid": paid, "avg": avg,
-                "avg_budget": avg, "avg_paid": "",
-            })
+            if level in ("1", "2"):
+                rows.append(_admission_row(code, name, LEVELS[level], FORMS[form], federal, regional, local, paid, avg))
         elif len(buffer) > 400:  # не строка таблицы
             buffer = ""
     return {"year": year, "rows": rows}
+
+
+def _admission_row(code, name, level, form, federal, regional, local, paid, avg):
+    avg = avg.replace(",", ".") if avg[0].isdigit() else ""
+    clean = [v if v[0].isdigit() else "" for v in (federal, regional, local, paid)]
+    return {"direction": code, "direction_name": name, "level": level, "form": form,
+            "federal": clean[0], "regional": clean[1], "local": clean[2], "paid": clean[3], "avg": avg,
+            "avg_budget": avg, "avg_paid": ""}

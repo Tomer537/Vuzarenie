@@ -143,7 +143,7 @@ def sitemap_urls(content):
 
 
 def crawl(site, fetch, limit=300, max_docs=20, max_depth=4, respect_robots=True, log=lambda *_: None,
-          fetch_doc=None):
+          fetch_doc=None, start=()):
     """Обходит сайт. fetch(url) → байты или исключение; fetch_doc — то же для документов
     (им можно разрешить файлы побольше), по умолчанию fetch.
 
@@ -151,6 +151,7 @@ def crawl(site, fetch, limit=300, max_docs=20, max_depth=4, respect_robots=True,
        "skipped": число пропущенных адресов, "robots_blocked": [адреса, запрещённые robots.txt],
        "errors": [(url, ошибка)]}
     Скачивается не больше limit страниц и max_docs документов (PDF с правилами приёма и т. п.).
+    start — свои адреса, с которых начать (их обходят первыми и идут по ссылкам дальше).
     """
     site = site if "://" in site else f"https://{site}"
     root = clean_url(site)
@@ -190,6 +191,8 @@ def crawl(site, fetch, limit=300, max_docs=20, max_depth=4, respect_robots=True,
 
     result = {"pages": [], "docs": [], "skipped": 0, "robots_blocked": [], "errors": []}
     push(root, 0)
+    for url in start:  # свои стартовые страницы (pk.mipt.ru/bachelor/) — первыми
+        push(url, 0, "проходные баллы вступительные испытания приём")
     push(urljoin(root, "sveden/education/"), 1, "сведения образование")
     for sitemap in [urljoin(root, "sitemap.xml")]:
         for url in _sitemap_pages(sitemap, fetch, ours):

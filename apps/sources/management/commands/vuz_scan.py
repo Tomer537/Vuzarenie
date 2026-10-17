@@ -73,6 +73,9 @@ class Command(BaseCommand):
         parser.add_argument("--ignore-robots", action="store_true", help="Не смотреть robots.txt (так и так по умолчанию)")
         parser.add_argument("--page", action="append", default=[], help="Ещё страница (можно несколько)")
         parser.add_argument("--doc", action="append", default=[], help="Ещё документ: правила приёма и т. п.")
+        parser.add_argument("--start", action="append", default=[],
+                            help="Начать обход и с этой страницы (например, https://pk.mipt.ru/bachelor/): "
+                                 "её и ссылки с неё обойдут первыми")
         parser.add_argument("--file", action="append", default=[],
                             help="Сохранённая страница или документ (тогда сайт не обходится)")
         parser.add_argument("--out", default=str(DEFAULT_OUT), help="Куда сохранить (папка)")
@@ -104,7 +107,7 @@ class Command(BaseCommand):
                 # Ссылки на документы часто без .pdf (/file/123/download) — обход узнаёт их только скачав,
                 # поэтому и для страниц разрешаем размер документа
                 site, self.fetch_doc, limit=options["limit"], respect_robots=options["respect_robots"],
-                log=self.stdout.write, fetch_doc=self.fetch_doc,
+                log=self.stdout.write, fetch_doc=self.fetch_doc, start=options["start"],
             )
             pages += [{**p, "explicit": False} for p in result["pages"]]
             self.robots_blocked = result["robots_blocked"]

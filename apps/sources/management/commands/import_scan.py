@@ -505,11 +505,15 @@ class Command(BaseCommand):
             table = pdfresults.admission_table(pages) if name.startswith("doc") else None
             if table is None:
                 continue
-            if not table["year"]:
-                self.note("Результаты приёма в PDF: в заголовке нет года — не загружены", f"{name} ({url})")
-                continue
+            year, note = table["year"], ""
+            if not year:  # МФТИ: «Результаты приёма от 14.10.2026» — года в заголовке нет
+                year = self.options["admission_year"] or scoretables.last_campaign_year(self.scanned)
+                note = (f"в документе года нет — взят год последней приёмной кампании на дату сбора "
+                        f"({self.scanned:%d.%m.%Y})")
+                self.note("Год результатов приёма", f"{name}: {year} — {note}. Другой год: --admission-year")
             for r in table["rows"]:
-                self.save_admission(r, table["year"], "", url)
+                if r["direction"][3:5] in ("03", "05"):
+                    self.save_admission(r, year, note, url)
 
         rows = [r for r in read_csv(self.folder / "admission.csv") if r["direction"][3:5] in ("03", "05")]
         if not rows:
