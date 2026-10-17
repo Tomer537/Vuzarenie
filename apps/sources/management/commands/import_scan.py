@@ -185,7 +185,10 @@ class Command(BaseCommand):
         Общий конкурс направления из старой таблицы (название = названию направления) — если он один."""
         candidates = self.by_direction.get(direction, [])
         clean, _ = split_faculty(name)
-        same = [p for p in candidates if normalize(p.name) in (normalize(name), normalize(clean))]
+        wanted = {normalize(name), normalize(clean)}
+        # Конкурс из прошлого запуска мог сохраниться с кодом или «(ФПМИ)» в названии — сравниваем без них
+        same = [p for p in candidates
+                if {normalize(p.name), normalize(split_faculty(sveden.split_own_code(p.name)[1])[0])} & wanted]
         if same:
             return same
         generic = [p for p in candidates if p.pk not in self.created and p.name_differs is False]
@@ -203,8 +206,8 @@ class Command(BaseCommand):
         return found
 
     def tidy_program(self, program, track_name):
-        """Конкурс из прошлого запуска с «(ФПМИ)» в названии — убрать скобку, проставить факультет."""
-        clean, short = split_faculty(program.name)
+        """Конкурс из прошлого запуска с «(ФПМИ)» или «(СВ.5011.*)» в названии — убрать, проставить факультет."""
+        clean, short = split_faculty(sveden.split_own_code(program.name)[1])
         if not short:
             short = split_faculty(track_name)[1]
         changed = []

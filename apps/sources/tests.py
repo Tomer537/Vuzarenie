@@ -590,6 +590,12 @@ class ImportWithoutDepartmentsTests(TestCase):
         self.assertEqual(Track.objects.count(), 2)
 
 
+class OwnCodeTests(SimpleTestCase):
+    def test_spbu_code_in_name(self):
+        self.assertEqual(sveden.split_own_code("(СВ.5011.*) Физика"), ("СВ.5011.*", "Физика"))
+        self.assertEqual(sveden.split_own_code("Computer Science (ФПМИ)"), ("", "Computer Science (ФПМИ)"))
+
+
 class ExamsTests(SimpleTestCase):
     def test_list_in_cell_with_choice_and_min_scores(self):
         self.assertEqual(

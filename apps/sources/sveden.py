@@ -84,6 +84,16 @@ def _text(element):
     return re.sub(r"\s+", " ", element.get_text(" ", strip=True)) if element is not None else ""
 
 
+# Свой код программы в начале названия: СПбГУ — «(СВ.5011.*) Физика»
+OWN_CODE = re.compile(r"^\s*\(?\s*([A-ZА-ЯЁ]{1,5}\.\d{3,6}(?:\.[\d*]+)*)\s*\)?\s+(.+)$")
+
+
+def split_own_code(name):
+    """«(СВ.5011.*) Физика» → ("СВ.5011.*", "Физика"); без кода в начале → ("", name)."""
+    match = OWN_CODE.match(name or "")
+    return (match.group(1), match.group(2).strip()) if match else ("", name or "")
+
+
 def _program(op, department_column):
     codes = [_text(c) for c in op.find_all(attrs={"itemprop": "eduCode"})]
     direction = next((DIRECTION.match(c).group(0) for c in codes if DIRECTION.match(c)), "")
@@ -94,12 +104,12 @@ def _program(op, department_column):
     cells = op.find_all("td", recursive=False)
     department = _text(cells[department_column]) if department_column is not None and department_column < len(cells) else ""
     plan = op.find(attrs={"itemprop": "educationPlan"})
-    name = _text(op.find(attrs={"itemprop": "eduProf"}))
+    name_code, name = split_own_code(_text(op.find(attrs={"itemprop": "eduProf"})))
     direction_name = _text(op.find(attrs={"itemprop": "eduName"}))
     return {
         "direction": direction,
         "direction_name": direction_name,
-        "code": own[0] if own else direction,
+        "code": own[0] if own else (name_code or direction),
         "name": name or direction_name,
         "department": department,
         "form": _text(op.find(attrs={"itemprop": "eduForm"})),
