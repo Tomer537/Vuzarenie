@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стоимость обучения</title>
+        <script>
+        /** Языковые параметры с бэкенда */
+        var lang = {"LANGUAGE_ID":"ru","isEn":false,"isRu":true}
+        /**
+         * Загрузка другой страницы
+         * @param url
+         * @param timeout
+         */
+        function loadUrl(url, timeout = 500) {
+            setTimeout(function () {
+                window.location.href = url;
+            }, timeout);
+        }
+    </script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link href="/bitrix/cache/css/s1/internal_page/template_6033914e5c26ef21cdd91102fc99c744/template_6033914e5c26ef21cdd91102fc99c744_v1.css?1784056088483385" type="text/css"  data-template-style="true" rel="stylesheet" >
+<script type="text/javascript">if(!window.BX)window.BX={};if(!window.BX.message)window.BX.message=function(mess){if(typeof mess==='object'){for(let i in mess) {BX.message[i]=mess[i];} return true;}};</script>
+<script type="text/javascript">(window.BX||top.BX).message({'JS_CORE_LOADING':'Загрузка...','JS_CORE_NO_DATA':'- Нет данных -','JS_CORE_WINDOW_CLOSE':'Закрыть','JS_CORE_WINDOW_EXPAND':'Развернуть','JS_CORE_WINDOW_NARROW':'Свернуть в окно','JS_CORE_WINDOW_SAVE':'Сохранить','JS_CORE_WINDOW_CANCEL':'Отменить','JS_CORE_WINDOW_CONTINUE':'Продолжить','JS_CORE_H':'ч','JS_CORE_M':'м','JS_CORE_S':'с','JSADM_AI_HIDE_EXTRA':'Скрыть лишние','JSADM_AI_ALL_NOTIF':'Показать все','JSADM_AUTH_REQ':'Требуется авторизация!','JS_CORE_WINDOW_AUTH':'Войти','JS_CORE_IMAGE_FULL':'Полный размер'});</script>
+
+<script type="text/javascript" src="/bitrix/js/main/core/core.min.js?1671433497220493"></script>
+
+<script>BX.setJSList(['/bitrix/js/main/core/core_ajax.js','/bitrix/js/main/core/core_promise.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/loadext/loadext.js','/bitrix/js/main/loadext/extension.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/includes/js/includes.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/ui/polyfill/closest/js/closest.js','/bitrix/js/main/polyfill/fill/main.polyfill.fill.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/core/core.js','/bitrix/js/main/polyfill/intersectionobserver/js/intersectionobserver.js','/bitrix/js/main/lazyload/dist/lazyload.bundle.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/parambag/dist/parambag.bundle.js']);
+</script>
+<script type="text/javascript">(window.BX||top.BX).message({'LANGUAGE_ID':'ru','FORMAT_DATE':'DD.MM.YYYY','FORMAT_DATETIME':'DD.MM.YYYY HH:MI:SS','COOKIE_PREFIX':'BITRIX_SM','SERVER_TZ_OFFSET':'10800','UTF_MODE':'Y','SITE_ID':'s1','SITE_DIR':'/','USER_ID':'','SERVER_TIME':'1792273388','USER_TZ_OFFSET':'0','USER_TZ_AUTO':'Y','bitrix_sessid':'a23146ad72f6e621e131dae68eff2282'});</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/kernel_main/kernel_main_v1.js?1782117898152878"></script>
+<script type="text/javascript" src="/bitrix/js/ui/dexie/dist/dexie3.bundle.min.js?167143341388295"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_ls.min.js?15566351407365"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_frame_cache.min.js?167143337111264"></script>
+<script type="text/javascript">BX.setJSList(['/bitrix/js/main/core/core_fx.js','/bitrix/js/main/session.js','/bitrix/js/main/pageobject/pageobject.js','/bitrix/js/main/core/core_window.js','/bitrix/js/main/date/main.date.js','/bitrix/js/main/core/core_date.js','/bitrix/js/main/utils.js','/local/js/admission-vue/dist/vue-mipt.js','/frameworks/hammerjs/hammer.min.js','/frameworks/vue-strap/dist/vue-strap.js','/local/templates/internal_page/js/object.assign.js','/local/templates/internal_page/js/array.findindex.js','/local/templates/internal_page/js/script.js','/local/templates/internal_page/js/full_register.js','/local/templates/internal_page/js/jquery.easings.js','/local/templates/internal_page/components/bitrix/system.auth.form/custom/script.js']);</script>
+<script type="text/javascript">BX.setCSSList(['/local/js/admission-vue/dist/main.css','/css/logos.css','/local/templates/internal_page/components/bitrix/system.auth.form/custom/style.css','/local/components/admission/menu/templates/.default/style.css','/local/templates/internal_page/template_styles.css']);</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/template_a0cf47f4b7f605929e17f5d2e85d00ab/template_a0cf47f4b7f605929e17f5d2e85d00ab_v1.js?17821178942359902"></script>
+
+<!--      <link href="/local/js/admission-vue/node_modules/bootstrap/dist/css/bootstrap.css" rel="stylesheet">-->
+  <link href="/frameworks/bootstrap/dist/css/bootstrap-theme.css" rel="stylesheet">
+  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+  <link href="/favicon.ico" rel="shortcut icon">
+  <link href="/json/manifest.json" rel="yandex-tableau-widget">
+          <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?161",t.onload=function(){VK.Retargeting.Init("VK-RTRG-380892-4Uwg3"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script>
+    <script src="https://vk.com/js/api/openapi.js?144"></script>
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144007575-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-144007575-1');
+    </script>
+</head>
+<body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(95267092, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/95267092" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter —>
+<!--      <script async src="/js/browser_update.js"></script>-->
+      <script src="/js/ya_metrika.js"></script>
+      <noscript><div><img alt="" src="https://mc.yandex.ru/watch/44982976" style="position:absolute; left:-9999px;"></div></noscript>
+            <noscript><img src="https://vk.com/rtrg?p=VK-RTRG-380892-4Uwg3" style="position:fixed; left:-999px;" alt=""/></noscript>
+      <script>
+          VK.Retargeting.Init('VK-RTRG-380892-4Uwg3');
+      </script>
+    <div id="wrapper" class="internal_page_template">
+    <div id="panel"></div>
+    <div id="header">
+      <div class="c-user-controls">
+        <div class="c-user-info">
+            <div class="header-auth-form-wrapper">
+  <div>
+    <a href="/auth/" class="button button-default button-login-reg">Вход для сотрудников</a>
+  </div>
+  <div id="c-header-auth-form">
+    <div class="button-close"></div>
+    <a class="mipt-home-link" href="/"></a>
+        <div class="c-forms">
+      <form method="post" target="_top"
+    class="mipt-auth-form forgot-password-form"
+    action="">
+    <input type="hidden" name="backurl" value="/bachelor/2026_cost/"/>
+    <input type="hidden" name="AUTH_FORM" value="Y">
+  <input type="hidden" name="TYPE" value="SEND_PWD">
+  <div class="entry-text">
+    Восстановить  </div>
+  <div class="c-forgot-password">
+    <div class="textline-field email-field">
+      <input name="USER_EMAIL" maxlength="255" type="text"
+          placeholder="E-mail" class="input-text email-text" />
+    </div>
+    <div class="c-submit-button">
+      <button name="send_account_info"
+          class="submit-button">Восстановить</button>
+    </div>
+  </div>
+</form>
+      <form action="/bachelor/2026_cost/?login=yes" method="post"
+          name="system_auth_form6zOYVN" target="_top"
+          data-captcha-url="/local/templates/internal_page/components/bitrix/system.auth.form/custom/captcha.php"
+          class="mipt-auth-form header-auth-form">
+        <input name="AUTH_FORM" type="hidden" value="Y">
+        <input name="TYPE" type="hidden" value="AUTH">
+                  <input name="backurl" type="hidden"
+              value="/bachelor/2026_cost/">
+                                        <div class="c-login">
+          <div class="c-photo">
+            <span class="dummy-photo"></span>
+          </div>
+          <div class="entry-text">
+            Вход          </div>
+          <div class="c-credentials">
+            <div class="textline-field login-field">
+              <input class="input-text login-text" maxlength="50"
+                  name="USER_LOGIN"
+                  placeholder="Email"
+                  required type="text"
+                  value="">
+            </div>
+            <div class="textline-field password-field">
+              <input name="USER_PASSWORD" type="password" maxlength="50"
+                  class="input-text password-text" required
+                  placeholder="Пароль">
+            </div>
+          </div>
+          <div class="c-login-params">
+            <label class="checkbox-field">
+              <input name="USER_REMEMBER" type="checkbox" value="Y"
+                  class="input-checkbox remember-login-checkbox">
+              <span class="checkbox-impostor"></span>
+              Оставаться в системе            </label>
+          </div>
+                    <div class="c-submit-button">
+            <button name="Login" class="submit-button" value="Вход">Вход</button>
+          </div>
+                                  <div class="c-auto-login">
+              <div class="auto-login-text">Вход через:
+              </div>
+              <div class="soc-logo-list">
+                                  <a class="social-logo social-logo_network_vk" href="https://oauth.vk.com/authorize?client_id=6494602&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dvk&display=popup&response_type=code&scope=4194560" title="vk.com" v-on:click.prevent="oauth"></a>
+                                  <a class="social-logo social-logo_network_mipt" href="https://mipt.ru/oauth/authorize?client_id=admission&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dmipt&response_type=code&state=admission_state&scope=individual+passport+student+address+photo+contacts+email+userinfo" title="mipt.ru" v-on:click.prevent="oauth"></a>
+                              </div>
+            </div>
+                              </div>
+              </form>
+    </div>
+    <div class="c-helper-links">
+      <a class="register-link" href="/signup/">Регистрация</a>
+      <a class="forgot-password-link" href="/auth/forgot_password">Забыли пароль?</a>
+    </div>
+  </div>
+</div>
+        </div><div class="c-phonebook-link">
+          <a class="phonebook-link" href="/contacts/">Телефонный справочник</a>
+        </div>
+      </div>
+      <div class="header-container">
+        <div class="c-logo h1 text-center">
+          <a class="logo" href="/">
+            <span class="logo-image">
+              <img src="/local/templates/internal_page/img/header_mipt_logo_ru.svg" alt="MIPT logo">
+            </span>
+            <span class="logo-text">Приёмная комиссия              <span class="text-mipt">МФТИ</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="main-menu-btn"></div>
+    </div>
+    <div id="menu-page-wrapper">
+      <div id="page-shadows">
+        <div class="shadow-left"></div>
+        <div class="shadow-right"></div>
+      </div>
+      <div class="not-displayed" id="main-menu">
+        <div class="c-main-menu">
+                <div class="menu-item-list">
+                    <a class="list-item item-code-entrant_cabinet" href="https://www.gosuslugi.ru/vuzonline">
+                <span class="item-text">Подача заявления</span>
+            </a>
+        
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_cost/reglament/">
+                <span class="item-text">Регламент заключения договора</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_cost/dogovor_docs/">
+                <span class="item-text">Список документов для заключения договора</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_cost/proekty_dogovora/">
+                <span class="item-text">Проекты договора</span>
+            </a>
+            </div>
+        </div>
+      </div>
+      <div id="page-wrapper">
+          <div class="container" id="page">          <div>
+            <div class="col-sm-12" id="page-top">
+                                                            <div class="btn btn-inactive btn-file-application">Заполнить анкету</div>
+                                                  <div>
+                  <ol class="breadcrumb"><li><a href="/bachelor/" title="Базовое высшее образование">Базовое высшее образование</a></li><li class="active"><span>Стоимость обучения 2026</span></li></ol>              </div>
+            </div>
+          </div>
+
+        <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-offset-1 col-sm-10 content-page">
+       
+<div style="text-align: center;"> 
+  <br />
+ </div>
+ 
+<div> </div>
+ 
+<div class="study-lvl-info-menu" style="text-align: center;"><div class="item-list">
+      <div class="item-cell" id="bx_3218110189_4776">
+      <a class="menu-item" href="https://pk.mipt.ru/bachelor/2026_cost/reglament"><img class="item-image" src="/upload/iblock/7c0/zx5jeso0smspp20yibrzffhdvpo6rdw9.png" alt=""><span class="item-title">Регламент заключения договора</span></a>
+    </div>
+      <div class="item-cell" id="bx_3218110189_4777">
+      <a class="menu-item" href="https://pk.mipt.ru/bachelor/2026_cost/dogovor_docs"><img class="item-image" src="/upload/iblock/218/028pb1tz5fssticdiawqc3h2g49lys97.png" alt=""><span class="item-title">Список документов для заключения договора</span></a>
+    </div>
+      <div class="item-cell" id="bx_3218110189_4778">
+      <a class="menu-item" href="https://mipt.ru/vikon/sveden/paid_edu/"><img class="item-image" src="/upload/iblock/899/ux29tbtoj7gh9vlg2g8b8ljteb9m5u9t.png" alt=""><span class="item-title">Проекты договора</span></a>
+    </div>
+  </div>
+</div>
+ 
+<div style="font-size: 12pt; font-family: &quot;Times New Roman&quot;, serif; text-align: left;"><span style="box-sizing: border-box; color: rgb(33, 37, 41); font-family: Arial; font-size: x-large; text-align: center; background-color: rgb(255, 255, 255); text-transform: uppercase;"><font color="#111111" style="box-sizing: border-box;"><span style="box-sizing: border-box; font-weight: bolder;">                                                            Стоимость обучения </span></font></span><span style="box-sizing: border-box; font-weight: bolder; font-family: Arial; font-size: x-large; text-align: center; background-color: rgb(255, 255, 255); color: rgb(17, 17, 17); text-transform: uppercase;">В 2026/2027 УЧЕБНОМ ГОДУ</span></div>
+ 
+<div style="font-size: 12pt; font-family: &quot;Times New Roman&quot;, serif;"> 
+  <br />
+ </div>
+ 
+<div> 
+  <div><span style="font-size: 12pt;"><font face="Arial"> 
+        <br />
+       </font></span></div>
+ 
+  <div> 
+    <table class="MsoNormalTable" border="1" cellspacing="0" cellpadding="0" width="100%" style="width: 100%;"> 
+      <tbody> 
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;"><b>Направление подготовки /</b><b>образовательная программа</b></p>
+           </td> <td width="23%" valign="top" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;"><b>Стоимость, руб./год</b><span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="100%" colspan="2" style="width: 100%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;"><b>Образовательные программы, реализуемые на русском языке</b><span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">01.03.01 Математика<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> <td width="23%" rowspan="10" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;">1 014 000,00<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">01.03.02 Прикладная математика и информатика<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">03.03.01 Прикладные математика и физика<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">09.03.01 Информатика и вычислительная техника<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">09.03.04 Программная инженерия<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">10.05.01 Компьютерная безопасность<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">11.03.04 Электроника и наноэлектроника<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">19.03.01 Биотехнология<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">27.03.03 Системный анализ и управление<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">38.03.01 Экономика<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">14.03.02 Ядерная физика и технологии<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> <td width="23%" rowspan="2" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;">1 181 000,00<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">16.03.01 Техническая физика<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">Образовательные программы высшей школы программной инженерии МФТИ (ВШПИ) (по всем направлениям подготовки)<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> <td width="23%" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;">1 187 000,00<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">Образовательные программы физтех-школы бизнеса высоких технологий (ФБВТ) (по всем направлениям подготовки)<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> <td width="23%" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;">2 000 000,00<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="100%" colspan="2" valign="top" style="width: 100%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;"><b>Образовательные программы, реализуемые на иностранных языках</b><span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">16.03.01 Техническая физика<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> <td width="23%" valign="top" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;">1 181 000,00<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       
+        <tr> <td width="76%" valign="top" style="width: 76%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" style="margin-left: 5.35pt; line-height: 12.8pt;">Образовательные программы по иным направления подготовки<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> <td width="23%" valign="top" style="width: 23%; padding: 0.75pt 0cm 11.25pt;"> 
+            <p class="tableparagraph" align="center" style="margin-left: 5.35pt; text-align: center; line-height: 12.8pt;">1 083 000,00<span style="font-size: 11pt;"><o:p></o:p></span></p>
+           </td> </tr>
+       </tbody>
+     </table>
+   
+    <br />
+   </div>
+ 
+  <div> 
+    <div class="scroll_table" style="box-sizing: border-box; overflow-y: auto;"> 
+      <div style="box-sizing: border-box;"> 
+        <div style="color: rgb(33, 37, 41); font-family: Helvetica, Arial, sans-serif; background-color: rgb(255, 255, 255); box-sizing: border-box;"><blockquote style="font-size: 14.4px; box-sizing: border-box; margin: 0px 0px 0px 40px; border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; padding: 0px;"><blockquote style="box-sizing: border-box; margin: 0px 0px 0px 40px; border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; padding: 0px;"> 
+              <br style="box-sizing: border-box;" />
+             </blockquote></blockquote> 
+          <p class="MsoNormal" style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem;"><font face="Arial" color="#111111" style="box-sizing: border-box;"><span style="box-sizing: border-box; line-height: 17.12px;">Все студенты могут оформить образовательный кредит с государственной поддержкой от ПАО «Сбербанк России», «ТБанк» АО, АКБ </span></font><span style="box-sizing: border-box; color: rgb(17, 17, 17); font-family: Arial;">«</span><font face="Arial" color="#111111" style="box-sizing: border-box;"><span style="box-sizing: border-box; line-height: 17.12px;">Алмазэргиэнбанк</span></font><span style="box-sizing: border-box; color: rgb(17, 17, 17); font-family: Arial;">»</span><font face="Arial" color="#111111" style="box-sizing: border-box;"><span style="box-sizing: border-box; line-height: 17.12px;"> АО, РНКБ Банк (ПАО)</span><span style="box-sizing: border-box;">. Ознакомиться с более подробной информацией можно по </span><a id="bxid_795151" href="http://pk.mipt.ru/credit/" style="box-sizing: border-box; color: rgb(28, 124, 213); text-decoration-line: none; background-color: transparent;" >ссылке</a><span style="box-sizing: border-box;">.</span></font></p>
+         
+          <p class="MsoNormal" style="box-sizing: border-box; margin-top: 0px; margin-bottom: 0.0001pt;"><span style="box-sizing: border-box; line-height: 17.12px;"><font face="Arial" color="#111111" style="box-sizing: border-box;">Для иностранных граждан и лиц без гражданства действует система скидок. Для получения скидки абитуриент или студент предоставляет заявление в международный департамент по указанной в Приложении 1 форме и документ, подтверждающий основание для получения скидки. Более подробную информацию о программе, образцы заявлений можно найти в тексте  <a id="bxid_46576" href="https://pk.mipt.ru/master/2021_cost/Polozhenie_o_skidkakh_MFTI_podpisanny.pdf" target="_blank" style="box-sizing: border-box; color: rgb(28, 124, 213); text-decoration-line: none; background-color: transparent;" >положения</a>. Вопросы можно задавать представителям Международного департамента МФТИ:<o:p style="box-sizing: border-box;"></o:p></font></span></p>
+         
+          <p class="MsoNormal" style="box-sizing: border-box; margin-top: 0px; margin-bottom: 0.0001pt;"><span style="box-sizing: border-box; line-height: 17.12px;"><font face="Arial" color="#111111" style="box-sizing: border-box;">по телефону <span style="box-sizing: border-box; white-space-collapse: preserve;">+7 498 713-91-70</span> или по почте interadmission@phystech.edu.<o:p style="box-sizing: border-box;"></o:p></font></span></p>
+         
+          <p class="MsoNormal" style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem;"><font face="Arial" color="#111111" style="box-sizing: border-box;"> 
+              <br style="box-sizing: border-box;" />
+             <span style="box-sizing: border-box; line-height: 17.12px;">Оплатить обучение можно на </span><a id="bxid_677354" href="https://mipt.ru/payment/" target="_blank" style="box-sizing: border-box; color: rgb(28, 124, 213); text-decoration-line: none; background-color: transparent;" ><span style="box-sizing: border-box; line-height: 14.98px;">сайте</span></a><span style="box-sizing: border-box; line-height: 14.98px;"> (</span><a id="bxid_413123" href="http://pk.mipt.ru/upload/medialibrary/forms/instruktsia_ekvayring.pdf" target="_blank" style="box-sizing: border-box; color: rgb(28, 124, 213); text-decoration-line: none; background-color: transparent;" ><span style="box-sizing: border-box; line-height: 14.98px;">инструкция</span></a><span style="box-sizing: border-box; line-height: 14.98px;">) .</span></font></p>
+         </div>
+       </div>
+     </div>
+   
+    <p class="MsoNormal" align="center" style="text-align: left; margin-bottom: 0.0001pt;"><font face="Arial"><span style="line-height: 17.12px; color: rgb(17, 17, 17); background: white;"><o:p>Ознакомиться с приказом о стоимости обучения можно по <a id="bxid_207091" href="https://mipt.ru/sveden/paid_edu" style="font-family: Arial; font-size: small;" >ссылке</a></o:p></span><span style="background-color: white; color: rgb(17, 17, 17);">.</span></font></p>
+   
+    <p class="MsoNormal" align="center" style="text-align: left; margin-bottom: 0.0001pt;"><span style="color: rgb(17, 17, 17); font-family: Arial; text-align: justify; background-color: rgb(255, 255, 255);">По всем возникшим вопросам можно обращаться на почту pk.contract@mipt.ru и по номеру телефона приемной комиссии МФТИ +7 (495) 408-48-00.</span></p>
+   
+    <p class="MsoNormal" style="margin-bottom: 0.0001pt;"> 
+      <br />
+     </p>
+   </div>
+ </div>
+     </div><div class="col-sm-1"></div> </div>          </div>        </div>      </div>            <div id="footer" class="container-fluid">
+        <div class="row">
+                     <div class="col-xl-6 col-lg-8 col-md-12">
+                                                                             
+             <div class="address">
+                 <div class="title">Адрес (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a class="timetable" href="https://mipt.ru/about/general/contacts/way" target="_blank">141701, Московская область, г. Долгопрудный, Институтский переулок, д. 9, МФТИ, Главный корпус, 2 этаж</a>
+                 </div>
+             </div>
+             <div class="schedule">
+                 <div class="title">Время работы (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a href="/bachelor/2026_schedule/">Базовое высшее образование</a>
+                     | <a href="/master/2026_schedule/">Специализированное высшее образование</a>
+                     | <a href="/phd/2026_schedule/">Аспирантура</a>
+                     | <a href="/perevodvoss/2026_summer_schedule/">Перевод и восстановление</a></div>
+             </div>
+         </div>
+                    <div class="col-xl-6 col-lg-4 col-md-12">
+            <div class="row">
+              <div class="col-xl-4 col-lg-7 col-md-4 col-xs-6 col-tn-6">
+                <div class="phone">
+                  <div class="title">Телефон:</div>
+                  <a class="text" href="tel:+74954084800" target="_blank">+7 (495) 408-48-00</a>
+                </div>
+              </div>
+              <div class="col-xl-8 col-lg-12 col-md-8 col-xs-8 col-tn-12">
+                <div class="email">
+                  <div class="title">Email:</div>
+                   <div class="text">
+                       Базовое высшее образование : <a href="mailto:pk.bachelor@mipt.ru">pk.bachelor@mipt.ru</a> <br>
+                       Специализированное высшее образование : <a href="mailto:pk.magistr@mipt.ru">pk.magistr@mipt.ru</a> <br>
+                       Аспирантура : <a href="mailto:pk.phd@mipt.ru">pk.phd@mipt.ru</a> <br>
+                       Перевод, восстановление, иные вопросы : <a href="mailto:pk.mail@mipt.ru">pk.mail@mipt.ru</a>
+                   </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-4 col-xs-6 col-tn-6">
+                <div class="soc-nets">
+                  <div class="title">Мы в соцсетях:</div>
+                  <div class="text">
+                    <a class="soc-icon icon-vk" href="https://vk.com/abitunet" target="_blank"><img src="/local/templates/internal_page/img/icon_vk.png" alt=""></a><a class="soc-icon icon-tg" href="https://t.me/abitu_mipt" target="_blank"><img src="/local/templates/internal_page/img/icon_tg.png" alt=""></a>                  </div>
+                </div>
+              </div>
+                              <div class="col-lg-6 col-md-8 col-xs-12 col-tn-12">
+                  <div class="c-contacts">
+                    <a class="button button-default button-contacts" href="/contacts/"><small>Контакты</small></a>
+                  </div>
+                </div>
+                                            <div class="col-lg-12 col-md-12 col-xs-12 col-tn-12">
+                  <div class="c-regulations">
+                    <a class="button button-default button-regulations" href="/normativnye-dokumenty/"><small>Нормативные документы</small></a>
+                  </div>
+                </div>
+                          </div>
+          </div>
+        </div>
+      </div>
+          </div>
+  </body>
+</html>

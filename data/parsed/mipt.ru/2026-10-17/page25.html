@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Title</title>
+        <script>
+        /** Языковые параметры с бэкенда */
+        var lang = {"LANGUAGE_ID":"ru","isEn":false,"isRu":true}
+        /**
+         * Загрузка другой страницы
+         * @param url
+         * @param timeout
+         */
+        function loadUrl(url, timeout = 500) {
+            setTimeout(function () {
+                window.location.href = url;
+            }, timeout);
+        }
+    </script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="keywords" content="восстановление МФТИ, перевод в МФТИ">
+<meta name="description" content="восстановление МФТИ, перевод в МФТИ">
+<link href="/bitrix/cache/css/s1/internal_page/template_6033914e5c26ef21cdd91102fc99c744/template_6033914e5c26ef21cdd91102fc99c744_v1.css?1784056088483385" type="text/css"  data-template-style="true" rel="stylesheet" >
+<script type="text/javascript">if(!window.BX)window.BX={};if(!window.BX.message)window.BX.message=function(mess){if(typeof mess==='object'){for(let i in mess) {BX.message[i]=mess[i];} return true;}};</script>
+<script type="text/javascript">(window.BX||top.BX).message({'JS_CORE_LOADING':'Загрузка...','JS_CORE_NO_DATA':'- Нет данных -','JS_CORE_WINDOW_CLOSE':'Закрыть','JS_CORE_WINDOW_EXPAND':'Развернуть','JS_CORE_WINDOW_NARROW':'Свернуть в окно','JS_CORE_WINDOW_SAVE':'Сохранить','JS_CORE_WINDOW_CANCEL':'Отменить','JS_CORE_WINDOW_CONTINUE':'Продолжить','JS_CORE_H':'ч','JS_CORE_M':'м','JS_CORE_S':'с','JSADM_AI_HIDE_EXTRA':'Скрыть лишние','JSADM_AI_ALL_NOTIF':'Показать все','JSADM_AUTH_REQ':'Требуется авторизация!','JS_CORE_WINDOW_AUTH':'Войти','JS_CORE_IMAGE_FULL':'Полный размер'});</script>
+
+<script type="text/javascript" src="/bitrix/js/main/core/core.min.js?1671433497220493"></script>
+
+<script>BX.setJSList(['/bitrix/js/main/core/core_ajax.js','/bitrix/js/main/core/core_promise.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/loadext/loadext.js','/bitrix/js/main/loadext/extension.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/includes/js/includes.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/ui/polyfill/closest/js/closest.js','/bitrix/js/main/polyfill/fill/main.polyfill.fill.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/core/core.js','/bitrix/js/main/polyfill/intersectionobserver/js/intersectionobserver.js','/bitrix/js/main/lazyload/dist/lazyload.bundle.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/parambag/dist/parambag.bundle.js']);
+</script>
+<script type="text/javascript">(window.BX||top.BX).message({'LANGUAGE_ID':'ru','FORMAT_DATE':'DD.MM.YYYY','FORMAT_DATETIME':'DD.MM.YYYY HH:MI:SS','COOKIE_PREFIX':'BITRIX_SM','SERVER_TZ_OFFSET':'10800','UTF_MODE':'Y','SITE_ID':'s1','SITE_DIR':'/','USER_ID':'','SERVER_TIME':'1792273303','USER_TZ_OFFSET':'0','USER_TZ_AUTO':'Y','bitrix_sessid':'a23146ad72f6e621e131dae68eff2282'});</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/kernel_main/kernel_main_v1.js?1782117898152878"></script>
+<script type="text/javascript" src="/bitrix/js/ui/dexie/dist/dexie3.bundle.min.js?167143341388295"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_ls.min.js?15566351407365"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_frame_cache.min.js?167143337111264"></script>
+<script type="text/javascript">BX.setJSList(['/bitrix/js/main/core/core_fx.js','/bitrix/js/main/session.js','/bitrix/js/main/pageobject/pageobject.js','/bitrix/js/main/core/core_window.js','/bitrix/js/main/date/main.date.js','/bitrix/js/main/core/core_date.js','/bitrix/js/main/utils.js','/local/js/admission-vue/dist/vue-mipt.js','/frameworks/hammerjs/hammer.min.js','/frameworks/vue-strap/dist/vue-strap.js','/local/templates/internal_page/js/object.assign.js','/local/templates/internal_page/js/array.findindex.js','/local/templates/internal_page/js/script.js','/local/templates/internal_page/js/full_register.js','/local/templates/internal_page/js/jquery.easings.js','/local/templates/internal_page/components/bitrix/system.auth.form/custom/script.js']);</script>
+<script type="text/javascript">BX.setCSSList(['/local/js/admission-vue/dist/main.css','/css/logos.css','/local/templates/internal_page/components/bitrix/system.auth.form/custom/style.css','/local/components/admission/menu/templates/.default/style.css','/local/templates/internal_page/template_styles.css']);</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/template_a0cf47f4b7f605929e17f5d2e85d00ab/template_a0cf47f4b7f605929e17f5d2e85d00ab_v1.js?17821178942359902"></script>
+
+<!--      <link href="/local/js/admission-vue/node_modules/bootstrap/dist/css/bootstrap.css" rel="stylesheet">-->
+  <link href="/frameworks/bootstrap/dist/css/bootstrap-theme.css" rel="stylesheet">
+  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+  <link href="/favicon.ico" rel="shortcut icon">
+  <link href="/json/manifest.json" rel="yandex-tableau-widget">
+          <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?161",t.onload=function(){VK.Retargeting.Init("VK-RTRG-380892-4Uwg3"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script>
+    <script src="https://vk.com/js/api/openapi.js?144"></script>
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144007575-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-144007575-1');
+    </script>
+</head>
+<body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(95267092, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/95267092" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter —>
+<!--      <script async src="/js/browser_update.js"></script>-->
+      <script src="/js/ya_metrika.js"></script>
+      <noscript><div><img alt="" src="https://mc.yandex.ru/watch/44982976" style="position:absolute; left:-9999px;"></div></noscript>
+            <noscript><img src="https://vk.com/rtrg?p=VK-RTRG-380892-4Uwg3" style="position:fixed; left:-999px;" alt=""/></noscript>
+      <script>
+          VK.Retargeting.Init('VK-RTRG-380892-4Uwg3');
+      </script>
+    <div id="wrapper" class="internal_page_template">
+    <div id="panel"></div>
+    <div id="header">
+      <div class="c-user-controls">
+        <div class="c-user-info">
+            <div class="header-auth-form-wrapper">
+  <div>
+    <a href="/auth/" class="button button-default button-login-reg">Вход для сотрудников</a>
+  </div>
+  <div id="c-header-auth-form">
+    <div class="button-close"></div>
+    <a class="mipt-home-link" href="/"></a>
+        <div class="c-forms">
+      <form method="post" target="_top"
+    class="mipt-auth-form forgot-password-form"
+    action="">
+    <input type="hidden" name="backurl" value="/perevodvoss/exams/cs_eng/"/>
+    <input type="hidden" name="AUTH_FORM" value="Y">
+  <input type="hidden" name="TYPE" value="SEND_PWD">
+  <div class="entry-text">
+    Восстановить  </div>
+  <div class="c-forgot-password">
+    <div class="textline-field email-field">
+      <input name="USER_EMAIL" maxlength="255" type="text"
+          placeholder="E-mail" class="input-text email-text" />
+    </div>
+    <div class="c-submit-button">
+      <button name="send_account_info"
+          class="submit-button">Восстановить</button>
+    </div>
+  </div>
+</form>
+      <form action="/perevodvoss/exams/cs_eng/?login=yes" method="post"
+          name="system_auth_form6zOYVN" target="_top"
+          data-captcha-url="/local/templates/internal_page/components/bitrix/system.auth.form/custom/captcha.php"
+          class="mipt-auth-form header-auth-form">
+        <input name="AUTH_FORM" type="hidden" value="Y">
+        <input name="TYPE" type="hidden" value="AUTH">
+                  <input name="backurl" type="hidden"
+              value="/perevodvoss/exams/cs_eng/">
+                                        <div class="c-login">
+          <div class="c-photo">
+            <span class="dummy-photo"></span>
+          </div>
+          <div class="entry-text">
+            Вход          </div>
+          <div class="c-credentials">
+            <div class="textline-field login-field">
+              <input class="input-text login-text" maxlength="50"
+                  name="USER_LOGIN"
+                  placeholder="Email"
+                  required type="text"
+                  value="">
+            </div>
+            <div class="textline-field password-field">
+              <input name="USER_PASSWORD" type="password" maxlength="50"
+                  class="input-text password-text" required
+                  placeholder="Пароль">
+            </div>
+          </div>
+          <div class="c-login-params">
+            <label class="checkbox-field">
+              <input name="USER_REMEMBER" type="checkbox" value="Y"
+                  class="input-checkbox remember-login-checkbox">
+              <span class="checkbox-impostor"></span>
+              Оставаться в системе            </label>
+          </div>
+                    <div class="c-submit-button">
+            <button name="Login" class="submit-button" value="Вход">Вход</button>
+          </div>
+                                  <div class="c-auto-login">
+              <div class="auto-login-text">Вход через:
+              </div>
+              <div class="soc-logo-list">
+                                  <a class="social-logo social-logo_network_vk" href="https://oauth.vk.com/authorize?client_id=6494602&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dvk&display=popup&response_type=code&scope=4194560" title="vk.com" v-on:click.prevent="oauth"></a>
+                                  <a class="social-logo social-logo_network_mipt" href="https://mipt.ru/oauth/authorize?client_id=admission&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dmipt&response_type=code&state=admission_state&scope=individual+passport+student+address+photo+contacts+email+userinfo" title="mipt.ru" v-on:click.prevent="oauth"></a>
+                              </div>
+            </div>
+                              </div>
+              </form>
+    </div>
+    <div class="c-helper-links">
+      <a class="register-link" href="/signup/">Регистрация</a>
+      <a class="forgot-password-link" href="/auth/forgot_password">Забыли пароль?</a>
+    </div>
+  </div>
+</div>
+        </div><div class="c-phonebook-link">
+          <a class="phonebook-link" href="/contacts/">Телефонный справочник</a>
+        </div>
+      </div>
+      <div class="header-container">
+        <div class="c-logo h1 text-center">
+          <a class="logo" href="/">
+            <span class="logo-image">
+              <img src="/local/templates/internal_page/img/header_mipt_logo_ru.svg" alt="MIPT logo">
+            </span>
+            <span class="logo-text">Приёмная комиссия              <span class="text-mipt">МФТИ</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="main-menu-btn"></div>
+    </div>
+    <div id="menu-page-wrapper">
+      <div id="page-shadows">
+        <div class="shadow-left"></div>
+        <div class="shadow-right"></div>
+      </div>
+      <div class="not-displayed" id="main-menu">
+        <div class="c-main-menu">
+                <div class="menu-item-list">
+                    <a class="list-item item-code-entrant_cabinet" href="https://www.gosuslugi.ru/vuzonline">
+                <span class="item-text">Подача заявления</span>
+            </a>
+        
+                    <a class="list-item item-code-regulations"  href="/perevodvoss/exams/novaya-stranitsa.php">
+                <span class="item-text">Новая страница</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/perevodvoss/exams/novaya-stranitsa3.php">
+                <span class="item-text">Новая страница</span>
+            </a>
+            </div>
+        </div>
+      </div>
+      <div id="page-wrapper">
+          <div class="container" id="page">          <div>
+            <div class="col-sm-12" id="page-top">
+                                                            <div class="btn btn-inactive btn-file-application">Заполнить анкету</div>
+                                                  <div>
+                  <ol class="breadcrumb"><li><a href="/perevodvoss/" title="Восстановление и перевод">Восстановление и перевод</a></li><li><a href="/perevodvoss/exams/" title="Вступительные испытания">Вступительные испытания</a></li><li class="active"><span>Entrance examination in computer science</span></li></ol>              </div>
+            </div>
+          </div>
+
+        <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-offset-1 col-sm-10 content-page">
+       
+<p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<b><span lang="EN-GB">Entrance Examination in
+Computer Science
+	</span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB">for students to be
+transferred from other universities to MIPT
+	<o:p></o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB">(major 01.03.02 “Applied mathematics and Computer Science”)<o:p></o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB"><o:p>&nbsp;</o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB">Test Format<o:p></o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB">The entrance test
+shall take the form of a combination of a practical and oral examination. 
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal" style="margin: 0cm 0cm 12pt 21.3pt; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">1.&nbsp;&nbsp;&nbsp;&nbsp;</span><span lang="EN-GB">The
+exam takes place in accordance with the Regulation on the readmission after
+expulsion and transfer from other organizations and the Regulation on the
+procedure for conducting entrance examinations at MIPT.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin: 0cm 0cm 12pt 21.3pt; text-align: justify; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">2.&nbsp;&nbsp;&nbsp;</span><span lang="EN-GB">To complete the exam practical part a computer with installed
+software is used: a text editor or development environment, a C++ compiler and
+a Web browser with access to the resource 
+	<i>contest.yandex.ru
+	</i>(</span><span lang="EN-GB">hereinafter -
+Yandex.Contest system).
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin: 0cm 0cm 12pt 21.3pt; text-align: justify; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">3.&nbsp;&nbsp;&nbsp;</span><span lang="EN-GB">In the practical part of the entrance exam 5 tasks are required to
+be solved 
+	</span><span lang="EN-GB">by test takers to be
+transferred to semester 2 and 6 tasks by test takers to be transferred to
+semester 3 through semester 8.
+	<b> </b>Solutions
+should be submitted in Yandex.Contest system. During the practical part usage
+of any web-resources is not allowed. Access is allowed only to the
+Yandex.Contest system, as well as reference materials on standard libraries for
+valid programming languages. 
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 21.3pt; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">4.&nbsp;&nbsp;&nbsp;&nbsp;</span>
+	<!--[endif]-->
+	<span lang="EN-GB">The total practical test time is 2 hours for the test takers to be
+transferred to semester 2 and is 2 hours and 30 minutes for test takers to be
+transferred to semester 3 through semester 8, with no breaks between them.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 21.3pt;"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 21.3pt; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">5.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+	</span>
+	<!--[endif]-->
+	<span lang="EN-GB">The oral part of the entrance exam include <o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 42.55pt; text-indent: -21.25pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">-&nbsp;&nbsp;&nbsp;</span><span lang="EN-GB">the discussion of the tasks which were submitted in Yandex.Contest
+system and were solved by test takers;
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 42.55pt; text-indent: -21.25pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">-&nbsp; &nbsp;</span><span lang="EN-GB">an answer to an exam card containing theoretical part<b> </b>(the total preparation time is 1
+hour).
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left:21.3pt;text-indent:-21.3pt"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 21.3pt; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">6.&nbsp;&nbsp;&nbsp;&nbsp;</span><span lang="EN-GB">The
+oral part is conducted in the format of an interview. The preparation time is
+not provided. The exam cards in theory consist of
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 42.5pt; text-indent: -21pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">-&nbsp;</span><span lang="EN-GB">2 questions from “Programming and algorithms” section when
+transferring to semester 2 through semester 3;
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 42.5pt; text-indent: -21pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">-&nbsp;</span><span lang="EN-GB">2 questions: one from “Programming and algorithms” section and one
+from “Formal languages and translations” when transferring to semester 4
+through semester 6;
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin: 0cm 0cm 12pt 42.5pt; text-indent: -21pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">-&nbsp;</span><span lang="EN-GB">3 questions from various sections when transferring to semester 7
+through semester 8.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 21.3pt; text-align: justify; text-indent: -21.3pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">7.&nbsp;&nbsp;&nbsp;&nbsp;</span><span lang="EN-GB">The
+total duration of the oral part: 30 minutes.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left:21.3pt;text-indent:-21.3pt"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB">&nbsp;</span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><a name="_heading=h.gjdgxs"></a><b><span lang="EN-GB">Technical features of the remote exam<o:p></o:p></span></b>
+</p>
+<ol start="1" type="1">
+	<li class="MsoNormal"><b><span lang="EN-GB">Practical part<o:p></o:p></span></b></li>
+</ol>
+<p class="MsoNormal"><span lang="EN-GB">During the
+practical part, remote monitoring will be carried out through the MIPT
+proctoring system located at: http://exams.mipt.ru.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB">An applicant must
+register in the proctoring system before the entrance exam and check the
+technical feasibility of connecting to the proctoring system. Failure to
+connect to the proctoring system is equivalent to failure to appear on the
+practical part.
+	<o:p></o:p></span>
+</p>
+<ol start="2" type="1">
+	<li class="MsoNormal"><b><span lang="EN-GB">Oral part<o:p></o:p></span></b></li>
+</ol>
+<p class="MsoNormal" style="margin-left:21.3pt;text-indent:-21.3pt"><span lang="EN-GB">The oral part is conducted using one of the
+commonly used group communication tools (Hangouts, Google Meet, Zoom, etc.).
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal"><b><span lang="EN-GB"><o:p>&nbsp;</o:p></span></b>
+</p>
+<span lang="EN-GB"><br clear="all" style="mso-special-character:line-break; page-break-before:always">
+</span>
+<p class="MsoNormal"><b><span lang="EN-GB"><o:p>&nbsp;</o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB">Entrance Examination in
+Computer Science
+	<o:p></o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center"><b><span lang="EN-GB">“Programming and
+algorithms”. Theoretical questions.
+	</span></b>
+</p>
+<p class="MsoNormal" style="margin-left:17.0pt;text-align:justify;text-indent: -24.0pt"><b><span lang="EN-GB">semester 2</span></b><span lang="EN-GB"><o:p></o:p></span>
+</p>
+<ol start="1" type="1">
+	<li class="MsoNormal"><span lang="EN-GB">Algorithm. Model of computation
+     (example: single-tape Turing machines).
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Algorithm. Algorithm
+     complexity (time, space complexity). Recursion.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Sorting: problem statement. Sorting
+     algorithms: bubble sort, insertion sort, Shell sort. Average-case and
+     worst-case complexity.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Heapsort. Average-case and worst-case
+     complexity.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Merge sort. Average-case and
+     worst-case complexity.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Radix sort. Average-case and
+     worst-case complexity.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Data structures. Data structures
+     operations and their complexity. Abstract data type.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Array, list, singly linked list,
+     circular linked list, stack.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Queue. Priority queue.<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Heap.<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Object-oriented programming. The C++
+     language.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Dynamic programming method. An example
+     of a problem that is solved by dynamic programming. Analysis of
+     complexity.
+	<o:p></o:p></span></li>
+</ol>
+<p class="MsoNormal" style="text-align:justify;text-indent:-24.0pt"><b><span lang="EN-GB"><o:p>&nbsp;</o:p></span></b>
+</p>
+<p class="MsoNormal" style="margin-left:17.0pt;text-align:justify;text-indent: -24.0pt"><b><span lang="EN-GB">semester 3</span></b><span lang="EN-GB"><o:p></o:p></span>
+</p>
+<ol start="1" type="1">
+	<li class="MsoNormal"><span lang="EN-GB">Algorithm. Algorithm
+     complexity (time, space complexity). Recursion.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Sorting: problem statement.
+     Sorting algorithms: bubble sort, insertion sort. Heapsort. Merge sort.
+     Quick sort. Radix sort. Average-case and worst-case complexity.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Data structures. Data
+     structures operations and their complexity. Abstract data type.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Array, list, singly linked
+     list, circular linked list. Stack, queue, deque.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">A binary heap. Priority
+     queue.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Search tree. Cartesian
+     tree. AVL tree. Red-black tree. Tree with an implicit key.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Hash table. Collision
+     resolution: separate chaining method. Collision resolution: open
+     addressing.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">RMQ. Sparse table. Segment
+     tree.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">LCA. Binary lifting
+     approach. Reduction from RMQ to LCA and vice versa.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Graph. Directed graph.
+     Graph representations. Graph traversal algorithms: depth-first search and
+     breadth-first search. Topological sort. Counting the number of paths in a
+     directed graph.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Strongly connected
+     components. Kosaraju's algorithm. Tarjan's algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Finding the shortest paths
+     in a graph. Dijkstra's algorithm. Bellman-Ford algorithm. Floyd's
+     algorithm. A* algorithm. Heuristics.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Minimum spanning tree.
+     Prim's algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Disjoint set union.
+     Kruskal's algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Boruvka’s algorithm.<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Flow, Ford-Fulkerson
+     algorithm. Edmonds-Karp algorithm. Dinic's algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Basic concepts of OOP. Constructors/destructors.
+     Method overloading. Method hiding. What methods and operators are
+     necessary to use a type as a parameter of a standard template container?
+     “virtual” and “const”&nbsp; keywords. What is object slicing? Multiple
+     inheritance.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">C++ exceptions. Throw and catch
+     exceptions. Error handling in constructors and destructors.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">C++ templates.<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">STL containers under the hood, basic
+     operations and their cost, usage specifics: vector, list, deque, stack,
+     map, set, bitset and vector, unordered_map, priority_queue.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">STL: iterators. What is an
+     iterator?&nbsp; Iterator categories. What is a random access iterator?
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Sorting and searching in STL. Which
+     containers store items following a specific order? Heap in STL.
+     Associative array. Interface, variants of&nbsp; implementation - hash-tables,&nbsp; rb-tree.
+	<o:p></o:p></span></li>
+</ol>
+<p class="MsoNormal" style="margin-top:0cm;margin-right:0cm;margin-bottom:3.65pt; margin-left:17.0pt;text-indent:-25.0pt"><b><span lang="EN-GB"><o:p>&nbsp;</o:p></span></b>
+</p>
+<p class="MsoNormal" style="margin-top:0cm;margin-right:0cm;margin-bottom:3.65pt; margin-left:17.0pt;text-align:justify;text-indent:-25.0pt"><b><span lang="EN-GB">semester 4
+through semester 8
+	</span></b><span lang="EN-GB"><o:p></o:p></span>
+</p>
+<ol start="1" type="1">
+	<li class="MsoNormal"><span lang="EN-GB">Algorithm. Model of computation
+     (example: single-tape Turing machines).
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Algorithm. Algorithm complexity (time,
+     space complexity). Recursion.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Sorting: problem statement. Sorting
+     algorithms: bubble sort, insertion sort. Heapsort. Radix sort. Merge sort.
+     Average-case and worst-case complexity.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Data structures. Data structures
+     operations and their complexity. Abstract data type.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Array, list, singly linked list,
+     circular linked list, stack. Queue. Priority queue.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Object-oriented programming. The C++
+     language.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Graph. Directed graph. Graph
+     representations. Graph traversal algorithms: depth-first search and
+     breadth-first search. Topological sort. Counting the number of paths in a
+     directed graph.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Strongly connected components.
+     Tarjan's algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Finding the shortest paths in a graph.
+     Floyd's algorithm. Dijkstra's algorithm. Bellman-Ford algorithm. A*
+     algorithm. Heuristics.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Minimum spanning tree. Prim's
+     algorithm. Binomial heap. Amortized cost.&nbsp; Fibonacci heap.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Disjoint set union. Kruskal's
+     algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Flow, Ford-Fulkerson algorithm.<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Search tree. Cartesian tree. Fenwick
+     tree. Sparse table and segment tree for RMQ. Reduction from RMQ to LCA and
+     vice versa. Search for multiple minimums on a segment.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Substring searching. Rabin-Karp
+     algorithm. Finite-state machine. Boyer-Moore algorithm. Knuth-Morris-Pratt
+     algorithm.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Aho-Corasick algorithm. Suffix tree.
+     Trie. Ukkonen's algorithm. Suffix array.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Basic concepts of OOP.
+     Constructors/destructors. Method overloading. Method hiding. What methods
+     and operators are necessary to use a type as a parameter of a standard
+     template container? “virtual” and “const”&nbsp; keywords. What is object
+     slicing? Multiple inheritance.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">C++ exceptions. Throw and catch
+     exceptions. Throw-lists. Editing throw-lists in overridden methods. Error
+     handling in constructors and destructors.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">C++ templates. STL sequence containers
+     and adapters. What is an adapter over an STL container?
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">STL: iterators. What is an
+     iterator?&nbsp; Iterator categories. What is a random access iterator?
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">STL containers under the hood, basic
+     operations and their cost, usage specifics: vector, list, deque, stack,
+     map, set, bitset and vector, unordered_map, priority_queue.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Sorting and searching in STL. Which
+     containers store items following a specific order? Heap in STL.
+     Associative array. Interface, variants of&nbsp;implementation -
+     hash-tables, rb-tree. Implementation in the language.
+	<o:p></o:p></span></li>
+</ol>
+<p class="MsoNormal" align="center" style="margin-top:0cm;margin-right:2.0pt; margin-bottom:4.0pt;margin-left:0cm;text-align:center"><b><span lang="EN-GB">“Formal languages
+and translations”. Theoretical questions.
+	</span></b>
+	<!--[if gte vml 1]><v:shape id="image1.png"
+ o:spid="_x0000_i1025" type="#_x0000_t75" alt="https://docs.google.com/drawings/u/0/d/seHPbMKq9GAiT7psCtG05Dg/image?w=1&h=55&rev=1&ac=1&parent=13VZQlAWg9DtWO3w1xspIU2UGdOdNrhOwNq9AN0IuY_w"
+ style='width:.75pt;height:41.25pt;visibility:visible;mso-wrap-style:square'>
+ <v:imagedata src="file:///C:\Users\prokopov.io\AppData\Local\Temp\msohtmlclip1\01\clip_image001.png"
+  o:title="image?w=1&h=55&rev=1&ac=1&parent=13VZQlAWg9DtWO3w1xspIU2UGdOdNrhOwNq9AN0IuY_w"></v:imagedata>
+</v:shape><![endif]-->
+	<!--[if !vml]-->
+</p>
+<p class="MsoNormal" style="margin: 0cm 0cm 3.65pt 2px; text-align: justify; text-indent: -25pt;"><b><span lang="EN-GB">&nbsp; &nbsp; &nbsp;semester 4
+through semester 8
+	</span></b><span lang="EN-GB"><o:p></o:p></span>
+</p>
+<ol start="1" type="1">
+	<li class="MsoNormal"><span lang="EN-GB">Nondeterministic finite state
+     machines. Different variants of the definition. Deterministic finite state
+     machines. Their equivalence.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Regular expressions. Kleene's theorem
+     on the equivalence of regular expressions and finite automata.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Minimization of finite automata.
+     Minimization algorithm. An algorithm for checking the equivalence of
+     regular expressions.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Generative grammars. Chomsky
+     hierarchy. Linear, context-free, context-sensitive grammars (definitions).
+     Equivalence of linear grammars and finite automata.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Context-free grammars. Chomsky normal
+     form for context-free grammars.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Pushdown automata. Different variants
+     of the definition. Equivalence of pushdown automata and context-free
+     grammars.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Pumping lemmas for regular and
+     context-free languages. Examples of languages that do not lie in these
+     classes.
+	<o:p></o:p></span></li>
+	<li class="MsoNormal"><span lang="EN-GB">Parsing algorithms for
+     context-free grammars. Kock-Younger-Kasami algorithm and Earley parser.
+	<o:p></o:p></span></li>
+</ol>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal"><span lang="EN-GB"><o:p>&nbsp;</o:p></span>
+</p>
+<p class="MsoNormal" align="center" style="margin-top:0cm;margin-right:2.0pt; margin-bottom:4.0pt;margin-left:0cm;text-align:center"><b><span lang="EN-GB">“Machine
+learning”. Theoretical questions.
+	</span></b><span lang="EN-GB"><o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-top:0cm;margin-right:0cm;margin-bottom:3.65pt; margin-left:17.0pt;text-align:justify;text-indent:-25.0pt"><b><span lang="EN-GB"><o:p>&nbsp;</o:p></span></b>
+</p>
+<p class="MsoNormal" style="margin-top:0cm;margin-right:0cm;margin-bottom:3.65pt; margin-left:17.0pt;text-align:justify;text-indent:-25.0pt"><b><span lang="EN-GB">semester 7
+through semester 8
+	</span></b><span lang="EN-GB"><o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">1.&nbsp;</span><span lang="EN-GB">Basic concepts of machine learning. Standard problems
+(classification, regression, clustering). Examples of quality metrics. Examples
+of simple algorithms solving standard problems: kNN, K-Means, naive Bayesian
+classifier.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">2.&nbsp;&nbsp;</span><span lang="EN-GB">Quality metrics in classification and regression problems
+(accuracy, precision, recall, F-measure, ROC-AUC, logloss, MSE, MAE, quantile
+loss, MAPE, SMAPE). Feature engineering: feature extraction, categorical
+feature encoding.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">3.&nbsp;&nbsp;</span><span lang="EN-GB">Linear methods of classification and regression. Loss functions
+and regularizers. Stochastic gradient descent method. Logistic regression
+optimization problem and estimation of class membership probability.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">4.&nbsp;&nbsp;</span><span lang="EN-GB">Linear methods of classification and regression. Support Vector
+Machine optimization problem.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">5.&nbsp;&nbsp;</span><span lang="EN-GB">Decision trees in the classification problem and in the regression
+problem. Decision tree ensemble: random forest and gradient boosting above the
+trees.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">6.&nbsp;&nbsp;</span><span lang="EN-GB">Decision trees in the classification problem and in the regression
+problem. Bias-variation trade-off (without proof). Analysis of boosting and
+bagging using bias-variation trade-off.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">7.&nbsp;&nbsp;</span><span lang="EN-GB">Neural networks, training (backprop), convolutional networks
+layers (dance, conv, pooling, batchnorm, dropout), nonlinearity (relu vs
+sigmoid, softmax), loss functions (logloss, l2, hinge).
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">8.&nbsp;&nbsp;</span><span lang="EN-GB">Recurrent neural networks, training (backprop tt), the difference
+between recurrent and convolutional networks, recurrent layers (RNN, LSTM,
+GRU), examples of usage.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">9.&nbsp;&nbsp;</span><span lang="EN-GB">Problem of clustering. Agglomerative and statistical clustering
+methods. Lance-Williams formula, K-Means algorithm.
+	<o:p></o:p></span>
+</p>
+<p class="MsoNormal" style="margin-left: 39.25pt; text-indent: -18pt;">
+	<!--[if !supportLists]-->
+	<span lang="EN-GB">10.</span><span lang="EN-GB">The problem of dimensionality reduction (reducing the dimension of
+the feature space). Principal component analysis (PCA) and tSNE (for both
+methods: basic idea, without proof).
+	<o:p></o:p></span>
+</p>    </div><div class="col-sm-1"></div> </div>          </div>        </div>      </div>            <div id="footer" class="container-fluid">
+        <div class="row">
+                     <div class="col-xl-6 col-lg-8 col-md-12">
+                                                                             
+             <div class="address">
+                 <div class="title">Адрес (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a class="timetable" href="https://mipt.ru/about/general/contacts/way" target="_blank">141701, Московская область, г. Долгопрудный, Институтский переулок, д. 9, МФТИ, Главный корпус, 2 этаж</a>
+                 </div>
+             </div>
+             <div class="schedule">
+                 <div class="title">Время работы (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a href="/bachelor/2026_schedule/">Базовое высшее образование</a>
+                     | <a href="/master/2026_schedule/">Специализированное высшее образование</a>
+                     | <a href="/phd/2026_schedule/">Аспирантура</a>
+                     | <a href="/perevodvoss/2026_summer_schedule/">Перевод и восстановление</a></div>
+             </div>
+         </div>
+                    <div class="col-xl-6 col-lg-4 col-md-12">
+            <div class="row">
+              <div class="col-xl-4 col-lg-7 col-md-4 col-xs-6 col-tn-6">
+                <div class="phone">
+                  <div class="title">Телефон:</div>
+                  <a class="text" href="tel:+74954084800" target="_blank">+7 (495) 408-48-00</a>
+                </div>
+              </div>
+              <div class="col-xl-8 col-lg-12 col-md-8 col-xs-8 col-tn-12">
+                <div class="email">
+                  <div class="title">Email:</div>
+                   <div class="text">
+                       Базовое высшее образование : <a href="mailto:pk.bachelor@mipt.ru">pk.bachelor@mipt.ru</a> <br>
+                       Специализированное высшее образование : <a href="mailto:pk.magistr@mipt.ru">pk.magistr@mipt.ru</a> <br>
+                       Аспирантура : <a href="mailto:pk.phd@mipt.ru">pk.phd@mipt.ru</a> <br>
+                       Перевод, восстановление, иные вопросы : <a href="mailto:pk.mail@mipt.ru">pk.mail@mipt.ru</a>
+                   </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-4 col-xs-6 col-tn-6">
+                <div class="soc-nets">
+                  <div class="title">Мы в соцсетях:</div>
+                  <div class="text">
+                    <a class="soc-icon icon-vk" href="https://vk.com/abitunet" target="_blank"><img src="/local/templates/internal_page/img/icon_vk.png" alt=""></a><a class="soc-icon icon-tg" href="https://t.me/abitu_mipt" target="_blank"><img src="/local/templates/internal_page/img/icon_tg.png" alt=""></a>                  </div>
+                </div>
+              </div>
+                              <div class="col-lg-6 col-md-8 col-xs-12 col-tn-12">
+                  <div class="c-contacts">
+                    <a class="button button-default button-contacts" href="/contacts/"><small>Контакты</small></a>
+                  </div>
+                </div>
+                                            <div class="col-lg-12 col-md-12 col-xs-12 col-tn-12">
+                  <div class="c-regulations">
+                    <a class="button button-default button-regulations" href="/normativnye-dokumenty/"><small>Нормативные документы</small></a>
+                  </div>
+                </div>
+                          </div>
+          </div>
+        </div>
+      </div>
+          </div>
+  </body>
+</html>

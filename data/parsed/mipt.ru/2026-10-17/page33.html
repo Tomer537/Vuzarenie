@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вопрос-ответ</title>
+        <script>
+        /** Языковые параметры с бэкенда */
+        var lang = {"LANGUAGE_ID":"ru","isEn":false,"isRu":true}
+        /**
+         * Загрузка другой страницы
+         * @param url
+         * @param timeout
+         */
+        function loadUrl(url, timeout = 500) {
+            setTimeout(function () {
+                window.location.href = url;
+            }, timeout);
+        }
+    </script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link href="/bitrix/cache/css/s1/internal_page/template_6033914e5c26ef21cdd91102fc99c744/template_6033914e5c26ef21cdd91102fc99c744_v1.css?1784056088483385" type="text/css"  data-template-style="true" rel="stylesheet" >
+<script type="text/javascript">if(!window.BX)window.BX={};if(!window.BX.message)window.BX.message=function(mess){if(typeof mess==='object'){for(let i in mess) {BX.message[i]=mess[i];} return true;}};</script>
+<script type="text/javascript">(window.BX||top.BX).message({'JS_CORE_LOADING':'Загрузка...','JS_CORE_NO_DATA':'- Нет данных -','JS_CORE_WINDOW_CLOSE':'Закрыть','JS_CORE_WINDOW_EXPAND':'Развернуть','JS_CORE_WINDOW_NARROW':'Свернуть в окно','JS_CORE_WINDOW_SAVE':'Сохранить','JS_CORE_WINDOW_CANCEL':'Отменить','JS_CORE_WINDOW_CONTINUE':'Продолжить','JS_CORE_H':'ч','JS_CORE_M':'м','JS_CORE_S':'с','JSADM_AI_HIDE_EXTRA':'Скрыть лишние','JSADM_AI_ALL_NOTIF':'Показать все','JSADM_AUTH_REQ':'Требуется авторизация!','JS_CORE_WINDOW_AUTH':'Войти','JS_CORE_IMAGE_FULL':'Полный размер'});</script>
+
+<script type="text/javascript" src="/bitrix/js/main/core/core.min.js?1671433497220493"></script>
+
+<script>BX.setJSList(['/bitrix/js/main/core/core_ajax.js','/bitrix/js/main/core/core_promise.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/loadext/loadext.js','/bitrix/js/main/loadext/extension.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/includes/js/includes.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/ui/polyfill/closest/js/closest.js','/bitrix/js/main/polyfill/fill/main.polyfill.fill.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/core/core.js','/bitrix/js/main/polyfill/intersectionobserver/js/intersectionobserver.js','/bitrix/js/main/lazyload/dist/lazyload.bundle.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/parambag/dist/parambag.bundle.js']);
+</script>
+<script type="text/javascript">(window.BX||top.BX).message({'LANGUAGE_ID':'ru','FORMAT_DATE':'DD.MM.YYYY','FORMAT_DATETIME':'DD.MM.YYYY HH:MI:SS','COOKIE_PREFIX':'BITRIX_SM','SERVER_TZ_OFFSET':'10800','UTF_MODE':'Y','SITE_ID':'s1','SITE_DIR':'/','USER_ID':'','SERVER_TIME':'1792273398','USER_TZ_OFFSET':'0','USER_TZ_AUTO':'Y','bitrix_sessid':'a23146ad72f6e621e131dae68eff2282'});</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/kernel_main/kernel_main_v1.js?1782117898152878"></script>
+<script type="text/javascript" src="/bitrix/js/ui/dexie/dist/dexie3.bundle.min.js?167143341388295"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_ls.min.js?15566351407365"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_frame_cache.min.js?167143337111264"></script>
+<script type="text/javascript">BX.setJSList(['/bitrix/js/main/core/core_fx.js','/bitrix/js/main/session.js','/bitrix/js/main/pageobject/pageobject.js','/bitrix/js/main/core/core_window.js','/bitrix/js/main/date/main.date.js','/bitrix/js/main/core/core_date.js','/bitrix/js/main/utils.js','/local/js/admission-vue/dist/vue-mipt.js','/frameworks/hammerjs/hammer.min.js','/frameworks/vue-strap/dist/vue-strap.js','/local/templates/internal_page/js/object.assign.js','/local/templates/internal_page/js/array.findindex.js','/local/templates/internal_page/js/script.js','/local/templates/internal_page/js/full_register.js','/local/templates/internal_page/js/jquery.easings.js','/local/templates/internal_page/components/bitrix/system.auth.form/custom/script.js']);</script>
+<script type="text/javascript">BX.setCSSList(['/local/js/admission-vue/dist/main.css','/css/logos.css','/local/templates/internal_page/components/bitrix/system.auth.form/custom/style.css','/local/components/admission/menu/templates/.default/style.css','/local/templates/internal_page/template_styles.css']);</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/template_a0cf47f4b7f605929e17f5d2e85d00ab/template_a0cf47f4b7f605929e17f5d2e85d00ab_v1.js?17821178942359902"></script>
+
+<!--      <link href="/local/js/admission-vue/node_modules/bootstrap/dist/css/bootstrap.css" rel="stylesheet">-->
+  <link href="/frameworks/bootstrap/dist/css/bootstrap-theme.css" rel="stylesheet">
+  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+  <link href="/favicon.ico" rel="shortcut icon">
+  <link href="/json/manifest.json" rel="yandex-tableau-widget">
+          <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?161",t.onload=function(){VK.Retargeting.Init("VK-RTRG-380892-4Uwg3"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script>
+    <script src="https://vk.com/js/api/openapi.js?144"></script>
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144007575-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-144007575-1');
+    </script>
+</head>
+<body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(95267092, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/95267092" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter —>
+<!--      <script async src="/js/browser_update.js"></script>-->
+      <script src="/js/ya_metrika.js"></script>
+      <noscript><div><img alt="" src="https://mc.yandex.ru/watch/44982976" style="position:absolute; left:-9999px;"></div></noscript>
+            <noscript><img src="https://vk.com/rtrg?p=VK-RTRG-380892-4Uwg3" style="position:fixed; left:-999px;" alt=""/></noscript>
+      <script>
+          VK.Retargeting.Init('VK-RTRG-380892-4Uwg3');
+      </script>
+    <div id="wrapper" class="internal_page_template">
+    <div id="panel"></div>
+    <div id="header">
+      <div class="c-user-controls">
+        <div class="c-user-info">
+            <div class="header-auth-form-wrapper">
+  <div>
+    <a href="/auth/" class="button button-default button-login-reg">Вход для сотрудников</a>
+  </div>
+  <div id="c-header-auth-form">
+    <div class="button-close"></div>
+    <a class="mipt-home-link" href="/"></a>
+        <div class="c-forms">
+      <form method="post" target="_top"
+    class="mipt-auth-form forgot-password-form"
+    action="">
+    <input type="hidden" name="backurl" value="/bachelor/question-answer/"/>
+    <input type="hidden" name="AUTH_FORM" value="Y">
+  <input type="hidden" name="TYPE" value="SEND_PWD">
+  <div class="entry-text">
+    Восстановить  </div>
+  <div class="c-forgot-password">
+    <div class="textline-field email-field">
+      <input name="USER_EMAIL" maxlength="255" type="text"
+          placeholder="E-mail" class="input-text email-text" />
+    </div>
+    <div class="c-submit-button">
+      <button name="send_account_info"
+          class="submit-button">Восстановить</button>
+    </div>
+  </div>
+</form>
+      <form action="/bachelor/question-answer/?login=yes" method="post"
+          name="system_auth_form6zOYVN" target="_top"
+          data-captcha-url="/local/templates/internal_page/components/bitrix/system.auth.form/custom/captcha.php"
+          class="mipt-auth-form header-auth-form">
+        <input name="AUTH_FORM" type="hidden" value="Y">
+        <input name="TYPE" type="hidden" value="AUTH">
+                  <input name="backurl" type="hidden"
+              value="/bachelor/question-answer/">
+                                        <div class="c-login">
+          <div class="c-photo">
+            <span class="dummy-photo"></span>
+          </div>
+          <div class="entry-text">
+            Вход          </div>
+          <div class="c-credentials">
+            <div class="textline-field login-field">
+              <input class="input-text login-text" maxlength="50"
+                  name="USER_LOGIN"
+                  placeholder="Email"
+                  required type="text"
+                  value="">
+            </div>
+            <div class="textline-field password-field">
+              <input name="USER_PASSWORD" type="password" maxlength="50"
+                  class="input-text password-text" required
+                  placeholder="Пароль">
+            </div>
+          </div>
+          <div class="c-login-params">
+            <label class="checkbox-field">
+              <input name="USER_REMEMBER" type="checkbox" value="Y"
+                  class="input-checkbox remember-login-checkbox">
+              <span class="checkbox-impostor"></span>
+              Оставаться в системе            </label>
+          </div>
+                    <div class="c-submit-button">
+            <button name="Login" class="submit-button" value="Вход">Вход</button>
+          </div>
+                                  <div class="c-auto-login">
+              <div class="auto-login-text">Вход через:
+              </div>
+              <div class="soc-logo-list">
+                                  <a class="social-logo social-logo_network_vk" href="https://oauth.vk.com/authorize?client_id=6494602&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dvk&display=popup&response_type=code&scope=4194560" title="vk.com" v-on:click.prevent="oauth"></a>
+                                  <a class="social-logo social-logo_network_mipt" href="https://mipt.ru/oauth/authorize?client_id=admission&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dmipt&response_type=code&state=admission_state&scope=individual+passport+student+address+photo+contacts+email+userinfo" title="mipt.ru" v-on:click.prevent="oauth"></a>
+                              </div>
+            </div>
+                              </div>
+              </form>
+    </div>
+    <div class="c-helper-links">
+      <a class="register-link" href="/signup/">Регистрация</a>
+      <a class="forgot-password-link" href="/auth/forgot_password">Забыли пароль?</a>
+    </div>
+  </div>
+</div>
+        </div><div class="c-phonebook-link">
+          <a class="phonebook-link" href="/contacts/">Телефонный справочник</a>
+        </div>
+      </div>
+      <div class="header-container">
+        <div class="c-logo h1 text-center">
+          <a class="logo" href="/">
+            <span class="logo-image">
+              <img src="/local/templates/internal_page/img/header_mipt_logo_ru.svg" alt="MIPT logo">
+            </span>
+            <span class="logo-text">Приёмная комиссия              <span class="text-mipt">МФТИ</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="main-menu-btn"></div>
+    </div>
+    <div id="menu-page-wrapper">
+      <div id="page-shadows">
+        <div class="shadow-left"></div>
+        <div class="shadow-right"></div>
+      </div>
+      <div class="not-displayed" id="main-menu">
+        <div class="c-main-menu">
+                <div class="menu-item-list">
+                    <a class="list-item item-code-entrant_cabinet" href="https://www.gosuslugi.ru/vuzonline">
+                <span class="item-text">Подача заявления</span>
+            </a>
+        
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_schedule/">
+                <span class="item-text">График работы</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="https://mipt.ru/education/programs?groupBy=school&grade=bakalavriat">
+                <span class="item-text">Образовательные программы</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_places/">
+                <span class="item-text">Количество мест</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_rules/">
+                <span class="item-text">Правила приема</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_olympiads/">
+                <span class="item-text">Засчитываемые олимпиады</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_ID/">
+                <span class="item-text">Учет индивидуальных достижений</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_decree/">
+                <span class="item-text">Приказы и списки 2026</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/osobye-prava-pobeditelyam-i-prizeram-olimpiad/">
+                <span class="item-text">Особые права победителям и призерам олимпиад</span>
+            </a>
+            </div>
+        </div>
+      </div>
+      <div id="page-wrapper">
+          <div class="container" id="page">          <div>
+            <div class="col-sm-12" id="page-top">
+                                                            <div class="btn btn-inactive btn-file-application">Заполнить анкету</div>
+                                                  <div>
+                  <ol class="breadcrumb"><li><a href="/bachelor/" title="Базовое высшее образование">Базовое высшее образование</a></li><li class="active"><span>Вопрос-ответ</span></li></ol>              </div>
+            </div>
+          </div>
+
+        <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-offset-1 col-sm-10 content-page">
+       
+<h1 style="text-align: center;"><font face="Arial" size="5">Часто задаваемые вопросы по поступлению в бакалавриат.</font></h1>
+ 
+<h2><b><font size="3" face="Arial">Когда проходит День открытых дверей в МФТИ?</font></b></h2>
+ 
+<h2> 
+  <p style="font-size: medium; font-weight: 400; box-sizing: border-box; margin: 0px 0px 10px; color: rgb(44, 44, 56); background-color: rgb(255, 255, 255);">В 2025/2026 учебном году проведение Дней открытых дверей планируется 5 октября 2025 года  и 12 апреля 2026 года.</p>
+ 
+  <ul style="font-weight: 400; box-sizing: border-box; margin-top: 0px; margin-bottom: 10px; color: rgb(44, 44, 56); font-family: Helvetica, Arial, sans-serif; font-size: 14px; background-color: rgb(255, 255, 255);"></ul>
+ 
+  <p style="font-size: medium; font-weight: 400;">Программа Дня открытых дверей (ДОД) публикуется в новостях на <a id="bxid_528156" href="http://mipt.ru/" >официальном сайте МФТИ</a> примерно за месяц до мероприятия.</p>
+ </h2>
+ 
+<h2 style="color: rgb(0, 0, 0); font-family: &quot;Times New Roman&quot;; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal;"> 
+  <p class="MsoNormal"><b><font size="3" face="Arial">В какие сроки можно подать документы для поступления в бакалавриат?</font></b></p>
+
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Подача документов начинается с 20 июня. </font></span></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Последний день подачи документов для сдачи внутренних вступительных испытаний </font></span><span style="font-family: Arial; font-size: medium; font-weight: 400;">–</span><span style="font-weight: normal;"><font size="3" face="Arial"> 10 июля. </font></span><span style="font-family: Arial; font-size: medium; font-weight: normal;">Вступительные испытания проводятся в период с 1 по 25 июля.</span></p>
+ </h2>
+ 
+<h2 style="color: rgb(0, 0, 0); font-family: &quot;Times New Roman&quot;; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal;"> 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Последний день подачи документов на бюджетные места </font></span><span style="font-weight: normal;"><font size="3" face="Arial">без сдачи </font></span><span style="font-family: Arial; font-size: medium; font-weight: 400;">внутренних вступительных испытаний</span><span style="font-weight: normal;"><font size="3" face="Arial">  </font></span><span style="font-family: Arial; font-size: medium; font-weight: 400;">– 25 июля.</span></p>
+ </h2>
+ 
+<p><span style="font-family: Arial; font-size: medium; font-weight: 400;">Последний день подачи документов на платные места без сдачи внутренних вступительных испытаний </span><span style="font-family: Arial; font-size: medium; font-weight: 400;">–</span><span style="font-family: Arial; font-size: medium; font-weight: normal;"> 5 августа.</span></p>
+ 
+<h2> 
+  <p style="margin: 0cm 0cm 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Как подать заявление на поступление?  </font></b></p>
+ 
+  <ul> 
+    <li style="box-sizing: border-box;"><span style="font-weight: normal;"><font size="3" face="Arial">в электронной форме через портал «Госуслуги»;</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">лично или через операторов почтовой связи.</font></span></li>
+   </ul>
+ 
+  <div></div>
+ </h2>
+ 
+<h2><b><font size="3" face="Arial">Какие документы необходимо иметь при себе?</font></b></h2>
+ 
+<h2> 
+  <div> 
+    <p style="font-size: medium; font-weight: 400;">В приёмную комиссию абитуриент представляет следующие документы:</p>
+   
+    <ul style="font-size: medium; font-weight: 400;"> 
+      <li style="box-sizing: border-box; text-align: justify;">паспорт;</li>
+     
+      <li style="box-sizing: border-box;">аттестат/ диплом о среднем профессиональном образовании (при наличии);</li>
+     
+      <li style="box-sizing: border-box;">СНИЛС (при наличии)</li>
+     
+      <li style="box-sizing: border-box;">заявка на заключение договора о целевом обучении (при приёме в рамках целевой квоты) или его копию, заверенную заказчиком целевого обучения;</li>
+     
+      <li style="box-sizing: border-box; text-align: justify;">документы, подтверждающие индивидуальные достижения (при наличии);</li>
+     
+      <li style="box-sizing: border-box;">согласие на обработку персональных данных;</li>
+     
+      <li style="box-sizing: border-box;">иные документы (по усмотрению поступающего).</li>
+     </ul>
+   </div>
+ 
+  <p></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Какие документы потребуются для подачи заявления через Госуслуги? </font></b></p>
+ 
+  <p style="margin: 0cm 0cm 0.0001pt; text-indent: -18pt; line-height: 150%;"> </p>
+ 
+  <ul> 
+    <li><span style="text-indent: -18pt;"><span style="font-weight: normal;"><font size="3" face="Arial">Подтвержденная учетная запись на Госуслугах</font></span></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Документы, подтверждающие индивидуальные достижения (ИД), например, дипломы олимпиад</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Документы, подтверждающие льготы на зачисление, например, справка о статусе ребёнка‑сироты</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Сведения об инвалидности или ограничениях по здоровью — если нужно обеспечить особые условия для сдачи вступительных испытаний</font></span></li>
+   </ul>
+ </h2>
+ 
+<p><b style="font-size: 24px;"><font size="3" face="Arial">Как подать заявление, если я еще не получил (-а) аттестат/ диплом о среднем профессиональном образовании?</font></b></p>
+ 
+<h2> 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><font face="Arial" size="3" style="font-weight: normal;">Подать заявление можно без данных аттестата/диплома, однако до даты конца подачи заявлений (25 июля) внести данные о документе об образовании необходимо.</font></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Можно ли подать заявление, если еще нет результатов ЕГЭ?</font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><span style="font-weight: normal;"><font size="3" face="Arial">Подать заявление можно без наличия результатов ЕГЭ. Приёмная комиссия проверит результаты ЕГЭ </font></span><span style="font-family: Arial; font-size: medium; font-weight: 400;">самостоятельно после их появления</span><span style="font-weight: normal;"><font size="3" face="Arial">.</font></span></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%; background: white; vertical-align: baseline;"><b><font size="3" face="Arial">Что такое приоритетное зачисление?</font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%; background: white; vertical-align: baseline;"><span style="font-weight: normal;"><font size="3" face="Arial">На приоритетном этапе зачислению на бюджетные места подлежат:</font></span></p>
+ 
+  <p style="margin: 0cm 0cm 0.0001pt; text-indent: -18pt; line-height: 150%; background: white; vertical-align: baseline;"> </p>
+ 
+  <ul> 
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">победители и призёры олимпиад</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">абитуриенты, поступающих по особой, отдельной или целевой квотам</font></span></li>
+   </ul>
+ 
+  <p></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%; background: white; vertical-align: baseline;"><span style="font-weight: normal;"><font size="3" face="Arial">Приказы на зачисление на приоритетном этапе выходят 3 августа, а на основном этапе </font></span><span style="color: rgb(10, 10, 10); font-family: &quot;Google Sans&quot;, Arial, sans-serif; font-size: 16px; font-weight: 400;">— </span><span style="font-family: Arial; font-size: medium; font-weight: normal;">7 августа. Если абитуриент с приоритетным правом не будет зачислен на приоритетном этапе, он может участвовать в общем конкурсе — в том же вузе или в другом.</span></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Кто имеет особые права при поступлении?</font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"> </p>
+ 
+  <ul> 
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Члены сборных международных олимпиад </font></span><span style="font-family: Arial; font-size: medium; font-weight: 400;">— право поступления без вступительных испытаний.</span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Победители и призёры заключительного этапа Всероссийской олимпиады школьников — право поступления без вступительных испытаний.</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Победители и призёры других олимпиад школьников — право поступления без вступительных испытаний и/или право получения </font></span><font face="Arial" size="3"><span style="font-weight: 400;">100 баллов за вступительное испытание, соответствующее профилю олимпиады, согласно <a href="https://pk.mipt.ru/bachelor/2026_olympiads/" >порядку</a>, установленному МФТИ (данные права необходимо подтвердить результатом ЕГЭ).</span></font></li>
+   </ul>
+ 
+  <p></p>
+ </h2>
+ 
+<h2> 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><b><font size="3" face="Arial">Какие есть виды квот при поступлении?</font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Квоты — это часть от общего количества бюджетных мест, выделяемая вузом для отдельных конкурсов.</font></span></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><font size="3" face="Arial" style="font-weight: normal;"><i>Особая квота (10% от общего числа бюджетных мест)</i></font></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Ею могут воспользоваться:</font></span></p>
+ 
+  <p style="margin: 0cm 0cm 0.0001pt; text-indent: -18pt; line-height: 36px;"></p>
+ 
+  <ul> 
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">дети‑инвалиды</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">инвалиды I и II групп</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">инвалиды с детства</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">дети‑сироты и дети, оставшиеся без попечения родителей</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">инвалиды вследствие военной травмы или заболевания, полученного в период прохождения военной службы</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">ветераны боевых действий</font></span></li>
+   </ul>
+ 
+  <p></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><i style="font-weight: normal;"><font size="3" face="Arial">Отдельная квота </font><font size="3" face="Arial">(10% от общего числа бюджетных мест)</font></i></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-family: Arial; font-size: medium; font-weight: 400;">Ею могут воспользоваться, в частности:</span></p>
+ 
+  <p style="margin: 0cm 0cm 0.0001pt; text-indent: -18pt; line-height: 36px;"></p>
+ 
+  <ul> 
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">Герои России и граждане, награждённые тремя орденами Мужества, в том числе во время специальной военной операции (СВО)</font></span></li>
+   
+    <li><span style="font-weight: normal;"><font size="3" face="Arial">военнослужащие и сотрудники силовых ведомств, участвовавшие в СВО или боевых действиях на территории других государств, или их дети</font></span></li>
+   </ul>
+ 
+  <div><font face="Arial" size="3"><span style="font-weight: 400;">Полный перечень категорий граждан, имеющих право поступать по отдельной квоте, указан в пунктах 5.1 и 5.2 статьи 71 273-ФЗ.</span></font></div>
+ 
+  <p></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><font size="3" face="Arial"><i style="font-weight: normal;">Целевая квота (места выделяются по заявкам организаций)</i></font></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Квота выделяется для абитуриентов, которые подали заявку на целевое обучение. Подробнее на странице </font></span><a href="https://pk.mipt.ru/bachelor/corp/" ><font size="3">Целевое обучение</font></a></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><b><font size="3" face="Arial">Есть ли в открытом доступе статистика приема предыдущих лет?</font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><span style="font-weight: normal;"><font size="3" face="Arial">Статистику приема можно посмотреть на странице</font><font face="Arial" size="3"> </font></span><a href="https://pk.mipt.ru/bachelor/statistics/" ><font size="3">Статистика</font></a></p>
+ </h2>
+ 
+<h2> 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Сколько направлений подготовки можно выбрать?</font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><span style="font-weight: normal;"><font size="3" face="Arial">Подать заявление можно на не более чем 5 направлений подготовки в каждом ВУЗе.</font></span></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Где можно найти результаты внутренних вступительных испытаний? </font></b></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><span style="font-family: Arial; font-size: medium; font-weight: normal;">Результаты внутренних вступительных испытаний объявляются на официальном сайте в течение 3-ех рабочих дней после проведения вступительного испытания, но не позднее, чем за 1 день до публикации конкурсных списков.</span></p>
+ 
+  <p style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Какие сроки подачи апелляции?</font></b></p>
+ 
+  <div style="font-size: medium; font-weight: 400;"><span style="color: rgb(33, 37, 41); font-family: Arial; text-align: justify; text-indent: 47.2667px; background-color: rgb(255, 255, 255);">Апелляция о нарушении, по мнению поступающего, установленного порядка проведения вступительного испытания может быть подана поступающим только в день проведения вступительного испытания.</span></div>
+ 
+  <div style="font-size: medium; font-weight: 400;"><span style="color: rgb(33, 37, 41); font-family: Arial; text-align: justify; text-indent: 47.2667px; background-color: rgb(255, 255, 255);"> 
+      <br />
+     </span></div>
+ 
+  <div style="font-size: medium; font-weight: 400;"><span style="color: rgb(33, 37, 41); font-family: Arial; text-align: justify; text-indent: 47.2667px; background-color: rgb(255, 255, 255);"> 
+      <br />
+     </span></div>
+ 
+  <div style="font-size: medium; font-weight: 400;"><span style="color: rgb(33, 37, 41); font-family: Arial; text-align: justify; text-indent: 47.2667px; background-color: rgb(255, 255, 255);">Апелляция о несогласии с полученной оценкой результатов вступительного испытания может быть подана поступающим в день объявления результатов вступительного испытания или в течение следующего рабочего дня.</span></div>
+ 
+  <div style="font-size: medium; font-weight: 400;"><font face="Arial" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(33, 37, 41); text-align: justify;"> 
+      <br />
+     </font></div>
+ 
+  <div style="font-size: medium; font-weight: 400;"><font face="Arial" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(33, 37, 41); text-align: justify;">Апелляция подается поступающим посредством направления по электронной почте на адрес </font><span style="text-indent: 47.2667px; background-color: rgb(255, 255, 255); color: rgb(33, 37, 41); font-family: Arial; text-align: justify;">pk.bachelor@mipt.ru </span><font face="Arial" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(33, 37, 41); text-align: justify;">сканированной копии либо фотографии подписанного заявления на апелляцию </font><font face="Arial" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(33, 37, 41); text-align: justify;"> (</font><a id="bxid_302275" href="https://pk.mipt.ru/perevodvoss/%D0%9F%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%201.pdf" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(28, 124, 213); font-family: Helvetica, Arial, sans-serif; text-align: justify;" >Приложение 1</a><font face="Arial" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(33, 37, 41); text-align: justify;">).</font></div>
+ 
+  <div style="font-size: medium; font-weight: 400;"><font face="Arial" style="text-indent: 47.2667px; box-sizing: border-box; color: rgb(33, 37, 41); font-size: 14.4px; text-align: justify;"> 
+      <br />
+     </font></div>
+ </h2>
+ 
+<h2 style="font-weight: 500; box-sizing: border-box; margin-top: 0px; margin-bottom: 0.0001pt; line-height: 36px;"><span style="color: rgb(33, 37, 41); font-family: Arial; text-align: justify; text-indent: 47.2667px; background-color: rgb(255, 255, 255);"><font size="3">Рассмотрение апелляции производится не позднее трех рабочих дней со дня подачи апелляции поступающим.</font></span></h2>
+ 
+<div> 
+  <br />
+ </div>
+ 
+<h2 style="margin-bottom: 0.0001pt; line-height: 150%;"><b><font size="3" face="Arial">Что такое собеседование?</font></b><b><span style="font-size: 13.5pt; line-height: 19.26px; font-family: Arial, sans-serif;"> </span></b><font size="3" face="Arial"> </font></h2>
+ 
+<h2 style="margin-bottom: 0.0001pt; line-height: 36px;"><font size="3"><font face="Arial" style="font-weight: normal;">Собеседование – традиционное мероприятие при поступлении в МФТИ. Собеседования проводят физтех-школы, чтобы познакомиться с абитуриентами, узнать их мотивацию, научные интересы и сориентировать их на ту или иную образовательную программу. Собеседование проводится на физтех-школах, которым задан наивысший приоритет для поступления. Со стороны физтех-школы на собеседовании, как правило, присутствуют: директор физтех-школы и его заместители, представители ректората, институтских и базовых кафедр, другие приглашенные.</font></font></h2>
+ 
+<h2><font size="3">Когда и где проводится собеседование? Как узнать, во сколько нужно явиться именно мне? Можно ли записаться на собеседование?</font></h2>
+ 
+<h2 style="margin-bottom: 0.0001pt; line-height: 36px;"><font size="3"><font face="Arial"><span style="font-weight: normal;">Информация о платформе проведения и конкретном времени для каждого абитуриента предоставляется физтех-школой за несколько дней до собеседования. Конкретное время собеседования можно установить в ходе беседы с представителям физтех-школы.</span></font></font></h2>
+ 
+<h2 style="margin-bottom: 0.0001pt; line-height: 150%;"><font size="3"><b><font face="Arial">Какие экзамены мне нужно сдать, чтобы поступить на ту или иную физтех-школу? 
+        <br />
+       </font></b><font face="Arial"><span style="font-weight: normal;">Прием в МФТИ осуществляется по результатам ЕГЭ. Перечень предметов зависит от конкурсной группы. Соответствие приведено на странице </span></font></font><a href="https://pk.mipt.ru/bachelor/exams_2026/" ><font size="4">Вступительные испытания</font></a><span style="font-weight: 400;">.</span><font size="3"><font face="Arial"> 
+      <br />
+     </font><b><font face="Arial">Можно ли поступить в МФТИ на заочную форму обучения? 
+        <br />
+       </font></b></font><span style="font-size: medium; font-weight: 400;">Все образовательные программы бакалавриата МФТИ реализуются только по очной дневной форме обучения.</span><font size="3"><font face="Arial"> 
+      <br />
+     </font><b><font face="Arial">Сколько стоит обучение по договору? 
+        <br />
+       </font></b></font> 
+  <p><span style="font-weight: normal;"><font face="Arial"><font size="3">Ознакомиться со стоимостью обучения на 2026/2027 учебный год можно по</font><font size="2"> </font></font></span><a href="https://pk.mipt.ru/bachelor/2026_cost/" ><font size="3" face="Arial">ссылке</font></a><font size="3"><font face="Arial"><span style="font-weight: normal;">. </span> 
+        <br />
+       </font><b><font face="Arial">В какое время и какие дни работает приемная комиссия? Есть ли перерыв на обед? 
+          <br />
+         </font></b></font></p>
+ 
+  <p style="font-weight: 400;"><font face="Arial" size="3">Во время летней приемной кампании приемная комиссия работает в соответствии с </font><a href="https://pk.mipt.ru/bachelor/2026_schedule/" ><font size="4">графиком работы</font></a><font face="Arial" size="3">.</font></p>
+ 
+  <p style="font-weight: 400;"><font face="Arial" size="3">Вне летней приемной кампании приемная комиссия работает с 9.00 до 18.00 с перерывом на обед с 12.00 до 13.00. Выходные дни: суббота и воскресенье.</font></p>
+ </h2>
+ 
+<h2> 
+  <p style="margin-bottom: 0.0001pt; line-height: 36px;"><b style="font-size: medium;"><font face="Arial">Есть ли в МФТИ военная кафедра?</font></b></p>
+ </h2>
+ 
+<h2 style="margin-bottom: 0.0001pt; line-height: 150%;"><font size="3"><span style="font-weight: normal;"><font face="Arial">Да, в МФТИ есть военная кафедра. Поступление на кафедру осуществляется на конкурсной основе после 3 курса. Обучение длится 2 года: на 4 курсе бакалавриата и на 1 курсе магистратуры. Подробную информацию можно найти на </font><a href="https://mipt.ru/institute-departments/vuc" >сайте военно-учебного центра</a><font face="Arial">.</font></span></font></h2>
+ 
+<p> </p>
+ 
+<div style="overflow-x: auto;" align="center"> 
+  <p> <hr/> </p>
+ 
+  <p><span style="background-color: rgb(255, 255, 255); color: rgb(17, 17, 17); font-family: Arial; text-align: justify;"><font size="4">По всем возникшим вопросам можно обращаться на почту <b>pk.bachelor@mipt.ru</b> и по номеру телефона приемной комиссии МФТИ <b>+7 (495) 408-48-00.</b></font></span><b></b></p>
+ 
+  <p><hr/></p>
+ </div>
+     </div><div class="col-sm-1"></div> </div>          </div>        </div>      </div>            <div id="footer" class="container-fluid">
+        <div class="row">
+                     <div class="col-xl-6 col-lg-8 col-md-12">
+                                                                             
+             <div class="address">
+                 <div class="title">Адрес (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a class="timetable" href="https://mipt.ru/about/general/contacts/way" target="_blank">141701, Московская область, г. Долгопрудный, Институтский переулок, д. 9, МФТИ, Главный корпус, 2 этаж</a>
+                 </div>
+             </div>
+             <div class="schedule">
+                 <div class="title">Время работы (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a href="/bachelor/2026_schedule/">Базовое высшее образование</a>
+                     | <a href="/master/2026_schedule/">Специализированное высшее образование</a>
+                     | <a href="/phd/2026_schedule/">Аспирантура</a>
+                     | <a href="/perevodvoss/2026_summer_schedule/">Перевод и восстановление</a></div>
+             </div>
+         </div>
+                    <div class="col-xl-6 col-lg-4 col-md-12">
+            <div class="row">
+              <div class="col-xl-4 col-lg-7 col-md-4 col-xs-6 col-tn-6">
+                <div class="phone">
+                  <div class="title">Телефон:</div>
+                  <a class="text" href="tel:+74954084800" target="_blank">+7 (495) 408-48-00</a>
+                </div>
+              </div>
+              <div class="col-xl-8 col-lg-12 col-md-8 col-xs-8 col-tn-12">
+                <div class="email">
+                  <div class="title">Email:</div>
+                   <div class="text">
+                       Базовое высшее образование : <a href="mailto:pk.bachelor@mipt.ru">pk.bachelor@mipt.ru</a> <br>
+                       Специализированное высшее образование : <a href="mailto:pk.magistr@mipt.ru">pk.magistr@mipt.ru</a> <br>
+                       Аспирантура : <a href="mailto:pk.phd@mipt.ru">pk.phd@mipt.ru</a> <br>
+                       Перевод, восстановление, иные вопросы : <a href="mailto:pk.mail@mipt.ru">pk.mail@mipt.ru</a>
+                   </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-4 col-xs-6 col-tn-6">
+                <div class="soc-nets">
+                  <div class="title">Мы в соцсетях:</div>
+                  <div class="text">
+                    <a class="soc-icon icon-vk" href="https://vk.com/abitunet" target="_blank"><img src="/local/templates/internal_page/img/icon_vk.png" alt=""></a><a class="soc-icon icon-tg" href="https://t.me/abitu_mipt" target="_blank"><img src="/local/templates/internal_page/img/icon_tg.png" alt=""></a>                  </div>
+                </div>
+              </div>
+                              <div class="col-lg-6 col-md-8 col-xs-12 col-tn-12">
+                  <div class="c-contacts">
+                    <a class="button button-default button-contacts" href="/contacts/"><small>Контакты</small></a>
+                  </div>
+                </div>
+                                            <div class="col-lg-12 col-md-12 col-xs-12 col-tn-12">
+                  <div class="c-regulations">
+                    <a class="button button-default button-regulations" href="/normativnye-dokumenty/"><small>Нормативные документы</small></a>
+                  </div>
+                </div>
+                          </div>
+          </div>
+        </div>
+      </div>
+          </div>
+  </body>
+</html>

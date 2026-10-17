@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Title</title>
+        <script>
+        /** Языковые параметры с бэкенда */
+        var lang = {"LANGUAGE_ID":"ru","isEn":false,"isRu":true}
+        /**
+         * Загрузка другой страницы
+         * @param url
+         * @param timeout
+         */
+        function loadUrl(url, timeout = 500) {
+            setTimeout(function () {
+                window.location.href = url;
+            }, timeout);
+        }
+    </script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="keywords" content="восстановление МФТИ, перевод в МФТИ">
+<meta name="description" content="восстановление МФТИ, перевод в МФТИ">
+<link href="/bitrix/cache/css/s1/internal_page/template_6033914e5c26ef21cdd91102fc99c744/template_6033914e5c26ef21cdd91102fc99c744_v1.css?1784056088483385" type="text/css"  data-template-style="true" rel="stylesheet" >
+<script type="text/javascript">if(!window.BX)window.BX={};if(!window.BX.message)window.BX.message=function(mess){if(typeof mess==='object'){for(let i in mess) {BX.message[i]=mess[i];} return true;}};</script>
+<script type="text/javascript">(window.BX||top.BX).message({'JS_CORE_LOADING':'Загрузка...','JS_CORE_NO_DATA':'- Нет данных -','JS_CORE_WINDOW_CLOSE':'Закрыть','JS_CORE_WINDOW_EXPAND':'Развернуть','JS_CORE_WINDOW_NARROW':'Свернуть в окно','JS_CORE_WINDOW_SAVE':'Сохранить','JS_CORE_WINDOW_CANCEL':'Отменить','JS_CORE_WINDOW_CONTINUE':'Продолжить','JS_CORE_H':'ч','JS_CORE_M':'м','JS_CORE_S':'с','JSADM_AI_HIDE_EXTRA':'Скрыть лишние','JSADM_AI_ALL_NOTIF':'Показать все','JSADM_AUTH_REQ':'Требуется авторизация!','JS_CORE_WINDOW_AUTH':'Войти','JS_CORE_IMAGE_FULL':'Полный размер'});</script>
+
+<script type="text/javascript" src="/bitrix/js/main/core/core.min.js?1671433497220493"></script>
+
+<script>BX.setJSList(['/bitrix/js/main/core/core_ajax.js','/bitrix/js/main/core/core_promise.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/loadext/loadext.js','/bitrix/js/main/loadext/extension.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/includes/js/includes.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/ui/polyfill/closest/js/closest.js','/bitrix/js/main/polyfill/fill/main.polyfill.fill.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/core/core.js','/bitrix/js/main/polyfill/intersectionobserver/js/intersectionobserver.js','/bitrix/js/main/lazyload/dist/lazyload.bundle.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/parambag/dist/parambag.bundle.js']);
+</script>
+<script type="text/javascript">(window.BX||top.BX).message({'LANGUAGE_ID':'ru','FORMAT_DATE':'DD.MM.YYYY','FORMAT_DATETIME':'DD.MM.YYYY HH:MI:SS','COOKIE_PREFIX':'BITRIX_SM','SERVER_TZ_OFFSET':'10800','UTF_MODE':'Y','SITE_ID':'s1','SITE_DIR':'/','USER_ID':'','SERVER_TIME':'1792273263','USER_TZ_OFFSET':'0','USER_TZ_AUTO':'Y','bitrix_sessid':'a23146ad72f6e621e131dae68eff2282'});</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/kernel_main/kernel_main_v1.js?1782117898152878"></script>
+<script type="text/javascript" src="/bitrix/js/ui/dexie/dist/dexie3.bundle.min.js?167143341388295"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_ls.min.js?15566351407365"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_frame_cache.min.js?167143337111264"></script>
+<script type="text/javascript">BX.setJSList(['/bitrix/js/main/core/core_fx.js','/bitrix/js/main/session.js','/bitrix/js/main/pageobject/pageobject.js','/bitrix/js/main/core/core_window.js','/bitrix/js/main/date/main.date.js','/bitrix/js/main/core/core_date.js','/bitrix/js/main/utils.js','/local/js/admission-vue/dist/vue-mipt.js','/frameworks/hammerjs/hammer.min.js','/frameworks/vue-strap/dist/vue-strap.js','/local/templates/internal_page/js/object.assign.js','/local/templates/internal_page/js/array.findindex.js','/local/templates/internal_page/js/script.js','/local/templates/internal_page/js/full_register.js','/local/templates/internal_page/js/jquery.easings.js','/local/templates/internal_page/components/bitrix/system.auth.form/custom/script.js']);</script>
+<script type="text/javascript">BX.setCSSList(['/local/js/admission-vue/dist/main.css','/css/logos.css','/local/templates/internal_page/components/bitrix/system.auth.form/custom/style.css','/local/components/admission/menu/templates/.default/style.css','/local/templates/internal_page/template_styles.css']);</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/template_a0cf47f4b7f605929e17f5d2e85d00ab/template_a0cf47f4b7f605929e17f5d2e85d00ab_v1.js?17821178942359902"></script>
+
+<!--      <link href="/local/js/admission-vue/node_modules/bootstrap/dist/css/bootstrap.css" rel="stylesheet">-->
+  <link href="/frameworks/bootstrap/dist/css/bootstrap-theme.css" rel="stylesheet">
+  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+  <link href="/favicon.ico" rel="shortcut icon">
+  <link href="/json/manifest.json" rel="yandex-tableau-widget">
+          <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?161",t.onload=function(){VK.Retargeting.Init("VK-RTRG-380892-4Uwg3"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script>
+    <script src="https://vk.com/js/api/openapi.js?144"></script>
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144007575-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-144007575-1');
+    </script>
+</head>
+<body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(95267092, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/95267092" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter —>
+<!--      <script async src="/js/browser_update.js"></script>-->
+      <script src="/js/ya_metrika.js"></script>
+      <noscript><div><img alt="" src="https://mc.yandex.ru/watch/44982976" style="position:absolute; left:-9999px;"></div></noscript>
+            <noscript><img src="https://vk.com/rtrg?p=VK-RTRG-380892-4Uwg3" style="position:fixed; left:-999px;" alt=""/></noscript>
+      <script>
+          VK.Retargeting.Init('VK-RTRG-380892-4Uwg3');
+      </script>
+    <div id="wrapper" class="internal_page_template">
+    <div id="panel"></div>
+    <div id="header">
+      <div class="c-user-controls">
+        <div class="c-user-info">
+            <div class="header-auth-form-wrapper">
+  <div>
+    <a href="/auth/" class="button button-default button-login-reg">Вход для сотрудников</a>
+  </div>
+  <div id="c-header-auth-form">
+    <div class="button-close"></div>
+    <a class="mipt-home-link" href="/"></a>
+        <div class="c-forms">
+      <form method="post" target="_top"
+    class="mipt-auth-form forgot-password-form"
+    action="">
+    <input type="hidden" name="backurl" value="/perevodvoss/exams/cs_rus/"/>
+    <input type="hidden" name="AUTH_FORM" value="Y">
+  <input type="hidden" name="TYPE" value="SEND_PWD">
+  <div class="entry-text">
+    Восстановить  </div>
+  <div class="c-forgot-password">
+    <div class="textline-field email-field">
+      <input name="USER_EMAIL" maxlength="255" type="text"
+          placeholder="E-mail" class="input-text email-text" />
+    </div>
+    <div class="c-submit-button">
+      <button name="send_account_info"
+          class="submit-button">Восстановить</button>
+    </div>
+  </div>
+</form>
+      <form action="/perevodvoss/exams/cs_rus/?login=yes" method="post"
+          name="system_auth_form6zOYVN" target="_top"
+          data-captcha-url="/local/templates/internal_page/components/bitrix/system.auth.form/custom/captcha.php"
+          class="mipt-auth-form header-auth-form">
+        <input name="AUTH_FORM" type="hidden" value="Y">
+        <input name="TYPE" type="hidden" value="AUTH">
+                  <input name="backurl" type="hidden"
+              value="/perevodvoss/exams/cs_rus/">
+                                        <div class="c-login">
+          <div class="c-photo">
+            <span class="dummy-photo"></span>
+          </div>
+          <div class="entry-text">
+            Вход          </div>
+          <div class="c-credentials">
+            <div class="textline-field login-field">
+              <input class="input-text login-text" maxlength="50"
+                  name="USER_LOGIN"
+                  placeholder="Email"
+                  required type="text"
+                  value="">
+            </div>
+            <div class="textline-field password-field">
+              <input name="USER_PASSWORD" type="password" maxlength="50"
+                  class="input-text password-text" required
+                  placeholder="Пароль">
+            </div>
+          </div>
+          <div class="c-login-params">
+            <label class="checkbox-field">
+              <input name="USER_REMEMBER" type="checkbox" value="Y"
+                  class="input-checkbox remember-login-checkbox">
+              <span class="checkbox-impostor"></span>
+              Оставаться в системе            </label>
+          </div>
+                    <div class="c-submit-button">
+            <button name="Login" class="submit-button" value="Вход">Вход</button>
+          </div>
+                                  <div class="c-auto-login">
+              <div class="auto-login-text">Вход через:
+              </div>
+              <div class="soc-logo-list">
+                                  <a class="social-logo social-logo_network_vk" href="https://oauth.vk.com/authorize?client_id=6494602&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dvk&display=popup&response_type=code&scope=4194560" title="vk.com" v-on:click.prevent="oauth"></a>
+                                  <a class="social-logo social-logo_network_mipt" href="https://mipt.ru/oauth/authorize?client_id=admission&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dmipt&response_type=code&state=admission_state&scope=individual+passport+student+address+photo+contacts+email+userinfo" title="mipt.ru" v-on:click.prevent="oauth"></a>
+                              </div>
+            </div>
+                              </div>
+              </form>
+    </div>
+    <div class="c-helper-links">
+      <a class="register-link" href="/signup/">Регистрация</a>
+      <a class="forgot-password-link" href="/auth/forgot_password">Забыли пароль?</a>
+    </div>
+  </div>
+</div>
+        </div><div class="c-phonebook-link">
+          <a class="phonebook-link" href="/contacts/">Телефонный справочник</a>
+        </div>
+      </div>
+      <div class="header-container">
+        <div class="c-logo h1 text-center">
+          <a class="logo" href="/">
+            <span class="logo-image">
+              <img src="/local/templates/internal_page/img/header_mipt_logo_ru.svg" alt="MIPT logo">
+            </span>
+            <span class="logo-text">Приёмная комиссия              <span class="text-mipt">МФТИ</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="main-menu-btn"></div>
+    </div>
+    <div id="menu-page-wrapper">
+      <div id="page-shadows">
+        <div class="shadow-left"></div>
+        <div class="shadow-right"></div>
+      </div>
+      <div class="not-displayed" id="main-menu">
+        <div class="c-main-menu">
+                <div class="menu-item-list">
+                    <a class="list-item item-code-entrant_cabinet" href="https://www.gosuslugi.ru/vuzonline">
+                <span class="item-text">Подача заявления</span>
+            </a>
+        
+                    <a class="list-item item-code-regulations"  href="/perevodvoss/exams/novaya-stranitsa.php">
+                <span class="item-text">Новая страница</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/perevodvoss/exams/novaya-stranitsa3.php">
+                <span class="item-text">Новая страница</span>
+            </a>
+            </div>
+        </div>
+      </div>
+      <div id="page-wrapper">
+          <div class="container" id="page">          <div>
+            <div class="col-sm-12" id="page-top">
+                                                            <div class="btn btn-inactive btn-file-application">Заполнить анкету</div>
+                                                  <div>
+                  <ol class="breadcrumb"><li><a href="/perevodvoss/" title="Восстановление и перевод">Восстановление и перевод</a></li><li><a href="/perevodvoss/exams/" title="Вступительные испытания">Вступительные испытания</a></li><li class="active"><span>Программа по информатике (ПМИ и ИВТ)</span></li></ol>              </div>
+            </div>
+          </div>
+
+        <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-offset-1 col-sm-10 content-page">
+       
+<p align="center" style="margin: 8.05pt 0cm; text-align: center;"><strong>Программа вступительного испытания по информатике</strong><strong> </strong> </p>
+ 
+<p align="center" style="margin-bottom: 8.05pt; text-align: center;"><strong>(по направлениям подготовки 01.03.02 Прикладная математика и информатика, 09.03.01 Информатика и вычислительная техника, </strong><b>09.03.04 Программная инженерия</b><strong>)</strong></p>
+ 
+<p align="center" style="margin-bottom: 8.05pt; text-align: center;"><strong>для восстановления после отчисления и перевода из других организаций в МФТИ</strong> </p>
+ 
+<p align="center" style="margin: 14pt 0cm; text-align: center;"><strong>Процедура проведения вступительного испытания</strong> </p>
+ 
+<p align="center" style="margin: 14pt 0cm; text-align: center;"><strong>Форма проведения</strong> </p>
+ 
+<p style="margin: 14pt 0cm; text-align: justify;">Вступительное испытание по информатике по направлениям подготовки 01.03.02 Прикладная математика и информатика и 09.03.01 Информатика и вычислительная техника проводится с совмещением практической и устной форм. </p>
+ 
+<p align="center" style="margin: 0cm 3.55pt 0.0001pt 0.5pt; text-align: center; text-indent: -0.5pt;"><strong>Порядок проведения</strong> </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt; line-height: 125%;"> 
+<a name="_heading=h.1fob9te"></a>
+ 1. Вступительное испытание проводится в соответствии с действующими Положением о восстановлении после отчисления и переводе обучающихся из других организаций и Положением о порядке проведения вступительных испытаний МФТИ. </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt; line-height: 125%;">2. Для выполнения практической части задания используется компьютер с установленным программным обеспечением: текстовым редактором или средой разработки, компилятором C++ и браузером с доступом через Интернет к ресурсу contest.yandex.ru (далее – система Яндекс.Контест). </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt; line-height: 125%;">3. В практической части вступительного испытания предлагаются для решения 5 заданий (при восстановлении или переводе на 2 семестр) или 6 заданий (при восстановлении или переводе на 3 и старше семестры). Решения необходимо отправлять в систему Яндекс.Контест. Допускается доступ только к системе Яндекс.Контест, а также справочным материалам по стандартным библиотекам для допустимых языков программирования. Остальными веб-ресурсами пользоваться запрещено. </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt; line-height: 125%;">4. Длительность практической части составляет 2 астрономических часа (при восстановлении или переводе на 2 семестр) и 2,5 астрономических часа (при восстановлении или переводе на 3 и старше семестры) без перерыва. </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt; line-height: 125%;">5. На устной части вступительного испытания происходит: </p>
+ 
+<p style="margin-left: 14.2pt; text-align: justify; text-indent: -14.2pt;">− обсуждение решений заданий практической части, которые были отправлены в систему Яндекс.Контест и были успешно решены; </p>
+ 
+<p style="margin-left: 14.2pt; text-align: justify; text-indent: -14.2pt;">− опрос по билету теоретической части. </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt;">6. Устная часть испытания проводится в формате собеседования. Время на подготовку не отводится. <span>Билеты по теоретической части состоят из:</span> </p>
+ 
+<p style="margin-left: 14.2pt; text-align: justify; text-indent: -14.2pt;" rel="margin-left:14.2pt;text-align:justify;text-indent: -14.2pt">− двух вопросов из блока по программированию и алгоритмам – при переводе и восстановлении на 2 или 3 семестр; </p>
+ 
+<p style="margin-left: 14.2pt; text-align: justify; text-indent: -14.2pt;">− двух вопросов: одного из блока по программированию и алгоритмам и одного из блока по формальным языкам и трансляциям - при переводе и восстановлении на 4-6 семестры; </p>
+ 
+<p style="margin-left: 14.2pt; text-align: justify; text-indent: -14.2pt;">− трех вопросов из разных блоков - при переводе и восстановлении на 7 или 8 семестры. </p>
+ 
+<p style="text-align: justify; text-indent: -21.3pt;">7. Суммарная длительность устной части: 30 минут. </p>
+ 
+<p align="center" style="margin: 14pt 0cm; text-align: center;"> 
+<a name="_heading=h.ualpwxb0b1mp"></a>
+ <strong>Технические особенности проведения вступительного испытания с применением дистанционных технологий</strong> </p>
+ 
+<p style="margin: 5pt 6.65pt 0.0001pt 72pt; text-align: justify; text-indent: -18pt;"><strong>1.</strong><strong></strong><strong>Практическая часть</strong> </p>
+ 
+<p style="margin: 5pt 6.65pt 8pt 0cm; text-align: justify;">Во время проведения практической части будет проводиться дистанционный контроль за соблюдением правил проведения вступительного испытания через систему прокторинга МФТИ, расположенную по адресу: http://exams.mipt.ru. </p>
+ 
+<p style="margin: 5pt 6.65pt 8pt 0cm; text-align: justify;">Абитуриент обязан до начала вступительного испытания зарегистрироваться в системе прокторинга, если это не было сделано, и проверить техническую возможность подключения к системе прокторинга. Не подключение к системе прокторинга приравнивается к неявке на письменную часть. </p>
+ 
+<p style="margin: 5pt 6.65pt 0.0001pt 72pt; text-align: justify; text-indent: -18pt;"><strong>2.</strong><strong></strong><strong>Устная часть</strong> </p>
+ 
+<p style="margin: 5pt 6.65pt 8pt 0cm; text-align: justify; text-indent: 36pt;"> 
+<a name="_heading=h.3znysh7"></a>
+ Устная часть проводится с использованием одного из общеиспользуемых средств групповой коммуникации (Hangouts, Google Meet, Zoom и пр.). </p>
+ 
+<p align="center" style="margin: 14pt 0cm; text-align: center;"><strong>Блок теоретических вопросов по программированию и алгоритмам</strong> </p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: -18pt; line-height: normal; vertical-align: baseline;"><b><span style="font-size: 14pt; font-family: &quot;Times New Roman&quot;, serif;">на</span></b><b><span lang="EN-US" style="font-size: 14pt; font-family: &quot;Times New Roman&quot;, serif;"> 2 </span></b><b><span style="font-size: 14pt; font-family: &quot;Times New Roman&quot;, serif;">семестр</span></b><span lang="EN-US" style="font-size: 14pt; font-family: &quot;Times New Roman&quot;, serif;"><o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span lang="EN-US" style="font-family: &quot;Times New Roman&quot;, serif;">1.    </span><span style="font-family: &quot;Times New Roman&quot;, serif;">Объясните</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> </span><span style="font-family: &quot;Times New Roman&quot;, serif;">понятия</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> <span lang="EN-US">compilation error, runtime error </span></span><span style="font-family: &quot;Times New Roman&quot;, serif;">и</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> <span lang="EN-US">undefined behaviour. </span></span><span style="font-family: &quot;Times New Roman&quot;, serif;">Приведите по паре примеров того, другого и третьего.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">2.    Что такое выражения, операторы? Для чего предназначены и что по стандарту делают следующие операторы: тернарный оператор, оператор “запятая”, унарная звездочка, унарный амперсанд, операторы “точка” и “стрелочка”, двойное двоеточие, префиксный и постфиксный инкремент, бинарные &amp; и &amp;&amp;, операторы простого и составного присваивания, операторы &lt;&lt; и &gt;&gt;?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">3.    Что такое стековая память, статическая память и динамическая память? Что такое stack overflow? Зачем нужен оператор new? Что такое утечки памяти? Что такое сборка мусора?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">4.    Что такое указатели, какие операции они поддерживают, в чем сходства и различия между указателями и массивами?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">5.    Объясните идею ссылок (references). Для чего они нужны, чем они отличаются от указателей? Что такое “передача аргументов по ссылке и по значению”? Как в С++03 реализовать функцию swap?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">6.    Что такое класс, структура, в чем разница между ними? Что такое поля, методы, модификаторы доступа, инкапсуляция?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">7.    Что такое конструкторы, деструкторы, для чего они нужны, каков синтаксис их определения? Те же вопросы про конструктор копирования и оператор присваивания. Приведите примеры определения конструкторов для класса String.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">8.    Что такое перегрузка функций? Что такое перегрузка операторов? Приведите примеры операторов, которые можно и нельзя перегружать. Приведите пример перегрузки хоть какого-нибудь оператора (напишите сигнатуру его перегрузки).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">9.    Что такое наследование? В чем разница между приватным, публичным, и защищенным наследованием? Как размещаются в памяти объекты при наследовании?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">10. Что такое виртуальные функции, чисто виртуальные функции, абстрактные классы? Что такое виртуальное наследование и какую проблему оно решает?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">11. Что такое шаблоны? Что такое инстанцирование шаблонов, специализация шаблонов? Покажите на примерах. Приведите пример каких-нибудь шаблонов из STL, обладающих специализацией.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">12. Что такое шаблонное метапрограммирование? Реализуйте проверку числа n на простоту в compile-time с помощью шаблонной рекурсии.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span lang="EN-US" style="font-family: &quot;Times New Roman&quot;, serif;">13. </span><span style="font-family: &quot;Times New Roman&quot;, serif;">В</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> </span><span style="font-family: &quot;Times New Roman&quot;, serif;">чем</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> </span><span style="font-family: &quot;Times New Roman&quot;, serif;">разница</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> </span><span style="font-family: &quot;Times New Roman&quot;, serif;">между</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> <span lang="EN-US">C-style cast, static_cast, const_cast, reinterpret_cast </span></span><span style="font-family: &quot;Times New Roman&quot;, serif;">и</span><span style="font-family: &quot;Times New Roman&quot;, serif;"> <span lang="EN-US">dynamic_cast? </span></span><span style="font-family: &quot;Times New Roman&quot;, serif;">Когда нужен, а когда неуместен каждый из этих операторов?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">14. Что такое исключения? Как пользоваться механизмом обработки исключений? Как бросить, поймать исключение? Приведите какой-нибудь пример.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">15. Понятие сложности алгоритма. О-нотация. Определения О-большого, омега-большого и тета-большого с примерами. Сложность умножения длинных чисел. Сложность умножения матриц.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">16. Бинарный поиск, оценка времени работы и реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">17. Бинарное возведение в степень для чисел и матриц, оценка времени работы. Нахождение n-го числа Фибоначчи с помощью бинарного возведения матрицы в степень.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">18. Амортизированная сложность, метод монеток. Оценка сложности добавления в динамический массив. Сложность в среднем, ее отличие от амортизированной сложности.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">19. Стек. Очередь. Двусвязный список. Поддерживаемые операции и их сложность. Реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">20. Поддержка минимума в очереди. Очередь на двух стеках.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">21. Задача сортировки n объектов. Стабильные и нестабильные сортировки. Нижняя оценка O(n log n) для сложности алгоритма сортировки, основанного на сравнениях.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">22. Сортировка слиянием. Оценка времени работы. Реализация. Поиск количества инверсий в перестановке за O(n log n).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">23. Быстрая сортировка. Оценка времени работы в среднем и худшем случае. Реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">24. Двоичная куча. Хранение двоичной кучи в массиве. Поддерживаемые операции, их время работы и реализация. Построение кучи за линейное время. Сортировка с помощью кучи (heapsort).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">25. Задача о k-й порядковой статистике. Решение за линейное время в среднем и худшем случае.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">26. Хеш-таблицы. Хеширование методом открытой адресации и методом цепочек.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">27. Двоичные деревья поиска. AVL-дерево. Определение, оценка времени работы основных операций, их реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">28. Красно-черное дерево: определение, оценка времени работы основных операций.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">29. Splay-дерево: определение, оценка времени работы основных операций.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">30. Декартово дерево: определение, оценка времени работы основных операций, их реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">31. Декартово дерево по неявному ключу. Применение для операций над массивом: вставить, удалить элемент, узнать сумму на отрезке.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">32. Дерево отрезков (ДО): определение, основные операции, реализация. Нахождение сумм и минимумов на подотрезке.</span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif; text-indent: 1cm;">33. Отложенные операции в дереве отрезков: присваивание на подотрезке, прибавление константы к подотрезку.</span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: Arial, sans-serif; white-space: pre;"> </span></p>
+ <span style="font-family: Arial, sans-serif; font-size: 11pt; white-space: pre;"> </span> 
+<p class="MsoNormal" style="font-family: Arial, sans-serif; font-size: 11pt; white-space: pre; margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: -18pt; line-height: normal; vertical-align: baseline;"><b><span style="font-size: 14pt; font-family: &quot;Times New Roman&quot;, serif;">на 3 семестр<o:p></o:p></span></b></p>
+ <span style="font-family: Arial, sans-serif; white-space: pre;"> 1</span><span style="font-family: &quot;Times New Roman&quot;, serif; text-align: justify; text-indent: 1cm;">. Объясните понятия compilation error, runtime error и undefined behaviour. Приведите по паре примеров того, другого и третьего.</span> 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">2. Что такое выражения, операторы? Для чего предназначены и что по стандарту делают следующие операторы: тернарный оператор, оператор “запятая”, унарная звездочка, унарный амперсанд, операторы “точка” и “стрелочка”, двойное двоеточие, префиксный и постфиксный инкремент, бинарные &amp; и &amp;&amp;, операторы простого и составного присваивания, операторы &lt;&lt; и &gt;&gt;?</span><o:p></o:p></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">3. Что такое стековая память, статическая память и динамическая память? Что такое stack overflow? Зачем нужен оператор new? Что такое утечки памяти? Что такое сборка мусора?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">4. Что такое указатели, какие операции они поддерживают, в чем сходства и различия между указателями и массивами?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">5. Объясните идею ссылок (references). Для чего они нужны, чем они отличаются от указателей? Что такое “передача аргументов по ссылке и по значению”? Как в С++03 реализовать функцию swap?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">6. Что такое класс, структура, в чем разница между ними? Что такое поля, методы, модификаторы доступа, инкапсуляция?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">7. Что такое конструкторы, деструкторы, для чего они нужны, каков синтаксис их определения? Те же вопросы про конструктор копирования и оператор присваивания. Приведите примеры определения конструкторов для класса String.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">8. Что такое перегрузка функций? Что такое перегрузка операторов? Приведите примеры операторов, которые можно и нельзя перегружать. Приведите пример перегрузки хоть какого-нибудь оператора (напишите сигнатуру его перегрузки).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">9. Что такое наследование? В чем разница между приватным, публичным, и защищенным наследованием? Как размещаются в памяти объекты при наследовании?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">10. Что такое виртуальные функции, чисто виртуальные функции, абстрактные классы? Что такое виртуальное наследование и какую проблему оно решает?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">11. Что такое шаблоны? Что такое инстанцирование шаблонов, специализация шаблонов? Покажите на примерах. Приведите пример каких-нибудь шаблонов из STL, обладающих специализацией.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">12. Что такое шаблонное метапрограммирование? Реализуйте проверку числа n на простоту в compile-time с помощью шаблонной рекурсии.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">13. В чем разница между C-style cast, static_cast, const_cast, reinterpret_cast и dynamic_cast? Когда нужен, а когда неуместен каждый из этих операторов?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">14. Что такое исключения? Как пользоваться механизмом обработки исключений? Как бросить, поймать исключение? Приведите какой-нибудь пример.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">15. Понятие сложности алгоритма. О-нотация. Определения О-большого, омега-большого и тета-большого с примерами. Сложность умножения длинных чисел. Сложность умножения матриц.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">16. Бинарный поиск, оценка времени работы и реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">17. Бинарное возведение в степень для чисел и матриц, оценка времени работы. Нахождение n-го числа Фибоначчи с помощью бинарного возведения матрицы в степень.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">18. Амортизированная сложность, метод монеток. Оценка сложности добавления в динамический массив. Сложность в среднем, ее отличие от амортизированной сложности.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">19. Стек. Очередь. Двусвязный список. Поддерживаемые операции и их сложность. Реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">20. Поддержка минимума в очереди. Очередь на двух стеках.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">21. Задача сортировки n объектов. Стабильные и нестабильные сортировки. Нижняя оценка O(n log n) для сложности алгоритма сортировки, основанного на сравнениях.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">22. Сортировка слиянием. Оценка времени работы. Реализация. Поиск количества инверсий в перестановке за O(n log n).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">23. Быстрая сортировка. Оценка времени работы в среднем и худшем случае. Реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">24. Двоичная куча. Хранение двоичной кучи в массиве. Поддерживаемые операции, их время работы и реализация. Построение кучи за линейное время. Сортировка с помощью кучи (heapsort).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">25. Задача о k-й порядковой статистике. Решение за линейное время в среднем и худшем случае.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">26. Хеш-таблицы. Хеширование методом открытой адресации и методом цепочек.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">27. Двоичные деревья поиска. AVL-дерево. Определение, оценка времени работы основных операций, их реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">28. Красно-черное дерево: определение, оценка времени работы основных операций.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">29. Splay-дерево: определение, оценка времени работы основных операций.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">30. Декартово дерево: определение, оценка времени работы основных операций, их реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">31. Декартово дерево по неявному ключу. Применение для операций над массивом: вставить, удалить элемент, узнать сумму на отрезке.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">32. Дерево отрезков (ДО): определение, основные операции, реализация. Нахождение сумм и минимумов на подотрезке.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">33. Отложенные операции в дереве отрезков: присваивание на подотрезке, прибавление константы к подотрезку.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">34. Рассмотрим контейнеры std::vector, std::list, std::deque. Каковы основные операции, предоставляемые ими, и скорость работы этих операций? Как (в общих чертах) изнутри реализованы эти контейнеры?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">35. Рассмотрим контейнеры std::map, std::set, std::unordered_map, std::unordered_set. Каковы основные операции, предоставляемые ими, и скорость работы этих операций? Как (в общих чертах) изнутри реализованы эти контейнеры?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">36. Что такое итераторы? Какие виды итераторов существуют? Зачем они вообще нужны? Какие итераторы поддерживает каждый из контейнеров, упомянутых в предыдущих двух вопросах?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">37. Что такое компараторы? Что такое функциональные объекты? Приведите хоть один пример.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">38. Для чего нужна move-семантика? Расскажите в общих чертах, что это такое. Для чего нужна функция std::move и что она делает? Что такое lvalue, rvalue, prvalue, glvalue и xvalue? Что такое rvalue-ссылки и в чем их особенности, в чем отличия от обычных ссылок?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">39. Что такое perfect forwarding? Для чего нужна функция std::forward и что она делает?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">40. В каких контекстах применимо ключевое слово auto? Для чего нужно ключевое слово decltype? Для чего нужна конструкция decltype(auto)?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">41. Что такое умные указатели? Для решения каких проблем они нужны? Расскажите об операциях, которые поддерживает класс std::shared_ptr. Как (в общих чертах) он устроен изнутри?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">42. Что такое аллокаторы? Что из себя представляет класс std::allocator, как и для чего он используется?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">43. Что такое лямбда-выражения, каков их синтаксис? Приведите хоть один пример использования.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">44. Что такое SFINAE? Для чего нужна структура std::enable_if, как она устроена и как ей пользоваться?<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">45. Динамическое программирование (ДП): задача о кузнечике (набор максимальной суммы на массиве), задача о черепашке (набор минимальной суммы на таблице), задача о наибольшей общей подпоследовательности.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">46. Задача о рюкзаке: решение с помощью динамического программирования.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">47. Задача коммивояжера: решение за O(2^n * n^2).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">48. Динамическое программирование по профилю. Задача о симпатичных узорах (количество раскрасок таблицы в 2 цвета без одноцветных квадратиков 2х2), ее решение за O(4^n * (n+m)).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">49. Задача о наибольшей возрастающей подпоследовательности. Решение за O(n log n) с помощью ДП и с помощью ДО.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">50. Определение графа, орграфа, пути, простого пути, цикла, простого цикла. Связность графа. Способы представления графа в памяти.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">51. Обход в ширину (BFS), оценка времени работы, реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">52. Обход в глубину (DFS), оценка времени работы, реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">53. Топологическая сортировка. Решение за O(m+n), доказательство корректности и реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">54. Поиск компонент сильной связности в ориентированном графе, алгоритм Косарайю.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">55. Поиск мостов и точек сочленения в графе за O(m+n), доказательство корректности.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">56. Определение дерева. Поиск диаметра в дереве, оценка времени работы.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">57. Задача о кратчайших путях. Алгоритм Дейкстры. Реализация за O(m log n) и за O(n^2).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">58. Алгоритм Форда-Беллмана, оценка времени работы и реализация. Поиск циклов отрицательного веса в графе.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">59. Алгоритм Флойда-Уоршелла, оценка времени работы и реализация.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">60. Система непересекающихся множеств (DSU). Эвристика по рангу и эвристика сжатия путей, оценка времени работы б/д.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">61. Задача о минимальном остовном дереве. Алгоритм Крускала. Оценка времени работы.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">62. Алгоритм Прима, оценка времени работы.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">63. Паросочетания. Алгоритм Куна поиска наибольшего паросочетания в двудольном графе.<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">64. Теорема Форда-Фалкерсона. Алгоритм Эдмондса-Карпа поиска максимального потока в графе за O(n * m^2).<o:p></o:p></span></p>
+ 
+<p class="MsoNormal" style="margin: 0cm 0cm 0.0001pt 36pt; text-align: justify; text-indent: 1cm; line-height: normal; vertical-align: baseline;"><span style="font-family: &quot;Times New Roman&quot;, serif;">65. Алгоритм Диница, оценка времени работы, реализация за O(n^2 * m).<o:p></o:p></span></p>
+ <span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"></span><span style="font-family: Arial, sans-serif; white-space: pre;"> </span> 
+<br />
+ 
+<ol style="margin-top: 0px; margin-bottom: 0px; padding-inline-start: 48px;" start="15"> </ol>
+ 
+<p style="margin: 14pt 0cm; text-align: justify;"><strong>на 4-8 семестры</strong></p>
+ 
+<ol start="1" type="1"> 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Объясните</span><span style="font-family: Helvetica, sans-serif;"> </span><span style="font-family: Helvetica, sans-serif;">понятия</span><span style="font-family: Helvetica, sans-serif;"> <span lang="EN-US">compilation error, runtime error </span></span><span style="font-family: Helvetica, sans-serif;">и</span><span lang="EN-US" style="font-family: Helvetica, sans-serif;"> undefined behaviour. </span><span style="font-family: Helvetica, sans-serif;">Приведите по паре примеров того, другого и третьего.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое выражения, операторы? Для чего предназначены и что по стандарту делают следующие операторы: тернарный оператор, оператор “запятая”, унарная звездочка, унарный амперсанд, операторы “точка” и “стрелочка”, двойное двоеточие, префиксный и постфиксный инкремент, бинарные &amp; и &amp;&amp;, операторы простого и составного присваивания, операторы &lt;&lt; и &gt;&gt;?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое стековая память, статическая память и динамическая память? Что такое stack overflow? Зачем нужен оператор new? Что такое утечки памяти? Что такое сборка мусора?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое указатели, какие операции они поддерживают, в чем сходства и различия между указателями и массивами?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Объясните идею ссылок (references). Для чего они нужны, чем они отличаются от указателей? Что такое “передача аргументов по ссылке и по значению”? Как в С++03 реализовать функцию swap?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое класс, структура, в чем разница между ними? Что такое поля, методы, модификаторы доступа, инкапсуляция?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое конструкторы, деструкторы, для чего они нужны, каков синтаксис их определения? Те же вопросы про конструктор копирования и оператор присваивания. Приведите примеры определения конструкторов для класса String.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое перегрузка функций? Что такое перегрузка операторов? Приведите примеры операторов, которые можно и нельзя перегружать. Приведите пример перегрузки хоть какого-нибудь оператора (напишите сигнатуру его перегрузки).<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое наследование? В чем разница между приватным, публичным, и защищенным наследованием? Как размещаются в памяти объекты при наследовании?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое виртуальные функции, чисто виртуальные функции, абстрактные классы? Что такое виртуальное наследование и какую проблему оно решает?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое шаблоны? Что такое инстанцирование шаблонов, специализация шаблонов? Покажите на примерах. Приведите пример каких-нибудь шаблонов из STL, обладающих специализацией.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое шаблонное метапрограммирование? Реализуйте проверку числа n на простоту в compile-time с помощью шаблонной рекурсии.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">В</span><span style="font-family: Helvetica, sans-serif;"> </span><span style="font-family: Helvetica, sans-serif;">чем</span><span style="font-family: Helvetica, sans-serif;"> </span><span style="font-family: Helvetica, sans-serif;">разница</span><span style="font-family: Helvetica, sans-serif;"> </span><span style="font-family: Helvetica, sans-serif;">между</span><span lang="EN-US" style="font-family: Helvetica, sans-serif;"> C-style cast, static_cast, const_cast, reinterpret_cast </span><span style="font-family: Helvetica, sans-serif;">и</span><span lang="EN-US" style="font-family: Helvetica, sans-serif;"> dynamic_cast? </span><span style="font-family: Helvetica, sans-serif;">Когда нужен, а когда неуместен каждый из этих операторов?<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Что такое исключения? Как пользоваться механизмом обработки исключений? Как бросить, поймать исключение? Приведите какой-нибудь пример.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Понятие сложности алгоритма. О-нотация. Определения О-большого, омега-большого и тета-большого с примерами. Сложность умножения длинных чисел. Сложность умножения матриц.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Бинарный поиск, оценка времени работы и реализация.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Бинарное возведение в степень для чисел и матриц, оценка времени работы. Нахождение n-го числа Фибоначчи с помощью бинарного возведения матрицы в степень.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Амортизированная сложность, метод монеток. Оценка сложности добавления в динамический массив. Сложность в среднем, ее отличие от амортизированной сложности.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Стек. Очередь. Двусвязный список. Поддерживаемые операции и их сложность. Реализация.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Поддержка минимума в очереди. Очередь на двух стеках.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Задача сортировки n объектов. Стабильные и нестабильные сортировки. Нижняя оценка O(n log n) для сложности алгоритма сортировки, основанного на сравнениях.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Сортировка слиянием. Оценка времени работы. Реализация. Поиск количества инверсий в перестановке за O(n log n).<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Быстрая сортировка. Оценка времени работы в среднем и худшем случае. Реализация.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Двоичная куча. Хранение двоичной кучи в массиве. Поддерживаемые операции, их время работы и реализация. Построение кучи за линейное время. Сортировка с помощью кучи (heapsort).<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Задача о k-й порядковой статистике. Решение за линейное время в среднем и худшем случае.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Хеш-таблицы. Хеширование методом открытой адресации и методом цепочек.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Двоичные деревья поиска. AVL-дерево. Определение, оценка времени работы основных операций, их реализация.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Красно-черное дерево: определение, оценка времени работы основных операций.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Splay-дерево: определение, оценка времени работы основных операций.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Декартово дерево: определение, оценка времени работы основных операций, их реализация.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Декартово дерево по неявному ключу. Применение для операций над массивом: вставить, удалить элемент, узнать сумму на отрезке.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Дерево отрезков (ДО): определение, основные операции, реализация. Нахождение сумм и минимумов на подотрезке.<o:p></o:p></span></li>
+ 
+  <li class="MsoNormal" style="color: rgb(33, 37, 41); line-height: normal; background: white;"><span style="font-family: Helvetica, sans-serif;">Отложенные операции в дереве отрезков: присваивание на подотрезке, прибавление константы к подотрезку.<o:p></o:p></span></li>
+ </ol>
+ 
+<p align="center" style="margin: 14pt 0cm; text-align: center;"><strong>Блок теоретических вопросов по формальным языкам и трансляциям</strong> </p>
+ 
+<p style="margin: 14pt 0cm; text-align: justify;"><strong>на 4-8 семестры</strong> </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">1. Недетерминированные конечные автоматы. Различные варианты определения. Детерминированные конечные автоматы. Их эквивалентность. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">2. Регулярные выражения. Теорема Клини об эквивалентности регулярных выражений и конечных автоматов. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">3. Минимизация конечных автоматов. Алгоритм минимизации. Алгоритм проверки эквивалентности регулярных выражений. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">4. Порождающие грамматики. Иерархия Хомского. Праволинейные, контекстно-свободные, контекстно-зависимые грамматики (определения). Эквивалентность праволинейных грамматик и конечных автоматов. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">5. Контекстно-свободные грамматики. Нормальная форма Хомского для контекстно- свободных грамматик. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">6. Автоматы с магазинной памятью. Варианты определения. Эквивалентность автоматов с магазинной памятью и контекстно-свободных грамматик. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">7. Леммы о разрастании для автоматных и контекстно-свободных языков. Примеры языков, не лежащих в данных классах. </p>
+ 
+<p style="margin: 14pt 0cm 14pt 1cm; text-align: justify; text-indent: -1cm;">8. Алгоритмы синтаксического разбора для контекстно-свободных грамматик. Алгоритмы Кока-Янгера-Касами и Эрли. </p>
+ 
+<p align="center" style="margin: 14pt 0cm; text-align: center;"><strong>Блок теоретических вопросов по машинному обучению</strong> </p>
+ 
+<p style="margin: 14pt 0cm; text-align: justify;"><strong>на 7-8 семестры</strong> </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">1. Основные понятия машинного обучения. Стандартные задачи (классификация, регрессия, кластеризация). Примеры метрик качества. Примеры простых алгоритмов, решающих стандартные задачи: kNN, KMeans, наивный байесовский классификатор. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">2. Метрики качества в задачах классификации и регрессии (accuracy, precision, recall, F-мера, ROC-AUC, log loss, MSE, MAE, квантильные потери, MAPE, SMAPE). Работа с признаками: извлечение признаков, кодирование категориальных признаков. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">3. Линейные методы классификации и регрессии. Функции потерь и регуляризаторы. Метод стохастического градиентного спуска. Оптимизационная задача в логистической регрессии и оценка вероятности принадлежности к классу. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">4. Линейные методы классификации и регрессии. Оптимизационная задача в методе опорных векторов. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">5. Решающие деревья в задаче классификации и задаче регрессии. Ансамбли решающих деревьев: случайный лес и градиентный бустинг над деревьями. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">6. Решающие деревья в задаче классификации и задаче регрессии. Bias-variance trade-off (без вывода). Анализ бустинга и бэггинга с помощью bias-variance trade-off. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">7. Нейронные сети, обучение (backprop), слои для сверточных сетей (dense, conv, pooling, batchnorm, dropout<span>), нелинейности (relu vs sigmoid, softmax), функции потерь (logloss, l2, hinge).</span> </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;" rel="margin-left:1.0cm;text-align:justify;text-indent: -1.0cm">8. Рекуррентные нейросети, обучение (backprop tt), отличие от сверточных, разновидности рекуррентных слоев (RNN, LSTM, GRU), примеры использования. </p>
+ 
+<p style="margin-left: 1cm; text-align: justify; text-indent: -1cm;">9. Задача кластеризации. Агломеративные и статистические методы кластеризации. Формула Ланса-Уильямса, алгоритм k-Means. </p>
+ 
+<p style="margin: 14pt 0cm 14pt 1cm; text-align: justify; text-indent: -1cm;">10. Задача снижения размерности пространства признаков. Метод главных компонент (PCA) и t-SNE (оба метода - основная идея, без доказательств). </p>
+     </div><div class="col-sm-1"></div> </div>          </div>        </div>      </div>            <div id="footer" class="container-fluid">
+        <div class="row">
+                     <div class="col-xl-6 col-lg-8 col-md-12">
+                                                                             
+             <div class="address">
+                 <div class="title">Адрес (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a class="timetable" href="https://mipt.ru/about/general/contacts/way" target="_blank">141701, Московская область, г. Долгопрудный, Институтский переулок, д. 9, МФТИ, Главный корпус, 2 этаж</a>
+                 </div>
+             </div>
+             <div class="schedule">
+                 <div class="title">Время работы (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a href="/bachelor/2026_schedule/">Базовое высшее образование</a>
+                     | <a href="/master/2026_schedule/">Специализированное высшее образование</a>
+                     | <a href="/phd/2026_schedule/">Аспирантура</a>
+                     | <a href="/perevodvoss/2026_summer_schedule/">Перевод и восстановление</a></div>
+             </div>
+         </div>
+                    <div class="col-xl-6 col-lg-4 col-md-12">
+            <div class="row">
+              <div class="col-xl-4 col-lg-7 col-md-4 col-xs-6 col-tn-6">
+                <div class="phone">
+                  <div class="title">Телефон:</div>
+                  <a class="text" href="tel:+74954084800" target="_blank">+7 (495) 408-48-00</a>
+                </div>
+              </div>
+              <div class="col-xl-8 col-lg-12 col-md-8 col-xs-8 col-tn-12">
+                <div class="email">
+                  <div class="title">Email:</div>
+                   <div class="text">
+                       Базовое высшее образование : <a href="mailto:pk.bachelor@mipt.ru">pk.bachelor@mipt.ru</a> <br>
+                       Специализированное высшее образование : <a href="mailto:pk.magistr@mipt.ru">pk.magistr@mipt.ru</a> <br>
+                       Аспирантура : <a href="mailto:pk.phd@mipt.ru">pk.phd@mipt.ru</a> <br>
+                       Перевод, восстановление, иные вопросы : <a href="mailto:pk.mail@mipt.ru">pk.mail@mipt.ru</a>
+                   </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-4 col-xs-6 col-tn-6">
+                <div class="soc-nets">
+                  <div class="title">Мы в соцсетях:</div>
+                  <div class="text">
+                    <a class="soc-icon icon-vk" href="https://vk.com/abitunet" target="_blank"><img src="/local/templates/internal_page/img/icon_vk.png" alt=""></a><a class="soc-icon icon-tg" href="https://t.me/abitu_mipt" target="_blank"><img src="/local/templates/internal_page/img/icon_tg.png" alt=""></a>                  </div>
+                </div>
+              </div>
+                              <div class="col-lg-6 col-md-8 col-xs-12 col-tn-12">
+                  <div class="c-contacts">
+                    <a class="button button-default button-contacts" href="/contacts/"><small>Контакты</small></a>
+                  </div>
+                </div>
+                                            <div class="col-lg-12 col-md-12 col-xs-12 col-tn-12">
+                  <div class="c-regulations">
+                    <a class="button button-default button-regulations" href="/normativnye-dokumenty/"><small>Нормативные документы</small></a>
+                  </div>
+                </div>
+                          </div>
+          </div>
+        </div>
+      </div>
+          </div>
+  </body>
+</html>

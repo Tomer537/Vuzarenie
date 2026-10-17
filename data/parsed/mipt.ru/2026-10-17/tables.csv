@@ -1,24 +1,65 @@
 ﻿file,source,title,rows,rows_with_direction_code
-page3_table1.csv,https://mipt.ru/sveden/education/eduprof,Программы бакалавриата,50,49
-page3_table2.csv,https://mipt.ru/sveden/education/eduprof,Программы базового высшего образования,31,30
-page3_table3.csv,https://mipt.ru/sveden/education/eduprof,Программы магистратуры,64,63
-page3_table4.csv,https://mipt.ru/sveden/education/eduprof,Программы специализированного высшего образования - магистратуры,56,55
-page5_table1.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы бакалавриата,50,49
-page5_table2.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы базового высшего образования,31,30
-page5_table3.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы магистратуры,64,63
-page5_table4.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы специализированного высшего образования - магистратуры,56,55
-page6_table1.csv,https://mipt.ru/sveden/education/eduaccred,Программы бакалавриата,51,50
-page6_table2.csv,https://mipt.ru/sveden/education/eduaccred,Программы специалитета,2,1
-page6_table3.csv,https://mipt.ru/sveden/education/eduaccred,Программы базового высшего образования,36,35
-page6_table4.csv,https://mipt.ru/sveden/education/eduaccred,Программы магистратуры,61,60
-page6_table5.csv,https://mipt.ru/sveden/education/eduaccred,Программы специализированного высшего образования - магистратуры,61,60
-page10_table1.csv,https://mipt.ru/sveden/education/employment,Программы бакалавриата,84,82
-page10_table2.csv,https://mipt.ru/sveden/education/employment,Программы специалитета,4,2
-page10_table3.csv,https://mipt.ru/sveden/education/employment,Программы базового высшего образования,37,35
-page10_table4.csv,https://mipt.ru/sveden/education/employment,Программы магистратуры,138,136
-page10_table5.csv,https://mipt.ru/sveden/education/employment,Программы специализированного высшего образования - магистратуры,62,60
-page11_table1.csv,https://mipt.ru/vikon/sveden/education/employment,Программы бакалавриата,84,82
-page11_table2.csv,https://mipt.ru/vikon/sveden/education/employment,Программы специалитета,4,2
-page11_table3.csv,https://mipt.ru/vikon/sveden/education/employment,Программы базового высшего образования,37,35
-page11_table4.csv,https://mipt.ru/vikon/sveden/education/employment,Программы магистратуры,138,136
-page11_table5.csv,https://mipt.ru/vikon/sveden/education/employment,Программы специализированного высшего образования - магистратуры,62,60
+page4_table1.csv,https://pk.mipt.ru/bachelor/statistics/,,6,5
+page5_table1.csv,https://pk.mipt.ru/bachelor/statistics/2017_statistics/,Результаты приёма по малым направлениям и конкурсным группам,10,8
+page5_table2.csv,https://pk.mipt.ru/bachelor/statistics/2017_statistics/,Анализ средних баллов по предметам,21,19
+page6_table1.csv,https://pk.mipt.ru/bachelor/statistics/2026_statistics/statistics_bvo2026.htm,,112,8
+page6_table2.csv,https://pk.mipt.ru/bachelor/statistics/2026_statistics/statistics_bvo2026.htm,,36,10
+page7_table1.csv,https://pk.mipt.ru/bachelor/statistics/2025_statistics/statisticsbachelor2025.htm,,70,17
+page8_table1.csv,https://pk.mipt.ru/bachelor/statistics/2024_statistics/statisticsbachelor2024.htm,Результаты приёма на бюджет,27,7
+page8_table2.csv,https://pk.mipt.ru/bachelor/statistics/2024_statistics/statisticsbachelor2024.htm,,30,7
+page9_table1.csv,https://pk.mipt.ru/bachelor/statistics/2023_statistics/index.php,РЕЗУЛЬТАТЫ ПРИЁМА,47,9
+page10_table1.csv,https://pk.mipt.ru/bachelor/statistics/2022_statistics/,РЕЗУЛЬТАТЫ ПРИЁМА,36,8
+page11_table1.csv,https://pk.mipt.ru/bachelor/statistics/2021_statistics/,РЕЗУЛЬТАТЫ ПРИЁМА,34,7
+page12_table1.csv,https://pk.mipt.ru/bachelor/statistics/2020_statistics/,РЕЗУЛЬТАТЫ ПРИЁМА,37,7
+page13_table1.csv,https://pk.mipt.ru/bachelor/statistics/2019_statistics/,РЕЗУЛЬТАТЫ ПРИЁМА,28,7
+page14_table1.csv,https://pk.mipt.ru/bachelor/statistics/2016_statistics/,,9,8
+page14_table2.csv,https://pk.mipt.ru/bachelor/statistics/2016_statistics/,,21,19
+page14_table3.csv,https://pk.mipt.ru/bachelor/statistics/2016_statistics/,,14,1
+page15_table1.csv,https://pk.mipt.ru/bachelor/statistics/2015_statistics/,,10,9
+page15_table2.csv,https://pk.mipt.ru/bachelor/statistics/2015_statistics/,,22,20
+page15_table3.csv,https://pk.mipt.ru/bachelor/statistics/2015_statistics/,,14,1
+page16_table1.csv,https://pk.mipt.ru/bachelor/statistics/2014_statistics/,,7,6
+page16_table2.csv,https://pk.mipt.ru/bachelor/statistics/2014_statistics/,,19,17
+page16_table3.csv,https://pk.mipt.ru/bachelor/statistics/2014_statistics/,,14,1
+page17_table1.csv,https://pk.mipt.ru/bachelor/exams_2026/,Физтех-школа радиотехники и компьютерных технологий (ФРКТ) Образовательные программы Конкурсная группа Вступительные испытания (по приоритету) Направление 03.03.01 Прикладные математика и физика Прогр,89,18
+page18_table1.csv,https://pk.mipt.ru/bachelor/exams/,Физтех-школа радиотехники и компьютерных технологий (ФРКТ),7,2
+page18_table2.csv,https://pk.mipt.ru/bachelor/exams/,Физтех-школа физики и исследований им. Ландау (ЛФИ),4,1
+page18_table3.csv,https://pk.mipt.ru/bachelor/exams/,г. Долгопрудный,7,2
+page18_table4.csv,https://pk.mipt.ru/bachelor/exams/,Обучение в г. Жуковский,7,2
+page18_table5.csv,https://pk.mipt.ru/bachelor/exams/,"Физтех-школа электроники, фотоники и молекулярной физики (ФЭФМ)",7,2
+page18_table6.csv,https://pk.mipt.ru/bachelor/exams/,Физтех-школа прикладной математики и информатики (ФПМИ),13,2
+page18_table7.csv,https://pk.mipt.ru/bachelor/exams/,Физтех-школа биологической и медицинской физики (ФБМФ),10,2
+page18_table8.csv,https://pk.mipt.ru/bachelor/exams/,"Физтех-школа природоподобных, плазменных и ядерных технологий им. И.В. Курчатова (КНТ)",4,1
+page18_table9.csv,https://pk.mipt.ru/bachelor/exams/,Физтех-школа бизнеса высоких технологий (ФБВТ),13,4
+page18_table10.csv,https://pk.mipt.ru/bachelor/exams/,Высшая школа современной математики (ВШМ),4,1
+page18_table11.csv,https://pk.mipt.ru/bachelor/exams/,Высшая школа программной инженерии МФТИ (ВШПИ),4,1
+page19_table1.csv,https://pk.mipt.ru/bachelor/2026_rules/,3.31. Прием на бюджетные и платные места по программам базового высшего образования осуществляется по следующим условиям приема (конкурсные группы с указанием перечня вступительных испытаний и их прио,89,18
+page22_table1.csv,https://pk.mipt.ru/bachelor/corp/organizations.php,,57,55
+page26_table1.csv,https://pk.mipt.ru/bachelor/2026_places/,Направления подготовки и количество мест,66,10
+page29_table1.csv,https://pk.mipt.ru/bachelor/2026_decree/,Физтех-школа радиотехники и компьютерных технологий (ФРКТ),7,6
+page29_table2.csv,https://pk.mipt.ru/bachelor/2026_decree/,Физтех-школа физики и исследований им. Ландау (ЛФИ),4,3
+page29_table3.csv,https://pk.mipt.ru/bachelor/2026_decree/,Физтех-школа аэрокосмических технологий (ФАКТ),7,6
+page29_table4.csv,https://pk.mipt.ru/bachelor/2026_decree/,Физтех-школа авиационных и цифровых технологий (ПИШ ФАЛТ),7,6
+page29_table5.csv,https://pk.mipt.ru/bachelor/2026_decree/,"Физтех-школа электроники, фотоники и молекулярной физики (ФЭФМ)",7,6
+page29_table6.csv,https://pk.mipt.ru/bachelor/2026_decree/,Физтех-школа прикладной математики и информатики (ФПМИ),14,13
+page29_table7.csv,https://pk.mipt.ru/bachelor/2026_decree/,Высшая школа биологической инженерии (ВШБИ),7,6
+page29_table8.csv,https://pk.mipt.ru/bachelor/2026_decree/,"Физтех-школа природоподобных, плазменных и ядерных технологий им. И.В. Курчатова (КНТ)",4,3
+page29_table9.csv,https://pk.mipt.ru/bachelor/2026_decree/,Физтех-школа бизнеса высоких технологий (ФБВТ),3,2
+page29_table10.csv,https://pk.mipt.ru/bachelor/2026_decree/,Высшая школа современной математики (ВШМ),4,3
+page29_table11.csv,https://pk.mipt.ru/bachelor/2026_decree/,Высшая школа программной инженерии МФТИ (ВШПИ),4,3
+page30_table1.csv,https://pk.mipt.ru/bachelor/2026_decree,Физтех-школа радиотехники и компьютерных технологий (ФРКТ),7,6
+page30_table2.csv,https://pk.mipt.ru/bachelor/2026_decree,Физтех-школа физики и исследований им. Ландау (ЛФИ),4,3
+page30_table3.csv,https://pk.mipt.ru/bachelor/2026_decree,Физтех-школа аэрокосмических технологий (ФАКТ),7,6
+page30_table4.csv,https://pk.mipt.ru/bachelor/2026_decree,Физтех-школа авиационных и цифровых технологий (ПИШ ФАЛТ),7,6
+page30_table5.csv,https://pk.mipt.ru/bachelor/2026_decree,"Физтех-школа электроники, фотоники и молекулярной физики (ФЭФМ)",7,6
+page30_table6.csv,https://pk.mipt.ru/bachelor/2026_decree,Физтех-школа прикладной математики и информатики (ФПМИ),14,13
+page30_table7.csv,https://pk.mipt.ru/bachelor/2026_decree,Высшая школа биологической инженерии (ВШБИ),7,6
+page30_table8.csv,https://pk.mipt.ru/bachelor/2026_decree,"Физтех-школа природоподобных, плазменных и ядерных технологий им. И.В. Курчатова (КНТ)",4,3
+page30_table9.csv,https://pk.mipt.ru/bachelor/2026_decree,Физтех-школа бизнеса высоких технологий (ФБВТ),3,2
+page30_table10.csv,https://pk.mipt.ru/bachelor/2026_decree,Высшая школа современной математики (ВШМ),4,3
+page30_table11.csv,https://pk.mipt.ru/bachelor/2026_decree,Высшая школа программной инженерии МФТИ (ВШПИ),4,3
+page31_table1.csv,https://pk.mipt.ru/bachelor/2026_cost,,19,13
+page34_table1.csv,https://pk.mipt.ru/bachelor/2026_cost/,,19,13
+page37_table1.csv,https://pk.mipt.ru/master/statistics/2018_statistics/,Общие результаты приёма в магистратуру. Таблица 1,20,17
+page37_table2.csv,https://pk.mipt.ru/master/statistics/2018_statistics/,Общие результаты приёма в магистратуру. Таблица 2,20,17
+page38_table1.csv,https://pk.mipt.ru/master/statistics/2025_statistics/statisticsmaster2025.htm,,56,14

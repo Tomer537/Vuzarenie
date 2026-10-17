@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новая страница</title>
+        <script>
+        /** Языковые параметры с бэкенда */
+        var lang = {"LANGUAGE_ID":"ru","isEn":false,"isRu":true}
+        /**
+         * Загрузка другой страницы
+         * @param url
+         * @param timeout
+         */
+        function loadUrl(url, timeout = 500) {
+            setTimeout(function () {
+                window.location.href = url;
+            }, timeout);
+        }
+    </script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link href="/bitrix/cache/css/s1/internal_page/template_6033914e5c26ef21cdd91102fc99c744/template_6033914e5c26ef21cdd91102fc99c744_v1.css?1784056088483385" type="text/css"  data-template-style="true" rel="stylesheet" >
+<script type="text/javascript">if(!window.BX)window.BX={};if(!window.BX.message)window.BX.message=function(mess){if(typeof mess==='object'){for(let i in mess) {BX.message[i]=mess[i];} return true;}};</script>
+<script type="text/javascript">(window.BX||top.BX).message({'JS_CORE_LOADING':'Загрузка...','JS_CORE_NO_DATA':'- Нет данных -','JS_CORE_WINDOW_CLOSE':'Закрыть','JS_CORE_WINDOW_EXPAND':'Развернуть','JS_CORE_WINDOW_NARROW':'Свернуть в окно','JS_CORE_WINDOW_SAVE':'Сохранить','JS_CORE_WINDOW_CANCEL':'Отменить','JS_CORE_WINDOW_CONTINUE':'Продолжить','JS_CORE_H':'ч','JS_CORE_M':'м','JS_CORE_S':'с','JSADM_AI_HIDE_EXTRA':'Скрыть лишние','JSADM_AI_ALL_NOTIF':'Показать все','JSADM_AUTH_REQ':'Требуется авторизация!','JS_CORE_WINDOW_AUTH':'Войти','JS_CORE_IMAGE_FULL':'Полный размер'});</script>
+
+<script type="text/javascript" src="/bitrix/js/main/core/core.min.js?1671433497220493"></script>
+
+<script>BX.setJSList(['/bitrix/js/main/core/core_ajax.js','/bitrix/js/main/core/core_promise.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/loadext/loadext.js','/bitrix/js/main/loadext/extension.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/includes/js/includes.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/ui/polyfill/closest/js/closest.js','/bitrix/js/main/polyfill/fill/main.polyfill.fill.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/core/core.js','/bitrix/js/main/polyfill/intersectionobserver/js/intersectionobserver.js','/bitrix/js/main/lazyload/dist/lazyload.bundle.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/parambag/dist/parambag.bundle.js']);
+</script>
+<script type="text/javascript">(window.BX||top.BX).message({'LANGUAGE_ID':'ru','FORMAT_DATE':'DD.MM.YYYY','FORMAT_DATETIME':'DD.MM.YYYY HH:MI:SS','COOKIE_PREFIX':'BITRIX_SM','SERVER_TZ_OFFSET':'10800','UTF_MODE':'Y','SITE_ID':'s1','SITE_DIR':'/','USER_ID':'','SERVER_TIME':'1792273213','USER_TZ_OFFSET':'0','USER_TZ_AUTO':'Y','bitrix_sessid':'a23146ad72f6e621e131dae68eff2282'});</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/kernel_main/kernel_main_v1.js?1782117898152878"></script>
+<script type="text/javascript" src="/bitrix/js/ui/dexie/dist/dexie3.bundle.min.js?167143341388295"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_ls.min.js?15566351407365"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_frame_cache.min.js?167143337111264"></script>
+<script type="text/javascript">BX.setJSList(['/bitrix/js/main/core/core_fx.js','/bitrix/js/main/session.js','/bitrix/js/main/pageobject/pageobject.js','/bitrix/js/main/core/core_window.js','/bitrix/js/main/date/main.date.js','/bitrix/js/main/core/core_date.js','/bitrix/js/main/utils.js','/local/js/admission-vue/dist/vue-mipt.js','/frameworks/hammerjs/hammer.min.js','/frameworks/vue-strap/dist/vue-strap.js','/local/templates/internal_page/js/object.assign.js','/local/templates/internal_page/js/array.findindex.js','/local/templates/internal_page/js/script.js','/local/templates/internal_page/js/full_register.js','/local/templates/internal_page/js/jquery.easings.js','/local/templates/internal_page/components/bitrix/system.auth.form/custom/script.js']);</script>
+<script type="text/javascript">BX.setCSSList(['/local/js/admission-vue/dist/main.css','/css/logos.css','/local/templates/internal_page/components/bitrix/system.auth.form/custom/style.css','/local/components/admission/menu/templates/.default/style.css','/local/templates/internal_page/template_styles.css']);</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/template_a0cf47f4b7f605929e17f5d2e85d00ab/template_a0cf47f4b7f605929e17f5d2e85d00ab_v1.js?17821178942359902"></script>
+
+<!--      <link href="/local/js/admission-vue/node_modules/bootstrap/dist/css/bootstrap.css" rel="stylesheet">-->
+  <link href="/frameworks/bootstrap/dist/css/bootstrap-theme.css" rel="stylesheet">
+  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+  <link href="/favicon.ico" rel="shortcut icon">
+  <link href="/json/manifest.json" rel="yandex-tableau-widget">
+          <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?161",t.onload=function(){VK.Retargeting.Init("VK-RTRG-380892-4Uwg3"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script>
+    <script src="https://vk.com/js/api/openapi.js?144"></script>
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144007575-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-144007575-1');
+    </script>
+</head>
+<body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(95267092, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/95267092" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter —>
+<!--      <script async src="/js/browser_update.js"></script>-->
+      <script src="/js/ya_metrika.js"></script>
+      <noscript><div><img alt="" src="https://mc.yandex.ru/watch/44982976" style="position:absolute; left:-9999px;"></div></noscript>
+            <noscript><img src="https://vk.com/rtrg?p=VK-RTRG-380892-4Uwg3" style="position:fixed; left:-999px;" alt=""/></noscript>
+      <script>
+          VK.Retargeting.Init('VK-RTRG-380892-4Uwg3');
+      </script>
+    <div id="wrapper" class="internal_page_template">
+    <div id="panel"></div>
+    <div id="header">
+      <div class="c-user-controls">
+        <div class="c-user-info">
+            <div class="header-auth-form-wrapper">
+  <div>
+    <a href="/auth/" class="button button-default button-login-reg">Вход для сотрудников</a>
+  </div>
+  <div id="c-header-auth-form">
+    <div class="button-close"></div>
+    <a class="mipt-home-link" href="/"></a>
+        <div class="c-forms">
+      <form method="post" target="_top"
+    class="mipt-auth-form forgot-password-form"
+    action="">
+    <input type="hidden" name="backurl" value="/bachelor/2026_rules/novaya-stranitsa.php"/>
+    <input type="hidden" name="AUTH_FORM" value="Y">
+  <input type="hidden" name="TYPE" value="SEND_PWD">
+  <div class="entry-text">
+    Восстановить  </div>
+  <div class="c-forgot-password">
+    <div class="textline-field email-field">
+      <input name="USER_EMAIL" maxlength="255" type="text"
+          placeholder="E-mail" class="input-text email-text" />
+    </div>
+    <div class="c-submit-button">
+      <button name="send_account_info"
+          class="submit-button">Восстановить</button>
+    </div>
+  </div>
+</form>
+      <form action="/bachelor/2026_rules/novaya-stranitsa.php?login=yes" method="post"
+          name="system_auth_form6zOYVN" target="_top"
+          data-captcha-url="/local/templates/internal_page/components/bitrix/system.auth.form/custom/captcha.php"
+          class="mipt-auth-form header-auth-form">
+        <input name="AUTH_FORM" type="hidden" value="Y">
+        <input name="TYPE" type="hidden" value="AUTH">
+                  <input name="backurl" type="hidden"
+              value="/bachelor/2026_rules/novaya-stranitsa.php">
+                                        <div class="c-login">
+          <div class="c-photo">
+            <span class="dummy-photo"></span>
+          </div>
+          <div class="entry-text">
+            Вход          </div>
+          <div class="c-credentials">
+            <div class="textline-field login-field">
+              <input class="input-text login-text" maxlength="50"
+                  name="USER_LOGIN"
+                  placeholder="Email"
+                  required type="text"
+                  value="">
+            </div>
+            <div class="textline-field password-field">
+              <input name="USER_PASSWORD" type="password" maxlength="50"
+                  class="input-text password-text" required
+                  placeholder="Пароль">
+            </div>
+          </div>
+          <div class="c-login-params">
+            <label class="checkbox-field">
+              <input name="USER_REMEMBER" type="checkbox" value="Y"
+                  class="input-checkbox remember-login-checkbox">
+              <span class="checkbox-impostor"></span>
+              Оставаться в системе            </label>
+          </div>
+                    <div class="c-submit-button">
+            <button name="Login" class="submit-button" value="Вход">Вход</button>
+          </div>
+                                  <div class="c-auto-login">
+              <div class="auto-login-text">Вход через:
+              </div>
+              <div class="soc-logo-list">
+                                  <a class="social-logo social-logo_network_vk" href="https://oauth.vk.com/authorize?client_id=6494602&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dvk&display=popup&response_type=code&scope=4194560" title="vk.com" v-on:click.prevent="oauth"></a>
+                                  <a class="social-logo social-logo_network_mipt" href="https://mipt.ru/oauth/authorize?client_id=admission&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dmipt&response_type=code&state=admission_state&scope=individual+passport+student+address+photo+contacts+email+userinfo" title="mipt.ru" v-on:click.prevent="oauth"></a>
+                              </div>
+            </div>
+                              </div>
+              </form>
+    </div>
+    <div class="c-helper-links">
+      <a class="register-link" href="/signup/">Регистрация</a>
+      <a class="forgot-password-link" href="/auth/forgot_password">Забыли пароль?</a>
+    </div>
+  </div>
+</div>
+        </div><div class="c-phonebook-link">
+          <a class="phonebook-link" href="/contacts/">Телефонный справочник</a>
+        </div>
+      </div>
+      <div class="header-container">
+        <div class="c-logo h1 text-center">
+          <a class="logo" href="/">
+            <span class="logo-image">
+              <img src="/local/templates/internal_page/img/header_mipt_logo_ru.svg" alt="MIPT logo">
+            </span>
+            <span class="logo-text">Приёмная комиссия              <span class="text-mipt">МФТИ</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="main-menu-btn"></div>
+    </div>
+    <div id="menu-page-wrapper">
+      <div id="page-shadows">
+        <div class="shadow-left"></div>
+        <div class="shadow-right"></div>
+      </div>
+      <div class="not-displayed" id="main-menu">
+        <div class="c-main-menu">
+                <div class="menu-item-list">
+                    <a class="list-item item-code-entrant_cabinet" href="https://www.gosuslugi.ru/vuzonline">
+                <span class="item-text">Подача заявления</span>
+            </a>
+        
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_rules/novaya-stranitsa.php">
+                <span class="item-text">Новая страница</span>
+            </a>
+            </div>
+        </div>
+      </div>
+      <div id="page-wrapper">
+          <div class="container" id="page">          <div>
+            <div class="col-sm-12" id="page-top">
+                                                            <div class="btn btn-inactive btn-file-application">Заполнить анкету</div>
+                                                  <div>
+                  <ol class="breadcrumb"><li><a href="/bachelor/" title="Базовое высшее образование">Базовое высшее образование</a></li><li class="active"><span>Правила приема 2026</span></li></ol>              </div>
+            </div>
+          </div>
+
+        <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-offset-1 col-sm-10 content-page">
+       
+<div class="mipt-modern-header-flow"> 
+<!-- Идеально центрированный блок главных заголовков (БЕЗ ИЗМЕНЕНИЙ) -->
+ 
+  <div class="mipt-central-hero-zone"> 
+    <h1 class="mipt-hero-title"> График работы приёмной комиссии зимой 2026/2027 учебного года <span class="mipt-hero-title">по приёму документов от восстанавливающихся и переводящихся из других организаций</span> </h1>
+   
+    <div class="mipt-divider-spark"></div>
+   
+    <h2 class="mipt-hero-tag"><font size="5">Расписание вступительных испытаний</font></h2>
+   </div>
+ 
+<!-- СОВЕРШЕННО НОВОЕ ОФОРМЛЕНИЕ НИЖНЕГО ТЕКСТА (Горизонтальные премиум-модули) -->
+ 
+  <div class="mipt-info-stripes-container"> 
+<!-- Модуль 1: Время работы -->
+ 
+    <div class="mipt-horizontal-stripe"> 
+      <div class="mipt-stripe-accent-pillar"></div>
+     
+      <div class="mipt-stripe-body"> <span class="mipt-badge-label"><font size="2">Прием поступающих</font></span> 
+        <p class="mipt-stripe-text"><font size="3">Консультации и приём по вопросам, связанным с поступлением, проходят по будним дням <strong class="time-accent-highlight">с 9:00 до 18:00</strong> без перерыва на обед</font></p>
+       </div>
+     </div>
+   
+<!-- Модуль 2: Программы и кнопка -->
+ 
+    <div class="mipt-horizontal-stripe stripe-gradient-accent"> 
+      <div class="mipt-stripe-accent-pillar pillar-sky"></div>
+     
+      <div class="mipt-stripe-body"> <span class="mipt-badge-label label-sky"><font size="2">Программы экзаменов</font></span> 
+        <p class="mipt-stripe-text"><font size="3">Полные программы вступительных испытаний опубликованы во вкладке &quot;Вступительные испытания&quot;</font></p>
+       </div>
+     <a href="https://pk.mipt.ru/perevodvoss/exams/" class="mipt-action-stripe-btn" target="_blank" ><font size="4">Вступительные испытания</font></a> </div>
+   </div>
+ </div>
+ 
+<style>
+    /* Базовая обертка страницы */
+    .mipt-modern-header-flow {
+        max-width: 1100px;
+        margin: 0 auto 40px auto;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    /* СТИЛЬ ЦЕНТРАЛЬНОГО ЗАГОЛОВКА */
+    .mipt-central-hero-zone {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .mipt-hero-title {
+        color: #003366;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.35;
+        margin: 0 0 12px 0;
+        letter-spacing: -0.4px;
+    }
+
+    .mipt-divider-spark {
+        width: 60px;
+        height: 4px;
+        background-color: #0054a6; 
+        margin: 18px auto;
+        border-radius: 2px;
+    }
+
+    .mipt-hero-tag {
+        color: #0054a6;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        margin: 0;
+    }
+
+    /* НОВЫЙ СТИЛЬ ИНФОРМАЦИОННЫХ ПАНЕЛЕЙ */
+    .mipt-info-stripes-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    /* Базовая горизонтальная полоса */
+    .mipt-horizontal-stripe {
+        background-color: #ffffff;
+        border: 2px solid #a5b4fc; /* Точный цвет разделительной сетки вашей таблицы */
+        border-radius: 12px;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 4px 15px rgba(0, 51, 102, 0.03);
+        box-sizing: border-box;
+    }
+    
+    /* Дополнительный мягкий градиент для второй полосы */
+    .mipt-horizontal-stripe.stripe-gradient-accent {
+        background: linear-gradient(90deg, #ffffff, #f0f7ff);
+    }
+
+    /* Цветные маркеры-столбцы слева */
+    .mipt-stripe-accent-pillar {
+        width: 4px;
+        height: 42px;
+        background-color: #003366;
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+    
+    .mipt-stripe-accent-pillar.pillar-sky {
+        background-color: #0054a6;
+    }
+
+    .mipt-stripe-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        flex-grow: 1;
+    }
+
+    /* Бейджи-метки */
+    .mipt-badge-label {
+        font-size: 10px;
+        font-weight: 800;
+        color: #003366;
+        background-color: #e0f2fe;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        display: inline-block;
+        margin-bottom: 6px;
+    }
+    
+    .mipt-badge-label.label-sky {
+        color: #0054a6;
+        background-color: #f0f7ff;
+        border: 1px solid rgba(0, 84, 166, 0.1);
+    }
+
+    /* Основной текст */
+    .mipt-stripe-text {
+        margin: 0;
+        font-size: 14.5px;
+        color: #334155;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    .time-accent-highlight {
+        color: #0054a6;
+        font-weight: 700;
+    }
+
+    /* Кнопка действия встроенная в полосу */
+    .mipt-action-stripe-btn {
+        background-color: #0054a6;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(0, 84, 166, 0.1);
+        border: 1px solid #0054a6;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .mipt-action-stripe-btn:hover {
+        background-color: #ffffff;
+        color: #0054a6;
+        box-shadow: 0 4px 12px rgba(0, 84, 166, 0.15);
+    }
+
+    /* Адаптивность для мобильных телефонов */
+    @media (max-width: 768px) {
+        .mipt-hero-title { font-size: 21px; }
+        .mipt-horizontal-stripe { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
+        .mipt-stripe-accent-pillar { display: none; }
+        .mipt-action-stripe-btn { align-self: flex-start; width: auto; margin-top: 4px; }
+        .mipt-stripe-text { font-size: 13.5px; }
+    }
+</style>
+ 
+<style>
+    /* Общие стили секции шапки */
+    .mipt-header-section {
+        max-width: 1100px;
+        margin: 0 auto 30px auto;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        text-align: left;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    /* Оформление главного заголовка */
+    .mipt-title-container {
+        border-bottom: 3px solid #0054a6; /* Линия под цвет даты 16.12 */
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+
+    .mipt-main-title {
+        color: #003366; /* Глубокий синий */
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.35;
+        margin: 0 0 12px 0;
+        letter-spacing: -0.4px;
+    }
+
+    .mipt-title-subline {
+        display: block;
+        font-size: 18px;
+        font-weight: 500;
+        color: #475569;
+        margin-top: 6px;
+        letter-spacing: 0px;
+    }
+
+    /* Оформление подзаголовка */
+    .mipt-subtitle {
+        color: #0054a6; /* Цвет в цвет даты 16.12 */
+        font-size: 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin: 0;
+    }
+
+    /* Сетка инфо-панелей (2 колонки) */
+    .mipt-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* Базовый дизайн карточки */
+    .mipt-card-panel {
+        background-color: #ffffff;
+        border: 2px solid #a5b4fc; /* Цвет разделительной сетки таблицы */
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 51, 102, 0.03);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    /* Особый фон для карточки с кнопкой действия */
+    .mipt-card-panel.panel-action {
+        background: linear-gradient(135deg, #ffffff, #f0f7ff);
+    }
+
+    .mipt-card-icon-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    /* Вертикальный маркер-полоска внутри карточки */
+    .mipt-card-marker {
+        display: inline-block;
+        width: 4px;
+        height: 18px;
+        background-color: #003366;
+        border-radius: 2px;
+    }
+    
+    .mipt-card-marker.marker-accent {
+        background-color: #0054a6;
+    }
+
+    .mipt-card-icon-title h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #003366;
+    }
+
+    .mipt-card-desc {
+        margin: 0 0 10px 0;
+        font-size: 14.5px;
+        color: #334155;
+    }
+    
+    .mipt-card-desc strong {
+        color: #0054a6;
+    }
+
+    /* Современная интерактивная кнопка-ссылка */
+    .mipt-action-button {
+        align-self: flex-start;
+        background-color: #0054a6;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+        border: 1px solid #0054a6;
+        box-shadow: 0 2px 6px rgba(0, 84, 166, 0.15);
+    }
+
+    .mipt-action-button:hover {
+        background-color: #ffffff;
+        color: #0054a6;
+        box-shadow: 0 4px 12px rgba(0, 84, 166, 0.2);
+    }
+
+    /* Плавная адаптивность под мобильные устройства */
+    @media (max-width: 768px) {
+        .mipt-main-title { font-size: 20px; }
+        .mipt-title-subline { font-size: 15px; }
+        .mipt-subtitle { font-size: 13px; letter-spacing: 1px; }
+        .mipt-info-grid { grid-template-columns: 1fr; gap: 15px; }
+        .mipt-card-panel { padding: 16px; }
+    }
+</style>
+ 
+<div class="mipt-custom-table-wrapper"> 
+<!-- Строка 1: 01.12 – 14.12 -->
+ 
+<!-- Строка 2: 16.12 (АКЦЕНТ: НАЧАЛО ПРИЕМА ДОКУМЕНТОВ) -->
+ 
+<!-- Строка 3: 17.12 - 18.12 -->
+ 
+<!-- Строка 4: 19.12 - 20.12 (Выходные) -->
+ 
+<!-- Строка 5: 21.12 - 25.12 -->
+ 
+<!-- Строка 6: 26.12 - 27.12 (Выходные) -->
+ 
+<!-- Строка 7: 28.12 - 30.12 -->
+ 
+<!-- Строка 8: 31.12 - 10.01 (Новогодние праздники) -->
+ 
+<!-- Строка 9: 11.01 (АКЦЕНТ: НАЧАЛО ПРИЕМА ДЛЯ ПЕРЕВОДЯЩИХСЯ) -->
+ 
+<!-- Строка 10: 12.01 - 14.01 -->
+ 
+<!-- Строка 11: 15.01 (АКЦЕНТ: ПОСЛЕДНИЙ ДЕНЬ ПРИЕМА - КРИТИЧЕСКИЙ ДЕДЛАЙН) -->
+ 
+<!-- Строка 12: 16.01 - 17.01 (Выходные) -->
+ 
+<!-- Строка 13: 18.01 -->
+ 
+<!-- Строка 14: 19.01 -->
+ 
+<!-- Строка 15: 20.01 -->
+ 
+<!-- Строка 16: 21.01 -->
+ 
+<!-- Строка 17: 22.01 -->
+ 
+<!-- Строка 18: 23.01 - 24.01 (Выходные) -->
+ 
+<!-- Строка 19: 25.01 -->
+ 
+<!-- Строка 20: 26.01 -->
+ 
+<!-- Строка 21: 27.01 -->
+ 
+<!-- Финальная строка завершения таблицы -->
+ 
+<!-- Строка 2: 16.12 (ЯРКИЙ АКЦЕНТ: НАЧАЛО ПРИЕМА ДОКУМЕНТОВ) -->
+ 
+<!-- Строка 2: 16.12 (СБАЛАНСИРОВАННЫЙ ГОЛУБОЙ ФОН ДЛЯ ОБЕИХ ЯЧЕЕК СТАРТА) -->
+ 
+<!-- Перекрашенная соседняя ячейка с текстом -->
+ 
+<!-- Ячейка календаря с таким же мягким и контрастным фоном -->
+ 
+<!-- Строка 4: 19.12 - 20.12 (ВЫХОДНЫЕ ДНИ — ВЫРАЗИТЕЛЬНЫЙ СЕРЫЙ ЦВЕТ И ЖИРНЫЙ ШРИФТ) -->
+ 
+<!-- Левая ячейка восстанавливающихся -->
+ 
+<!-- Центральная ячейка календаря -->
+ 
+<!-- Правая ячейка переводящихся -->
+ 
+<!-- Строка 5: 21.12 - 25.12 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ) -->
+ 
+<!-- Левая ячейка: Приём документов -->
+ 
+<!-- Центральная ячейка календаря -->
+ 
+<!-- Правая ячейка: Текст о получении справок -->
+ 
+<!-- Строка 7: 28.12 - 30.12 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ) -->
+ 
+<!-- Левая ячейка: Приём документов -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая пустая ячейка с сохранением круговой сетки -->
+ 
+<!-- Строка 3: 17.12 - 18.12 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ) -->
+ 
+<!-- Левая ячейка: Приём документов -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Строка 4: 19.12 - 20.12 (СЕРАЯ КАРТОЧКА ТЕМНЕЕ ФОНА + ТЕМНО-СЕРЫЙ КОНТУР) -->
+ 
+<!-- Левая ячейка восстанавливающихся -->
+ 
+<!-- Центральная ячейка календаря (Карточка темнее ячейки) -->
+ 
+<!-- Правая ячейка переводящихся -->
+ 
+<!-- Строка 6: 26.12 - 27.12 (СЕРАЯ КАРТОЧКА ТЕМНЕЕ ФОНА + ТЕМНО-СЕРЫЙ КОНТУР) -->
+ 
+<!-- Левая ячейка восстанавливающихся -->
+ 
+<!-- Центральная ячейка календаря (Карточка темнее ячейки) -->
+ 
+<!-- Правая ячейка переводящихся -->
+ 
+<!-- Строка 8: 31.12 - 10.01 (НОВОГОДНИЕ ПРАЗДНИКИ — СЕРАЯ КАРТОЧКА ТЕМНЕЕ ФОНА + ТЕМНО-СЕРЫЙ КОНТУР) -->
+ 
+<!-- Левая ячейка восстанавливающихся -->
+ 
+<!-- Центральная ячейка календаря (Карточка темнее ячейки) -->
+ 
+<!-- Правая ячейка переводящихся -->
+ 
+<!-- Строка 12: 16.01 - 17.01 (СЕРАЯ КАРТОЧКА ТЕМНЕЕ ФОНА + ТЕМНО-СЕРЫЙ КОНТУР) -->
+ 
+<!-- Левая ячейка восстанавливающихся -->
+ 
+<!-- Центральная ячейка календаря (Карточка темнее ячейки) -->
+ 
+<!-- Правая ячейка переводящихся -->
+ 
+<!-- Строка 18: 23.01 - 24.01 (СЕРАЯ КАРТОЧКА ТЕМНЕЕ ФОНА + ТЕМНО-СЕРЫЙ КОНТУР) -->
+ 
+<!-- Левая ячейка восстанавливающихся -->
+ 
+<!-- Центральная ячейка календаря (Карточка темнее ячейки) -->
+ 
+<!-- Правая ячейка переводящихся -->
+ 
+<!-- Строка 21: 27.01 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ) -->
+ 
+<!-- Строка 17: 22.01 (ОРАНЖЕВЫЙ СТИЛЬ С ЛИНИЯМИ) -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая ячейка: Обработка документов -->
+ 
+<!-- Строка 20: 26.01 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ) -->
+ 
+<!-- Левая ячейка: Резервный день -->
+ 
+<!-- Центральная ячейка календаря -->
+ 
+<!-- Правая ячейка: Резервный день -->
+ 
+<!-- Строка 19: 25.01 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ) -->
+ 
+<!-- Левая пустая ячейка с сохранением круговой сетки -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая ячейка: Математика -->
+ 
+<!-- Строка 19: 25.01 (НОВАЯ КОНЦЕПЦИЯ: ЯРКИЙ ОРАНЖЕВЫЙ БЛОК ВСТУПИТЕЛЬНЫХ ИСПЫТАНИЙ) -->
+ 
+<!-- Левая пустая ячейка (Остается белой для сохранения зеркальной структуры) -->
+ 
+<!-- Центральная ячейка календаря (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Правая ячейка: Математика (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Строка 19: 25.01 (НЕЖНЫЙ ПАСТЕЛЬНО-ОРАНЖЕВЫЙ БЛОК ЭКЗАМЕНОВ) -->
+ 
+<!-- Левая пустая ячейка (Остается белой для зеркальной структуры) -->
+ 
+<!-- Центральная ячейка календаря (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Правая ячейка: Математика (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Строка 13: 18.01 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ МЕЖДУ ДАТОЙ И ДНЕМ) -->
+ 
+<!-- Левая ячейка: Обработка документов -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая ячейка: Решение по допуску -->
+ 
+<!-- Строка 14: 19.01 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ МЕЖДУ ДАТОЙ И ДНЕМ) -->
+ 
+<!-- Левая ячейка: Обработка документов -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая ячейка: Обработка документов -->
+ 
+<!-- Строка 10: 12.01 - 14.01 (БЕЛАЯ КАРТОЧКА С ТОЧНЫМ СИНИМ КОНТУРОМ #0054a6 И ЛИНИЕЙ МЕЖДУ ДАТОЙ И ДНЕМ) -->
+ 
+<!-- Левая ячейка: Приём документов -->
+ 
+<!-- Centralная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая ячейка: Приём документов -->
+ 
+<!-- ================= БЛОК ВСТУПИТЕЛЬНЫХ ИСПЫТАНИЙ (20.01 - 22.01) ================= -->
+ 
+<!-- Строка 15: 20.01 (ОРАНЖЕВЫЙ СТИЛЬ ДЛЯ ВСЕХ ЯЧЕЕК И ЛИНИИ МЕЖДУ ПРЕДМЕТАМИ) -->
+ 
+<!-- Левая ячейка: ОБЪЕДИНЕНА НА 3 СТРОКИ ВПЕРЕД (ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Центральный календарь 20.01 (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Правая ячейка: Предметы 20.01 (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ С ЛИНИЯМИ) -->
+ 
+<!-- Строка 16: 21.01 (ОРАНЖЕВЫЙ СТИЛЬ С ЛИНИЯМИ) -->
+ 
+<!-- Центральный календарь 21.01 (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Правая ячейка: Предметы 21.01 (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ С ЛИНИЯМИ) -->
+ 
+<!-- Строка 17: 22.01 (ОРАНЖЕВЫЙ СТИЛЬ С ЛИНИЯМИ) -->
+ 
+<!-- Центральный календарь 22.01 (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ) -->
+ 
+<!-- Правая ячейка: Предметы 22.01 (СВЕТЛО-ОРАНЖЕВЫЙ ФОН ЯЧЕЙКИ С ЛИНИЯМИ) -->
+ 
+<!-- Строка 11: 15.01 (АКЦЕНТНЫЙ КРАСНЫЙ ДЕДЛАЙН С ТЕМНО-КРАСНЫМ КОНТУРОМ И ЛИНИЕЙ) -->
+ 
+<!-- Левая ячейка: Окончание приема -->
+ 
+<!-- Центральная ячейка календаря (Контур изменен на темно-красный #991b1b) -->
+ 
+<!-- Правая ячейка: Окончание приема -->
+ 
+<!-- Строка 11: 15.01 (МАКСИМАЛЬНО ЯРКИЙ КРАСНЫЙ ФОН ЯЧЕЕК И ТЕМНО-КРАСНЫЙ КОНТУР КАРТОЧКИ) -->
+ 
+<!-- Левая ячейка: Окончание приема (ФОН СДЕЛАН СТРАТЕГИЧЕСКИ ЯРЧЕ) -->
+ 
+<!-- Центральная ячейка календаря (ФОН СДЕЛАН СТРАТЕГИЧЕСКИ ЯРЧЕ) -->
+ 
+<!-- Правая ячейка: Окончание приема (ФОН СДЕЛАН СТРАТЕГИЧЕСКИ ЯРЧЕ) -->
+ 
+<!-- Строка 9: 11.01 (АКЦЕНТ: ТОЧНЫЙ СИНЙ СТАРТ ДЛЯ ПЕРЕВОДЯЩИХСЯ С ГОЛУБОЙ ПРАВОЙ ЯЧЕЙКОЙ) -->
+ 
+<!-- Левая ячейка ОСТАЕТСЯ БЕЛОЙ по вашему запросу -->
+ 
+<!-- Центральная ячейка календаря перекрашена в пастельно-голубой -->
+ 
+<!-- Правая ячейка перекрашена в пастельно-голубой цвет по вашему запросу -->
+ 
+<!-- Строка 13: 18.01 (АКЦЕНТ: ГОЛУБОЙ ФОН ЯЧЕЕК КАЛЕНДАРЯ И ДОПУСКА, СИНИЙ БЕЙДЖ С ЛИНИЕЙ) -->
+ 
+<!-- Левая ячейка ОСТАЕТСЯ БЕЛОЙ по вашему запросу -->
+ 
+<!-- Центральная ячейка календаря перекрашена в пастельно-голубой -->
+ 
+<!-- Правая ячейка перекрашена в пастельно-голубой цвет по вашему запросу -->
+ 
+<!-- Строка 20: 26.01 (ЛИНИИ МЕЖДУ СЛОВАМИ В ТЕКСТОВЫХ ЯЧЕЙКАХ И ЕДИНЫЙ ФОРМАТ КАЛЕНДАРЯ) -->
+ 
+<!-- Левая ячейка с внутренней разделительной линией -->
+ 
+<!-- Центральная ячейка календаря (Белый фон ячейки + Синий контур карточки) -->
+ 
+<!-- Правая ячейка с внутренней разделительной линией -->
+ 
+  <table class="mipt-ultimate-grid-table" style="width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid rgb(165, 180, 252) !important;"> <thead style="background-color: rgb(0, 84, 166);"> 
+      <tr> <th style="color: rgb(255, 255, 255); font-weight: 800; padding: 22px 16px; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 2px solid rgb(165, 180, 252) !important;">Восстанавливающиеся</th> <th style="color: rgb(255, 255, 255); font-weight: 800; padding: 22px 16px; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 2px solid rgb(165, 180, 252) !important;">График работы¹</th> <th style="color: rgb(255, 255, 255); font-weight: 800; padding: 22px 16px; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 2px solid rgb(165, 180, 252) !important;">Переводящиеся</th> </tr>
+     </thead> 
+    <tbody> 
+      <tr data-range-start="2026-12-01" data-range-end="2026-12-14"> <td class="cell-text text-center font-medium" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"><font size="3"><b>Взаимодействие с дирекциями физтех-школ и базовыми кафедрами 
+              <br />
+             по вопросам восстановления</b></font></td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+          <div class="calendar-card period-range-badge"> <span class="date-main-title">1 декабря – 14 декабря</span> </div>
+         </td> <td class="cell-text text-center font-medium" rowspan="3" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"><font size="3"><b>Взаимодействие с дирекциями физтех-школ и базовыми кафедрами 
+              <br />
+              по вопросам перевода</b></font></td> </tr>
+     
+      <tr class="row-status-start" data-single-date="2026-12-16"> <td class="cell-text text-center font-bold" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(224, 242, 254) !important;"> <font size="3" style="color: rgb(0, 51, 102); font-weight: 700;">Начало приёма документов</font> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(224, 242, 254) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="background-color: rgb(0, 84, 166); border: 2px solid rgb(0, 51, 102); border-radius: 8px; padding: 6px 14px; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 125px; box-shadow: rgba(0, 84, 166, 0.12) 0px 4px 10px; line-height: 1.2;"> 
+<!-- ТЕКСТ ДАТЫ -->
+ <span style="font-weight: 700; color: rgb(255, 255, 255); white-space: nowrap; display: block; margin-bottom: 2px;"><span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 15px;">16 декабря</span></span> 
+<!-- ЕДИНСТВЕННАЯ СВЕТЛАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgba(255, 255, 255, 0.3); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- ТЕКСТ ДНЯ НЕДЕЛИ -->
+ <span style="font-weight: 800; color: rgb(224, 242, 254); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 2px;"><span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px;">среда</span></span> </div>
+         </td> </tr>
+     
+      <tr data-range-start="2026-12-17" data-range-end="2026-12-18"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <i><font size="3"><b>Приём документов</b></font></i> </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+<!-- Карточка обведена точным синим контуром #0054a6 -->
+ 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">17 декабря - 18 <span style="white-space: normal;">декабря</span><span style="white-space: normal;"> </span></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА В ЦВЕТ СЕТКИ ТАБЛИЦЫ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Четверг - ПяТница</span> </div>
+         </td> </tr>
+     
+      <tr class="row-style-weekend" data-range-start="2026-12-19" data-range-end="2026-12-20"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important; padding: 12px 8px !important;"> 
+<!-- background-color изменен на #cbd5e1 (темнее ячейки), border изменен на #475569 (темно-серый) -->
+ 
+          <div class="calendar-card weekend-badge-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 6px; line-height: 1.2; background-color: rgb(203, 213, 225) !important; border: 2px solid rgb(71, 85, 105) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 15px; white-space: nowrap; display: block; margin-bottom: 3px;"><font color="#111111"><b>19 декабря - 20 <span style="white-space: normal;">декабря</span></b></font><span style="color: rgb(30, 41, 59); white-space: normal;"> </span></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА (контрастная к серой карточке) -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(148, 163, 184); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Суббота - Воскресенье</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> </tr>
+     
+      <tr data-range-start="2026-12-21" data-range-end="2026-12-25"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <i><font size="3"><b>Приём документов</b></font></i> </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+<!-- Карточка сделана строго БЕЛОЙ, а рамка ТОЧНО СИНЕЙ (#0054a6) -->
+ 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">21 декабря - 25. декабря</span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА В ЦВЕТ СЕТКИ ТАБЛИЦЫ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Понедельник - Пятница</span> </div>
+         </td> <td class="cell-text" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> 
+          <p style="margin: 0px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 14.5px;"><b> Получение справки о периоде обучения и справки об источнике финансирования в своём университете 
+              <br />
+             (до окончания приема документов) </b></p>
+         </td> </tr>
+     
+      <tr class="row-style-weekend" data-range-start="2026-12-26" data-range-end="2026-12-27"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card weekend-badge-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 6px; line-height: 1.2; background-color: rgb(203, 213, 225) !important; border: 2px solid rgb(71, 85, 105) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 15px; white-space: nowrap; display: block; margin-bottom: 3px;"><font color="#262626"><b>26 декабря - 27 <span style="white-space: normal;">декабря</span></b></font></span> 
+<!-- TONKAЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА (контрастная к серой карточке) -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(148, 163, 184); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Суббота - Воскресенье</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> </tr>
+     
+      <tr data-range-start="2026-12-28" data-range-end="2026-12-30"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><b><i>Приём документов</i></b></font> </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">28 декабря - 30 <span style="white-space: normal;">декабря</span><span style="white-space: normal;"> </span></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА В ЦВЕТ СЕТКИ ТАБЛИЦЫ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Понедельник - СРеда</span> </div>
+         </td> <td class="cell-text" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"></td> </tr>
+     
+      <tr class="row-style-weekend" data-range-start="2026-12-31" data-range-end="2027-01-10"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ И ПРАЗДНИЧНЫЕ ДНИ</span> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card weekend-badge-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 6px; line-height: 1.2; background-color: rgb(203, 213, 225) !important; border: 2px solid rgb(71, 85, 105) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 15px; white-space: nowrap; display: block; margin-bottom: 3px;"><font color="#262626"><b>31 декабря - 10 января</b></font></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА (контрастная к серой карточке) -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(148, 163, 184); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Суббота - Воскресенье</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ И ПРАЗДНИЧНЫЕ ДНИ</span> </td> </tr>
+     
+      <tr class="row-status-start-right" data-single-date="2027-01-11"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 255, 255) !important;"><i style="color: rgb(51, 65, 85); font-size: medium;"><b>Приём документов</b></i></td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(224, 242, 254) !important; padding: 12px 8px !important;"> 
+<!-- Карточка даты выполнена в сочном синем стиле #0054a6 -->
+ 
+          <div class="calendar-card action-start-badge-right" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 84, 166, 0.12) 0px 4px 10px; line-height: 1.2; background-color: rgb(0, 84, 166) !important; border: 2px solid rgb(0, 51, 102) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(255, 255, 255); white-space: nowrap; display: block; margin-bottom: 3px;">11 января</span> 
+<!-- ТОНКАЯ СВЕТЛАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgba(255, 255, 255, 0.3); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(224, 242, 254); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Понедельник</span> </div>
+         </td> <td class="cell-text text-center font-bold" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(224, 242, 254) !important;"> <font size="3" style="color: rgb(0, 51, 102); font-weight: 700;">Начало приёма документов</font> </td> </tr>
+     
+      <tr data-range-start="2027-01-12" data-range-end="2027-01-14"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><i><b>Приём документов</b></i></font> </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">12 января - 14 <span style="white-space: normal;">января</span><span style="white-space: normal;"> </span></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА В ЦВЕТ СЕТКИ ТАБЛИЦЫ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">ВТорник - ЧеТверг</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><i><b>Приём документов</b></i></font> </td> </tr>
+     
+      <tr class="row-status-deadline" data-single-date="2027-01-15"> <td class="cell-text text-center font-bold" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(254, 226, 226) !important;"> <font size="3" style="color: rgb(153, 27, 27); font-weight: 700;">Последний день приёма документов, 
+            <br />
+           согласий от кафедр 
+            <br />
+           (до 18:00 по московскому времени)</font> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(254, 226, 226) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card action-deadline-badge" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(220, 38, 38, 0.25) 0px 4px 12px; line-height: 1.2; background-color: rgb(220, 38, 38) !important; border: 2px solid rgb(153, 27, 27) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 800; font-size: 15px; color: rgb(255, 255, 255); white-space: nowrap; display: block; margin-bottom: 3px;">15 января</span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgba(255, 255, 255, 0.3); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(254, 202, 202); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">ПяТница</span> </div>
+         </td> <td class="cell-text text-center font-bold" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(254, 226, 226) !important;"> <font size="3" style="color: rgb(153, 27, 27); font-weight: 700;">Последний день приёма документов, 
+            <br />
+           согласий от кафедр 
+            <br />
+           (до 18:00 по московскому времени)</font> </td> </tr>
+     
+      <tr class="row-style-weekend" data-range-start="2027-01-16" data-range-end="2027-01-17"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card weekend-badge-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 6px; line-height: 1.2; background-color: rgb(203, 213, 225) !important; border: 2px solid rgb(71, 85, 105) !important;"> 
+<!-- Укрупненный text даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 15px; white-space: nowrap; display: block; margin-bottom: 3px;"><font color="#262626"><b>16 января - 17 января</b></font></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА (контрастная к серой карточке) -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(148, 163, 184); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Суббота - Воскресенье</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> </tr>
+     
+      <tr data-range-start="2027-01-18" data-range-end="2027-01-18"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 255, 255) !important;"> <font size="3" style="color: rgb(51, 65, 85);"><b><i>Обработка документов</i></b></font> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(224, 242, 254) !important; padding: 12px 8px !important;"> 
+<!-- Карточка даты выполнена в сочном синем стиле #0054a6 с темно-синим контуром -->
+ 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 84, 166, 0.12) 0px 4px 10px; line-height: 1.2; background-color: rgb(0, 84, 166) !important; border: 2px solid rgb(0, 51, 102) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(255, 255, 255); white-space: nowrap; display: block; margin-bottom: 3px;">18 января</span> 
+<!-- ТОНКАЯ СВЕТЛАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgba(255, 255, 255, 0.3); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(224, 242, 254); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Понедельник</span> </div>
+         </td> <td class="cell-text text-center font-medium" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(224, 242, 254) !important;"> <font size="3" style="color: rgb(0, 51, 102); font-weight: 700;"><b>Решение по допуску к вступительным испытаниям</b></font> </td> </tr>
+     
+      <tr data-range-start="2027-01-19" data-range-end="2027-01-19"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><i><b>Обработка документов</b></i></font> </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">19 января</span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА В ЦВЕТ СЕТКИ ТАБЛИЦЫ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">ВТорник</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><i><b>Обработка документов</b></i></font> </td> </tr>
+     
+      <tr data-range-start="2027-01-20" data-range-end="2027-01-20"> <td class="cell-text text-center font-bold" rowspan="3" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important;"> <font size="3" style="color: rgb(67, 20, 7);"><b>Собеседование</b> 
+            <br />
+           (аспирантура)</font> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(234, 88, 12, 0.06) 0px 2px 6px; line-height: 1.2; background-color: rgb(255, 222, 194) !important; border: 2px solid rgb(234, 88, 12) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 800; font-size: 15px; color: rgb(67, 20, 7); white-space: nowrap; display: block; margin-bottom: 3px;">20 января</span> 
+            <div style="width: 100%; height: 1px; background-color: rgb(234, 88, 12); margin: 4px 0px; display: block; opacity: 0.4; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(124, 45, 18); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">СРеда</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 10px 14px; vertical-align: middle; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important;"> 
+          <div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; color: rgb(67, 20, 7); line-height: 1.4;"> 
+            <div style="padding: 6px 0px;"><font size="3"><b>Физика (бакалавриат)</b></font></div>
+           
+            <div style="width: 80%; height: 1px; background-color: rgba(234, 88, 12, 0.25); margin: 0px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="padding: 6px 0px;"><font size="3"><b>Специальность (магистратура)</b></font></div>
+           
+            <div style="width: 80%; height: 1px; background-color: rgba(234, 88, 12, 0.25); margin: 0px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="padding: 6px 0px;"><font size="3"><b>Собеседование (аспирантура)</b></font></div>
+           </div>
+         </td> </tr>
+     
+      <tr data-range-start="2027-01-21" data-range-end="2027-01-21"> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(234, 88, 12, 0.06) 0px 2px 6px; line-height: 1.2; background-color: rgb(255, 222, 194) !important; border: 2px solid rgb(234, 88, 12) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 800; font-size: 15px; color: rgb(67, 20, 7); white-space: nowrap; display: block; margin-bottom: 3px;">21 <span style="white-space: normal;">января</span></span> 
+            <div style="width: 100%; height: 1px; background-color: rgb(234, 88, 12); margin: 4px 0px; display: block; opacity: 0.4; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(124, 45, 18); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">ЧеТверг</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 10px 14px; vertical-align: middle; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important;"> 
+          <div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; color: rgb(67, 20, 7); line-height: 1.4;"> 
+            <div style="padding: 6px 0px;"><font size="3"><b>Специальность (магистратура)</b></font></div>
+           
+            <div style="width: 80%; height: 1px; background-color: rgba(234, 88, 12, 0.25); margin: 0px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="padding: 6px 0px;"><font size="3"><b>Собеседование (аспирантура)</b></font></div>
+           </div>
+         </td> </tr>
+     
+      <tr data-range-start="2027-01-22" data-range-end="2027-01-22"> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(234, 88, 12, 0.06) 0px 2px 6px; line-height: 1.2; background-color: rgb(255, 222, 194) !important; border: 2px solid rgb(234, 88, 12) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 800; font-size: 15px; color: rgb(67, 20, 7); white-space: nowrap; display: block; margin-bottom: 3px;">22 <span style="white-space: normal;">января</span></span> 
+            <div style="width: 100%; height: 1px; background-color: rgb(234, 88, 12); margin: 4px 0px; display: block; opacity: 0.4; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(124, 45, 18); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">ПяТница</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 10px 14px; vertical-align: middle; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important;"> 
+          <div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; color: rgb(67, 20, 7); line-height: 1.4;"> 
+            <div style="padding: 6px 0px;"><font size="3"><b>Информатика (бакалавриат)</b></font></div>
+           
+            <div style="width: 80%; height: 1px; background-color: rgba(234, 88, 12, 0.25); margin: 0px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="padding: 6px 0px;"><font size="3"><b>Специальность (магистратура)</b></font></div>
+           
+            <div style="width: 80%; height: 1px; background-color: rgba(234, 88, 12, 0.25); margin: 0px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="padding: 6px 0px;"><font size="3"><b>Собеседование (аспирантура)</b></font></div>
+           </div>
+         </td> </tr>
+     
+      <tr class="row-style-weekend" data-range-start="2027-01-23" data-range-end="2027-01-24"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important; padding: 12px 8px !important;"> 
+          <div class="calendar-card weekend-badge-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 6px; line-height: 1.2; background-color: rgb(203, 213, 225) !important; border: 2px solid rgb(71, 85, 105) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 15px; white-space: nowrap; display: block; margin-bottom: 3px;"><font color="#262626"><b>23 января - 24 января</b></font></span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА (контрастная к серой карточке) -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(148, 163, 184); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дней недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Суббота - Воскресенье</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(226, 232, 240) !important;"> <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 13.5px; font-weight: 800; color: rgb(51, 65, 85); letter-spacing: 0.5px; display: block;">ВЫХОДНЫЕ ДНИ</span> </td> </tr>
+     
+      <tr data-range-start="2027-01-25" data-range-end="2027-01-25"> <td class="cell-text" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"></td> <td class="cell-calendar-hub" style="text-align: center; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important; padding: 12px 8px !important;"> 
+<!-- Цвет кнопки изменен на нежный пастельный #ffdec2, а контур на оранжевый #ea580c -->
+ 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(234, 88, 12, 0.06) 0px 2px 6px; line-height: 1.2; background-color: rgb(255, 222, 194) !important; border: 2px solid rgb(234, 88, 12) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 800; font-size: 15px; color: rgb(67, 20, 7); white-space: nowrap; display: block; margin-bottom: 3px;">25 января</span> 
+<!-- ТЕМНАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА (контрастная к нежной карточке) -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(234, 88, 12); margin: 4px 0px; display: block; opacity: 0.4; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(124, 45, 18); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">Понедельник</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; border: 2px solid rgb(165, 180, 252); background-color: rgb(255, 237, 213) !important;"> <font size="3" style="color: rgb(67, 20, 7); font-weight: 700;"><b>Математика </b>(бакалавриат)</font> </td> </tr>
+     
+      <tr data-range-start="2027-01-26" data-range-end="2027-01-26"> <td class="cell-text text-center font-bold" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> 
+          <div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;"> 
+            <div style="padding: 2px 0px; font-weight: 700;"><font size="4">Резервный день</font></div>
+           <span style="color: rgb(51, 65, 85); font-size: 14.5px;"> 
+<!-- ЛИНИЯ МЕЖДУ СЛОВАМИ -->
+ </span> 
+            <div style="color: rgb(51, 65, 85); font-size: 14.5px; width: 60%; height: 1px; background-color: rgb(165, 180, 252); margin: 6px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="font-size: 14.5px; padding: 2px 0px;"><span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif; font-size: medium;"><i><font color="#262626">Обработка документов</font></i></span></div>
+           </div>
+         </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">26 января</span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА ВНУТРИ КАРТОЧКИ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">ВТорник</span> </div>
+         </td> <td class="cell-text text-center font-bold" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> 
+          <div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;"> 
+            <div style="padding: 2px 0px; font-weight: 700;"><font size="4">Резервный день</font></div>
+           <span style="color: rgb(51, 65, 85); font-size: 14.5px;"> 
+<!-- ЛИНИЯ МЕЖДУ СЛОВАМИ -->
+ </span> 
+            <div style="color: rgb(51, 65, 85); font-size: 14.5px; width: 60%; height: 1px; background-color: rgb(165, 180, 252); margin: 6px auto; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+            <div style="font-size: 14.5px; padding: 2px 0px;"><span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif; font-size: medium;"><i><font color="#262626">Обработка документов</font></i></span></div>
+           </div>
+         </td> </tr>
+     
+      <tr data-range-start="2027-01-27" data-range-end="2027-01-27"> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><b><i>Обработка документов</i></b></font> </td> <td class="cell-calendar-hub" style="text-align: center; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252); padding: 12px 8px !important;"> 
+          <div class="calendar-card" style="border-radius: 8px; padding: 8px 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 135px; box-shadow: rgba(0, 0, 0, 0.02) 0px 2px 4px; line-height: 1.2; background-color: rgb(255, 255, 255) !important; border: 2px solid rgb(0, 84, 166) !important;"> 
+<!-- Укрупненный текст даты -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-weight: 700; font-size: 15px; color: rgb(0, 51, 102); white-space: nowrap; display: block; margin-bottom: 3px;">27 января</span> 
+<!-- ТОНКАЯ РАЗДЕЛИТЕЛЬНАЯ ЧЕРТА В ЦВЕТ СЕТКИ ТАБЛИЦЫ -->
+ 
+            <div style="width: 100%; height: 1px; background-color: rgb(165, 180, 252); margin: 4px 0px; display: block; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important;"></div>
+           
+<!-- Укрупненный текст дня недели -->
+ <span style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; font-size: 12px; font-weight: 800; color: rgb(71, 85, 105); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 3px;">СРеда</span> </div>
+         </td> <td class="cell-text text-center" style="padding: 16px 18px; vertical-align: middle; line-height: 1.55; background-color: rgb(255, 255, 255); border: 2px solid rgb(165, 180, 252);"> <font size="3" style="color: rgb(51, 65, 85);"><b><i>Обработка документов</i></b></font> </td> </tr>
+     
+      <tr class="row-final-action-banner" data-range-start="2027-01-28" data-range-end="2027-01-29"> <td colspan="3" class="text-center font-bold">Не позднее 29.01 объявление решений по восстанавливающимся и по переводящимся</td> </tr>
+     </tbody>
+   </table>
+ </div>
+ 
+<style>
+    /* Специальный контейнер, который включает плавную прокрутку на смартфонах */
+    .mipt-custom-table-wrapper {
+        width: 100%;
+        overflow-x: auto !important; /* Включает горизонтальную прокрутку */
+        -webkit-overflow-scrolling: touch; /* Делает скролл на смартфонах плавным */
+        border-radius: 14px;
+        box-shadow: 0 20px 40px rgba(0, 51, 102, 0.07);
+        border: 2px solid #003366;
+        background-color: #ffffff;
+        margin: 20px auto;
+        max-width: 1100px;
+    }
+
+    /* Сама таблица с фиксацией минимальной ширины */
+    .mipt-ultimate-grid-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13.5px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        table-layout: auto !important; /* Позволяет колонкам правильно распределять место */
+        min-width: 750px !important; /* Запрещает таблице сжиматься меньше этой ширины на телефонах */
+    }
+
+    /* Ограничение для центральной колонки, чтобы карточки не сжимались */
+    .cell-calendar-hub {
+        text-align: center;
+        background-color: #ffffff !important;
+        padding: 12px 8px !important;
+        width: 160px !important; /* Фиксируем ширину колонки календаря */
+        min-width: 160px !important;
+    }
+
+    /* Красивая увеличенная шапка с жирным начертанием и круговой рамкой */
+    .mipt-ultimate-grid-table th {
+        background-color: #0054a6;
+        color: #ffffff;
+        font-weight: 800;             
+        padding: 22px 16px;           
+        font-size: 16px;              
+        text-align: center;
+        letter-spacing: 0.5px; 
+        border: 2px solid #a5b4fc !important; /* Гарантированная рамка со всех сторон */       
+    }
+
+    /* Полноценная круговая разделяющая сетка по абсолютно всем ячейкам */
+    .mipt-ultimate-grid-table td {
+        padding: 16px 18px;
+        vertical-align: middle;
+        line-height: 1.55;
+        background-color: #ffffff; 
+        border: 2px solid #a5b4fc !important; /* Принудительная рамка со всех четырех сторон */
+    }
+
+    }
+
+    /* Красивая увеличенная шапка с жирным начертанием */
+    .mipt-ultimate-grid-table th {
+        background-color: #0054a6;
+        color: #ffffff;
+        font-weight: 800;             /* Максимально плотный шрифт */
+        padding: 22px 16px;           /* Увеличенные отступы */
+        font-size: 16px;              /* Увеличенный размер шрифта */
+        border-right: 2px solid #a5b4fc;
+        border-bottom: 2px solid #003366;
+        text-align: center;
+        letter-spacing: 0.5px;        /* Элегантный межбуквенный интервал */
+    }
+
+    .mipt-ultimate-grid-table th:last-child { border-right: none; }
+
+    /* Полноценная разделяющая сетка по абсолютно всем ячейкам */
+    .mipt-ultimate-grid-table td {
+        padding: 16px 18px;
+        border-bottom: 2px solid #a5b4fc;
+        border-right: 2px solid #a5b4fc;
+        vertical-align: middle;
+        line-height: 1.55;
+    }
+
+    .mipt-ultimate-grid-table td:last-child { border-right: none; }
+
+    /* Стиль автоматической подсветки активного дня */
+    .mipt-active-today-row td {
+        background-color: #f0fdf4 !important;
+        border-top: 2px solid #22c55e !important;
+        border-bottom: 2px solid #22c55e !important;
+    }
+    
+    .mipt-active-today-row .calendar-card {
+        border-color: #22c55e !important;
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.25) !important;
+    }
+
+    .cell-calendar-hub { text-align: center; background-color: #ffffff; padding: 12px 8px !important; }
+
+    .calendar-card {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 6px 14px;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        min-width: 125px;
+    }
+
+    .date-main-title { font-weight: 700; font-size: 13.5px; color: #003366; white-space: nowrap; }
+
+    .day-sub-title {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #475569;
+        text-transform: uppercase;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 2px;
+        width: 100%;
+        letter-spacing: 0.5px;
+    }
+
+    .period-range-badge { background: linear-gradient(135deg, #e0f2fe, #ffffff); border-color: #0054a6; }
+
+    .row-status-start td { background-color: #f0f7ff !important; }
+    .action-start-badge { border-color: #0054a6; background-color: #0054a6; box-shadow: 0 4px 10px rgba(0, 84, 166, 0.15); }
+    .action-start-badge .date-main-title { color: #ffffff; }
+    .action-start-badge .day-sub-title { color: #e0f2fe; border-top-color: rgba(255, 255, 255, 0.2); }
+
+    .row-status-start-right td { background-color: #f0f7ff !important; }
+    .action-start-badge-right { border-color: #0284c7; background-color: #0284c7; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.15); }
+    .action-start-badge-right .date-main-title { color: #ffffff; }
+    .action-start-badge-right .day-sub-title { color: #e0f2fe; border-top-color: rgba(255, 255, 255, 0.2); }
+
+    .row-status-deadline td { background-color: #fff5f5 !important; color: #991b1b !important; }
+    .action-deadline-badge { border-color: #dc2626; background-color: #dc2626; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2); }
+    .action-deadline-badge .date-main-title { color: #ffffff; }
+    .action-deadline-badge .day-sub-title { color: #fecaca; border-top-color: rgba(255, 255, 255, 0.2); }
+
+    .row-style-weekend td { background-color: #f1f5f9 !important; color: #0f172a; }
+    .weekend-badge-card { background-color: #e2e8f0; border-color: #cbd5e1; }
+
+    .row-final-action-banner td {
+        background-color: #cce2f5 !important;
+        font-weight: 700;
+        color: #0f172a;
+        text-align: center;
+        padding: 18px;
+        font-size: 14.5px;
+        border-right: none;
+        border-left: none;
+        letter-spacing: 0.2px;
+    }
+
+    .cell-text { background-color: #ffffff; }
+    .font-medium { font-weight: 500; }
+    .font-bold { font-weight: 700; }
+    .text-center { text-align: center; }
+
+    @media (max-width: 768px) {
+        .mipt-ultimate-grid-table td { padding: 12px 10px; font-size: 12.5px; }
+        .calendar-card { min-width: auto; padding: 4px 6px; }
+        .mipt-ultimate-grid-table th { font-size: 14px; padding: 16px 10px; }
+    }
+</style>
+ 
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const rows = document.querySelectorAll(".mipt-ultimate-grid-table tbody tr");
+        
+        rows.forEach(row => {
+            let isCurrent = false;
+            
+            if (row.hasAttribute("data-single-date")) {
+                const singleDate = new Date(row.getAttribute("data-single-date"));
+                singleDate.setHours(0, 0, 0, 0);
+                if (today.getTime() === singleDate.getTime()) {
+                    isCurrent = true;
+                }
+            } 
+            else if (row.hasAttribute("data-range-start") && row.hasAttribute("data-range-end")) {
+                const startDate = new Date(row.getAttribute("data-range-start"));
+                const endDate = new Date(row.getAttribute("data-range-end"));
+                startDate.setHours(0, 0, 0, 0);
+                endDate.setHours(0, 0, 0, 0);
+                
+                if (today >= startDate && today <= endDate) {
+                    isCurrent = true;
+                }
+            }
+            
+            if (isCurrent) {
+                row.classList.add("mipt-active-today-row");
+                row.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+    });
+</script>
+ 
+<div class="mipt-table-footer-notes"> 
+  <p class="mipt-footnote"><font size="3"><sup>1</sup> <strong>Обед:</strong> <font color="#000000">с 12:00 до 13:00 (в предпраздничные дни продолжительность работы уменьшается на один час).</font></font></p>
+ 
+  <div class="mipt-info-alert-box"> 
+    <p class="mipt-alert-text"><font size="3">Подробная информация о дате, времени, месте проведения вступительного испытания, а также ссылка для подключения направляются на электронную почту, указанную при подаче заявления</font></p>
+   </div>
+ </div>
+ 
+<style>
+    /* Стили для красивого оформления текста под таблицей */
+    .mipt-table-footer-notes {
+        max-width: 1100px;
+        margin: 30px auto 0 auto;
+        text-align: left; /* Строго по левому краю */
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #334155;
+        font-size: 13.5px;
+        line-height: 1.6;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    /* Оформление сноски про обед */
+    .mipt-footnote {
+        margin: 0 0 16px 0;
+        color: #475569;
+    }
+    
+    .mipt-footnote strong {
+        color: #003366;
+    }
+
+    /* Стильный информационный блок с мягким синим акцентом */
+    .mipt-info-alert-box {
+        background-color: #f0f7ff; /* Нежно-голубой пастельный фон */
+        border-left: 4px solid #0054a6; /* Фирменный синий маркер МФТИ */
+        border-radius: 4px 12px 12px 4px;
+        padding: 16px 20px;
+        box-shadow: 0 2px 8px rgba(0, 51, 102, 0.02);
+    }
+
+    .mipt-alert-text {
+        margin: 0;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    /* Адаптивность для мобильных телефонов */
+    @media (max-width: 768px) {
+        .mipt-table-footer-notes {
+            font-size: 12.5px;
+            margin-top: 20px;
+        }
+        .mipt-info-alert-box {
+            padding: 12px 16px;
+        }
+    }
+</style>
+     </div><div class="col-sm-1"></div> </div>          </div>        </div>      </div>            <div id="footer" class="container-fluid">
+        <div class="row">
+                     <div class="col-xl-6 col-lg-8 col-md-12">
+                                                                             
+             <div class="address">
+                 <div class="title">Адрес (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a class="timetable" href="https://mipt.ru/about/general/contacts/way" target="_blank">141701, Московская область, г. Долгопрудный, Институтский переулок, д. 9, МФТИ, Главный корпус, 2 этаж</a>
+                 </div>
+             </div>
+             <div class="schedule">
+                 <div class="title">Время работы (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a href="/bachelor/2026_schedule/">Базовое высшее образование</a>
+                     | <a href="/master/2026_schedule/">Специализированное высшее образование</a>
+                     | <a href="/phd/2026_schedule/">Аспирантура</a>
+                     | <a href="/perevodvoss/2026_summer_schedule/">Перевод и восстановление</a></div>
+             </div>
+         </div>
+                    <div class="col-xl-6 col-lg-4 col-md-12">
+            <div class="row">
+              <div class="col-xl-4 col-lg-7 col-md-4 col-xs-6 col-tn-6">
+                <div class="phone">
+                  <div class="title">Телефон:</div>
+                  <a class="text" href="tel:+74954084800" target="_blank">+7 (495) 408-48-00</a>
+                </div>
+              </div>
+              <div class="col-xl-8 col-lg-12 col-md-8 col-xs-8 col-tn-12">
+                <div class="email">
+                  <div class="title">Email:</div>
+                   <div class="text">
+                       Базовое высшее образование : <a href="mailto:pk.bachelor@mipt.ru">pk.bachelor@mipt.ru</a> <br>
+                       Специализированное высшее образование : <a href="mailto:pk.magistr@mipt.ru">pk.magistr@mipt.ru</a> <br>
+                       Аспирантура : <a href="mailto:pk.phd@mipt.ru">pk.phd@mipt.ru</a> <br>
+                       Перевод, восстановление, иные вопросы : <a href="mailto:pk.mail@mipt.ru">pk.mail@mipt.ru</a>
+                   </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-4 col-xs-6 col-tn-6">
+                <div class="soc-nets">
+                  <div class="title">Мы в соцсетях:</div>
+                  <div class="text">
+                    <a class="soc-icon icon-vk" href="https://vk.com/abitunet" target="_blank"><img src="/local/templates/internal_page/img/icon_vk.png" alt=""></a><a class="soc-icon icon-tg" href="https://t.me/abitu_mipt" target="_blank"><img src="/local/templates/internal_page/img/icon_tg.png" alt=""></a>                  </div>
+                </div>
+              </div>
+                              <div class="col-lg-6 col-md-8 col-xs-12 col-tn-12">
+                  <div class="c-contacts">
+                    <a class="button button-default button-contacts" href="/contacts/"><small>Контакты</small></a>
+                  </div>
+                </div>
+                                            <div class="col-lg-12 col-md-12 col-xs-12 col-tn-12">
+                  <div class="c-regulations">
+                    <a class="button button-default button-regulations" href="/normativnye-dokumenty/"><small>Нормативные документы</small></a>
+                  </div>
+                </div>
+                          </div>
+          </div>
+        </div>
+      </div>
+          </div>
+  </body>
+</html>

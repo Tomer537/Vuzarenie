@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказчики целевого обучения</title>
+        <script>
+        /** Языковые параметры с бэкенда */
+        var lang = {"LANGUAGE_ID":"ru","isEn":false,"isRu":true}
+        /**
+         * Загрузка другой страницы
+         * @param url
+         * @param timeout
+         */
+        function loadUrl(url, timeout = 500) {
+            setTimeout(function () {
+                window.location.href = url;
+            }, timeout);
+        }
+    </script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link href="/bitrix/cache/css/s1/internal_page/template_6033914e5c26ef21cdd91102fc99c744/template_6033914e5c26ef21cdd91102fc99c744_v1.css?1784056088483385" type="text/css"  data-template-style="true" rel="stylesheet" >
+<script type="text/javascript">if(!window.BX)window.BX={};if(!window.BX.message)window.BX.message=function(mess){if(typeof mess==='object'){for(let i in mess) {BX.message[i]=mess[i];} return true;}};</script>
+<script type="text/javascript">(window.BX||top.BX).message({'JS_CORE_LOADING':'Загрузка...','JS_CORE_NO_DATA':'- Нет данных -','JS_CORE_WINDOW_CLOSE':'Закрыть','JS_CORE_WINDOW_EXPAND':'Развернуть','JS_CORE_WINDOW_NARROW':'Свернуть в окно','JS_CORE_WINDOW_SAVE':'Сохранить','JS_CORE_WINDOW_CANCEL':'Отменить','JS_CORE_WINDOW_CONTINUE':'Продолжить','JS_CORE_H':'ч','JS_CORE_M':'м','JS_CORE_S':'с','JSADM_AI_HIDE_EXTRA':'Скрыть лишние','JSADM_AI_ALL_NOTIF':'Показать все','JSADM_AUTH_REQ':'Требуется авторизация!','JS_CORE_WINDOW_AUTH':'Войти','JS_CORE_IMAGE_FULL':'Полный размер'});</script>
+
+<script type="text/javascript" src="/bitrix/js/main/core/core.min.js?1671433497220493"></script>
+
+<script>BX.setJSList(['/bitrix/js/main/core/core_ajax.js','/bitrix/js/main/core/core_promise.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/loadext/loadext.js','/bitrix/js/main/loadext/extension.js','/bitrix/js/main/polyfill/promise/js/promise.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/includes/js/includes.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/ui/polyfill/closest/js/closest.js','/bitrix/js/main/polyfill/fill/main.polyfill.fill.js','/bitrix/js/main/polyfill/find/js/find.js','/bitrix/js/main/polyfill/matches/js/matches.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/core/core.js','/bitrix/js/main/polyfill/intersectionobserver/js/intersectionobserver.js','/bitrix/js/main/lazyload/dist/lazyload.bundle.js','/bitrix/js/main/polyfill/core/dist/polyfill.bundle.js','/bitrix/js/main/parambag/dist/parambag.bundle.js']);
+</script>
+<script type="text/javascript">(window.BX||top.BX).message({'LANGUAGE_ID':'ru','FORMAT_DATE':'DD.MM.YYYY','FORMAT_DATETIME':'DD.MM.YYYY HH:MI:SS','COOKIE_PREFIX':'BITRIX_SM','SERVER_TZ_OFFSET':'10800','UTF_MODE':'Y','SITE_ID':'s1','SITE_DIR':'/','USER_ID':'','SERVER_TIME':'1792273218','USER_TZ_OFFSET':'0','USER_TZ_AUTO':'Y','bitrix_sessid':'a23146ad72f6e621e131dae68eff2282'});</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/kernel_main/kernel_main_v1.js?1782117898152878"></script>
+<script type="text/javascript" src="/bitrix/js/ui/dexie/dist/dexie3.bundle.min.js?167143341388295"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_ls.min.js?15566351407365"></script>
+<script type="text/javascript" src="/bitrix/js/main/core/core_frame_cache.min.js?167143337111264"></script>
+<script type="text/javascript">BX.setJSList(['/bitrix/js/main/core/core_fx.js','/bitrix/js/main/session.js','/bitrix/js/main/pageobject/pageobject.js','/bitrix/js/main/core/core_window.js','/bitrix/js/main/date/main.date.js','/bitrix/js/main/core/core_date.js','/bitrix/js/main/utils.js','/local/js/admission-vue/dist/vue-mipt.js','/frameworks/hammerjs/hammer.min.js','/frameworks/vue-strap/dist/vue-strap.js','/local/templates/internal_page/js/object.assign.js','/local/templates/internal_page/js/array.findindex.js','/local/templates/internal_page/js/script.js','/local/templates/internal_page/js/full_register.js','/local/templates/internal_page/js/jquery.easings.js','/local/templates/internal_page/components/bitrix/system.auth.form/custom/script.js']);</script>
+<script type="text/javascript">BX.setCSSList(['/local/js/admission-vue/dist/main.css','/css/logos.css','/local/templates/internal_page/components/bitrix/system.auth.form/custom/style.css','/local/components/admission/menu/templates/.default/style.css','/local/templates/internal_page/template_styles.css']);</script>
+
+
+<script type="text/javascript"  src="/bitrix/cache/js/s1/internal_page/template_a0cf47f4b7f605929e17f5d2e85d00ab/template_a0cf47f4b7f605929e17f5d2e85d00ab_v1.js?17821178942359902"></script>
+
+<!--      <link href="/local/js/admission-vue/node_modules/bootstrap/dist/css/bootstrap.css" rel="stylesheet">-->
+  <link href="/frameworks/bootstrap/dist/css/bootstrap-theme.css" rel="stylesheet">
+  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+  <link href="/favicon.ico" rel="shortcut icon">
+  <link href="/json/manifest.json" rel="yandex-tableau-widget">
+          <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?161",t.onload=function(){VK.Retargeting.Init("VK-RTRG-380892-4Uwg3"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script>
+    <script src="https://vk.com/js/api/openapi.js?144"></script>
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144007575-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-144007575-1');
+    </script>
+</head>
+<body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+
+    ym(95267092, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/95267092" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter —>
+<!--      <script async src="/js/browser_update.js"></script>-->
+      <script src="/js/ya_metrika.js"></script>
+      <noscript><div><img alt="" src="https://mc.yandex.ru/watch/44982976" style="position:absolute; left:-9999px;"></div></noscript>
+            <noscript><img src="https://vk.com/rtrg?p=VK-RTRG-380892-4Uwg3" style="position:fixed; left:-999px;" alt=""/></noscript>
+      <script>
+          VK.Retargeting.Init('VK-RTRG-380892-4Uwg3');
+      </script>
+    <div id="wrapper" class="internal_page_template">
+    <div id="panel"></div>
+    <div id="header">
+      <div class="c-user-controls">
+        <div class="c-user-info">
+            <div class="header-auth-form-wrapper">
+  <div>
+    <a href="/auth/" class="button button-default button-login-reg">Вход для сотрудников</a>
+  </div>
+  <div id="c-header-auth-form">
+    <div class="button-close"></div>
+    <a class="mipt-home-link" href="/"></a>
+        <div class="c-forms">
+      <form method="post" target="_top"
+    class="mipt-auth-form forgot-password-form"
+    action="">
+    <input type="hidden" name="backurl" value="/bachelor/corp/organizations.php"/>
+    <input type="hidden" name="AUTH_FORM" value="Y">
+  <input type="hidden" name="TYPE" value="SEND_PWD">
+  <div class="entry-text">
+    Восстановить  </div>
+  <div class="c-forgot-password">
+    <div class="textline-field email-field">
+      <input name="USER_EMAIL" maxlength="255" type="text"
+          placeholder="E-mail" class="input-text email-text" />
+    </div>
+    <div class="c-submit-button">
+      <button name="send_account_info"
+          class="submit-button">Восстановить</button>
+    </div>
+  </div>
+</form>
+      <form action="/bachelor/corp/organizations.php?login=yes" method="post"
+          name="system_auth_form6zOYVN" target="_top"
+          data-captcha-url="/local/templates/internal_page/components/bitrix/system.auth.form/custom/captcha.php"
+          class="mipt-auth-form header-auth-form">
+        <input name="AUTH_FORM" type="hidden" value="Y">
+        <input name="TYPE" type="hidden" value="AUTH">
+                  <input name="backurl" type="hidden"
+              value="/bachelor/corp/organizations.php">
+                                        <div class="c-login">
+          <div class="c-photo">
+            <span class="dummy-photo"></span>
+          </div>
+          <div class="entry-text">
+            Вход          </div>
+          <div class="c-credentials">
+            <div class="textline-field login-field">
+              <input class="input-text login-text" maxlength="50"
+                  name="USER_LOGIN"
+                  placeholder="Email"
+                  required type="text"
+                  value="">
+            </div>
+            <div class="textline-field password-field">
+              <input name="USER_PASSWORD" type="password" maxlength="50"
+                  class="input-text password-text" required
+                  placeholder="Пароль">
+            </div>
+          </div>
+          <div class="c-login-params">
+            <label class="checkbox-field">
+              <input name="USER_REMEMBER" type="checkbox" value="Y"
+                  class="input-checkbox remember-login-checkbox">
+              <span class="checkbox-impostor"></span>
+              Оставаться в системе            </label>
+          </div>
+                    <div class="c-submit-button">
+            <button name="Login" class="submit-button" value="Вход">Вход</button>
+          </div>
+                                  <div class="c-auto-login">
+              <div class="auto-login-text">Вход через:
+              </div>
+              <div class="soc-logo-list">
+                                  <a class="social-logo social-logo_network_vk" href="https://oauth.vk.com/authorize?client_id=6494602&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dvk&display=popup&response_type=code&scope=4194560" title="vk.com" v-on:click.prevent="oauth"></a>
+                                  <a class="social-logo social-logo_network_mipt" href="https://mipt.ru/oauth/authorize?client_id=admission&redirect_uri=https%3A%2F%2Fpk.mipt.ru%2Fpersonal%2Fsocials%3Fservice%3Dmipt&response_type=code&state=admission_state&scope=individual+passport+student+address+photo+contacts+email+userinfo" title="mipt.ru" v-on:click.prevent="oauth"></a>
+                              </div>
+            </div>
+                              </div>
+              </form>
+    </div>
+    <div class="c-helper-links">
+      <a class="register-link" href="/signup/">Регистрация</a>
+      <a class="forgot-password-link" href="/auth/forgot_password">Забыли пароль?</a>
+    </div>
+  </div>
+</div>
+        </div><div class="c-phonebook-link">
+          <a class="phonebook-link" href="/contacts/">Телефонный справочник</a>
+        </div>
+      </div>
+      <div class="header-container">
+        <div class="c-logo h1 text-center">
+          <a class="logo" href="/">
+            <span class="logo-image">
+              <img src="/local/templates/internal_page/img/header_mipt_logo_ru.svg" alt="MIPT logo">
+            </span>
+            <span class="logo-text">Приёмная комиссия              <span class="text-mipt">МФТИ</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="main-menu-btn"></div>
+    </div>
+    <div id="menu-page-wrapper">
+      <div id="page-shadows">
+        <div class="shadow-left"></div>
+        <div class="shadow-right"></div>
+      </div>
+      <div class="not-displayed" id="main-menu">
+        <div class="c-main-menu">
+                <div class="menu-item-list">
+                    <a class="list-item item-code-entrant_cabinet" href="https://www.gosuslugi.ru/vuzonline">
+                <span class="item-text">Подача заявления</span>
+            </a>
+        
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_schedule/">
+                <span class="item-text">График работы</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="https://mipt.ru/education/programs?groupBy=school&grade=bakalavriat">
+                <span class="item-text">Образовательные программы</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_places/">
+                <span class="item-text">Количество мест</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_rules/">
+                <span class="item-text">Правила приема</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_olympiads/">
+                <span class="item-text">Засчитываемые олимпиады</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_ID/">
+                <span class="item-text">Учет индивидуальных достижений</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/2026_decree/">
+                <span class="item-text">Приказы и списки 2026</span>
+            </a>
+                    <a class="list-item item-code-regulations"  href="/bachelor/osobye-prava-pobeditelyam-i-prizeram-olimpiad/">
+                <span class="item-text">Особые права победителям и призерам олимпиад</span>
+            </a>
+            </div>
+        </div>
+      </div>
+      <div id="page-wrapper">
+          <div class="container" id="page">          <div>
+            <div class="col-sm-12" id="page-top">
+                                                            <div class="btn btn-inactive btn-file-application">Заполнить анкету</div>
+                                                  <div>
+                  <ol class="breadcrumb"><li><a href="/bachelor/" title="Базовое высшее образование">Базовое высшее образование</a></li><li class="active"><span>Целевое обучение</span></li></ol>              </div>
+            </div>
+          </div>
+
+        <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-offset-1 col-sm-10 content-page">
+       
+<style>
+    .scroll_table {
+        overflow-y: auto;
+    }
+</style>
+ 
+<div class="scroll_table"> 
+  <p align="center" style="margin-bottom: 0.0001pt; text-align: center; line-height: normal; background: white;"> <font face="Arial"> 
+      <br />
+     </font></p>
+ 
+  <p align="center"><b><font face="Arial">Список организаций-заказчиков целевого обучения на 2026 год приема</font></b></p>
+ 
+  <p> </p>
+ 
+  <p align="center" style="margin-bottom: 0.0001pt; text-align: center; line-height: normal; background: white;"> </p>
+ 
+  <p></p>
+ 
+  <p></p>
+ 
+  <table border="1" cellspacing="0" cellpadding="0" width="100%"> 
+    <tbody> 
+      <tr> <td> 
+          <p><b><font face="Arial">Код и наименование специальности, направления подготовки или шифр и наименование научной специальности</font></b></p>
+         </td> <td> 
+          <p><b><font face="Arial">Заказчик целевого обучения</font></b></p>
+         </td> <td> 
+          <p><b><font face="Arial">Контакты</font></b></p>
+         </td> <td> 
+          <p><b><font face="Arial">ИНН</font></b></p>
+         </td> <td> 
+          <p><b><font face="Arial">ОГРН</font></b></p>
+         </td> <td> 
+          <p><b><font face="Arial">Субъект Российской Федерации, на территории которого будет осуществляться трудовая деятельность гражданином в соответствии с договором о целевом обучении после завершения освоения им образовательной программы</font></b></p>
+         </td> <td> 
+          <p><b><font face="Arial">Количество мест</font></b></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.03.01 Математика</font></p>
+         </td> <td> 
+          <p><font face="Arial">муниципальное автономное общеобразовательное учреждение №5 &quot;Гимназия&quot;</font></p>
+         </td> <td> 
+          <p class="MsoNormal" style="text-align: left;"><span style="line-height: 107%; font-family: Arial, sans-serif;">Кравчук Галина Владимировна</span></p>
+         
+          <p class="MsoNormal" style="text-align: left;"><span style="line-height: 107%; font-family: Arial, sans-serif;">Ведущий специалист по кадрам контактный </span></p>
+         
+          <p class="MsoNormal" style="text-align: left;"><span style="line-height: 107%; font-family: Arial, sans-serif;">Тел. 83464335340 (доб. 708)  </span></p>
+         
+          <p class="MsoNormal" style="text-align: left;"><span style="line-height: 107%; font-family: Arial, sans-serif;"><span style="font-family: Arial;">email:</span> <a href="mailto:gim5ok@inbox.ru" ><span style="color: black;">gim5ok@inbox.ru</span></a><span style="font-size: 13.5pt;"><o:p></o:p></span></span></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">8605002449</font></p>
+         </td> <td> 
+          <p><font face="Arial">1028601356255</font></p>
+         </td> <td> 
+          <p><font face="Arial">Ханты-Мансийский автономный округ - Югра</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ВШМ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.03.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Государственный научный центр Российской Федерации &quot;Исследовательский центр имени М.В.Келдыша&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Соловцова Елена Евгеньевна</font></p>
+         
+          <p><font face="Arial">Начальник отдела кадров</font></p>
+         
+          <p><font face="Arial"> Тел. +7 (495) 456-61-56 </font></p>
+         
+          <p><font face="Arial">email: https://kerc.msk.ru/</font></p>
+         </td> <td> 
+          <p><font face="Arial">7743355574</font></p>
+         </td> <td> 
+          <p><font face="Arial">1217700095667</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.03.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Конструкторское бюро приборостроения им. академика А.Г. Шипунова&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 (4872) 410-068</font></p>
+         
+          <p><font face="Arial">email: info@kbptula.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.kbptula.ru/" >http://www.kbptula.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7105514574</font></p>
+         </td> <td> 
+          <p><font face="Arial">1117154036911</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тульская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">4 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.03.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-исследовательский институт точных приборов&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 495 231-38-22</font></p>
+         
+          <p><font face="Arial">email: info@niitp.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.niitp.ru/" >http://www.niitp.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7715784155</font></p>
+         </td> <td> 
+          <p><font face="Arial">1097746735481</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.03.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">публичное акционерное общество &quot;Ковровский механический завод&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. 8 (49232) 9-42-01</font></p>
+         
+          <p><font face="Arial">Факс: (49232) 2-14-49</font></p>
+         
+          <p><font face="Arial">email: info@kvmz.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">3305004397</font></p>
+         </td> <td> 
+          <p><font face="Arial">1033302200458</font></p>
+         </td> <td> 
+          <p><font face="Arial">Владимирская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.03.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Государственный научно-исследовательский институт авиационных систем&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Анзина Наталья Владимировна</font></p>
+         
+          <p><font face="Arial">Тел. +7 499-157-92-84</font></p>
+         
+          <p><font face="Arial">email: anzina7170@gosniias.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">7714482225</font></p>
+         </td> <td> 
+          <p><font face="Arial">1227700109295</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Авиационный комплекс им. С.В. Ильюшина&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Петров Юрий Николаевич - руководитель проекта по целевому обучению</font></p>
+         
+          <p><font face="Arial">email: PetrovYN@ilyushin.ru</font></p>
+         
+          <p><font face="Arial">Тел. +7 495 000-00-10 доб. 20-36</font></p>
+         
+          <p><font face="Arial">Группа ВК </font></p>
+         
+          <p><a href="https://vk.ru/ckpaoil" ><font face="Arial">https://vk.ru/ckpaoil</font></a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7714027882</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739118659</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Государственное машиностроительное конструкторское бюро &quot;Вымпел&quot; имени И.И. Торопова&quot;</font></p>
+         </td> <td> 
+          <p class="MsoNormal"><span style="font-family: Arial, sans-serif;">Тел</span><span lang="EN-US" style="font-family: Arial, sans-serif;">. 8-495-490-22-25</span></p>
+         
+          <p class="MsoNormal"><span style="font-family: Arial, sans-serif;">e-mail: oir@vympelmkb.ru</span></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7733546058</font></p>
+         </td> <td> 
+          <p><font face="Arial">1057747296166</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Инерциальные технологии &quot;Технокомплекса&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. 8 (495) 556-23-82</font></p>
+         
+          <p><font face="Arial">email: itt@inertech.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">5040065525</font></p>
+         </td> <td> 
+          <p><font face="Arial">1055007507895</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Концерн воздушно-космической обороны &quot;Алмаз - Антей&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Юрчикова Яна Викторовна 
+              <br />
+             </font><span style="font-family: Arial;">Тел. +7 (495) 276-29-24 доб.29-53</span></p>
+         
+          <p><font face="Arial"> Иванова Наталья Ивановна 
+              <br />
+             Тел. +7 (495) 276-29-75 доб.46-16 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/" target="_blank" >http://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7731084175</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739001993</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Корпорация космических систем специального назначения &quot;Комета&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. 8 (495) 674-08-46</font></p>
+         
+          <p><font face="Arial">email: info@corpkometa.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://corpkometa.ru/" >http://corpkometa.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7723836671</font></p>
+         </td> <td> 
+          <p><font face="Arial">1127746365670</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">5 - ФАКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;МЦСТ&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">117437, г. Москва, </font></p>
+         
+          <p><font face="Arial">ул. Профсоюзная, д. 108</font></p>
+         
+          <p><font face="Arial">Тел. +7-495-363-96-65</font></p>
+         
+          <p><font face="Arial">факс: +7-495-363-95-99</font></p>
+         
+          <p><font face="Arial">email: mcst@mcst.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://mcst.ru/edu" >http://mcst.ru/edu</a></font></p>
+         
+          <p><font face="Arial">ВК видео <a href="https://vkvideo.ru/video-932_456240817" >https://vkvideo.ru/video-932_456240817</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7736053886</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739148469</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-исследовательский институт &quot;Полюс&quot; им. М. Ф. Стельмаха&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Казанаева Людмила Борисовна </font></p>
+         
+          <p><font face="Arial">Тел. 8-495-333-91-67</font></p>
+         
+          <p><font face="Arial">email: hr@niipolyus.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">7728816598</font></p>
+         </td> <td> 
+          <p><font face="Arial">1127746646510</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФЭФМ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-исследовательский институт точных приборов&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 495 231-38-22</font></p>
+         
+          <p><font face="Arial">email: info@niitp.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.niitp.ru/" >http://www.niitp.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7715784155</font></p>
+         </td> <td> 
+          <p><font face="Arial">1097746735481</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФАКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;НПО &quot;Орион&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тренина Елена Олеговна </font></p>
+         
+          <p><font face="Arial">email: trenina@orion-ir.ru </font></p>
+         
+          <p><font face="Arial">Тел. 8-499-374-44-42 </font></p>
+         
+          <p><font face="Arial">Никонов Антон Викторович </font></p>
+         
+          <p><font face="Arial">email: post@avnikonov.ru</font></p>
+         
+          <p> </p>
+         
+          <p><font face="Arial">Сайт <a href="https://orion-ir.ru/" >https://orion-ir.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7720770380</font></p>
+         </td> <td> 
+          <p><font face="Arial">1127747292738</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">4 - ФЭФМ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Российская корпорация ракетно-космического приборостроения и информационных систем&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 495 673-94-30</font></p>
+         
+          <p><font face="Arial">email: contact@spacecorp.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.russianspacesystems.ru/" >http://www.russianspacesystems.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7722698789</font></p>
+         </td> <td> 
+          <p><font face="Arial">1097746649681</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">4 - ФАКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Уральский завод гражданской авиации&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Чичерова Татьяна Владимировна</font></p>
+         
+          <p><font face="Arial">Специалист по работе с учебными заведениями</font></p>
+         
+          <p><font face="Arial">Департамент по оценке и развитию персонала</font></p>
+         
+          <p><font face="Arial">Тел. 8 (343) 256−60−23, 
+              <br />
+             +7 982 650-10-84,</font></p>
+         
+          <p><font face="Arial">email: Abiturient@uwca.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://uwca-co.ru/" >https://uwca-co.ru/</a></font></p>
+         
+          <p><font face="Arial">Группа ВК <a href="https://vk.com/avia_zavod" >https://vk.com/avia_zavod</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">6664013640</font></p>
+         </td> <td> 
+          <p><font face="Arial">1026605766560</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Центральный научно-исследовательский институт машиностроения&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Отдел целевого обучения и развития персонала </font></p>
+         
+          <p><font face="Arial">8 (495) 513-45-37</font></p>
+         
+          <p><font face="Arial">8 (495) 513-56-54</font></p>
+         
+          <p><font face="Arial">8 (495) 513-46-52</font></p>
+         
+          <p><font face="Arial">8 (966) 170-23-36</font></p>
+         
+          <p><font face="Arial">email: targetedu@tsniimash.ru</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ЦНИИмаш Целевое обучение.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5018200994</font></p>
+         </td> <td> 
+          <p><font face="Arial">1195081054310</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФАКТ </font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество Центральное конструкторское бюро аппаратостроения</font></p>
+         </td> <td> 
+          <p class="MsoNormal"><span style="font-family: Arial, sans-serif;">Тел</span><span lang="EN-US" style="font-family: Arial, sans-serif;">. 8(4872) 56-93-54</span></p>
+         
+          <p class="MsoNormal"><span lang="EN-US" style="font-family: Arial, sans-serif;">email: </span><span style="font-family: Arial, sans-serif;">hrm1@cdbae.ru</span></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7106002868</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027100740941</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тульская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФАКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">публичное акционерное общество &quot;Научно-производственное объединение &quot;Алмаз&quot; имени академика А.А. Расплетина&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 (499) 940-02-22</font></p>
+         
+          <p><font face="Arial">email: info@raspletin.com</font></p>
+         
+          <p><font face="Arial">Сайт <a href="http://www.raspletin.com/" >https://www.raspletin.com/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7712040285</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027700118984</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 – ФРКТ</font></p>
+         
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">публичное акционерное общество &quot;Радиофизика&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Гончарова Юлия Валерьевна 
+              <br />
+             +7 (916) 834-86-27 
+              <br />
+             email: sheberg84@mail.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">7733022671</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739029614</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">публичное акционерное общество &quot;Ракетно-космическая корпорация &quot;Энергия&quot; имени С.П. Королёва&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Горлова Инна Сергеевна</font></p>
+         
+          <p><font face="Arial">Ведущий специалист отдела </font></p>
+         
+          <p><font face="Arial">Тел. 8-495-513-60-54</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/2026_целевое_Энергия.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5018033937</font></p>
+         </td> <td> 
+          <p><font face="Arial">1025002032538</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФАКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Государственный научно-исследовательский институт авиационных систем&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Анзина Наталья Владимировна</font></p>
+         
+          <p><font face="Arial">Тел. +7 499-157-92-84</font></p>
+         
+          <p><font face="Arial">email: anzina7170@gosniias.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">7714482225</font></p>
+         </td> <td> 
+          <p><font face="Arial">1227700109295</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Центральный аэрогидродинамический институт имени профессора Н.Е. Жуковского&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Игнатова Галина Ивановна </font></p>
+         
+          <p><font face="Arial">Тел. 8 495 556 31 28 </font></p>
+         
+          <p><font face="Arial">email: galina.ignatova@tsagi.ru 
+              <br />
+             
+              <br />
+             Морозова Елена Геннадьевна </font></p>
+         
+          <p><font face="Arial">Тел. 8 498 483 23 94 </font></p>
+         
+          <p><font face="Arial">email: elena.morozova@tsagi.ru</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/Презентация ЦАГИ _МФТИ_1_2026 _.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         
+          <p align="center"> </p>
+         </td> <td> 
+          <p><font face="Arial">5040177331</font></p>
+         </td> <td> 
+          <p><font face="Arial">1225000018803</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Центральный институт авиационного моторостроения имени П.И. Баранова&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Баринова Олеся Леонидовна Тел. +7 (495)362-92-74 (доб. 58-84)</font></p>
+         
+          <p><font face="Arial">Вахитова Татьяна Олеговна Тел. +7 (495)362-92-74 (доб. 58-81)</font></p>
+         
+          <p><font face="Arial">email: education@ciam.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://ciam.ru/" >https://ciam.ru</a></font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ЦИАМ_О целевом обучении_МФТИ.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7722497881</font></p>
+         </td> <td> 
+          <p><font face="Arial">1217700087285</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное государственное бюджетное учреждение &quot;Институт физики высоких энергий имени А.А. Логунова Национального исследовательского центра &quot;Курчатовский институт&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Булинова Юлия Валерьевна - начальник отдела кадров Волкова Светлана Владимировна - специалист по кадрам Тел. 8(4967)74-19-52</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ИФВЭ_Протвино_2026.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5037007869</font></p>
+         </td> <td> 
+          <p><font face="Arial">1125043001357</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - КНТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.03.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное государственное бюджетное учреждение &quot;Национальный исследовательский центр &quot;Курчатовский институт&quot;</font></p>
+         </td> <td><span style="line-height: 107%; font-family: Arial, sans-serif; background: rgb(253, 253, 253);">Цыганова Виктория Алексеевна</span><span style="line-height: 107%; font-family: Arial, sans-serif;"> 
+            <br />
+           <span style="background: rgb(253, 253, 253);">Главный специалист отдела по координации образовательных </span><span style="background: rgb(253, 253, 253);">программ ВУЗов и карьерных мероприятий</span> 
+            <br />
+           <span style="background: rgb(253, 253, 253);">Тел.: 8 (499)196-71-89</span> 
+            <br />
+           </span><span lang="EN-US" style="line-height: 107%; font-family: Arial, sans-serif; background: rgb(253, 253, 253);">e<span style="line-height: 107%; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">mail:</span> </span><span role="link" style="cursor: pointer;" id="OBJ_PREFIX_DWT48_ZmEmailObjectHandler"><span class="object"><span style="line-height: 107%; font-family: Arial, sans-serif; background: rgb(253, 253, 253);"><span style="cursor: pointer;">Tsyganova_VA@nrcki.ru</span></span></span></span><span style="line-height: 107%; font-family: Arial, sans-serif;"> 
+            <br />
+           
+            <br />
+           <span style="background: rgb(253, 253, 253);">Сайт: </span></span><span role="link" style="cursor: pointer;" id="OBJ_PREFIX_DWT49_com_zimbra_url"><span class="object"><span style="line-height: 107%; font-family: Arial, sans-serif; color: rgb(51, 102, 153); background: rgb(253, 253, 253);"><a href="https://nrcki.ru/" target="_blank" style="cursor: pointer;" ><span style="color: rgb(51, 102, 153);">https://nrcki.ru/</span></a></span></span></span> 
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7734111035</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739576006</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - КНТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Инерциальные технологии &quot;Технокомплекса&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. 8 (495) 556-23-82</font></p>
+         
+          <p><font face="Arial">email: itt@inertech.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">5040065525</font></p>
+         </td> <td> 
+          <p><font face="Arial">1055007507895</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Концерн воздушно-космической обороны &quot;Алмаз - Антей&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Юрчикова Яна Викторовна 
+              <br />
+             Тел. +7 (495) 276-29-24 доб.29-53 
+              <br />
+             Иванова Наталья Ивановна 
+              <br />
+             Тел. +7 (495) 276-29-75 доб.46-16 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/" target="_blank" >http://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7731084175</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739001993</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">4 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Московский научно-исследовательский институт &quot;Агат&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Управление по работе с персоналом</font></p>
+         
+          <p><font face="Arial">Тел. +7-498-484-20-00</font></p>
+         
+          <p><font face="Arial">email: okad@siagat.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">5013044999</font></p>
+         </td> <td> 
+          <p><font face="Arial">1025001627012</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;МЦСТ&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">117437, г. Москва, </font></p>
+         
+          <p><font face="Arial">ул. Профсоюзная, д. 108</font></p>
+         
+          <p><font face="Arial">Тел. +7-495-363-96-65</font></p>
+         
+          <p><font face="Arial">факс: +7-495-363-95-99</font></p>
+         
+          <p><font face="Arial">email: mcst@mcst.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://mcst.ru/edu" >http://mcst.ru/edu</a></font></p>
+         
+          <p><font face="Arial">ВК видео <a href="https://vkvideo.ru/video-932_456240817" >https://vkvideo.ru/video-932_456240817</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7736053886</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739148469</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-производственное объединение &quot;Радиозавод имени А.С. Попова&quot;</font></p>
+         </td> <td> 
+          <p class="MsoNormal"><span style="font-family: Arial, sans-serif;">Тел. 8(3812)66-65-52<o:p></o:p></span></p>
+         <span lang="EN-US" style="line-height: 107%; font-family: Arial, sans-serif;">email:</span><span lang="EN-US" style="line-height: 107%; font-family: Arial, sans-serif;"> </span><span style="line-height: 107%; font-family: Arial, sans-serif;">personal@popovradio.ru</span> 
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5508000095</font></p>
+         </td> <td> 
+          <p><font face="Arial">1025500972342</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество Научно-производственный центр &quot;Электронные вычислительно-информационные системы&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Ильюшина Наталия Сергеевна </font></p>
+         
+          <p><font face="Arial">Тел. +7 (495) 926-79-57 доб. 1903 </font></p>
+         
+          <p><font face="Arial">email: nilyushina@elvees.com</font></p>
+         
+          <p><font face="Arial">Сайт </font></p>
+         
+          <p><a href="https://7845009.tilda.ws/elvees_abiturient" ><font face="Arial">https://7845009.tilda.ws/elvees_abiturient</font></a></p>
+         
+          <p> </p>
+         
+          <p><a href="https://elvees.ru/career/celevoe-obuchenie" ><font face="Arial">https://elvees.ru/career/celevoe-obuchenie</font></a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7735582816</font></p>
+         </td> <td> 
+          <p><font face="Arial">1127746073510</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">Министерство цифрового развития Республики Тыва</font></p>
+         </td> <td>
+          <p class="MsoNormal"><span style="line-height: 107%; font-family: Arial, sans-serif;">Отдел кадров</span></p>
+        
+          <p class="MsoNormal"><span style="line-height: 107%; font-family: Arial, sans-serif;">Тел. 8(39422)9-77-06  </span></p>
+        
+          <p class="MsoNormal"><span style="line-height: 107%; font-family: Arial, sans-serif;"><span style="font-family: Arial;">email: </span><a href="mailto:ai.r.kuular@digital.rtyva.ru"><span style="color: black;">ai.r.kuular@digital.rtyva.ru</span></a><span style="font-size: 13.5pt;"><o:p></o:p></span></span></p>
+        
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">1701051358</font></p>
+         </td> <td> 
+          <p><font face="Arial">1121719001800</font></p>
+         </td> <td> 
+          <p><font face="Arial">Республика Тыва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">публичное акционерное общество &quot;Научно-производственное объединение &quot;Алмаз&quot; имени академика А.А. Расплетина&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 (499) 940-02-22</font></p>
+         
+          <p><font face="Arial">email: info@raspletin.com</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.raspletin.com/" >http://www.raspletin.com/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7712040285</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027700118984</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Государственный научно-исследовательский институт авиационных систем&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Анзина Наталья Владимировна</font></p>
+         
+          <p><font face="Arial">Тел. +7 499-157-92-84</font></p>
+         
+          <p><font face="Arial">email: anzina7170@gosniias.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">7714482225</font></p>
+         </td> <td> 
+          <p><font face="Arial">1227700109295</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Центральный аэрогидродинамический институт имени профессора Н.Е. Жуковского&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Игнатова Галина Ивановна </font></p>
+         
+          <p><font face="Arial">Тел. 8 495 556 31 28 </font></p>
+         
+          <p><font face="Arial">email: galina.ignatova@tsagi.ru 
+              <br />
+             
+              <br />
+             Морозова Елена Геннадьевна </font></p>
+         
+          <p><font face="Arial">Тел. 8 498 483 23 94 </font></p>
+         
+          <p><font face="Arial">email: elena.morozova@tsagi.ru</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/Презентация ЦАГИ _МФТИ_1_2026 _.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5040177331</font></p>
+         </td> <td> 
+          <p><font face="Arial">1225000018803</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.03.04 Программная инженерия</font></p>
+         </td> <td> 
+          <p><font face="Arial">Министерство цифрового развития Республики Тыва</font></p>
+         </td> <td>
+          <p class="MsoNormal"><span style="line-height: 19.26px; font-family: Arial, sans-serif;">Отдел кадров</span></p>
+        
+          <p class="MsoNormal"><span style="line-height: 19.26px; font-family: Arial, sans-serif;">Тел. 8(39422)9-77-06  </span></p>
+        
+          <p class="MsoNormal"><span style="line-height: 19.26px; font-family: Arial, sans-serif;"><span style="font-family: Arial;">email: </span><a href="mailto:ai.r.kuular@digital.rtyva.ru"><span style="color: black;">ai.r.kuular@digital.rtyva.ru</span></a></span></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">1701051358</font></p>
+         </td> <td> 
+          <p><font face="Arial">1121719001800</font></p>
+         </td> <td> 
+          <p><font face="Arial">Республика Тыва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ВШПИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">11.03.04 Электроника и наноэлектроника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-исследовательский институт молекулярной электроники&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Беляев Алексей Юрьевич 
+              <br />
+             Тел. +7 (967) 140-14-93 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.niime.ru/education/bazovaya-kafedra-mfti/" target="_blank" >https://www.niime.ru/education/bazovaya-kafedra-mfti/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7735579027</font></p>
+         </td> <td> 
+          <p><font face="Arial">1117746568829</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФЭФМ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">11.03.04 Электроника и наноэлектроника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-производственное предприятие &quot;Торий&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Коннов Александр Викторович 
+              <br />
+             Тел. +7 (916) 900-47-94</font></p>
+         
+          <p><font face="Arial">Петрова Юлия Викторовна 
+              <br />
+             Тел. +74997899618</font></p>
+         
+          <p><font face="Arial">Тел. +7 (960) 124-20-91 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.toriy.ru/csr/science/" >https://www.toriy.ru/csr/science/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7728328640</font></p>
+         </td> <td> 
+          <p><font face="Arial">1167746089741</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ФЭФМ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">19.03.01 Биотехнология</font></p>
+         </td> <td> 
+          <p><font face="Arial">общество с ограниченной ответственностью &quot;Зеленые линии&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 (495) 937-87-20</font></p>
+         
+          <p><font face="Arial">Email: bataron.on@ssnab.ru</font></p>
+         
+          <p><font face="Arial">mail@ssnab.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://ssnab.ru/" target="_blank" >https://ssnab.ru/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7713216541</font></p>
+         </td> <td> 
+          <p><font face="Arial">1025002867251</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФБМФ, ВШБИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.04.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Научно-производственное объединение &quot;Радиозавод имени А.С. Попова&quot;</font></p>
+         </td> <td> 
+          <p class="MsoNormal"><span style="font-family: Arial, sans-serif;">Тел. 8(3812)66-65-52<o:p></o:p></span></p>
+         <span lang="EN-US" style="line-height: 107%; font-family: Arial, sans-serif;">email:</span><span lang="EN-US" style="line-height: 107%; font-family: Arial, sans-serif;"> </span><span style="line-height: 107%; font-family: Arial, sans-serif;">personal@popovradio.ru</span> 
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5508000095</font></p>
+         </td> <td> 
+          <p><font face="Arial">1025500972342</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.04.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;РТ-Техприемка&quot;</font></p>
+         </td> <td> 
+          <p class="MsoNormal"><span style="font-family: Arial, sans-serif;">Тел. 8(495) 927-07-55<o:p></o:p></span></p>
+         <span lang="EN-US" style="line-height: 107%; font-family: Arial, sans-serif;">email: info@rt-techpriemka.ru</span> 
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7714710760</font></p>
+         </td> <td> 
+          <p><font face="Arial">1077759874070</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">01.04.02 Прикладная математика и информатика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Центральный научно-исследовательский институт машиностроения&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Отдел целевого обучения и развития персонала </font></p>
+         
+          <p><font face="Arial">8 (495) 513-45-37</font></p>
+         
+          <p><font face="Arial">8 (495) 513-56-54</font></p>
+         
+          <p><font face="Arial">8 (495) 513-46-52</font></p>
+         
+          <p><font face="Arial">8 (966) 170-23-36</font></p>
+         
+          <p><font face="Arial">email: targetedu@tsniimash.ru</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ЦНИИмаш Целевое обучение.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5018200994</font></p>
+         </td> <td> 
+          <p><font face="Arial">1195081054310</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.04.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Конструкторское бюро приборостроения им. академика А.Г. Шипунова&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тел. +7 (4872) 410-068</font></p>
+         
+          <p><font face="Arial">email: info@kbptula.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.kbptula.ru/" >http://www.kbptula.ru/</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7105514574</font></p>
+         </td> <td> 
+          <p><font face="Arial">1117154036911</font></p>
+         </td> <td> 
+          <p><font face="Arial">Тульская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">4 - ФРКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.04.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Концерн воздушно-космической обороны &quot;Алмаз - Антей&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Юрчикова Яна Викторовна 
+              <br />
+             Тел. +7 (495) 276-29-24 доб.29-53 
+              <br />
+             Иванова Наталья Ивановна 
+              <br />
+             Тел. +7 (495) 276-29-75 доб.46-16 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/" target="_blank" >http://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7731084175</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739001993</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.04.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Центральный институт авиационного моторостроения имени П.И. Баранова&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Баринова Олеся Леонидовна Тел. +7 (495)362-92-74 (доб. 58-84)</font></p>
+         
+          <p><font face="Arial">Вахитова Татьяна Олеговна Тел. +7 (495)362-92-74 (доб. 58-81)</font></p>
+         
+          <p><font face="Arial">email: education@ciam.ru</font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://ciam.ru/" >https://ciam.ru</a></font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ЦИАМ_О целевом обучении_МФТИ.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7722497881</font></p>
+         </td> <td> 
+          <p><font face="Arial">1217700087285</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.04.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное государственное бюджетное учреждение &quot;Институт физики высоких энергий имени А.А. Логунова Национального исследовательского центра &quot;Курчатовский институт&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Булинова Юлия Валерьевна - начальник отдела кадров Волкова Светлана Владимировна - специалист по кадрам Тел. 8(4967)74-19-52</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ИФВЭ_Протвино_2026.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5037007869</font></p>
+         </td> <td> 
+          <p><font face="Arial">1125043001357</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - КНТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">03.04.01 Прикладные математика и физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное государственное бюджетное учреждение &quot;Национальный исследовательский центр &quot;Курчатовский институт&quot;</font></p>
+         </td> <td><span style="line-height: 17.12px; font-family: Arial, sans-serif; background: rgb(253, 253, 253);">Цыганова Виктория Алексеевна</span><span style="line-height: 17.12px; font-family: Arial, sans-serif;"> 
+            <br />
+           <span style="background: rgb(253, 253, 253);">Главный специалист отдела по координации образовательных </span><span style="background: rgb(253, 253, 253);">программ ВУЗов и карьерных мероприятий</span> 
+            <br />
+           <span style="background: rgb(253, 253, 253);">Тел.: 8 (499)196-71-89</span> 
+            <br />
+           </span><span lang="EN-US" style="line-height: 17.12px; font-family: Arial, sans-serif; background: rgb(253, 253, 253);">e<span style="line-height: 17.12px; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">mail:</span> </span><span role="link" id="OBJ_PREFIX_DWT48_ZmEmailObjectHandler" style="cursor: pointer;"><span class="object"><span style="line-height: 17.12px; font-family: Arial, sans-serif; background: rgb(253, 253, 253);"><span style="cursor: pointer;">Tsyganova_VA@nrcki.ru</span></span></span></span><span style="line-height: 17.12px; font-family: Arial, sans-serif;"> 
+            <br />
+           
+            <br />
+           <span style="background: rgb(253, 253, 253);">Сайт: </span></span><span role="link" id="OBJ_PREFIX_DWT49_com_zimbra_url" style="cursor: pointer;"><span class="object"><span style="line-height: 17.12px; font-family: Arial, sans-serif; color: rgb(51, 102, 153); background: rgb(253, 253, 253);"><a href="https://nrcki.ru/" target="_blank" style="cursor: pointer;" ><span style="color: rgb(51, 102, 153);">https://nrcki.ru/</span></a></span></span></span> 
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7734111035</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739576006</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - КНТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.04.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Концерн воздушно-космической обороны &quot;Алмаз - Антей&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Юрчикова Яна Викторовна 
+              <br />
+             Тел. +7 (495) 276-29-24 доб.29-53 
+              <br />
+             Иванова Наталья Ивановна 
+              <br />
+             Тел. +7 (495) 276-29-75 доб.46-16 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/" target="_blank" >http://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7731084175</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739001993</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.04.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Московский научно-исследовательский институт &quot;Агат&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Управление по работе с персоналом</font></p>
+         
+          <p><font face="Arial">Тел. +7-498-484-20-00</font></p>
+         
+          <p><font face="Arial">email: okad@siagat.ru</font></p>
+         </td> <td> 
+          <p><font face="Arial">5013044999</font></p>
+         </td> <td> 
+          <p><font face="Arial">1025001627012</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">09.04.01 Информатика и вычислительная техника</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное автономное учреждение &quot;Государственный научно-исследовательский институт авиационных систем&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Анзина Наталья Владимировна</font></p>
+         
+          <p><font face="Arial">Тел. +7 499-157-92-84</font></p>
+         
+          <p><font face="Arial">email: <a href="mailto:anzina7170@gosniias.ru" >anzina7170@gosniias.ru</a></font></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7714482225</font></p>
+         </td> <td> 
+          <p><font face="Arial">1227700109295</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">3 - ФПМИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">14.04.02 Ядерные физика и технологии</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное государственное бюджетное учреждение &quot;Национальный исследовательский центр &quot;Курчатовский институт&quot;</font></p>
+         </td> <td><span style="line-height: 17.12px; font-family: Arial, sans-serif; background: rgb(253, 253, 253);">Цыганова Виктория Алексеевна</span><span style="line-height: 17.12px; font-family: Arial, sans-serif;"> 
+            <br />
+           <span style="background: rgb(253, 253, 253);">Главный специалист отдела по координации образовательных </span><span style="background: rgb(253, 253, 253);">программ ВУЗов и карьерных мероприятий</span> 
+            <br />
+           <span style="background: rgb(253, 253, 253);">Тел.: 8 (499)196-71-89</span> 
+            <br />
+           </span><span lang="EN-US" style="line-height: 17.12px; font-family: Arial, sans-serif; background: rgb(253, 253, 253);">e<span style="line-height: 17.12px; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">mail:</span> </span><span role="link" id="OBJ_PREFIX_DWT48_ZmEmailObjectHandler" style="cursor: pointer;"><span class="object"><span style="line-height: 17.12px; font-family: Arial, sans-serif; background: rgb(253, 253, 253);"><span style="cursor: pointer;">Tsyganova_VA@nrcki.ru</span></span></span></span><span style="line-height: 17.12px; font-family: Arial, sans-serif;"> 
+            <br />
+           
+            <br />
+           <span style="background: rgb(253, 253, 253);">Сайт: </span></span><span role="link" id="OBJ_PREFIX_DWT49_com_zimbra_url" style="cursor: pointer;"><span class="object"><span style="line-height: 17.12px; font-family: Arial, sans-serif; color: rgb(51, 102, 153); background: rgb(253, 253, 253);"><a href="https://nrcki.ru/" target="_blank" style="cursor: pointer;" ><span style="color: rgb(51, 102, 153);">https://nrcki.ru/</span></a></span></span></span> 
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">7734111035</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739576006</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">2 - ЛФИ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">16.04.01 Техническая физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Концерн воздушно-космической обороны &quot;Алмаз - Антей&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Юрчикова Яна Викторовна 
+              <br />
+             Тел. +7 (495) 276-29-24 доб.29-53 
+              <br />
+             Иванова Наталья Ивановна 
+              <br />
+             Тел. +7 (495) 276-29-75 доб.46-16 </font></p>
+         
+          <p><font face="Arial">Сайт <a href="https://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/" target="_blank" >http://www.almaz-antey.ru/nauchno-tekhnicheskaya-deyatelnost/</a></font></p>
+         </td> <td> 
+          <p><font face="Arial">7731084175</font></p>
+         </td> <td> 
+          <p><font face="Arial">1027739001993</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Москва</font></p>
+         </td> <td> 
+          <p><font face="Arial">4 - ПИШ ФАЛТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">16.04.01 Техническая физика</font></p>
+         </td> <td> 
+          <p><font face="Arial">акционерное общество &quot;Центральный научно-исследовательский институт машиностроения&quot;</font></p>
+         </td> <td> 
+          <p><font face="Arial">Отдел целевого обучения и развития персонала </font></p>
+         
+          <p><font face="Arial">8 (495) 513-45-37</font></p>
+         
+          <p><font face="Arial">8 (495) 513-56-54</font></p>
+         
+          <p><font face="Arial">8 (495) 513-46-52</font></p>
+         
+          <p><font face="Arial">8 (966) 170-23-36</font></p>
+         
+          <p><font face="Arial">email: targetedu@tsniimash.ru</font></p>
+         
+          <p> </p>
+         
+          <p><a href="/ЦНИИмаш Целевое обучение.pdf" >Презентация</a></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">5018200994</font></p>
+         </td> <td> 
+          <p><font face="Arial">1195081054310</font></p>
+         </td> <td> 
+          <p><font face="Arial">Московская область</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФАКТ</font></p>
+         </td> </tr>
+     
+      <tr> <td> 
+          <p><font face="Arial">1.5.2 Биофизика</font></p>
+         </td> <td> 
+          <p><font face="Arial">федеральное государственное автономное образовательное учреждение высшего образования &quot;Севастопольский государственный университет&quot;</font></p>
+         </td> <td>
+          <p class="MsoNormal"><span style="line-height: 107%; font-family: Arial, sans-serif;">Желобкович Юлия Александровна</span></p>
+        
+          <p class="MsoNormal"><span style="line-height: 107%; font-family: Arial, sans-serif;">Тел. 88692417741 доб.1284</span></p>
+        
+          <p class="MsoNormal"><span style="line-height: 107%; font-family: Arial, sans-serif;"><span style="font-family: Arial;">email:</span> <a href="mailto:zhelobkovich@sevsu.ru"><span style="color: black;">zhelobkovich@sevsu.ru</span></a><span style="font-size: 13.5pt;"><o:p></o:p></span></span></p>
+         
+          <p> </p>
+         </td> <td> 
+          <p><font face="Arial">9201012877</font></p>
+         </td> <td> 
+          <p><font face="Arial">1149204039181</font></p>
+         </td> <td> 
+          <p><font face="Arial">г. Севастополь</font></p>
+         </td> <td> 
+          <p><font face="Arial">1 - ФБМФ</font></p>
+         </td> </tr>
+     </tbody>
+   </table>
+ <span style="color: rgb(12, 13, 14); font-family: -apple-system, BlinkMacSystemFont, Roboto, system-ui, Avenir, Helvetica, Arial, sans-serif; font-size: 16px; white-space: pre-wrap; background-color: rgb(255, 255, 255);"> </span> 
+  <div><font size="4"><span style="color: rgb(12, 13, 14); font-family: -apple-system, BlinkMacSystemFont, Roboto, system-ui, Avenir, Helvetica, Arial, sans-serif; white-space: pre-wrap; background-color: rgb(255, 255, 255);">По вопросам целевого обучения обращайтесь по контактам</span></font></div>
+ 
+  <div><font size="4"><span style="color: rgb(12, 13, 14); font-family: -apple-system, BlinkMacSystemFont, Roboto, system-ui, Avenir, Helvetica, Arial, sans-serif; white-space: pre-wrap; background-color: rgb(255, 255, 255);">Кузнецов Игорь Николаевич </span></font></div>
+ 
+  <div><font size="4"><span style="color: rgb(12, 13, 14); font-family: -apple-system, BlinkMacSystemFont, Roboto, system-ui, Avenir, Helvetica, Arial, sans-serif; white-space: pre-wrap; background-color: rgb(255, 255, 255);"><b>+7 (498) 744-65-25 </b></span></font></div>
+ 
+  <div><font size="4"><span style="outline-width: 2px; box-sizing: border-box; margin: 0px; cursor: pointer;"><b>kuznetcov.in@mipt.ru</b></span></font> 
+    <p></p>
+   
+    <p></p>
+   
+    <p></p>
+   
+    <p></p>
+   
+    <p></p>
+   </div>
+ </div>
+     </div><div class="col-sm-1"></div> </div>          </div>        </div>      </div>            <div id="footer" class="container-fluid">
+        <div class="row">
+                     <div class="col-xl-6 col-lg-8 col-md-12">
+                                                                             
+             <div class="address">
+                 <div class="title">Адрес (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a class="timetable" href="https://mipt.ru/about/general/contacts/way" target="_blank">141701, Московская область, г. Долгопрудный, Институтский переулок, д. 9, МФТИ, Главный корпус, 2 этаж</a>
+                 </div>
+             </div>
+             <div class="schedule">
+                 <div class="title">Время работы (во время приёмной кампании):</div>
+                 <div class="text">
+                     <a href="/bachelor/2026_schedule/">Базовое высшее образование</a>
+                     | <a href="/master/2026_schedule/">Специализированное высшее образование</a>
+                     | <a href="/phd/2026_schedule/">Аспирантура</a>
+                     | <a href="/perevodvoss/2026_summer_schedule/">Перевод и восстановление</a></div>
+             </div>
+         </div>
+                    <div class="col-xl-6 col-lg-4 col-md-12">
+            <div class="row">
+              <div class="col-xl-4 col-lg-7 col-md-4 col-xs-6 col-tn-6">
+                <div class="phone">
+                  <div class="title">Телефон:</div>
+                  <a class="text" href="tel:+74954084800" target="_blank">+7 (495) 408-48-00</a>
+                </div>
+              </div>
+              <div class="col-xl-8 col-lg-12 col-md-8 col-xs-8 col-tn-12">
+                <div class="email">
+                  <div class="title">Email:</div>
+                   <div class="text">
+                       Базовое высшее образование : <a href="mailto:pk.bachelor@mipt.ru">pk.bachelor@mipt.ru</a> <br>
+                       Специализированное высшее образование : <a href="mailto:pk.magistr@mipt.ru">pk.magistr@mipt.ru</a> <br>
+                       Аспирантура : <a href="mailto:pk.phd@mipt.ru">pk.phd@mipt.ru</a> <br>
+                       Перевод, восстановление, иные вопросы : <a href="mailto:pk.mail@mipt.ru">pk.mail@mipt.ru</a>
+                   </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-4 col-xs-6 col-tn-6">
+                <div class="soc-nets">
+                  <div class="title">Мы в соцсетях:</div>
+                  <div class="text">
+                    <a class="soc-icon icon-vk" href="https://vk.com/abitunet" target="_blank"><img src="/local/templates/internal_page/img/icon_vk.png" alt=""></a><a class="soc-icon icon-tg" href="https://t.me/abitu_mipt" target="_blank"><img src="/local/templates/internal_page/img/icon_tg.png" alt=""></a>                  </div>
+                </div>
+              </div>
+                              <div class="col-lg-6 col-md-8 col-xs-12 col-tn-12">
+                  <div class="c-contacts">
+                    <a class="button button-default button-contacts" href="/contacts/"><small>Контакты</small></a>
+                  </div>
+                </div>
+                                            <div class="col-lg-12 col-md-12 col-xs-12 col-tn-12">
+                  <div class="c-regulations">
+                    <a class="button button-default button-regulations" href="/normativnye-dokumenty/"><small>Нормативные документы</small></a>
+                  </div>
+                </div>
+                          </div>
+          </div>
+        </div>
+      </div>
+          </div>
+  </body>
+</html>
