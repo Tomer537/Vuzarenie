@@ -32,7 +32,7 @@
 |---|---|---|---|
 | `/test/` | `quiz` | `views.quiz` | GET: есть результат и нет `?again=1` → redirect на результат; иначе все 24 вопроса. POST: проверка, что отвечено всё, счёт, `QuizResult` (если вошёл), сессия, `take_quiz` → redirect на результат |
 | `/test/result/` | `quiz_result` | `views.result` | нет результата → redirect на `/test/`; иначе `result_context` |
-| `/dev/figures/` | — | `views.dev_figures` | только при DEBUG: проверочная страница основы редизайна (вспышка, роли текста), к тесту не относится |
+| `/dev/flash/` | `dev_flash` | `views.dev_flash` | только при DEBUG: проверочная страница основы редизайна (вспышка, заливка, проявление абзаца, кнопки и строки), к тесту не относится |
 
 Новых адресов `/test/answer/` и `/test/restart/` пока нет. Имена `quiz` и `quiz_result` используются в шапке, ленте, главной, профиле, подборе — их сохраняем.
 
@@ -49,7 +49,6 @@
 - `services.py` — старый счёт (`read_answers`, `calculate_scores`, `CHOICES`, `MAX_POINTS`), чтение результата (`get_scores(request)`, `has_result`, `SESSION_KEY = "quiz_scores"`), страница результата (`ranked_types`, `areas_for`, `result_context`, `result_area_codes`), плюс функции областей вузов (`all_areas`, `area_for_direction`, `top_areas`, `university_areas`, `attach_areas`) — их тест не касается, не трогаем.
 - `signals.py` — `user_logged_in`: забирает `quiz_scores` из сессии и создаёт `QuizResult`. После него (порядок `INSTALLED_APPS`) срабатывает `recs.signals.move_guest_interests`.
 - `admin.py` — `InterestTypeAdmin` с `QuestionInline`, `QuestionAdmin`, `QuizResultAdmin` (только чтение `scores`).
-- `figures.py` + `templatetags/figures.py` — фигуры фона; после редизайна 15.10.2026 страницами не используются (удалить вместе с `static/figures/` и `tests/test_figures.py` — решение Глеба).
 - `tests.py` — 5 тестов редиректа `/test/` ↔ `/test/result/` и повторного прохождения (POST ответов по `Question`).
 - `fixtures/quiz.json` — 6 типов, 16 областей, 24 вопроса.
 

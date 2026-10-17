@@ -460,6 +460,8 @@
   .js .site-header__bar { flex-wrap: nowrap; }
   .js .site-header__nav { display: none; }
   .js .burger { display: inline-flex; }
+  /* Без JS ссылки остаются в шапке, и тема с «Войти» уходят на вторую строку — прижаты вправо, как с JS */
+  html:not(.js) .site-header__actions { margin-left: auto; }
 }
 @media (max-width: 619.98px) {
   .js .site-header__search,
