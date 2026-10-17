@@ -1,0 +1,1292 @@
+<style>
+    #datetime .archive-date-pill {
+        display: inline-block;
+        background-color: #fff3cd;
+        border: 1px solid #ffe69c;
+        border-radius: .375rem;
+        color: #664d03;
+        padding: .25rem .75rem;
+    }
+</style>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Отчеты приемной кампании СПбГУ 2026</title>
+
+    <link rel="shortcut icon" type="image/x-icon" href="https://enrollelists.spbu.ru/favicon.png"/>
+    <link href="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap-select/css/bootstrap-select.min.css" rel="stylesheet">
+    <link href="https://enrollelists.spbu.ru/reports/theme/template_styles.css" rel="stylesheet">
+
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/jquery/jquery.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/popper/popper.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap-select/js/bootstrap-select.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap-select/js/i18n/defaults-ru_RU.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/vue/vue.min.js"></script>
+
+    <style>
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .root-content {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        footer {
+            margin-top: auto;
+        }
+    </style>
+
+    </head>
+<body>
+<header>
+    <div id="page-top" class="container-fluid container-logo">
+        <div class="row">
+            <div class="col text-center">
+                <a href="https://enrollelists.spbu.ru/reports/PriemList06.php">
+                    <img src="https://enrollelists.spbu.ru/reports/theme/img/logo.png" alt="СПбГУ" align="center"
+                         class="logo-main" height="150px" max-width="100%">
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="root-content">
+    <div class="container-fluid main-part">
+        
+        
+        <div class="container">
+            <div class="row" id="title">
+                <div class="col text-center">
+                    Сведения о зачислении в 2026 году
+                </div>
+            </div>
+                        <div class="row" id="datetime">
+                <div class="col text-center">
+                    <span class="">
+                        16 октября 2026 г. 12:57
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <style>
+        .report-filter-form {
+            margin-bottom: 2rem;
+        }
+
+        .search-button-row {
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        #page-loading-indicator {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s ease;
+        }
+
+        #page-loading-indicator.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+
+    <div id="page-loading-indicator" aria-live="polite" aria-busy="true">
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+            <div class="mt-2">Загрузка данных...</div>
+        </div>
+    </div>
+
+    <div class="container-fluid mb-5">
+        <div class="container">
+            <div class="row filter mt-3">
+                <div class="col">
+                    <form class="form-horizontal report-filter-form"
+                          method="GET"
+                          action="https://enrollelists.spbu.ru/reports/PriemList06.php">
+                        <input type="hidden" name="mode" value="filter" id="mode-input">
+                        
+                        <div class="form-group row">
+                            <label for="education_level_sort_order" class="col-sm-3 col-form-label">Уровень образования<span class="text-danger">*</span></label>
+                            <div class="col-sm-9">
+                                <select id="education_level_sort_order" name="education_level_sort_order" class="form-control selectpicker" data-live-search="true" required>
+                                    <option value="" >Выберите уровень образования</option>
+                                                                            <option value="1"
+                                                selected>
+                                            Бакалавриат и специалитет
+                                        </option>
+                                                                            <option value="2"
+                                                >
+                                            Магистратура
+                                        </option>
+                                                                            <option value="4"
+                                                >
+                                            Аспирантура
+                                        </option>
+                                                                            <option value="5"
+                                                >
+                                            Среднее профессиональное образование
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="speciality" class="col-sm-3 col-form-label">Направление/специальность</label>
+                            <div class="col-sm-9">
+                                <select id="speciality" name="speciality" class="form-control selectpicker" data-live-search="true" data-show-subtext="true">
+                                                                            <option value=""
+                                                selected                                                data-subtext="">
+                                            Все направления/специальности
+                                        </option>
+                                                                            <option value="52.05.01|Актёрское искусство"
+                                                                                                data-subtext="52.05.01">
+                                            Актёрское искусство
+                                        </option>
+                                                                            <option value="03.05.01|Астрономия"
+                                                                                                data-subtext="03.05.01">
+                                            Астрономия
+                                        </option>
+                                                                            <option value="38.03.05|Бизнес-информатика"
+                                                                                                data-subtext="38.03.05">
+                                            Бизнес-информатика
+                                        </option>
+                                                                            <option value="06.03.01|Биология"
+                                                                                                data-subtext="06.03.01">
+                                            Биология
+                                        </option>
+                                                                            <option value="53.03.03|Вокальное искусство"
+                                                                                                data-subtext="53.03.03">
+                                            Вокальное искусство
+                                        </option>
+                                                                            <option value="58.03.01|Востоковедение и африканистика"
+                                                                                                data-subtext="58.03.01">
+                                            Востоковедение и африканистика
+                                        </option>
+                                                                            <option value="05.03.02|География"
+                                                                                                data-subtext="05.03.02">
+                                            География
+                                        </option>
+                                                                            <option value="05.03.01|Геология"
+                                                                                                data-subtext="05.03.01">
+                                            Геология
+                                        </option>
+                                                                            <option value="05.03.04|Гидрометеорология"
+                                                                                                data-subtext="05.03.04">
+                                            Гидрометеорология
+                                        </option>
+                                                                            <option value="38.03.04|Государственное и муниципальное управление"
+                                                                                                data-subtext="38.03.04">
+                                            Государственное и муниципальное управление
+                                        </option>
+                                                                            <option value="54.03.02|Декоративно-прикладное искусство и народные промыслы"
+                                                                                                data-subtext="54.03.02">
+                                            Декоративно-прикладное искусство и народные промыслы
+                                        </option>
+                                                                            <option value="54.03.01|Дизайн"
+                                                                                                data-subtext="54.03.01">
+                                            Дизайн
+                                        </option>
+                                                                            <option value="54.05.02|Живопись"
+                                                                                                data-subtext="54.05.02">
+                                            Живопись
+                                        </option>
+                                                                            <option value="42.03.02|Журналистика"
+                                                                                                data-subtext="42.03.02">
+                                            Журналистика
+                                        </option>
+                                                                            <option value="21.03.02|Землеустройство и кадастры"
+                                                                                                data-subtext="21.03.02">
+                                            Землеустройство и кадастры
+                                        </option>
+                                                                            <option value="50.03.01|Искусства и гуманитарные науки"
+                                                                                                data-subtext="50.03.01">
+                                            Искусства и гуманитарные науки
+                                        </option>
+                                                                            <option value="46.03.01|История"
+                                                                                                data-subtext="46.03.01">
+                                            История
+                                        </option>
+                                                                            <option value="50.03.03|История искусств"
+                                                                                                data-subtext="50.03.03">
+                                            История искусств
+                                        </option>
+                                                                            <option value="05.03.03|Картография и геоинформатика"
+                                                                                                data-subtext="05.03.03">
+                                            Картография и геоинформатика
+                                        </option>
+                                                                            <option value="37.05.01|Клиническая психология"
+                                                                                                data-subtext="37.05.01">
+                                            Клиническая психология
+                                        </option>
+                                                                            <option value="51.03.01|Культурология"
+                                                                                                data-subtext="51.03.01">
+                                            Культурология
+                                        </option>
+                                                                            <option value="31.05.01|Лечебное дело"
+                                                                                                data-subtext="31.05.01">
+                                            Лечебное дело
+                                        </option>
+                                                                            <option value="45.03.02|Лингвистика"
+                                                                                                data-subtext="45.03.02">
+                                            Лингвистика
+                                        </option>
+                                                                            <option value="01.03.01|Математика"
+                                                                                                data-subtext="01.03.01">
+                                            Математика
+                                        </option>
+                                                                            <option value="02.03.01|Математика и компьютерные науки"
+                                                                                                data-subtext="02.03.01">
+                                            Математика и компьютерные науки
+                                        </option>
+                                                                            <option value="02.03.03|Математическое обеспечение и администрирование информационных систем"
+                                                                                                data-subtext="02.03.03">
+                                            Математическое обеспечение и администрирование информационных систем
+                                        </option>
+                                                                            <option value="41.03.05|Международные отношения"
+                                                                                                data-subtext="41.03.05">
+                                            Международные отношения
+                                        </option>
+                                                                            <option value="38.03.02|Менеджмент"
+                                                                                                data-subtext="38.03.02">
+                                            Менеджмент
+                                        </option>
+                                                                            <option value="51.03.04|Музеология и охрана объектов культурного и природного наследия"
+                                                                                                data-subtext="51.03.04">
+                                            Музеология и охрана объектов культурного и природного наследия
+                                        </option>
+                                                                            <option value="21.03.01|Нефтегазовое дело"
+                                                                                                data-subtext="21.03.01">
+                                            Нефтегазовое дело
+                                        </option>
+                                                                            <option value="45.05.01|Перевод и переводоведение"
+                                                                                                data-subtext="45.05.01">
+                                            Перевод и переводоведение
+                                        </option>
+                                                                            <option value="41.03.04|Политология"
+                                                                                                data-subtext="41.03.04">
+                                            Политология
+                                        </option>
+                                                                            <option value="06.03.02|Почвоведение"
+                                                                                                data-subtext="06.03.02">
+                                            Почвоведение
+                                        </option>
+                                                                            <option value="09.03.03|Прикладная информатика"
+                                                                                                data-subtext="09.03.03">
+                                            Прикладная информатика
+                                        </option>
+                                                                            <option value="01.03.02|Прикладная математика и информатика"
+                                                                                                data-subtext="01.03.02">
+                                            Прикладная математика и информатика
+                                        </option>
+                                                                            <option value="03.03.01|Прикладные математика и физика"
+                                                                                                data-subtext="03.03.01">
+                                            Прикладные математика и физика
+                                        </option>
+                                                                            <option value="09.03.04|Программная инженерия"
+                                                                                                data-subtext="09.03.04">
+                                            Программная инженерия
+                                        </option>
+                                                                            <option value="37.03.01|Психология"
+                                                                                                data-subtext="37.03.01">
+                                            Психология
+                                        </option>
+                                                                            <option value="37.05.02|Психология служебной деятельности"
+                                                                                                data-subtext="37.05.02">
+                                            Психология служебной деятельности
+                                        </option>
+                                                                            <option value="42.03.01|Реклама и связи с общественностью"
+                                                                                                data-subtext="42.03.01">
+                                            Реклама и связи с общественностью
+                                        </option>
+                                                                            <option value="47.03.03|Религиоведение"
+                                                                                                data-subtext="47.03.03">
+                                            Религиоведение
+                                        </option>
+                                                                            <option value="54.03.04|Реставрация"
+                                                                                                data-subtext="54.03.04">
+                                            Реставрация
+                                        </option>
+                                                                            <option value="27.03.03|Системный анализ и управление"
+                                                                                                data-subtext="27.03.03">
+                                            Системный анализ и управление
+                                        </option>
+                                                                            <option value="39.03.02|Социальная работа"
+                                                                                                data-subtext="39.03.02">
+                                            Социальная работа
+                                        </option>
+                                                                            <option value="39.03.01|Социология"
+                                                                                                data-subtext="39.03.01">
+                                            Социология
+                                        </option>
+                                                                            <option value="31.05.03|Стоматология"
+                                                                                                data-subtext="31.05.03">
+                                            Стоматология
+                                        </option>
+                                                                            <option value="48.03.01|Теология"
+                                                                                                data-subtext="48.03.01">
+                                            Теология
+                                        </option>
+                                                                            <option value="43.03.02|Туризм"
+                                                                                                data-subtext="43.03.02">
+                                            Туризм
+                                        </option>
+                                                                            <option value="38.03.03|Управление персоналом"
+                                                                                                data-subtext="38.03.03">
+                                            Управление персоналом
+                                        </option>
+                                                                            <option value="33.05.01|Фармация"
+                                                                                                data-subtext="33.05.01">
+                                            Фармация
+                                        </option>
+                                                                            <option value="03.03.02|Физика"
+                                                                                                data-subtext="03.03.02">
+                                            Физика
+                                        </option>
+                                                                            <option value="49.03.01|Физическая культура"
+                                                                                                data-subtext="49.03.01">
+                                            Физическая культура
+                                        </option>
+                                                                            <option value="49.03.02|Физическая культура для лиц с отклонениями в состоянии здоровья (адаптивная физическая культура)"
+                                                                                                data-subtext="49.03.02">
+                                            Физическая культура для лиц с отклонениями в состоянии здоровья (адаптивная физическая культура)
+                                        </option>
+                                                                            <option value="45.03.01|Филология"
+                                                                                                data-subtext="45.03.01">
+                                            Филология
+                                        </option>
+                                                                            <option value="47.03.01|Философия"
+                                                                                                data-subtext="47.03.01">
+                                            Философия
+                                        </option>
+                                                                            <option value="03.05.02|Фундаментальная и прикладная физика"
+                                                                                                data-subtext="03.05.02">
+                                            Фундаментальная и прикладная физика
+                                        </option>
+                                                                            <option value="02.03.02|Фундаментальная информатика и информационные технологии"
+                                                                                                data-subtext="02.03.02">
+                                            Фундаментальная информатика и информационные технологии
+                                        </option>
+                                                                            <option value="01.05.01|Фундаментальная математика и механика"
+                                                                                                data-subtext="01.05.01">
+                                            Фундаментальная математика и механика
+                                        </option>
+                                                                            <option value="04.03.01|Химия"
+                                                                                                data-subtext="04.03.01">
+                                            Химия
+                                        </option>
+                                                                            <option value="04.03.02|Химия, физика и механика материалов"
+                                                                                                data-subtext="04.03.02">
+                                            Химия, физика и механика материалов
+                                        </option>
+                                                                            <option value="05.03.06|Экология и природопользование"
+                                                                                                data-subtext="05.03.06">
+                                            Экология и природопользование
+                                        </option>
+                                                                            <option value="38.03.01|Экономика"
+                                                                                                data-subtext="38.03.01">
+                                            Экономика
+                                        </option>
+                                                                            <option value="40.03.01|Юриспруденция"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="program_name" class="col-sm-3 col-form-label">Образовательная программа</label>
+                            <div class="col-sm-9">
+                                <select id="program_name" name="program_name" class="form-control selectpicker" data-live-search="true" data-show-subtext="true">
+                                                                            <option value=""
+                                                selected                                                data-subtext="">
+                                            Все образовательные программы
+                                        </option>
+                                                                            <option value="AI360: Математика машинного обучения"
+                                                                                                data-subtext="02.03.01">
+                                            AI360: Математика машинного обучения
+                                        </option>
+                                                                            <option value="Академическое пение (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="53.03.03">
+                                            Академическое пение (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Английский язык и литература (с дополнительными квалификациями &quot;Учитель английского языка и литературы&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Английский язык и литература (с дополнительными квалификациями &quot;Учитель английского языка и литературы&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Английский язык как иностранный в обучении и коммуникации/ English as a Foreign Language in Teaching and Communication (с дополнительными квалификациями &quot;Учитель английского языка&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Английский язык как иностранный в обучении и коммуникации/ English as a Foreign Language in Teaching and Communication (с дополнительными квалификациями &quot;Учитель английского языка&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Арабская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Арабская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Артист драматического театра и кино (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="52.05.01">
+                                            Артист драматического театра и кино (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Археология (с дополнительными квалификациями &quot;Учитель истории и обществознания&quot; / &quot;Хранитель музейных ценностей&quot; / &quot;Специалист по учету музейных предметов&quot;)"
+                                                                                                data-subtext="46.03.01">
+                                            Археология (с дополнительными квалификациями &quot;Учитель истории и обществознания&quot; / &quot;Хранитель музейных ценностей&quot; / &quot;Специалист по учету музейных предметов&quot;)
+                                        </option>
+                                                                            <option value="Астрономия"
+                                                                                                data-subtext="03.05.01">
+                                            Астрономия
+                                        </option>
+                                                                            <option value="Балканистика и сравнительно-сопоставительное языкознание (с дополнительными квалификациями &quot;Учитель иностранного языка&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Балканистика и сравнительно-сопоставительное языкознание (с дополнительными квалификациями &quot;Учитель иностранного языка&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Бизнес-информатика"
+                                                                                                data-subtext="38.03.05">
+                                            Бизнес-информатика
+                                        </option>
+                                                                            <option value="Бизнес-информатика (Управление Федеральной налоговой службы по Санкт-Петербургу)"
+                                                                                                data-subtext="38.03.05">
+                                            Бизнес-информатика (Управление Федеральной налоговой службы по Санкт-Петербургу)
+                                        </option>
+                                                                            <option value="Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;)"
+                                                                                                data-subtext="06.03.01">
+                                            Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;)
+                                        </option>
+                                                                            <option value="Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;) (Министерство природных ресурсов и экологии Российской Федерации)"
+                                                                                                data-subtext="06.03.01">
+                                            Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;) (Министерство природных ресурсов и экологии Российской Федерации)
+                                        </option>
+                                                                            <option value="Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;) (федеральное бюджетное учреждение здравоохранения &quot;Центр гигиены и эпидемиологии в городе Санкт-Петербурге и Ленинградской области&quot;)"
+                                                                                                data-subtext="06.03.01">
+                                            Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;) (федеральное бюджетное учреждение здравоохранения &quot;Центр гигиены и эпидемиологии в городе Санкт-Петербурге и Ленинградской области&quot;)
+                                        </option>
+                                                                            <option value="Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;) (федеральное бюджетное учреждение науки &quot;Санкт-Петербургский научно-исследовательский институт эпидемиологии и микробиологии им. Пастера&quot; Федеральной службы по надзору в сфере защиты прав потреб"
+                                                                                                data-subtext="06.03.01">
+                                            Биология (с дополнительной квалификацией &quot;Учитель биологии&quot;) (федеральное бюджетное учреждение науки &quot;Санкт-Петербургский научно-исследовательский институт эпидемиологии и микробиологии им. Пастера&quot; Федеральной службы по надзору в сфере защиты прав потреб
+                                        </option>
+                                                                            <option value="Биология: биоинженерные технологии (с дополнительной квалификацией &quot;Учитель биологии&quot;)"
+                                                                                                data-subtext="06.03.01">
+                                            Биология: биоинженерные технологии (с дополнительной квалификацией &quot;Учитель биологии&quot;)
+                                        </option>
+                                                                            <option value="Большие данные и распределенная цифровая платформа"
+                                                                                                data-subtext="02.03.02">
+                                            Большие данные и распределенная цифровая платформа
+                                        </option>
+                                                                            <option value="Венгерский и немецкий языки в австро-венгерском культурном пространстве (с дополнительными квалификациями &quot;Учитель немецкого языка&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Венгерский и немецкий языки в австро-венгерском культурном пространстве (с дополнительными квалификациями &quot;Учитель немецкого языка&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Всеобщая история (с дополнительными квалификациями &quot;Учитель истории и обществознания&quot; / &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="46.03.01">
+                                            Всеобщая история (с дополнительными квалификациями &quot;Учитель истории и обществознания&quot; / &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Вьетнамская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Вьетнамская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Гебраистика (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Гебраистика (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="География (с дополнительной квалификацией &quot;Учитель географии&quot;)"
+                                                                                                data-subtext="05.03.02">
+                                            География (с дополнительной квалификацией &quot;Учитель географии&quot;)
+                                        </option>
+                                                                            <option value="География (с дополнительной квалификацией &quot;Учитель географии&quot;) (Комитет по образованию Администрации Ломоносовского муниципального района Ленинградской области)"
+                                                                                                data-subtext="05.03.02">
+                                            География (с дополнительной квалификацией &quot;Учитель географии&quot;) (Комитет по образованию Администрации Ломоносовского муниципального района Ленинградской области)
+                                        </option>
+                                                                            <option value="Геология"
+                                                                                                data-subtext="05.03.01">
+                                            Геология
+                                        </option>
+                                                                            <option value="Геология (Министерство природных ресурсов и экологии Республики Алтай)"
+                                                                                                data-subtext="05.03.01">
+                                            Геология (Министерство природных ресурсов и экологии Республики Алтай)
+                                        </option>
+                                                                            <option value="Гидрометеорология"
+                                                                                                data-subtext="05.03.04">
+                                            Гидрометеорология
+                                        </option>
+                                                                            <option value="Гидрометеорология (федеральное государственное бюджетное учреждение &quot;Государственный гидрологический институт&quot;)"
+                                                                                                data-subtext="05.03.04">
+                                            Гидрометеорология (федеральное государственное бюджетное учреждение &quot;Государственный гидрологический институт&quot;)
+                                        </option>
+                                                                            <option value="Государственное и муниципальное управление"
+                                                                                                data-subtext="38.03.04">
+                                            Государственное и муниципальное управление
+                                        </option>
+                                                                            <option value="Государственное и муниципальное управление (Федеральное казначейство)"
+                                                                                                data-subtext="38.03.04">
+                                            Государственное и муниципальное управление (Федеральное казначейство)
+                                        </option>
+                                                                            <option value="Графический дизайн (с дополнительной квалификацией &quot;Графический дизайнер&quot;)"
+                                                                                                data-subtext="54.03.01">
+                                            Графический дизайн (с дополнительной квалификацией &quot;Графический дизайнер&quot;)
+                                        </option>
+                                                                            <option value="Декоративно-прикладное искусство (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="54.03.02">
+                                            Декоративно-прикладное искусство (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Дизайн среды (с дополнительной квалификацией &quot;Художник-оформитель&quot;)"
+                                                                                                data-subtext="54.03.01">
+                                            Дизайн среды (с дополнительной квалификацией &quot;Художник-оформитель&quot;)
+                                        </option>
+                                                                            <option value="Египтология (языки, история и культура Древнего Египта) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Египтология (языки, история и культура Древнего Египта) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Журналистика (с дополнительной квалификацией &quot;Специалист по информационным ресурсам&quot;)"
+                                                                                                data-subtext="42.03.02">
+                                            Журналистика (с дополнительной квалификацией &quot;Специалист по информационным ресурсам&quot;)
+                                        </option>
+                                                                            <option value="Индонезийско-малайская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Индонезийско-малайская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Инженерно-ориентированная физика"
+                                                                                                data-subtext="03.03.01">
+                                            Инженерно-ориентированная физика
+                                        </option>
+                                                                            <option value="Инженерно-ориентированная физика (акционерное общество &quot;Научно-производственное объединение &quot;Северо-Западный региональный центр Концерна ВКО &quot;Алмаз-Антей&quot; - Обуховский завод&quot;)"
+                                                                                                data-subtext="03.03.01">
+                                            Инженерно-ориентированная физика (акционерное общество &quot;Научно-производственное объединение &quot;Северо-Западный региональный центр Концерна ВКО &quot;Алмаз-Антей&quot; - Обуховский завод&quot;)
+                                        </option>
+                                                                            <option value="Инженерно-ориентированная физика (федеральное государственное бюджетное учреждение &quot;Институт физики высоких энергий имени А.А. Логунова Национального исследовательского центра &quot;Курчатовский институт&quot;)"
+                                                                                                data-subtext="03.03.01">
+                                            Инженерно-ориентированная физика (федеральное государственное бюджетное учреждение &quot;Институт физики высоких энергий имени А.А. Логунова Национального исследовательского центра &quot;Курчатовский институт&quot;)
+                                        </option>
+                                                                            <option value="Иностранные языки в глобальных коммуникациях (с дополнительными квалификациями &quot;Учитель иностранного языка&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Иностранные языки в глобальных коммуникациях (с дополнительными квалификациями &quot;Учитель иностранного языка&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Иранская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Иранская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Искусства и гуманитарные науки (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="50.03.01">
+                                            Искусства и гуманитарные науки (с дополнительной квалификацией &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Искусственный интеллект и наука о данных"
+                                                                                                data-subtext="09.03.03">
+                                            Искусственный интеллект и наука о данных
+                                        </option>
+                                                                            <option value="Испанский язык, литература и перевод (с дополнительными квалификациями &quot;Учитель испанского языка и литературы&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Испанский язык, литература и перевод (с дополнительными квалификациями &quot;Учитель испанского языка и литературы&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="История Индии (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            История Индии (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="История Кавказа (Азербайджан) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            История Кавказа (Азербайджан) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="История Китая (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            История Китая (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="История Кореи (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            История Кореи (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="История России (с дополнительными квалификациями &quot;Учитель истории и обществознания&quot; / &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="46.03.01">
+                                            История России (с дополнительными квалификациями &quot;Учитель истории и обществознания&quot; / &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="История Таиланда (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            История Таиланда (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="История Японии (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            История Японии (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Итальянский язык, литература и перевод (с дополнительными квалификациями &quot;Учитель иностранного языка и литературы&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Итальянский язык, литература и перевод (с дополнительными квалификациями &quot;Учитель иностранного языка и литературы&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Иудейская теология (с дополнительными квалификациями &quot;Педагог дополнительного образования&quot; / &quot;Учитель духовно-нравственной культуры России&quot; / &quot;Учитель истории и обществознания&quot;)"
+                                                                                                data-subtext="48.03.01">
+                                            Иудейская теология (с дополнительными квалификациями &quot;Педагог дополнительного образования&quot; / &quot;Учитель духовно-нравственной культуры России&quot; / &quot;Учитель истории и обществознания&quot;)
+                                        </option>
+                                                                            <option value="Кадастр недвижимости: оценка и информационное обеспечение (с дополнительной квалификацией &quot;Специалист в области инженерно-геодезических изысканий для градостроительной деятельности&quot;)"
+                                                                                                data-subtext="21.03.02">
+                                            Кадастр недвижимости: оценка и информационное обеспечение (с дополнительной квалификацией &quot;Специалист в области инженерно-геодезических изысканий для градостроительной деятельности&quot;)
+                                        </option>
+                                                                            <option value="Кадастр недвижимости: оценка и информационное обеспечение (с дополнительной квалификацией &quot;Специалист в области инженерно-геодезических изысканий для градостроительной деятельности&quot;) (филиал публично-правовой компании &quot;Роскадастр&quot; по Ленинградской области"
+                                                                                                data-subtext="21.03.02">
+                                            Кадастр недвижимости: оценка и информационное обеспечение (с дополнительной квалификацией &quot;Специалист в области инженерно-геодезических изысканий для градостроительной деятельности&quot;) (филиал публично-правовой компании &quot;Роскадастр&quot; по Ленинградской области
+                                        </option>
+                                                                            <option value="Картография и геоинформатика"
+                                                                                                data-subtext="05.03.03">
+                                            Картография и геоинформатика
+                                        </option>
+                                                                            <option value="Классическая филология (древнегреческий и латинский языки; античная литература) (с дополнительной квалификацией &quot;Учитель древнегреческого и латинского языков&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Классическая филология (древнегреческий и латинский языки; античная литература) (с дополнительной квалификацией &quot;Учитель древнегреческого и латинского языков&quot;)
+                                        </option>
+                                                                            <option value="Клиническая психология"
+                                                                                                data-subtext="37.05.01">
+                                            Клиническая психология
+                                        </option>
+                                                                            <option value="Культурология (с дополнительными квалификациями &quot;Учитель обществознания&quot; / &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="51.03.01">
+                                            Культурология (с дополнительными квалификациями &quot;Учитель обществознания&quot; / &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Лечебное дело"
+                                                                                                data-subtext="31.05.01">
+                                            Лечебное дело
+                                        </option>
+                                                                            <option value="Лечебное дело (Комитет по здравоохранению)"
+                                                                                                data-subtext="31.05.01">
+                                            Лечебное дело (Комитет по здравоохранению)
+                                        </option>
+                                                                            <option value="Лечебное дело (Министерство здравоохранения Луганской Народной Республики)"
+                                                                                                data-subtext="31.05.01">
+                                            Лечебное дело (Министерство здравоохранения Луганской Народной Республики)
+                                        </option>
+                                                                            <option value="Математика (с дополнительной квалификацией &quot;Специалист по научно-исследовательским разработкам&quot;)"
+                                                                                                data-subtext="01.03.01">
+                                            Математика (с дополнительной квалификацией &quot;Специалист по научно-исследовательским разработкам&quot;)
+                                        </option>
+                                                                            <option value="Математика и компьютерные науки"
+                                                                                                data-subtext="02.03.01">
+                                            Математика и компьютерные науки
+                                        </option>
+                                                                            <option value="Международная журналистика (с дополнительной квалификацией &quot;Графический дизайнер&quot;)"
+                                                                                                data-subtext="42.03.02">
+                                            Международная журналистика (с дополнительной квалификацией &quot;Графический дизайнер&quot;)
+                                        </option>
+                                                                            <option value="Международные отношения (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="41.03.05">
+                                            Международные отношения (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Международный бизнес в цифровой экономике"
+                                                                                                data-subtext="38.03.01">
+                                            Международный бизнес в цифровой экономике
+                                        </option>
+                                                                            <option value="Международный менеджмент"
+                                                                                                data-subtext="38.03.02">
+                                            Международный менеджмент
+                                        </option>
+                                                                            <option value="Менеджмент (с дополнительной квалификацией &quot;Бизнес-аналитик&quot;)"
+                                                                                                data-subtext="38.03.02">
+                                            Менеджмент (с дополнительной квалификацией &quot;Бизнес-аналитик&quot;)
+                                        </option>
+                                                                            <option value="Менеджмент (с дополнительной квалификацией &quot;Бизнес-аналитик&quot;) (Управление Федеральной налоговой службы по Санкт-Петербургу)"
+                                                                                                data-subtext="38.03.02">
+                                            Менеджмент (с дополнительной квалификацией &quot;Бизнес-аналитик&quot;) (Управление Федеральной налоговой службы по Санкт-Петербургу)
+                                        </option>
+                                                                            <option value="Механика и математическое моделирование (с дополнительной квалификацией &quot;Специалист по научно-техническим разработкам&quot;)"
+                                                                                                data-subtext="01.05.01">
+                                            Механика и математическое моделирование (с дополнительной квалификацией &quot;Специалист по научно-техническим разработкам&quot;)
+                                        </option>
+                                                                            <option value="Музеология и охрана объектов культурного и природного наследия (с дополнительной квалификацией &quot;Экскурсовод (гид)&quot;)"
+                                                                                                data-subtext="51.03.04">
+                                            Музеология и охрана объектов культурного и природного наследия (с дополнительной квалификацией &quot;Экскурсовод (гид)&quot;)
+                                        </option>
+                                                                            <option value="Науки о данных (с дополнительной квалификацией &quot;Специалист по большим данным&quot;)"
+                                                                                                data-subtext="02.03.01">
+                                            Науки о данных (с дополнительной квалификацией &quot;Специалист по большим данным&quot;)
+                                        </option>
+                                                                            <option value="Науки о данных (с дополнительной квалификацией &quot;Специалист по большим данным&quot;) (акционерное общество &quot;Научно-производственное объединение &quot;Северо-Западный региональный центр Концерна ВКО &quot;Алмаз-Антей&quot; - Обуховский завод&quot;)"
+                                                                                                data-subtext="02.03.01">
+                                            Науки о данных (с дополнительной квалификацией &quot;Специалист по большим данным&quot;) (акционерное общество &quot;Научно-производственное объединение &quot;Северо-Западный региональный центр Концерна ВКО &quot;Алмаз-Антей&quot; - Обуховский завод&quot;)
+                                        </option>
+                                                                            <option value="Науки о данных (с дополнительной квалификацией &quot;Специалист по большим данным&quot;) (общество с ограниченной ответственностью &quot;Специальный Технологический Центр&quot;)"
+                                                                                                data-subtext="02.03.01">
+                                            Науки о данных (с дополнительной квалификацией &quot;Специалист по большим данным&quot;) (общество с ограниченной ответственностью &quot;Специальный Технологический Центр&quot;)
+                                        </option>
+                                                                            <option value="Немецкий язык, литература и перевод (с дополнительными квалификациями &quot;Учитель немецкого языка и литературы&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Немецкий язык, литература и перевод (с дополнительными квалификациями &quot;Учитель немецкого языка и литературы&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Нефтегазовая геология"
+                                                                                                data-subtext="21.03.01">
+                                            Нефтегазовая геология
+                                        </option>
+                                                                            <option value="Общая и прикладная фонетика"
+                                                                                                data-subtext="45.03.02">
+                                            Общая и прикладная фонетика
+                                        </option>
+                                                                            <option value="Организация туристской деятельности с лингвострановедческим профилем (с дополнительными квалификациями &quot;Руководитель гостиничного комплекса и иных средств размещения&quot;/ &quot;Экскурсовод (гид)&quot;)"
+                                                                                                data-subtext="43.03.02">
+                                            Организация туристской деятельности с лингвострановедческим профилем (с дополнительными квалификациями &quot;Руководитель гостиничного комплекса и иных средств размещения&quot;/ &quot;Экскурсовод (гид)&quot;)
+                                        </option>
+                                                                            <option value="Отечественная филология (Русский язык и литература) (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Отечественная филология (Русский язык и литература) (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;)
+                                        </option>
+                                                                            <option value="Отечественная филология (Русский язык и литература) (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;) (муниципальное автономное общеобразовательное учреждение &quot;Лицей №14 имени Заслуженного учителя Российской Федерации А.М. Кузьмина&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Отечественная филология (Русский язык и литература) (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;) (муниципальное автономное общеобразовательное учреждение &quot;Лицей №14 имени Заслуженного учителя Российской Федерации А.М. Кузьмина&quot;)
+                                        </option>
+                                                                            <option value="Отечественная филология (Русский язык и литература) (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;) (муниципальное бюджетное общеобразовательное учреждение &quot;Гимназия №2 г. Тосно имени Героя Социалистического Труда Н.Ф. Федорова&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Отечественная филология (Русский язык и литература) (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;) (муниципальное бюджетное общеобразовательное учреждение &quot;Гимназия №2 г. Тосно имени Героя Социалистического Труда Н.Ф. Федорова&quot;)
+                                        </option>
+                                                                            <option value="Перевод и переводоведение (английский язык и языки Южной Европы)"
+                                                                                                data-subtext="45.05.01">
+                                            Перевод и переводоведение (английский язык и языки Южной Европы)
+                                        </option>
+                                                                            <option value="Политология"
+                                                                                                data-subtext="41.03.04">
+                                            Политология
+                                        </option>
+                                                                            <option value="Почвоведение"
+                                                                                                data-subtext="06.03.02">
+                                            Почвоведение
+                                        </option>
+                                                                            <option value="Почвоведение (общество с ограниченной ответственностью &quot;ЭкоНиваАгро&quot;)"
+                                                                                                data-subtext="06.03.02">
+                                            Почвоведение (общество с ограниченной ответственностью &quot;ЭкоНиваАгро&quot;)
+                                        </option>
+                                                                            <option value="Прикладная, компьютерная и математическая лингвистика (английский язык)"
+                                                                                                data-subtext="45.03.02">
+                                            Прикладная, компьютерная и математическая лингвистика (английский язык)
+                                        </option>
+                                                                            <option value="Прикладная информатика в области искусств и гуманитарных наук (с дополнительной квалификацией &quot;Специалист по информационным системам&quot;)"
+                                                                                                data-subtext="09.03.03">
+                                            Прикладная информатика в области искусств и гуманитарных наук (с дополнительной квалификацией &quot;Специалист по информационным системам&quot;)
+                                        </option>
+                                                                            <option value="Прикладная математика, процессы управления и искусственный интеллект (с дополнительной квалификацией &quot;Программист&quot;)"
+                                                                                                data-subtext="01.03.02">
+                                            Прикладная математика, процессы управления и искусственный интеллект (с дополнительной квалификацией &quot;Программист&quot;)
+                                        </option>
+                                                                            <option value="Прикладная математика, современное программирование и искусственный интеллект (с дополнительной квалификацией &quot;Системный аналитик&quot;)"
+                                                                                                data-subtext="01.03.02">
+                                            Прикладная математика, современное программирование и искусственный интеллект (с дополнительной квалификацией &quot;Системный аналитик&quot;)
+                                        </option>
+                                                                            <option value="Прикладная социология"
+                                                                                                data-subtext="39.03.01">
+                                            Прикладная социология
+                                        </option>
+                                                                            <option value="Прикладные компьютерные технологии и искусственный интеллект"
+                                                                                                data-subtext="27.03.03">
+                                            Прикладные компьютерные технологии и искусственный интеллект
+                                        </option>
+                                                                            <option value="Прикладные компьютерные технологии и искусственный интеллект (акционерное общество &quot;Научно-исследовательский институт молекулярной электроники&quot;)"
+                                                                                                data-subtext="27.03.03">
+                                            Прикладные компьютерные технологии и искусственный интеллект (акционерное общество &quot;Научно-исследовательский институт молекулярной электроники&quot;)
+                                        </option>
+                                                                            <option value="Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;)"
+                                                                                                data-subtext="03.03.01">
+                                            Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;)
+                                        </option>
+                                                                            <option value="Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;) (акционерное общество &quot;Производственное объединение &quot;Северное машиностроительное предприятие&quot;)"
+                                                                                                data-subtext="03.03.01">
+                                            Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;) (акционерное общество &quot;Производственное объединение &quot;Северное машиностроительное предприятие&quot;)
+                                        </option>
+                                                                            <option value="Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;) (федеральное государственное автономное научное учреждение &quot;Центральный научно-исследовательский и опытно-конструкторский институт робототехники и технической кибернетики&quot;)"
+                                                                                                data-subtext="03.03.01">
+                                            Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;) (федеральное государственное автономное научное учреждение &quot;Центральный научно-исследовательский и опытно-конструкторский институт робототехники и технической кибернетики&quot;)
+                                        </option>
+                                                                            <option value="Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;) (федеральное государственное бюджетное учреждение &quot;Институт физики высоких энергий имени А.А. Логунова Национального исследовательского центра &quot;Курчатовский институт&quot;)"
+                                                                                                data-subtext="03.03.01">
+                                            Прикладные физика и математика (с дополнительной квалификацией &quot;Программист&quot;) (федеральное государственное бюджетное учреждение &quot;Институт физики высоких энергий имени А.А. Логунова Национального исследовательского центра &quot;Курчатовский институт&quot;)
+                                        </option>
+                                                                            <option value="Программирование и информационные технологии"
+                                                                                                data-subtext="02.03.02">
+                                            Программирование и информационные технологии
+                                        </option>
+                                                                            <option value="Программная инженерия"
+                                                                                                data-subtext="09.03.04">
+                                            Программная инженерия
+                                        </option>
+                                                                            <option value="Психология"
+                                                                                                data-subtext="37.03.01">
+                                            Психология
+                                        </option>
+                                                                            <option value="Психология (Управление образования администрации Петропавловск-Камчатского городского округа - муниципальное учреждение)"
+                                                                                                data-subtext="37.03.01">
+                                            Психология (Управление образования администрации Петропавловск-Камчатского городского округа - муниципальное учреждение)
+                                        </option>
+                                                                            <option value="Психология служебной деятельности"
+                                                                                                data-subtext="37.05.02">
+                                            Психология служебной деятельности
+                                        </option>
+                                                                            <option value="Реклама и связи с общественностью (с дополнительной квалификацией &quot;Специалист по продвижению и распространению продукции средств массовой информации&quot;)"
+                                                                                                data-subtext="42.03.01">
+                                            Реклама и связи с общественностью (с дополнительной квалификацией &quot;Специалист по продвижению и распространению продукции средств массовой информации&quot;)
+                                        </option>
+                                                                            <option value="Религиоведение (с дополнительными квалификациями &quot;Учитель обществознания&quot; / &quot;Учитель основ религиозных культур и светской этики&quot; / &quot;Педагог дополнительного образования&quot; / &quot;Экскурсовод (гид)&quot;)"
+                                                                                                data-subtext="47.03.03">
+                                            Религиоведение (с дополнительными квалификациями &quot;Учитель обществознания&quot; / &quot;Учитель основ религиозных культур и светской этики&quot; / &quot;Педагог дополнительного образования&quot; / &quot;Экскурсовод (гид)&quot;)
+                                        </option>
+                                                                            <option value="Реставрация произведений изобразительного и декоративно-прикладного искусства (с дополнительной квалификацией &quot;Специалист по техническим процессам художественной деятельности&quot;)"
+                                                                                                data-subtext="54.03.04">
+                                            Реставрация произведений изобразительного и декоративно-прикладного искусства (с дополнительной квалификацией &quot;Специалист по техническим процессам художественной деятельности&quot;)
+                                        </option>
+                                                                            <option value="Русский язык как иностранный (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Русский язык как иностранный (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;)
+                                        </option>
+                                                                            <option value="Современное программирование (с дополнительной квалификацией &quot;Программист&quot;)"
+                                                                                                data-subtext="01.03.02">
+                                            Современное программирование (с дополнительной квалификацией &quot;Программист&quot;)
+                                        </option>
+                                                                            <option value="Современное программирование (с дополнительной квалификацией &quot;Программист&quot;) (акционерное общество &quot;Производственное объединение &quot;Северное машиностроительное предприятие&quot;)"
+                                                                                                data-subtext="01.03.02">
+                                            Современное программирование (с дополнительной квалификацией &quot;Программист&quot;) (акционерное общество &quot;Производственное объединение &quot;Северное машиностроительное предприятие&quot;)
+                                        </option>
+                                                                            <option value="Социальная работа (с дополнительной квалификацией &quot;Специалист по работе с семьей&quot;)"
+                                                                                                data-subtext="39.03.02">
+                                            Социальная работа (с дополнительной квалификацией &quot;Специалист по работе с семьей&quot;)
+                                        </option>
+                                                                            <option value="Социологические исследования в цифровом обществе (с дополнительной квалификацией &quot;Социолог: специалист по фундаментальным и прикладным социологическим исследованиям&quot;)"
+                                                                                                data-subtext="39.03.01">
+                                            Социологические исследования в цифровом обществе (с дополнительной квалификацией &quot;Социолог: специалист по фундаментальным и прикладным социологическим исследованиям&quot;)
+                                        </option>
+                                                                            <option value="Социология (с дополнительной квалификацией &quot;Социолог: специалист по фундаментальным и прикладным социологическим исследованиям&quot;)"
+                                                                                                data-subtext="39.03.01">
+                                            Социология (с дополнительной квалификацией &quot;Социолог: специалист по фундаментальным и прикладным социологическим исследованиям&quot;)
+                                        </option>
+                                                                            <option value="Сравнительно-историческое языкознание (английский язык)"
+                                                                                                data-subtext="45.03.02">
+                                            Сравнительно-историческое языкознание (английский язык)
+                                        </option>
+                                                                            <option value="Станковая живопись (с дополнительными квалификациями &quot;Учитель рисования&quot; / &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="54.05.02">
+                                            Станковая живопись (с дополнительными квалификациями &quot;Учитель рисования&quot; / &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Стоматология"
+                                                                                                data-subtext="31.05.03">
+                                            Стоматология
+                                        </option>
+                                                                            <option value="Стоматология (Министерство здравоохранения Луганской Народной Республики)"
+                                                                                                data-subtext="31.05.03">
+                                            Стоматология (Министерство здравоохранения Луганской Народной Республики)
+                                        </option>
+                                                                            <option value="Стоматология (Министерство здравоохранения Республики Карелия)"
+                                                                                                data-subtext="31.05.03">
+                                            Стоматология (Министерство здравоохранения Республики Карелия)
+                                        </option>
+                                                                            <option value="Теоретическое и экспериментальное языкознание (английский язык) (с дополнительной квалификацией &quot;Учитель иностранного языка&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Теоретическое и экспериментальное языкознание (английский язык) (с дополнительной квалификацией &quot;Учитель иностранного языка&quot;)
+                                        </option>
+                                                                            <option value="Теория и история искусств (с дополнительной квалификацией &quot;Экскурсовод (гид)&quot;)"
+                                                                                                data-subtext="50.03.03">
+                                            Теория и история искусств (с дополнительной квалификацией &quot;Экскурсовод (гид)&quot;)
+                                        </option>
+                                                                            <option value="Теория и практика межкультурной коммуникации (английский язык) (с дополнительными квалификациями &quot;Учитель английского языка&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Теория и практика межкультурной коммуникации (английский язык) (с дополнительными квалификациями &quot;Учитель английского языка&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Технологии программирования"
+                                                                                                data-subtext="02.03.03">
+                                            Технологии программирования
+                                        </option>
+                                                                            <option value="Тибетская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Тибетская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Туризм (с дополнительной квалификацией &quot;Руководитель гостиничного комплекса и иных средств размещения&quot;)"
+                                                                                                data-subtext="43.03.02">
+                                            Туризм (с дополнительной квалификацией &quot;Руководитель гостиничного комплекса и иных средств размещения&quot;)
+                                        </option>
+                                                                            <option value="Тюркская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Тюркская филология (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Управление персоналом (с дополнительной квалификацией &quot;Консультант в области управления персоналом&quot;)"
+                                                                                                data-subtext="38.03.03">
+                                            Управление персоналом (с дополнительной квалификацией &quot;Консультант в области управления персоналом&quot;)
+                                        </option>
+                                                                            <option value="Фармация"
+                                                                                                data-subtext="33.05.01">
+                                            Фармация
+                                        </option>
+                                                                            <option value="Физика (с дополнительной квалификацией &quot;Программист&quot;)"
+                                                                                                data-subtext="03.03.02">
+                                            Физика (с дополнительной квалификацией &quot;Программист&quot;)
+                                        </option>
+                                                                            <option value="Физическая культура и спорт (с дополнительной квалификацией &quot;Специалист по фитнесу (фитнес-тренер)&quot;)"
+                                                                                                data-subtext="49.03.01">
+                                            Физическая культура и спорт (с дополнительной квалификацией &quot;Специалист по фитнесу (фитнес-тренер)&quot;)
+                                        </option>
+                                                                            <option value="Физическая реабилитация"
+                                                                                                data-subtext="49.03.02">
+                                            Физическая реабилитация
+                                        </option>
+                                                                            <option value="Философия (с дополнительными квалификациями &quot;Учитель обществознания&quot; / &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="47.03.01">
+                                            Философия (с дополнительными квалификациями &quot;Учитель обществознания&quot; / &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Французский язык, литература и перевод (с дополнительными квалификациями &quot;Учитель французского языка и литературы&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Французский язык, литература и перевод (с дополнительными квалификациями &quot;Учитель французского языка и литературы&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Фундаментальная и прикладная физика"
+                                                                                                data-subtext="03.05.02">
+                                            Фундаментальная и прикладная физика
+                                        </option>
+                                                                            <option value="Фундаментальная математика (с дополнительными квалификациями &quot;Педагог дополнительного образования&quot; / &quot;Учитель математики&quot;)"
+                                                                                                data-subtext="01.05.01">
+                                            Фундаментальная математика (с дополнительными квалификациями &quot;Педагог дополнительного образования&quot; / &quot;Учитель математики&quot;)
+                                        </option>
+                                                                            <option value="Химическое материаловедение (с дополнительной квалификацией &quot;Специалист в области перевода научно-технической литературы&quot;)"
+                                                                                                data-subtext="04.03.02">
+                                            Химическое материаловедение (с дополнительной квалификацией &quot;Специалист в области перевода научно-технической литературы&quot;)
+                                        </option>
+                                                                            <option value="Химия (с дополнительными квалификациями &quot;Специалист в области перевода научно-технической литературы&quot; / &quot;Учитель химии&quot;)"
+                                                                                                data-subtext="04.03.01">
+                                            Химия (с дополнительными квалификациями &quot;Специалист в области перевода научно-технической литературы&quot; / &quot;Учитель химии&quot;)
+                                        </option>
+                                                                            <option value="Химия (с дополнительными квалификациями &quot;Специалист в области перевода научно-технической литературы&quot; / &quot;Учитель химии&quot;) (акционерное общество &quot;Научно-производственное объединение &quot;Северо-Западный региональный центр Концерна ВКО &quot;Алмаз-Антей&quot; - Обуховский"
+                                                                                                data-subtext="04.03.01">
+                                            Химия (с дополнительными квалификациями &quot;Специалист в области перевода научно-технической литературы&quot; / &quot;Учитель химии&quot;) (акционерное общество &quot;Научно-производственное объединение &quot;Северо-Западный региональный центр Концерна ВКО &quot;Алмаз-Антей&quot; - Обуховский
+                                        </option>
+                                                                            <option value="Химия (с дополнительными квалификациями &quot;Специалист в области перевода научно-технической литературы&quot; / &quot;Учитель химии&quot;) (муниципальное бюджетное общеобразовательное учреждение &quot;Гимназия №2 г. Тосно имени Героя Социалистического Труда Н.Ф. Федорова&quot;)"
+                                                                                                data-subtext="04.03.01">
+                                            Химия (с дополнительными квалификациями &quot;Специалист в области перевода научно-технической литературы&quot; / &quot;Учитель химии&quot;) (муниципальное бюджетное общеобразовательное учреждение &quot;Гимназия №2 г. Тосно имени Героя Социалистического Труда Н.Ф. Федорова&quot;)
+                                        </option>
+                                                                            <option value="Христианская теология (с дополнительными квалификациями &quot;Учитель духовно-нравственной культуры России&quot; / &quot;Учитель истории и обществознания&quot;)"
+                                                                                                data-subtext="48.03.01">
+                                            Христианская теология (с дополнительными квалификациями &quot;Учитель духовно-нравственной культуры России&quot; / &quot;Учитель истории и обществознания&quot;)
+                                        </option>
+                                                                            <option value="Художник кино и телевидения (с дополнительными квалификациями &quot;Учитель рисования&quot; / &quot;Педагог дополнительного образования&quot;)"
+                                                                                                data-subtext="54.05.02">
+                                            Художник кино и телевидения (с дополнительными квалификациями &quot;Учитель рисования&quot; / &quot;Педагог дополнительного образования&quot;)
+                                        </option>
+                                                                            <option value="Экология и природопользование"
+                                                                                                data-subtext="05.03.06">
+                                            Экология и природопользование
+                                        </option>
+                                                                            <option value="Экология и природопользование (Министерство природных ресурсов и экологии Российской Федерации)"
+                                                                                                data-subtext="05.03.06">
+                                            Экология и природопользование (Министерство природных ресурсов и экологии Российской Федерации)
+                                        </option>
+                                                                            <option value="Экономика"
+                                                                                                data-subtext="38.03.01">
+                                            Экономика
+                                        </option>
+                                                                            <option value="Экономика (Управление Федеральной налоговой службы по Санкт-Петербургу)"
+                                                                                                data-subtext="38.03.01">
+                                            Экономика (Управление Федеральной налоговой службы по Санкт-Петербургу)
+                                        </option>
+                                                                            <option value="Экономика (акционерное общество &quot;Научно-производственное объединение &quot;Электромашина&quot;)"
+                                                                                                data-subtext="38.03.01">
+                                            Экономика (акционерное общество &quot;Научно-производственное объединение &quot;Электромашина&quot;)
+                                        </option>
+                                                                            <option value="Экономика (с углубленным изучением экономики Китая и китайского языка)"
+                                                                                                data-subtext="38.03.01">
+                                            Экономика (с углубленным изучением экономики Китая и китайского языка)
+                                        </option>
+                                                                            <option value="Экономико-математические методы"
+                                                                                                data-subtext="38.03.01">
+                                            Экономико-математические методы
+                                        </option>
+                                                                            <option value="Юриспруденция"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция
+                                        </option>
+                                                                            <option value="Юриспруденция (Арбитражный суд города Санкт-Петербурга и Ленинградской области)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (Арбитражный суд города Санкт-Петербурга и Ленинградской области)
+                                        </option>
+                                                                            <option value="Юриспруденция (Главное управление Федеральной службы судебных приставов по г. Санкт-Петербургу)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (Главное управление Федеральной службы судебных приставов по г. Санкт-Петербургу)
+                                        </option>
+                                                                            <option value="Юриспруденция (Санкт-Петербургский городской суд)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (Санкт-Петербургский городской суд)
+                                        </option>
+                                                                            <option value="Юриспруденция (Управление Федеральной налоговой службы по Ленинградской области)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (Управление Федеральной налоговой службы по Ленинградской области)
+                                        </option>
+                                                                            <option value="Юриспруденция (Управление Федеральной налоговой службы по Санкт-Петербургу)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (Управление Федеральной налоговой службы по Санкт-Петербургу)
+                                        </option>
+                                                                            <option value="Юриспруденция (Федеральное казначейство)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (Федеральное казначейство)
+                                        </option>
+                                                                            <option value="Юриспруденция (с углубленным изучением китайского языка и права КНР) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (с углубленным изучением китайского языка и права КНР) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Юриспруденция (с углубленным изучением китайского языка и права КНР) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;) (Арбитражный суд города Санкт-Петербурга и Ленинградской области)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (с углубленным изучением китайского языка и права КНР) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;) (Арбитражный суд города Санкт-Петербурга и Ленинградской области)
+                                        </option>
+                                                                            <option value="Юриспруденция (с углубленным изучением китайского языка и права КНР) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;) (Управление Федеральной налоговой службы по Новгородской области)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (с углубленным изучением китайского языка и права КНР) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;) (Управление Федеральной налоговой службы по Новгородской области)
+                                        </option>
+                                                                            <option value="Юриспруденция (с углубленным изучением налогового права)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (с углубленным изучением налогового права)
+                                        </option>
+                                                                            <option value="Юриспруденция (с углубленным изучением налогового права) (Управление Федеральной налоговой службы по Санкт-Петербургу)"
+                                                                                                data-subtext="40.03.01">
+                                            Юриспруденция (с углубленным изучением налогового права) (Управление Федеральной налоговой службы по Санкт-Петербургу)
+                                        </option>
+                                                                            <option value="Языки и культуры Западной Африки (хауса) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="58.03.01">
+                                            Языки и культуры Западной Африки (хауса) (с дополнительной квалификацией &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Языки и литературы Северной Европы (датский и нидерландский языки) (с дополнительными квалификациями &quot;Учитель иностранного языка и литературы&quot; / &quot;Специалист в области перевода&quot;)"
+                                                                                                data-subtext="45.03.01">
+                                            Языки и литературы Северной Европы (датский и нидерландский языки) (с дополнительными квалификациями &quot;Учитель иностранного языка и литературы&quot; / &quot;Специалист в области перевода&quot;)
+                                        </option>
+                                                                            <option value="Языки славянского мира и русский язык как иностранный (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;)"
+                                                                                                data-subtext="45.03.02">
+                                            Языки славянского мира и русский язык как иностранный (с дополнительной квалификацией &quot;Учитель русского языка и литературы&quot;)
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="education_form_name" class="col-sm-3 col-form-label">Форма обучения</label>
+                            <div class="col-sm-3">
+                                <select id="education_form_name" name="education_form_name"
+                                        class="form-control selectpicker" >
+                                                                            <option value="" selected>
+                                            Все формы
+                                        </option>
+                                                                            <option value="очная" >
+                                            очная
+                                        </option>
+                                                                            <option value="очно-заочная" >
+                                            очно-заочная
+                                        </option>
+                                                                    </select>
+                            </div>
+
+                            <label for="fin_source_name" class="col-sm-3 col-form-label">Тип конкурса</label>
+                            <div class="col-sm-3">
+                                <select id="fin_source_name" name="fin_source_name"
+                                        class="form-control selectpicker" >
+                                                                            <option value="" selected>
+                                            Все
+                                        </option>
+                                                                            <option value="Бюджет" >
+                                            Бюджет
+                                        </option>
+                                                                            <option value="Договор" >
+                                            Договор
+                                        </option>
+                                                                            <option value="Особая квота" >
+                                            Особая квота
+                                        </option>
+                                                                            <option value="Отдельная квота" >
+                                            Отдельная квота
+                                        </option>
+                                                                            <option value="Целевая квота" >
+                                            Целевая квота
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="faculty_name" class="col-sm-3 col-form-label">СПбГУ / филиал СПбГУ</label>
+                            <div class="col-sm-9">
+                                <select id="faculty_name" name="faculty_name" class="form-control selectpicker" data-live-search="true">
+                                                                            <option value=""
+                                                selected>
+                                            Все
+                                        </option>
+                                                                            <option value="СПбГУ"
+                                                >
+                                            СПбГУ
+                                        </option>
+                                                                            <option value="Филиал СПбГУ в Ташкенте"
+                                                >
+                                            Филиал СПбГУ в Ташкенте
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="is_foreign" class="col-sm-3 col-form-label">Иностранный конкурс</label>
+                            <div class="col-sm-9">
+                                <select id="is_foreign" name="is_foreign" class="form-control selectpicker">
+                                    <option value="" >Все</option>
+                                    <option value="1" >Да</option>
+                                    <option value="0" selected>Нет</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row search-button-row mt-5">
+                            <div class="col-sm-12 text-center">
+                                <button type="submit" id="show-report-btn" class="btn btn-primary btn-lg px-4" disabled>
+                                    <span class="btn-label">Перейти к спискам</span>
+                                    <span class="spinner-border spinner-border-sm ml-2 d-none" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var educationLevel = document.getElementById('education_level_sort_order');
+            var button = document.getElementById('show-report-btn');
+            var modeInput = document.getElementById('mode-input');
+            var form = document.querySelector('form.form-horizontal');
+            var pageLoadingIndicator = document.getElementById('page-loading-indicator');
+            var label = button ? button.querySelector('.btn-label') : null;
+            var spinner = button ? button.querySelector('.spinner-border') : null;
+            var autoSubmitScheduled = false;
+            var isInitializing = true;
+
+            if (!form || !button) {
+                return;
+            }
+
+            var toggle = function () {
+                var educationMissing = !educationLevel || educationLevel.value === '';
+                button.disabled = educationMissing || button.dataset.loading === '1';
+            };
+
+            var setLoadingState = function () {
+                button.dataset.loading = '1';
+
+                if (label) {
+                    label.textContent = 'Загрузка...';
+                }
+
+                if (spinner) {
+                    spinner.classList.remove('d-none');
+                }
+
+                if (pageLoadingIndicator) {
+                    pageLoadingIndicator.classList.remove('hidden');
+                }
+
+                toggle();
+            };
+
+            var resetLoadingState = function () {
+                button.dataset.loading = '0';
+
+                if (label) {
+                    label.textContent = 'Перейти к спискам';
+                }
+
+                if (spinner) {
+                    spinner.classList.add('d-none');
+                }
+
+                if (pageLoadingIndicator) {
+                    pageLoadingIndicator.classList.add('hidden');
+                }
+
+                toggle();
+            };
+
+            if (educationLevel) {
+                educationLevel.addEventListener('change', toggle);
+            }
+
+            var scheduleAutoSubmit = function () {
+                if (isInitializing || autoSubmitScheduled || button.dataset.loading === '1') {
+                    return;
+                }
+
+                autoSubmitScheduled = true;
+
+                window.setTimeout(function () {
+                    autoSubmitScheduled = false;
+
+                    if (modeInput) {
+                        modeInput.value = 'filter';
+                    }
+
+                    setLoadingState();
+                    form.submit();
+                }, 0);
+            };
+
+            var bindAutoSubmit = function () {
+                var selects = form.querySelectorAll('select');
+
+                Array.prototype.forEach.call(selects, function (selectElement) {
+                    selectElement.addEventListener('change', scheduleAutoSubmit);
+                });
+
+                if (window.jQuery && window.jQuery.fn && typeof window.jQuery.fn.selectpicker === 'function') {
+                    window.jQuery(form).find('select.selectpicker').on('changed.bs.select', scheduleAutoSubmit);
+                }
+            };
+
+            button.addEventListener('click', function () {
+                if (modeInput) {
+                    modeInput.value = 'list';
+                }
+            });
+
+            form.addEventListener('submit', function (event) {
+                if (modeInput && event.submitter && event.submitter.id === 'show-report-btn') {
+                    modeInput.value = 'list';
+                }
+
+                if (educationLevel && educationLevel.value !== '' && button.dataset.loading !== '1') {
+                    setLoadingState();
+                }
+            });
+
+            window.addEventListener('pageshow', resetLoadingState);
+            window.addEventListener('load', resetLoadingState);
+
+            bindAutoSubmit();
+            resetLoadingState();
+            isInitializing = false;
+        })();
+    </script>
+    </div>
+</div>
+
+<footer>
+    <div class="container inner-footer">
+        <div class="row">
+            <div class="col">
+                2026
+                <i class="fa fa-copyright"></i>
+                <a href="https://spbu.ru/" target="_blank">
+                    Санкт-Петербургский государственный университет
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,947 @@
+<style>
+    #datetime .archive-date-pill {
+        display: inline-block;
+        background-color: #fff3cd;
+        border: 1px solid #ffe69c;
+        border-radius: .375rem;
+        color: #664d03;
+        padding: .25rem .75rem;
+    }
+</style>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Отчеты приемной кампании СПбГУ 2026</title>
+
+    <link rel="shortcut icon" type="image/x-icon" href="https://enrollelists.spbu.ru/favicon.png"/>
+    <link href="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap-select/css/bootstrap-select.min.css" rel="stylesheet">
+    <link href="https://enrollelists.spbu.ru/reports/theme/template_styles.css" rel="stylesheet">
+
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/jquery/jquery.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/popper/popper.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap-select/js/bootstrap-select.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/bootstrap-select/js/i18n/defaults-ru_RU.min.js"></script>
+    <script src="https://enrollelists.spbu.ru/reports/theme/vendor/vue/vue.min.js"></script>
+
+    <style>
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .root-content {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        footer {
+            margin-top: auto;
+        }
+    </style>
+
+    </head>
+<body>
+<header>
+    <div id="page-top" class="container-fluid container-logo">
+        <div class="row">
+            <div class="col text-center">
+                <a href="https://enrollelists.spbu.ru/reports/PriemList06.php">
+                    <img src="https://enrollelists.spbu.ru/reports/theme/img/logo.png" alt="СПбГУ" align="center"
+                         class="logo-main" height="150px" max-width="100%">
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="root-content">
+    <div class="container-fluid main-part">
+        
+        
+        <div class="container">
+            <div class="row" id="title">
+                <div class="col text-center">
+                    Сведения о зачислении в 2026 году
+                </div>
+            </div>
+                        <div class="row" id="datetime">
+                <div class="col text-center">
+                    <span class="">
+                        16 октября 2026 г. 12:57
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <style>
+        .report-filter-form {
+            margin-bottom: 2rem;
+        }
+
+        .search-button-row {
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        #page-loading-indicator {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s ease;
+        }
+
+        #page-loading-indicator.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+
+    <div id="page-loading-indicator" aria-live="polite" aria-busy="true">
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+            <div class="mt-2">Загрузка данных...</div>
+        </div>
+    </div>
+
+    <div class="container-fluid mb-5">
+        <div class="container">
+            <div class="row filter mt-3">
+                <div class="col">
+                    <form class="form-horizontal report-filter-form"
+                          method="GET"
+                          action="https://enrollelists.spbu.ru/reports/PriemList06.php">
+                        <input type="hidden" name="mode" value="filter" id="mode-input">
+                        
+                        <div class="form-group row">
+                            <label for="education_level_sort_order" class="col-sm-3 col-form-label">Уровень образования<span class="text-danger">*</span></label>
+                            <div class="col-sm-9">
+                                <select id="education_level_sort_order" name="education_level_sort_order" class="form-control selectpicker" data-live-search="true" required>
+                                    <option value="" >Выберите уровень образования</option>
+                                                                            <option value="1"
+                                                >
+                                            Бакалавриат и специалитет
+                                        </option>
+                                                                            <option value="2"
+                                                >
+                                            Магистратура
+                                        </option>
+                                                                            <option value="4"
+                                                selected>
+                                            Аспирантура
+                                        </option>
+                                                                            <option value="5"
+                                                >
+                                            Среднее профессиональное образование
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="speciality" class="col-sm-3 col-form-label">Направление/специальность</label>
+                            <div class="col-sm-9">
+                                <select id="speciality" name="speciality" class="form-control selectpicker" data-live-search="true" data-show-subtext="true">
+                                                                            <option value=""
+                                                selected                                                data-subtext="">
+                                            Все направления/специальности
+                                        </option>
+                                                                            <option value="1.5|Биологические науки"
+                                                                                                data-subtext="1.5">
+                                            Биологические науки
+                                        </option>
+                                                                            <option value="2.3|Информационные технологии и телекоммуникации"
+                                                                                                data-subtext="2.3">
+                                            Информационные технологии и телекоммуникации
+                                        </option>
+                                                                            <option value="5.10|Искусствоведение и культурология"
+                                                                                                data-subtext="5.10">
+                                            Искусствоведение и культурология
+                                        </option>
+                                                                            <option value="5.6|Исторические науки"
+                                                                                                data-subtext="5.6">
+                                            Исторические науки
+                                        </option>
+                                                                            <option value="3.1|Клиническая медицина"
+                                                                                                data-subtext="3.1">
+                                            Клиническая медицина
+                                        </option>
+                                                                            <option value="5.12|Когнитивные науки"
+                                                                                                data-subtext="5.12">
+                                            Когнитивные науки
+                                        </option>
+                                                                            <option value="1.2|Компьютерные науки и информатика"
+                                                                                                data-subtext="1.2">
+                                            Компьютерные науки и информатика
+                                        </option>
+                                                                            <option value="1.1|Математика и механика"
+                                                                                                data-subtext="1.1">
+                                            Математика и механика
+                                        </option>
+                                                                            <option value="3.3|Медико-биологические науки"
+                                                                                                data-subtext="3.3">
+                                            Медико-биологические науки
+                                        </option>
+                                                                            <option value="1.6|Науки о Земле и окружающей среде"
+                                                                                                data-subtext="1.6">
+                                            Науки о Земле и окружающей среде
+                                        </option>
+                                                                            <option value="5.8|Педагогика"
+                                                                                                data-subtext="5.8">
+                                            Педагогика
+                                        </option>
+                                                                            <option value="5.5|Политология"
+                                                                                                data-subtext="5.5">
+                                            Политология
+                                        </option>
+                                                                            <option value="5.1|Право"
+                                                                                                data-subtext="5.1">
+                                            Право
+                                        </option>
+                                                                            <option value="3.2|Профилактическая медицина"
+                                                                                                data-subtext="3.2">
+                                            Профилактическая медицина
+                                        </option>
+                                                                            <option value="5.3|Психология"
+                                                                                                data-subtext="5.3">
+                                            Психология
+                                        </option>
+                                                                            <option value="5.4|Социология"
+                                                                                                data-subtext="5.4">
+                                            Социология
+                                        </option>
+                                                                            <option value="5.11|Теология"
+                                                                                                data-subtext="5.11">
+                                            Теология
+                                        </option>
+                                                                            <option value="1.3|Физические науки"
+                                                                                                data-subtext="1.3">
+                                            Физические науки
+                                        </option>
+                                                                            <option value="5.9|Филология"
+                                                                                                data-subtext="5.9">
+                                            Филология
+                                        </option>
+                                                                            <option value="5.7|Философия"
+                                                                                                data-subtext="5.7">
+                                            Философия
+                                        </option>
+                                                                            <option value="1.4|Химические науки"
+                                                                                                data-subtext="1.4">
+                                            Химические науки
+                                        </option>
+                                                                            <option value="5.2|Экономика"
+                                                                                                data-subtext="5.2">
+                                            Экономика
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="program_name" class="col-sm-3 col-form-label">Образовательная программа</label>
+                            <div class="col-sm-9">
+                                <select id="program_name" name="program_name" class="form-control selectpicker" data-live-search="true" data-show-subtext="true">
+                                                                            <option value=""
+                                                selected                                                data-subtext="">
+                                            Все образовательные программы
+                                        </option>
+                                                                            <option value="Акушерство и гинекология"
+                                                                                                data-subtext="3.1">
+                                            Акушерство и гинекология
+                                        </option>
+                                                                            <option value="Аналитическая химия"
+                                                                                                data-subtext="1.4">
+                                            Аналитическая химия
+                                        </option>
+                                                                            <option value="Анестезиология и реаниматология"
+                                                                                                data-subtext="3.1">
+                                            Анестезиология и реаниматология
+                                        </option>
+                                                                            <option value="Биохимия"
+                                                                                                data-subtext="1.5">
+                                            Биохимия
+                                        </option>
+                                                                            <option value="Ботаника"
+                                                                                                data-subtext="1.5">
+                                            Ботаника
+                                        </option>
+                                                                            <option value="Вещественный, комплексный и функциональный анализ"
+                                                                                                data-subtext="1.1">
+                                            Вещественный, комплексный и функциональный анализ
+                                        </option>
+                                                                            <option value="Вещественный, комплексный и функциональный анализ (математика и компьютерные науки)"
+                                                                                                data-subtext="1.1">
+                                            Вещественный, комплексный и функциональный анализ (математика и компьютерные науки)
+                                        </option>
+                                                                            <option value="Виды искусства (изобразительное и декоративно-прикладное искусство и архитектура)"
+                                                                                                data-subtext="5.10">
+                                            Виды искусства (изобразительное и декоративно-прикладное искусство и архитектура)
+                                        </option>
+                                                                            <option value="Возрастная психология"
+                                                                                                data-subtext="5.3">
+                                            Возрастная психология
+                                        </option>
+                                                                            <option value="Всеобщая история"
+                                                                                                data-subtext="5.6">
+                                            Всеобщая история
+                                        </option>
+                                                                            <option value="Вычислительная математика"
+                                                                                                data-subtext="1.1">
+                                            Вычислительная математика
+                                        </option>
+                                                                            <option value="Генетика"
+                                                                                                data-subtext="1.5">
+                                            Генетика
+                                        </option>
+                                                                            <option value="Геоинформатика, картография"
+                                                                                                data-subtext="1.6">
+                                            Геоинформатика, картография
+                                        </option>
+                                                                            <option value="Геометрия и топология"
+                                                                                                data-subtext="1.1">
+                                            Геометрия и топология
+                                        </option>
+                                                                            <option value="Геометрия и топология (математика и компьютерные науки)"
+                                                                                                data-subtext="1.1">
+                                            Геометрия и топология (математика и компьютерные науки)
+                                        </option>
+                                                                            <option value="Геофизика"
+                                                                                                data-subtext="1.6">
+                                            Геофизика
+                                        </option>
+                                                                            <option value="Гидрология суши, водные ресурсы, гидрохимия"
+                                                                                                data-subtext="1.6">
+                                            Гидрология суши, водные ресурсы, гидрохимия
+                                        </option>
+                                                                            <option value="Государственное управление и отраслевые политики"
+                                                                                                data-subtext="5.5">
+                                            Государственное управление и отраслевые политики
+                                        </option>
+                                                                            <option value="Дерматовенерология"
+                                                                                                data-subtext="3.1">
+                                            Дерматовенерология
+                                        </option>
+                                                                            <option value="Дифференциальные уравнения и математическая физика"
+                                                                                                data-subtext="1.1">
+                                            Дифференциальные уравнения и математическая физика
+                                        </option>
+                                                                            <option value="Зоология"
+                                                                                                data-subtext="1.5">
+                                            Зоология
+                                        </option>
+                                                                            <option value="Инфекционные болезни"
+                                                                                                data-subtext="3.1">
+                                            Инфекционные болезни
+                                        </option>
+                                                                            <option value="Информатика и информационные процессы"
+                                                                                                data-subtext="2.3">
+                                            Информатика и информационные процессы
+                                        </option>
+                                                                            <option value="Искусственный интеллект и машинное обучение"
+                                                                                                data-subtext="1.2">
+                                            Искусственный интеллект и машинное обучение
+                                        </option>
+                                                                            <option value="Искусственный интеллект и машинное обучение (математика и компьютерные науки)"
+                                                                                                data-subtext="1.2">
+                                            Искусственный интеллект и машинное обучение (математика и компьютерные науки)
+                                        </option>
+                                                                            <option value="Историография, источниковедение, методы исторического исследования"
+                                                                                                data-subtext="5.6">
+                                            Историография, источниковедение, методы исторического исследования
+                                        </option>
+                                                                            <option value="Историческая теология (по исследовательскому направлению: православие, ислам, иудаизм, протестантизм, буддизм)"
+                                                                                                data-subtext="5.11">
+                                            Историческая теология (по исследовательскому направлению: православие, ислам, иудаизм, протестантизм, буддизм)
+                                        </option>
+                                                                            <option value="История и теория политики"
+                                                                                                data-subtext="5.5">
+                                            История и теория политики
+                                        </option>
+                                                                            <option value="История международных отношений и внешней политики"
+                                                                                                data-subtext="5.6">
+                                            История международных отношений и внешней политики
+                                        </option>
+                                                                            <option value="История науки и техники"
+                                                                                                data-subtext="5.6">
+                                            История науки и техники
+                                        </option>
+                                                                            <option value="История философии"
+                                                                                                data-subtext="5.7">
+                                            История философии
+                                        </option>
+                                                                            <option value="Клеточная биология"
+                                                                                                data-subtext="1.5">
+                                            Клеточная биология
+                                        </option>
+                                                                            <option value="Литературы народов мира"
+                                                                                                data-subtext="5.9">
+                                            Литературы народов мира
+                                        </option>
+                                                                            <option value="Математическая логика, алгебра, теория чисел и дискретная математика"
+                                                                                                data-subtext="1.1">
+                                            Математическая логика, алгебра, теория чисел и дискретная математика
+                                        </option>
+                                                                            <option value="Математическая логика, алгебра, теория чисел и дискретная математика (математика и компьютерные науки)"
+                                                                                                data-subtext="1.1">
+                                            Математическая логика, алгебра, теория чисел и дискретная математика (математика и компьютерные науки)
+                                        </option>
+                                                                            <option value="Математические, статистические и инструментальные методы в экономике"
+                                                                                                data-subtext="5.2">
+                                            Математические, статистические и инструментальные методы в экономике
+                                        </option>
+                                                                            <option value="Математическое и программное обеспечение вычислительных систем, комплексов и компьютерных сетей"
+                                                                                                data-subtext="2.3">
+                                            Математическое и программное обеспечение вычислительных систем, комплексов и компьютерных сетей
+                                        </option>
+                                                                            <option value="Математическое моделирование, численные методы и комплексы программ"
+                                                                                                data-subtext="1.2">
+                                            Математическое моделирование, численные методы и комплексы программ
+                                        </option>
+                                                                            <option value="Медиакоммуникации и журналистика"
+                                                                                                data-subtext="5.9">
+                                            Медиакоммуникации и журналистика
+                                        </option>
+                                                                            <option value="Медицинская психология"
+                                                                                                data-subtext="5.3">
+                                            Медицинская психология
+                                        </option>
+                                                                            <option value="Медицинская химия"
+                                                                                                data-subtext="1.4">
+                                            Медицинская химия
+                                        </option>
+                                                                            <option value="Междисциплинарные исследования когнитивных процессов"
+                                                                                                data-subtext="5.12">
+                                            Междисциплинарные исследования когнитивных процессов
+                                        </option>
+                                                                            <option value="Междисциплинарные исследования языка"
+                                                                                                data-subtext="5.12">
+                                            Междисциплинарные исследования языка
+                                        </option>
+                                                                            <option value="Международно-правовые науки"
+                                                                                                data-subtext="5.1">
+                                            Международно-правовые науки
+                                        </option>
+                                                                            <option value="Международные отношения, глобальные и региональные исследования"
+                                                                                                data-subtext="5.5">
+                                            Международные отношения, глобальные и региональные исследования
+                                        </option>
+                                                                            <option value="Менеджмент (на английском языке)"
+                                                                                                data-subtext="5.2">
+                                            Менеджмент (на английском языке)
+                                        </option>
+                                                                            <option value="Менеджмент (на русском языке)"
+                                                                                                data-subtext="5.2">
+                                            Менеджмент (на русском языке)
+                                        </option>
+                                                                            <option value="Методология и технология профессионального образования"
+                                                                                                data-subtext="5.8">
+                                            Методология и технология профессионального образования
+                                        </option>
+                                                                            <option value="Механика деформируемого твердого тела"
+                                                                                                data-subtext="1.1">
+                                            Механика деформируемого твердого тела
+                                        </option>
+                                                                            <option value="Механика жидкости, газа и плазмы"
+                                                                                                data-subtext="1.1">
+                                            Механика жидкости, газа и плазмы
+                                        </option>
+                                                                            <option value="Микробиология"
+                                                                                                data-subtext="1.5">
+                                            Микробиология
+                                        </option>
+                                                                            <option value="Минералогия, кристаллография. Геохимия, геохимические методы поисков полезных ископаемых"
+                                                                                                data-subtext="1.6">
+                                            Минералогия, кристаллография. Геохимия, геохимические методы поисков полезных ископаемых
+                                        </option>
+                                                                            <option value="Мировая экономика"
+                                                                                                data-subtext="5.2">
+                                            Мировая экономика
+                                        </option>
+                                                                            <option value="Науки об атмосфере и климате"
+                                                                                                data-subtext="1.6">
+                                            Науки об атмосфере и климате
+                                        </option>
+                                                                            <option value="Неврология"
+                                                                                                data-subtext="3.1">
+                                            Неврология
+                                        </option>
+                                                                            <option value="Неорганическая химия"
+                                                                                                data-subtext="1.4">
+                                            Неорганическая химия
+                                        </option>
+                                                                            <option value="Неорганическая химия (акционерное общество &quot;Радиевый институт имени В.Г. Хлопина&quot;)"
+                                                                                                data-subtext="1.4">
+                                            Неорганическая химия (акционерное общество &quot;Радиевый институт имени В.Г. Хлопина&quot;)
+                                        </option>
+                                                                            <option value="Общая и региональная геология. Геотектоника и геодинамика"
+                                                                                                data-subtext="1.6">
+                                            Общая и региональная геология. Геотектоника и геодинамика
+                                        </option>
+                                                                            <option value="Общая педагогика, история педагогики и образования"
+                                                                                                data-subtext="5.8">
+                                            Общая педагогика, история педагогики и образования
+                                        </option>
+                                                                            <option value="Общая психология, психология личности, история психологии"
+                                                                                                data-subtext="5.3">
+                                            Общая психология, психология личности, история психологии
+                                        </option>
+                                                                            <option value="Общественное здоровье, организация и социология здравоохранения, медико-социальная экспертиза"
+                                                                                                data-subtext="3.2">
+                                            Общественное здоровье, организация и социология здравоохранения, медико-социальная экспертиза
+                                        </option>
+                                                                            <option value="Океанология"
+                                                                                                data-subtext="1.6">
+                                            Океанология
+                                        </option>
+                                                                            <option value="Онкология, лучевая терапия"
+                                                                                                data-subtext="3.1">
+                                            Онкология, лучевая терапия
+                                        </option>
+                                                                            <option value="Оптика"
+                                                                                                data-subtext="1.3">
+                                            Оптика
+                                        </option>
+                                                                            <option value="Органическая химия"
+                                                                                                data-subtext="1.4">
+                                            Органическая химия
+                                        </option>
+                                                                            <option value="Отечественная история"
+                                                                                                data-subtext="5.6">
+                                            Отечественная история
+                                        </option>
+                                                                            <option value="Оториноларингология"
+                                                                                                data-subtext="3.1">
+                                            Оториноларингология
+                                        </option>
+                                                                            <option value="Патологическая физиология"
+                                                                                                data-subtext="3.3">
+                                            Патологическая физиология
+                                        </option>
+                                                                            <option value="Педагогическая психология, психодиагностика цифровых образовательных сред"
+                                                                                                data-subtext="5.3">
+                                            Педагогическая психология, психодиагностика цифровых образовательных сред
+                                        </option>
+                                                                            <option value="Политическая социология"
+                                                                                                data-subtext="5.4">
+                                            Политическая социология
+                                        </option>
+                                                                            <option value="Политические институты, процессы, технологии"
+                                                                                                data-subtext="5.5">
+                                            Политические институты, процессы, технологии
+                                        </option>
+                                                                            <option value="Почвоведение"
+                                                                                                data-subtext="1.5">
+                                            Почвоведение
+                                        </option>
+                                                                            <option value="Практическая теология (по исследовательскому направлению: православие, ислам, иудаизм, протестантизм, буддизм)"
+                                                                                                data-subtext="5.11">
+                                            Практическая теология (по исследовательскому направлению: православие, ислам, иудаизм, протестантизм, буддизм)
+                                        </option>
+                                                                            <option value="Психиатрия и наркология"
+                                                                                                data-subtext="3.1">
+                                            Психиатрия и наркология
+                                        </option>
+                                                                            <option value="Психология труда, инженерная психология, когнитивная эргономика"
+                                                                                                data-subtext="5.3">
+                                            Психология труда, инженерная психология, когнитивная эргономика
+                                        </option>
+                                                                            <option value="Психофизиология"
+                                                                                                data-subtext="5.3">
+                                            Психофизиология
+                                        </option>
+                                                                            <option value="Публично-правовые (государственно-правовые) науки"
+                                                                                                data-subtext="5.1">
+                                            Публично-правовые (государственно-правовые) науки
+                                        </option>
+                                                                            <option value="Региональная и отраслевая экономика"
+                                                                                                data-subtext="5.2">
+                                            Региональная и отраслевая экономика
+                                        </option>
+                                                                            <option value="Русская литература и литературы народов Российской Федерации"
+                                                                                                data-subtext="5.9">
+                                            Русская литература и литературы народов Российской Федерации
+                                        </option>
+                                                                            <option value="Русский язык. Языки народов России"
+                                                                                                data-subtext="5.9">
+                                            Русский язык. Языки народов России
+                                        </option>
+                                                                            <option value="Системный анализ, управление и обработка информации, статистика"
+                                                                                                data-subtext="2.3">
+                                            Системный анализ, управление и обработка информации, статистика
+                                        </option>
+                                                                            <option value="Социальная и политическая философия"
+                                                                                                data-subtext="5.7">
+                                            Социальная и политическая философия
+                                        </option>
+                                                                            <option value="Социальная психология, политическая и экономическая психология"
+                                                                                                data-subtext="5.3">
+                                            Социальная психология, политическая и экономическая психология
+                                        </option>
+                                                                            <option value="Социальная структура, социальные институты и процессы"
+                                                                                                data-subtext="5.4">
+                                            Социальная структура, социальные институты и процессы
+                                        </option>
+                                                                            <option value="Социология культуры"
+                                                                                                data-subtext="5.4">
+                                            Социология культуры
+                                        </option>
+                                                                            <option value="Социология управления"
+                                                                                                data-subtext="5.4">
+                                            Социология управления
+                                        </option>
+                                                                            <option value="Стоматология"
+                                                                                                data-subtext="3.1">
+                                            Стоматология
+                                        </option>
+                                                                            <option value="Теоретико-исторические правовые науки"
+                                                                                                data-subtext="5.1">
+                                            Теоретико-исторические правовые науки
+                                        </option>
+                                                                            <option value="Теоретическая, прикладная и сравнительно-сопоставительная лингвистика"
+                                                                                                data-subtext="5.9">
+                                            Теоретическая, прикладная и сравнительно-сопоставительная лингвистика
+                                        </option>
+                                                                            <option value="Теоретическая информатика, кибернетика"
+                                                                                                data-subtext="1.2">
+                                            Теоретическая информатика, кибернетика
+                                        </option>
+                                                                            <option value="Теоретическая информатика, кибернетика (математика и компьютерные науки)"
+                                                                                                data-subtext="1.2">
+                                            Теоретическая информатика, кибернетика (математика и компьютерные науки)
+                                        </option>
+                                                                            <option value="Теоретическая механика, динамика машин"
+                                                                                                data-subtext="1.1">
+                                            Теоретическая механика, динамика машин
+                                        </option>
+                                                                            <option value="Теоретическая теология (по исследовательскому направлению: православие, ислам, иудаизм, протестантизм, буддизм)"
+                                                                                                data-subtext="5.11">
+                                            Теоретическая теология (по исследовательскому направлению: православие, ислам, иудаизм, протестантизм, буддизм)
+                                        </option>
+                                                                            <option value="Теоретическая физика"
+                                                                                                data-subtext="1.3">
+                                            Теоретическая физика
+                                        </option>
+                                                                            <option value="Теория, методология и история социологии"
+                                                                                                data-subtext="5.4">
+                                            Теория, методология и история социологии
+                                        </option>
+                                                                            <option value="Теория вероятностей и математическая статистика"
+                                                                                                data-subtext="1.1">
+                                            Теория вероятностей и математическая статистика
+                                        </option>
+                                                                            <option value="Теория вероятностей и математическая статистика (математика и компьютерные науки)"
+                                                                                                data-subtext="1.1">
+                                            Теория вероятностей и математическая статистика (математика и компьютерные науки)
+                                        </option>
+                                                                            <option value="Теория и история культуры, искусства"
+                                                                                                data-subtext="5.10">
+                                            Теория и история культуры, искусства
+                                        </option>
+                                                                            <option value="Теория и методика обучения и воспитания (по областям и уровням образования)"
+                                                                                                data-subtext="5.8">
+                                            Теория и методика обучения и воспитания (по областям и уровням образования)
+                                        </option>
+                                                                            <option value="Травматология и ортопедия"
+                                                                                                data-subtext="3.1">
+                                            Травматология и ортопедия
+                                        </option>
+                                                                            <option value="Уголовно-правовые науки"
+                                                                                                data-subtext="5.1">
+                                            Уголовно-правовые науки
+                                        </option>
+                                                                            <option value="Управление в организационных системах"
+                                                                                                data-subtext="2.3">
+                                            Управление в организационных системах
+                                        </option>
+                                                                            <option value="Урология и андрология"
+                                                                                                data-subtext="3.1">
+                                            Урология и андрология
+                                        </option>
+                                                                            <option value="Физика конденсированного состояния"
+                                                                                                data-subtext="1.3">
+                                            Физика конденсированного состояния
+                                        </option>
+                                                                            <option value="Физика космоса, астрономия"
+                                                                                                data-subtext="1.3">
+                                            Физика космоса, астрономия
+                                        </option>
+                                                                            <option value="Физиология и биохимия растений"
+                                                                                                data-subtext="1.5">
+                                            Физиология и биохимия растений
+                                        </option>
+                                                                            <option value="Физиология человека и животных"
+                                                                                                data-subtext="1.5">
+                                            Физиология человека и животных
+                                        </option>
+                                                                            <option value="Физическая география и биогеография, география почв и геохимия ландшафтов"
+                                                                                                data-subtext="1.6">
+                                            Физическая география и биогеография, география почв и геохимия ландшафтов
+                                        </option>
+                                                                            <option value="Физическая химия"
+                                                                                                data-subtext="1.4">
+                                            Физическая химия
+                                        </option>
+                                                                            <option value="Финансы"
+                                                                                                data-subtext="5.2">
+                                            Финансы
+                                        </option>
+                                                                            <option value="Хирургия"
+                                                                                                data-subtext="3.1">
+                                            Хирургия
+                                        </option>
+                                                                            <option value="Частно-правовые (цивилистические) науки"
+                                                                                                data-subtext="5.1">
+                                            Частно-правовые (цивилистические) науки
+                                        </option>
+                                                                            <option value="Экология"
+                                                                                                data-subtext="1.5">
+                                            Экология
+                                        </option>
+                                                                            <option value="Экономическая социология"
+                                                                                                data-subtext="5.4">
+                                            Экономическая социология
+                                        </option>
+                                                                            <option value="Экономическая теория"
+                                                                                                data-subtext="5.2">
+                                            Экономическая теория
+                                        </option>
+                                                                            <option value="Электрофизика, электрофизические установки"
+                                                                                                data-subtext="1.3">
+                                            Электрофизика, электрофизические установки
+                                        </option>
+                                                                            <option value="Языки народов зарубежных стран (с указанием конкретного языка или группы языков)"
+                                                                                                data-subtext="5.9">
+                                            Языки народов зарубежных стран (с указанием конкретного языка или группы языков)
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="education_form_name" class="col-sm-3 col-form-label">Форма обучения</label>
+                            <div class="col-sm-3">
+                                <select id="education_form_name" name="education_form_name"
+                                        class="form-control selectpicker" >
+                                                                            <option value="" selected>
+                                            Все формы
+                                        </option>
+                                                                            <option value="очная" >
+                                            очная
+                                        </option>
+                                                                    </select>
+                            </div>
+
+                            <label for="fin_source_name" class="col-sm-3 col-form-label">Тип конкурса</label>
+                            <div class="col-sm-3">
+                                <select id="fin_source_name" name="fin_source_name"
+                                        class="form-control selectpicker" >
+                                                                            <option value="" selected>
+                                            Все
+                                        </option>
+                                                                            <option value="Бюджет" >
+                                            Бюджет
+                                        </option>
+                                                                            <option value="Договор" >
+                                            Договор
+                                        </option>
+                                                                            <option value="Целевая квота" >
+                                            Целевая квота
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="faculty_name" class="col-sm-3 col-form-label">СПбГУ / филиал СПбГУ</label>
+                            <div class="col-sm-9">
+                                <select id="faculty_name" name="faculty_name" class="form-control selectpicker" data-live-search="true">
+                                                                            <option value=""
+                                                selected>
+                                            Все
+                                        </option>
+                                                                            <option value="СПбГУ"
+                                                >
+                                            СПбГУ
+                                        </option>
+                                                                    </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="is_foreign" class="col-sm-3 col-form-label">Иностранный конкурс</label>
+                            <div class="col-sm-9">
+                                <select id="is_foreign" name="is_foreign" class="form-control selectpicker">
+                                    <option value="" >Все</option>
+                                    <option value="1" >Да</option>
+                                    <option value="0" selected>Нет</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row search-button-row mt-5">
+                            <div class="col-sm-12 text-center">
+                                <button type="submit" id="show-report-btn" class="btn btn-primary btn-lg px-4" disabled>
+                                    <span class="btn-label">Перейти к спискам</span>
+                                    <span class="spinner-border spinner-border-sm ml-2 d-none" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var educationLevel = document.getElementById('education_level_sort_order');
+            var button = document.getElementById('show-report-btn');
+            var modeInput = document.getElementById('mode-input');
+            var form = document.querySelector('form.form-horizontal');
+            var pageLoadingIndicator = document.getElementById('page-loading-indicator');
+            var label = button ? button.querySelector('.btn-label') : null;
+            var spinner = button ? button.querySelector('.spinner-border') : null;
+            var autoSubmitScheduled = false;
+            var isInitializing = true;
+
+            if (!form || !button) {
+                return;
+            }
+
+            var toggle = function () {
+                var educationMissing = !educationLevel || educationLevel.value === '';
+                button.disabled = educationMissing || button.dataset.loading === '1';
+            };
+
+            var setLoadingState = function () {
+                button.dataset.loading = '1';
+
+                if (label) {
+                    label.textContent = 'Загрузка...';
+                }
+
+                if (spinner) {
+                    spinner.classList.remove('d-none');
+                }
+
+                if (pageLoadingIndicator) {
+                    pageLoadingIndicator.classList.remove('hidden');
+                }
+
+                toggle();
+            };
+
+            var resetLoadingState = function () {
+                button.dataset.loading = '0';
+
+                if (label) {
+                    label.textContent = 'Перейти к спискам';
+                }
+
+                if (spinner) {
+                    spinner.classList.add('d-none');
+                }
+
+                if (pageLoadingIndicator) {
+                    pageLoadingIndicator.classList.add('hidden');
+                }
+
+                toggle();
+            };
+
+            if (educationLevel) {
+                educationLevel.addEventListener('change', toggle);
+            }
+
+            var scheduleAutoSubmit = function () {
+                if (isInitializing || autoSubmitScheduled || button.dataset.loading === '1') {
+                    return;
+                }
+
+                autoSubmitScheduled = true;
+
+                window.setTimeout(function () {
+                    autoSubmitScheduled = false;
+
+                    if (modeInput) {
+                        modeInput.value = 'filter';
+                    }
+
+                    setLoadingState();
+                    form.submit();
+                }, 0);
+            };
+
+            var bindAutoSubmit = function () {
+                var selects = form.querySelectorAll('select');
+
+                Array.prototype.forEach.call(selects, function (selectElement) {
+                    selectElement.addEventListener('change', scheduleAutoSubmit);
+                });
+
+                if (window.jQuery && window.jQuery.fn && typeof window.jQuery.fn.selectpicker === 'function') {
+                    window.jQuery(form).find('select.selectpicker').on('changed.bs.select', scheduleAutoSubmit);
+                }
+            };
+
+            button.addEventListener('click', function () {
+                if (modeInput) {
+                    modeInput.value = 'list';
+                }
+            });
+
+            form.addEventListener('submit', function (event) {
+                if (modeInput && event.submitter && event.submitter.id === 'show-report-btn') {
+                    modeInput.value = 'list';
+                }
+
+                if (educationLevel && educationLevel.value !== '' && button.dataset.loading !== '1') {
+                    setLoadingState();
+                }
+            });
+
+            window.addEventListener('pageshow', resetLoadingState);
+            window.addEventListener('load', resetLoadingState);
+
+            bindAutoSubmit();
+            resetLoadingState();
+            isInitializing = false;
+        })();
+    </script>
+    </div>
+</div>
+
+<footer>
+    <div class="container inner-footer">
+        <div class="row">
+            <div class="col">
+                2026
+                <i class="fa fa-copyright"></i>
+                <a href="https://spbu.ru/" target="_blank">
+                    Санкт-Петербургский государственный университет
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
