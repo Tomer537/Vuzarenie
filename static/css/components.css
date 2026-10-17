@@ -429,7 +429,7 @@
   background: var(--field-bg);
   color: var(--text-3);
 }
-.site-header__search { flex: 1; max-width: 360px; margin-left: auto; }
+.site-header__search { flex: 1 1 200px; max-width: 360px; margin-left: auto; } /* без JS на телефоне переносится строкой ниже, а не сжимается в полоску */
 .site-search__icon { position: absolute; left: 14px; width: 16px; height: 16px; pointer-events: none; }
 .site-search__input {
   width: 100%;

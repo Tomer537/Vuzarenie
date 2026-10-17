@@ -3,11 +3,11 @@
   Оформление админки под Вузорение. Django ищет шаблоны сначала в templates/,
   поэтому этот файл подменяет стандартный, а {% extends %} на то же имя
   берёт оригинал из Django — меняем только нужные блоки.
-  Стили — static/admin_theme/admin.css (цвета и шрифт как на сайте).
+  Стили — static/admin_theme/admin.css (шрифт как на сайте; цвета — прежняя палитра, см. комментарий в начале файла).
 {% endcomment %}
 {% load static %}
 
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin_theme/admin.css' %}?v=3">{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin_theme/admin.css' %}?v=4">{% endblock %}
 
 {% block extrahead %}{{ block.super }}
 <link rel="icon" href="{% static 'img/favicon.svg' %}?v=2" type="image/svg+xml">
