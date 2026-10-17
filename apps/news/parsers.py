@@ -314,7 +314,11 @@ def parse_html(content, base_url, item_selector, title_selector="", link_selecto
             title = link.get("title") or link.get_text(" ")
 
         date = None
-        date_el = block.select_one(date_selector) if date_selector else block.find("time")
+        if date_selector:
+            # Селектор может указывать на сам блок новости (mirea.ru: дата — текст внутри <a class="item">)
+            date_el = block.select_one(date_selector) or (block if block.css.match(date_selector) else None)
+        else:
+            date_el = block.find("time")
         if date_el is not None:
             # у <time datetime="2026-10-02"> точная дата лежит в атрибуте
             date = parse_date(date_el.get("datetime") or date_el.get_text(" "))

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import PassingScore, ProgramSubject, Subject
+from .models import AdmissionResult, PassingScore, ProgramSubject, Subject
 
 
 @admin.register(PassingScore)
@@ -26,3 +26,11 @@ class ProgramSubjectAdmin(admin.ModelAdmin):
     list_select_related = ("program__university", "subject")
     search_fields = ("program__name", "program__university__short_name")
     autocomplete_fields = ("program",)
+
+
+@admin.register(AdmissionResult)
+class AdmissionResultAdmin(admin.ModelAdmin):
+    list_display = ("university", "direction", "year", "form", "federal", "paid", "avg_raw", "year_note")
+    list_filter = ("year", "university")
+    list_select_related = ("university", "direction")
+    search_fields = ("direction__code", "direction__name", "university__short_name")

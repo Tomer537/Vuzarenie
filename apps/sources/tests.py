@@ -5,6 +5,7 @@
 import csv
 import json
 import tempfile
+from datetime import date
 from decimal import Decimal
 from io import StringIO
 from unittest import mock
@@ -16,8 +17,8 @@ from django.test import SimpleTestCase, TestCase
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import PassingScore
 
-from . import bmstu, crawler, features, sveden, tables
-from .models import Feature, ProgramFeature
+from . import bmstu, crawler, features, scoretables, sveden, tables
+from .models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 
 def next_page(state):
@@ -294,8 +295,10 @@ class TablesTests(SimpleTestCase):
 
     def test_table_hidden_in_json(self):
         [table] = tables.find_tables(POINTS)
-        self.assertEqual(len(table["rows"]), 4)
-        self.assertEqual(table["rows"][0][:3], ["10.05.01 Компьютерная безопасность", "ИУ8", "290"])
+        self.assertEqual(len(table["rows"]), 2 + 4)  # две строки шапки из thead + 4 конкурса
+        self.assertEqual(table["rows"][0][2:5], ["2026", "2026", "2026"])
+        self.assertEqual(table["rows"][1][2:5], ["ОК", "Средний балл", "ПО"])
+        self.assertEqual(table["rows"][2][:3], ["10.05.01 Компьютерная безопасность", "ИУ8", "290"])
 
 
 class VuzScanCommandTests(SimpleTestCase):
@@ -317,7 +320,7 @@ class VuzScanCommandTests(SimpleTestCase):
             self.assertEqual(len(programs), 4)
             self.assertTrue(programs[0]["plan_url"].startswith("http://195.19.40.226/"))
             with open(folder / "page1_table1.csv", encoding="utf-8-sig") as f:
-                self.assertEqual(next(csv.reader(f))[1], "ИУ8")
+                self.assertEqual(list(csv.reader(f))[2][1], "ИУ8")  # после двух строк шапки
             # Сохранённую страницу без «Образования» и без PDF считаем обычной страницей
             self.assertTrue((folder / "page2.html").exists())
             self.assertTrue((folder / "education.html").exists())
@@ -485,3 +488,120 @@ class VuzScanCrawlTests(SimpleTestCase):
             out = StringIO()
             call_command("vuz_scan", "uni.ru", "--out", tmp, "--ignore-robots", stdout=out)
             self.assertIn("программ 4", out.getvalue())
+
+
+class ScoreTablesTests(SimpleTestCase):
+    def test_year_and_meaning_from_two_row_header(self):
+        # Как на isot.bmstu.ru: год в первой строке шапки, что в колонке — во второй; кафедры — строками ниже
+        rows = [
+            ["Направление", "2025", "2025", "2025"],
+            ["Направление", "Количество зачисленных", "Мин", "Макс"],
+            ["01.03.02", "29", "250", "294"],
+            ["кафедра ИУ9", "22", "252", "294"],
+        ]
+        r = scoretables.interpret(rows, "Баллы поступивших на платную основу обучения")
+        self.assertEqual([(c["kind"], c["place_type"], c["year"]) for c in r["columns"]],
+                         [("places", "paid", 2025), ("score", "paid", 2025)])  # «Макс» пропущен
+        self.assertIn({"direction": "01.03.02", "department": "ИУ9", "year": 2025, "place_type": "paid",
+                       "kind": "score", "value": 252}, r["records"])
+
+    def test_bmstu_json_table_gets_header_with_years(self):
+        [table] = tables.find_tables(POINTS)  # шапка из thead рядом с таблицей
+        r = scoretables.interpret(table["rows"], table["title"])
+        self.assertEqual({(c["year"], c["kind"], c["place_type"]) for c in r["columns"]},
+                         {(y, k, p) for y in (2026, 2025) for k, p in [("score", "budget"), ("avg", "budget"), ("score", "paid")]})
+        self.assertIn({"direction": "10.05.01", "department": "ИУ8", "year": 2026, "place_type": "budget",
+                       "kind": "score", "value": 290}, r["records"])
+
+    def test_year_from_title_option_or_nowhere(self):
+        rows = [["Код", "Проходной балл (бюджет)"], ["09.03.04", "290"]]
+        self.assertEqual(scoretables.interpret(rows, "Проходные баллы 2024 года")["records"][0]["year"], 2024)
+        self.assertEqual(scoretables.interpret(rows, "", year=2023)["records"][0]["year"], 2023)
+        nowhere = scoretables.interpret(rows, "Проходные баллы")
+        self.assertEqual(nowhere["records"], [])  # год не придумываем
+        self.assertIn("нет года", nowhere["problems"][0])
+
+    def test_price_needs_no_year_and_programs_table_is_not_scores(self):
+        prices = scoretables.interpret([["Код", "Цена (стоимость) за год, руб."], ["01.03.02", "699 000"]])
+        self.assertEqual(prices["records"][0]["value"], 699000)
+        programs = scoretables.interpret([["Код и наименование", "Направленность (профиль)", "Кафедра"],
+                                          ["09.03.04 Программная инженерия", "Разработка ПО", "ИУ7"]])
+        self.assertFalse(programs["is_scores"])
+
+    def test_last_campaign_year(self):
+        self.assertEqual(scoretables.last_campaign_year(date(2026, 10, 13)), 2026)
+        self.assertEqual(scoretables.last_campaign_year(date(2026, 3, 1)), 2025)
+
+
+class ImportScanTests(TestCase):
+    """vuz_scan → папка → import_scan → база, на маленьком выдуманном вузе."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.uni = University.objects.create(name="Университет", slug="uni", city="Москва", website="https://uni.ru")
+        for code, name in [("10.05.01", "Компьютерная безопасность"), ("27.03.05", "Инноватика"),
+                           ("10.05.03", "Информационная безопасность АС"), ("13.03.02", "Электроэнергетика")]:
+            Direction.objects.create(code=code, name=name)
+        cls.ib = Program.objects.create(university=cls.uni, direction=Direction.objects.get(code="10.05.01"),
+                                        department="ИУ8 - Информационная безопасность")
+        cls.innov = Program.objects.create(university=cls.uni, direction=Direction.objects.get(code="27.03.05"),
+                                           department="ИБМ")
+        PassingScore.objects.create(program=cls.ib, year=2025, place_type="budget", score=270,
+                                    source_url="https://vuzopedia.ru", checked_at="2026-10-01")
+
+    def scan(self, tmp):
+        site = {
+            **SITE,
+            "https://uni.ru/kafedra-yandex": "<p>Базовая кафедра Яндекса: 10.05.01. Направление 10.05.01: допуск "
+                                             "к сведениям, составляющим государственную тайну.</p>",
+            "https://uni.ru/about": "<p>В университете есть военный учебный центр.</p>",  # про вуз, без кодов
+        }
+
+        def fetch(url, **kwargs):
+            if url not in site:
+                raise OSError("404")
+            return site[url].encode()
+
+        with mock.patch("apps.news.services.fetch", side_effect=fetch):
+            call_command("vuz_scan", "uni.ru", "--out", tmp, stdout=StringIO())
+        [folder] = (Path(tmp) / "uni.ru").iterdir()
+        return folder
+
+    def test_folder_to_database(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.scan(tmp)
+            out = StringIO()
+            call_command("import_scan", str(folder), "uni", stdout=out)
+
+            # Баллы с таблицы страницы: год из шапки, старое значение заменено и показано в отчёте
+            score = self.ib.scores.get(year=2025, place_type="budget")
+            self.assertEqual((score.score, score.avg_score), (275, Decimal("282.10")))
+            self.assertIn("было 270, стало 275", out.getvalue())
+            # Программы обучения: ИБМ3 → конкурс факультета ИБМ; адаптационный план — к ИУ8
+            self.assertEqual(Track.objects.get(code="27.03.05-10").program, self.innov)
+            self.assertTrue(Track.objects.get(code="10.05.01/62").is_adapted)
+            # Особенности: с кодом — у конкурса, без кода — у вуза; всё «На проверке»
+            self.assertEqual(ProgramFeature.objects.get(program=self.ib, feature__code="secrecy").status, "pending")
+            self.assertTrue(UniversityFeature.objects.filter(university=self.uni, feature__code="military").exists())
+            # Партнёр — на проверку, «базовая кафедра» — не компания
+            partnership = Partnership.objects.get(university=self.uni, partner__name="Яндекс")
+            self.assertEqual(partnership.status, "pending")
+            self.assertFalse(Partner.objects.filter(name="базовая кафедра").exists())
+
+            # Решение человека повторная загрузка не трогает, дублей нет
+            UniversityFeature.objects.filter(university=self.uni).update(status="rejected")
+            counts = (PassingScore.objects.count(), Track.objects.count(), ProgramFeature.objects.count())
+            call_command("import_scan", str(folder), "uni", stdout=StringIO())
+            self.assertEqual((PassingScore.objects.count(), Track.objects.count(), ProgramFeature.objects.count()), counts)
+            self.assertFalse(UniversityFeature.objects.filter(university=self.uni, status="pending").exists())
+
+    def test_dry_run_and_create(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.scan(tmp)
+            call_command("import_scan", str(folder), "uni", "--dry-run", stdout=StringIO())
+            self.assertEqual(self.ib.scores.get(year=2025).score, 270)  # ничего не сохранено
+            self.assertFalse(Program.objects.filter(direction__code="10.05.03").exists())
+            call_command("import_scan", str(folder), "uni", "--create", stdout=StringIO())
+            created = Program.objects.get(direction__code="10.05.03")  # «10.05.03 ИУ8» со страницы баллов
+            self.assertEqual(created.department, "ИУ8")
+            self.assertEqual(created.scores.get(year=2026, place_type="paid").score, 229)

@@ -137,3 +137,42 @@ class ProgramSubject(models.Model):
         return self.program.natural_key() + (self.subject.code,)
 
     natural_key.dependencies = ["catalog.program", "scores.subject"]
+
+
+class AdmissionResult(models.Model):
+    """«Информация о результатах приёма» из раздела вуза /sveden/education/: по направлению, не по конкурсу.
+    Сколько зачислили на бюджет и платное и средний балл. Средний вузы пишут по-разному
+    (сумма за все экзамены или за один) — поэтому хранится и как написано (avg_raw)."""
+
+    university = models.ForeignKey(
+        "catalog.University", on_delete=models.CASCADE, related_name="admission_results", verbose_name="Вуз",
+    )
+    direction = models.ForeignKey(
+        "catalog.Direction", on_delete=models.PROTECT, related_name="admission_results", verbose_name="Направление",
+    )
+    year = models.PositiveSmallIntegerField("Год приёма")
+    year_note = models.CharField(
+        "Откуда год", max_length=200, blank=True,
+        help_text="В таблице вуза года нет — пусто, если год указан на странице",
+    )
+    form = models.CharField("Форма обучения", max_length=50, blank=True)
+    federal = models.PositiveIntegerField("Зачислено: федеральный бюджет", null=True, blank=True)
+    regional = models.PositiveIntegerField("Зачислено: бюджет региона", null=True, blank=True)
+    local = models.PositiveIntegerField("Зачислено: местный бюджет", null=True, blank=True)
+    paid = models.PositiveIntegerField("Зачислено: платное", null=True, blank=True)
+    avg_budget = models.DecimalField("Средний балл: бюджет", max_digits=6, decimal_places=2, null=True, blank=True)
+    avg_paid = models.DecimalField("Средний балл: платное", max_digits=6, decimal_places=2, null=True, blank=True)
+    avg_raw = models.CharField("Средний балл, как у вуза", max_length=100, blank=True)
+    source_url = models.URLField("Источник", max_length=500)
+    checked_at = models.DateField("Дата проверки")
+
+    class Meta:
+        verbose_name = "результат приёма по направлению"
+        verbose_name_plural = "результаты приёма по направлениям"
+        ordering = ["university", "-year", "direction"]
+        constraints = [
+            models.UniqueConstraint(fields=["university", "direction", "year", "form"], name="admission_result_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.university} · {self.direction.code} · {self.year}"

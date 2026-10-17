@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Feature, Partner, Partnership, ProgramFeature
+from .models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 
 @admin.register(Feature)
@@ -30,6 +30,28 @@ class ProgramFeatureAdmin(admin.ModelAdmin):
         queryset.update(status=ProgramFeature.Status.REJECTED)
 
 
+class StatusActions:
+    @admin.action(description="Подтвердить выбранные")
+    def confirm(self, request, queryset):
+        queryset.update(status=ProgramFeature.Status.CONFIRMED)
+
+    @admin.action(description="Отклонить выбранные")
+    def reject(self, request, queryset):
+        queryset.update(status=ProgramFeature.Status.REJECTED)
+
+
+@admin.register(UniversityFeature)
+class UniversityFeatureAdmin(StatusActions, admin.ModelAdmin):
+    """Особенности вуза целиком (найдены без кодов направлений): проверить по цитате."""
+
+    list_display = ("university", "feature", "status", "location", "checked_at")
+    list_filter = ("status", "feature", "university")
+    list_editable = ("status",)
+    search_fields = ("university__name", "university__short_name", "quote")
+    autocomplete_fields = ("university",)
+    actions = ["confirm", "reject"]
+
+
 @admin.register(Partner)
 class PartnerAdmin(admin.ModelAdmin):
     list_display = ("name", "website")
@@ -37,8 +59,10 @@ class PartnerAdmin(admin.ModelAdmin):
 
 
 @admin.register(Partnership)
-class PartnershipAdmin(admin.ModelAdmin):
-    list_display = ("title", "university", "partner", "kind", "checked_at")
-    list_filter = ("kind", "university", "partner")
+class PartnershipAdmin(StatusActions, admin.ModelAdmin):
+    list_display = ("title", "university", "partner", "kind", "status", "checked_at")
+    list_filter = ("status", "kind", "university", "partner")
+    list_editable = ("status",)
+    actions = ["confirm", "reject"]
     search_fields = ("title", "partner__name", "university__short_name")
     autocomplete_fields = ("university", "partner", "programs")

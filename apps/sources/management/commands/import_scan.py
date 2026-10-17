@@ -1,0 +1,404 @@
+"""Папка, которую собрал vuz_scan, → база сайта. Без ИИ: переносится только то, что лежит в CSV.
+
+    python manage.py import_scan data/parsed/bmstu.ru/2026-10-13 bmstu --dry-run   # показать, что изменится
+    python manage.py import_scan data/parsed/bmstu.ru/2026-10-13 bmstu             # записать
+
+Что куда:
+  programs.csv   → программы обучения внутри конкурсов (бакалавриат и специалитет). Конкурс ищется по коду
+                   направления и кафедре; кафедры нет — по названию или единственному конкурсу направления
+  admission.csv  → результаты приёма по направлению: зачислено на бюджет и платное, средний балл.
+                   Года в этой таблице у вузов нет: берётся последняя приёмная кампания на дату сбора
+                   (собрано в октябре 2026 → 2026), это видно в поле «Откуда год». Свой год — --admission-year
+  таблицы страниц → проходные и средние баллы, места, цены. Год — из шапки или заголовка таблицы;
+                   нет нигде — таблица не загружается, пока не указан --year
+  features.csv   → особенности конкурсов (есть коды направлений) или вуза целиком (кодов нет) — «На проверке»
+  partners.csv   → партнёрские программы — «На проверке»: упоминание компании ещё не значит, что есть программа
+
+Ничего не удаляет, кроме устаревших программ обучения вуза (их нет в новом programs.csv).
+Конкурсов, которых нет в базе, не создаёт (только --create). Всё, что не совпало, печатает.
+Решения человека в админке («Подтверждено», «Не подтвердилось») повторная загрузка не трогает.
+"""
+import csv
+import json
+import re
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from urllib.parse import quote
+
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from apps.catalog.models import Direction, Faculty, Program, Track, University
+from apps.scores.models import AdmissionResult, PassingScore
+from apps.sources import scoretables, sveden
+from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
+
+PENDING = ProgramFeature.Status.PENDING
+NOT_PARTNERS = {"базовая кафедра"}  # находка-подсказка, а не компания
+
+
+def read_csv(path):
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def to_int(text):
+    text = re.sub(r"\s", "", text or "")
+    return int(text) if text.isdigit() else None
+
+
+def to_decimal(text):
+    try:
+        return Decimal(text).quantize(Decimal("0.01")) if text else None
+    except InvalidOperation:
+        return None
+
+
+class Command(BaseCommand):
+    help = "Папка vuz_scan → база: программы, результаты приёма, баллы, цены, особенности, партнёры"
+
+    def add_arguments(self, parser):
+        parser.add_argument("folder", help="Папка с результатом vuz_scan: data/parsed/<домен>/<дата>")
+        parser.add_argument("university", help="slug вуза в базе, например bmstu")
+        parser.add_argument("--year", type=int, help="Год для таблиц баллов, где его нет ни в шапке, ни в заголовке")
+        parser.add_argument("--admission-year", type=int,
+                            help="Год результатов приёма из /sveden/ (по умолчанию — последняя кампания на дату сбора)")
+        parser.add_argument("--create", action="store_true", help="Создавать конкурсы, которых нет в базе")
+        parser.add_argument("--dry-run", action="store_true", help="Показать, что изменится, ничего не сохранять")
+
+    def handle(self, *args, **options):
+        self.folder = Path(options["folder"])
+        if not (self.folder / "pages.csv").exists() and not (self.folder / "programs.csv").exists():
+            raise CommandError(f"{self.folder}: это не папка vuz_scan (нет pages.csv и programs.csv)")
+        self.university = University.objects.filter(slug=options["university"]).first()
+        if self.university is None:
+            raise CommandError(f"Вуза «{options['university']}» нет в базе")
+        self.options = options
+        try:  # дата сбора — из имени папки
+            self.scanned = date.fromisoformat(self.folder.name)
+        except ValueError:
+            self.scanned = date.today()
+        sources = self.folder / "sources.json"
+        self.sources = json.loads(sources.read_text(encoding="utf-8")) if sources.exists() else {}
+        self.report = {}
+
+        with transaction.atomic():
+            self.load_index()
+            self.import_tracks()
+            self.import_admission()
+            self.import_tables()
+            self.import_features()
+            self.import_partners()
+            if options["dry_run"]:
+                transaction.set_rollback(True)
+        self.print_report()
+
+    # ---------- общее ----------
+
+    def note(self, section, line=None):
+        items = self.report.setdefault(section, [])
+        if line is not None:
+            items.append(line)
+
+    def count(self, section, n=1):
+        self.report[section] = self.report.get(section, 0) + n
+
+    def source_url(self, value, fallback_path=""):
+        """У каждого факта — ссылка. Страница была сохранена из браузера (file:…) — ссылка на раздел сайта вуза."""
+        if value.startswith(("http://", "https://")):
+            return value
+        if fallback_path and self.university.website:
+            return self.university.website.rstrip("/") + fallback_path
+        return ""
+
+    def load_index(self):
+        self.programs = list(Program.objects.filter(university=self.university).select_related("direction", "faculty"))
+        self.by_key, self.by_direction = {}, {}
+        for p in self.programs:
+            self.by_key.setdefault((p.direction.code, p.department_code), []).append(p)
+            self.by_direction.setdefault(p.direction.code, []).append(p)
+
+    def find(self, direction, department="", name="", faculty_wide=False):
+        """Конкурсы для строки: по кафедре; по названию; единственный конкурс направления.
+        faculty_wide — ещё и конкурс на весь факультет («ИБМ3» → «ИБМ»): годится для программ обучения,
+        но не для баллов — балл кафедры не равен баллу общего конкурса факультета.
+        → список (пустой — не нашли или непонятно какой)."""
+        if department:
+            found = self.by_key.get((direction, department))
+            if found:
+                return found
+            plain = re.fullmatch(r"([^\d\s]+)\d+", department)  # «ИБМ3», но не «ИБМ3К» (филиал)
+            if faculty_wide and plain:
+                return self.by_key.get((direction, plain.group(1)), [])
+            return []
+        candidates = self.by_direction.get(direction, [])
+        if name:
+            same = [p for p in candidates if p.name.strip().lower() == name.strip().lower()]
+            if same:
+                return same
+        return candidates if len(candidates) == 1 else []
+
+    def create_program(self, direction_code, department):
+        direction = Direction.objects.filter(code=direction_code).first()
+        if direction is None:
+            return None
+        letters = re.match(r"[^\d\s]+", department or "")
+        faculty = Faculty.objects.filter(
+            university=self.university, short_name=letters.group(0) if letters else "",
+        ).first() if department else None
+        program = Program.objects.create(
+            university=self.university, direction=direction, faculty=faculty,
+            department=department, checked_at=self.scanned,
+        )
+        self.programs.append(program)
+        self.by_key.setdefault((direction_code, program.department_code), []).append(program)
+        self.by_direction.setdefault(direction_code, []).append(program)
+        self.note("Создан конкурс", f"{direction_code} {department or program.name}")
+        return program
+
+    # ---------- programs.csv → программы обучения ----------
+
+    def import_tracks(self):
+        rows = sveden.undergraduate_tracks(read_csv(self.folder / "programs.csv"))
+        if not rows:
+            return
+        source = self.source_url(self.sources.get("education.html", ""), "/sveden/education/")
+        kept = set()
+        for t in rows:
+            programs = self.find(t["direction"], t["department"], t["name"], faculty_wide=True)
+            if not programs and not t["department"]:
+                programs = self.find(t["direction"], name=t["name"])
+            if not programs:
+                self.note("Программы обучения без конкурса в базе — не записаны",
+                          f"{t['code']} {t['department'] or '—'} {t['name'][:70]} ({t['section']})")
+                continue
+            program = programs[0]
+            track = Track.objects.filter(program__university=self.university, code=t["code"]).first() or Track(code=t["code"])
+            track.program = program
+            track.name = t["name"][:500]
+            track.department = t["department"][:50]
+            track.duration = t["duration"][:50]
+            track.is_pilot, track.is_industry, track.is_adapted = t["is_pilot"], t["is_industry"], t["is_adapted"]
+            track.plan_url = quote(t["plan_url"], safe=":/?&=%#")[:500] if t["plan_url"].startswith("http") else ""
+            track.source_url = source
+            track.checked_at = self.scanned
+            track.save()
+            kept.add(track.pk)
+        self.count("Программ обучения записано", len(kept))
+        stale = Track.objects.filter(program__university=self.university).exclude(pk__in=kept)
+        self.count("Устаревших программ обучения удалено", stale.delete()[0])
+
+    # ---------- admission.csv → результаты приёма ----------
+
+    def import_admission(self):
+        rows = [r for r in read_csv(self.folder / "admission.csv") if r["direction"][3:5] in ("03", "05")]
+        if not rows:
+            return
+        if self.options["admission_year"]:
+            year, note = self.options["admission_year"], ""
+        else:
+            year = scoretables.last_campaign_year(self.scanned)
+            note = (f"в таблице вуза года нет — взят год последней приёмной кампании на дату сбора "
+                    f"({self.scanned:%d.%m.%Y})")
+            self.note("Год результатов приёма", f"{year} — {note}. Другой год: --admission-year")
+        source = self.source_url(self.sources.get("education.html", ""), "/sveden/education/")
+        directions = {d.code: d for d in Direction.objects.filter(code__in=[r["direction"] for r in rows])}
+        for r in rows:
+            direction = directions.get(r["direction"])
+            if direction is None:
+                self.note("Направления нет в справочнике — результат приёма пропущен", f"{r['direction']} {r['direction_name']}")
+                continue
+            AdmissionResult.objects.update_or_create(
+                university=self.university, direction=direction, year=year, form=r["form"][:50],
+                defaults={
+                    "year_note": note, "federal": to_int(r["federal"]), "regional": to_int(r["regional"]),
+                    "local": to_int(r["local"]), "paid": to_int(r["paid"]),
+                    "avg_budget": to_decimal(r["avg_budget"]), "avg_paid": to_decimal(r["avg_paid"]),
+                    "avg_raw": r["avg"][:100], "source_url": source, "checked_at": self.scanned,
+                },
+            )
+            self.count("Результатов приёма записано")
+
+    # ---------- таблицы страниц → баллы, места, цены ----------
+
+    def import_tables(self):
+        tables = read_csv(self.folder / "tables.csv")
+        records = []
+        for t in tables:
+            source = t["source"]
+            if "sveden/education" in source:  # программы и результаты приёма уже взяты из programs/admission.csv
+                continue
+            path = self.folder / t["file"]
+            if not path.exists():
+                continue
+            with open(path, encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.reader(f))
+            result = scoretables.interpret(rows, t["title"], year=self.options["year"])
+            for problem in result["problems"]:
+                self.note("Таблицы: не всё понятно", f"{t['file']} ({source}): {problem}")
+            if result["columns"]:
+                described = ", ".join(
+                    f"{c['label'][:30]} → {c['kind']}/{c['place_type']}/{c['year'] or 'без года'}"
+                    + (f" (год: {c['year_from']})" if c["year_from"] not in ("шапка", "") else "")
+                    for c in result["columns"][:6]
+                )
+                self.note("Таблицы: как прочитаны", f"{t['file']}: {described}{' …' if len(result['columns']) > 6 else ''}")
+            url = self.source_url(source)
+            records += [{**r, "source": url} for r in result["records"] if url]
+        if records:
+            self.apply_records(records)
+
+    def apply_records(self, records):
+        # Сначала точные строки (с кафедрой), потом общие по направлению: общие только дополняют
+        records.sort(key=lambda r: r["department"] == "")
+        assigned, prices, missing = {}, {}, {}
+        # Строка «итого по направлению», под которой в той же таблице идут строки кафедр, — не потеря
+        with_departments = {(r["source"], r["direction"]) for r in records if r["department"]}
+        for r in records:
+            where = f"{r['direction']} {r['department'] or '(направление целиком)'}"
+            if r["kind"] == "price":
+                for p in self.by_direction.get(r["direction"], []):  # цена — у направления, одна на все конкурсы
+                    prices.setdefault(p.pk, (p, r["value"], r["source"]))
+                continue
+            programs = self.find(r["direction"], r["department"])
+            if not programs and r["department"] and self.options["create"]:
+                created = self.create_program(r["direction"], r["department"])
+                programs = [created] if created else []
+            if not programs:
+                many = len(self.by_direction.get(r["direction"], []))
+                reason = (f"в таблице нет кафедры, а конкурсов направления в базе {many}" if not r["department"] and many
+                          else "такого конкурса в базе нет")
+                if r["department"] or (r["source"], r["direction"]) not in with_departments:
+                    missing.setdefault(f"{where}: {reason}", set()).add(r["year"])
+                continue
+            field = {"score": "score", "avg": "avg_score", "places": "places"}[r["kind"]]
+            for p in programs:
+                key = (p.pk, r["year"], r["place_type"], field)
+                if key in assigned:
+                    old_value, old_precise = assigned[key]
+                    if old_value != r["value"] and old_precise == bool(r["department"]):
+                        self.note("Баллы: две таблицы расходятся — оставлено первое значение",
+                                  f"{where}, {r['year']}, {r['place_type']}, {field}: {old_value} и {r['value']}")
+                    continue
+                assigned[key] = (r["value"], bool(r["department"]))
+                self.save_score(p, r, field, where)
+
+        for line, years in missing.items():
+            self.note("Баллы: строки без конкурса в базе — не записаны (--create, чтобы создать конкурс)",
+                      f"{line} (годы: {', '.join(str(y) for y in sorted(years))})")
+
+        for p, value, source in prices.values():
+            if p.tuition_fee != value:
+                if p.tuition_fee:
+                    self.note("Цена изменилась", f"{p.direction.code} {p.department_code or p.name}: было {p.tuition_fee}, стало {value}")
+                p.tuition_fee = value
+                p.save(update_fields=["tuition_fee"])
+                self.count("Цен записано")
+
+    def save_score(self, program, r, field, where):
+        score, created = PassingScore.objects.get_or_create(
+            program=program, year=r["year"], place_type=r["place_type"],
+            defaults={"source_url": r["source"], "checked_at": self.scanned},
+        )
+        old = getattr(score, field)
+        if old == r["value"] and not created:
+            return
+        if old is not None and old != r["value"]:
+            self.note("Баллы: в базе было другое — записано как на сайте",
+                      f"{where}, {r['year']}, {score.get_place_type_display().lower()}, {field}: было {old}, стало {r['value']}")
+        setattr(score, field, r["value"])
+        if field == "score":
+            score.mark = ""
+        score.source_url = r["source"]
+        score.checked_at = self.scanned
+        score.save()
+        self.count("Баллов и мест записано")
+
+    # ---------- features.csv → особенности ----------
+
+    def import_features(self):
+        rows = read_csv(self.folder / "features.csv")
+        if not rows:
+            return
+        known = {f.code: f for f in Feature.objects.all()}
+        touched = set()
+        for r in rows:
+            feature = known.get(r["feature"])
+            url = self.source_url(r["source"])
+            if feature is None or not url:
+                self.note("Особенности: пропущены", f"{r['feature']}: {'нет в справочнике' if feature is None else 'нет ссылки на источник'}")
+                continue
+            values = {"quote": r["quote"], "location": r["location"][:100], "source_url": url[:500],
+                      "checked_at": self.scanned, "status": PENDING}
+            codes = r["codes"].split()
+            if not codes:
+                key = ("university", feature.pk)
+                if key in touched:
+                    continue
+                existing = UniversityFeature.objects.filter(university=self.university, feature=feature).first()
+                if existing and existing.status != PENDING:
+                    continue  # человек уже решил
+                UniversityFeature.objects.update_or_create(university=self.university, feature=feature, defaults=values)
+                touched.add(key)
+                self.count("Особенностей вуза на проверку")
+                continue
+            for code in codes:
+                for program in self.by_direction.get(code, []):
+                    key = (program.pk, feature.pk)
+                    if key in touched:
+                        continue
+                    existing = ProgramFeature.objects.filter(program=program, feature=feature).first()
+                    if existing and existing.status != PENDING:
+                        continue
+                    ProgramFeature.objects.update_or_create(program=program, feature=feature, defaults=values)
+                    touched.add(key)
+                    self.count("Особенностей конкурсов на проверку")
+
+    # ---------- partners.csv → партнёрские программы ----------
+
+    def import_partners(self):
+        rows = read_csv(self.folder / "partners.csv")
+        touched = set()
+        for r in rows:
+            name, url = r["feature"], self.source_url(r["source"])
+            if name in NOT_PARTNERS or not url:
+                continue
+            partner, _ = Partner.objects.get_or_create(name=name)
+            partnership = Partnership.objects.filter(
+                university=self.university, partner=partner, kind=Partnership.Kind.OTHER,
+            ).first()
+            if partnership is None:
+                partnership = Partnership(university=self.university, partner=partner, kind=Partnership.Kind.OTHER,
+                                          status=PENDING, title=f"{name}: упоминание на сайте вуза")
+            elif partnership.status != PENDING or partnership.pk in touched:
+                continue
+            partnership.quote, partnership.source_url, partnership.checked_at = r["quote"], url[:500], self.scanned
+            partnership.save()
+            touched.add(partnership.pk)
+            for code in r["codes"].split():
+                partnership.programs.add(*self.by_direction.get(code, []))
+        if touched:
+            self.count("Партнёров на проверку", len(touched))
+
+    # ---------- отчёт ----------
+
+    def print_report(self):
+        out = self.stdout.write
+        out(f"{self.university} ← {self.folder} (собрано {self.scanned:%d.%m.%Y})")
+        for title, value in self.report.items():
+            if isinstance(value, int):
+                out(f"  {title}: {value}")
+        for title, value in self.report.items():
+            if isinstance(value, list) and value:
+                out(self.style.WARNING(f"\n{title} ({len(value)}):"))
+                for line in value[:40]:
+                    out(f"  {line}")
+                if len(value) > 40:
+                    out(f"  … и ещё {len(value) - 40}")
+        if self.options["dry_run"]:
+            out(self.style.WARNING("\nПРОВЕРКА: ничего не сохранено. Запустите без --dry-run, чтобы записать."))
+        else:
+            out(self.style.SUCCESS("\nСохранено. Особенности и партнёров проверьте в админке: «Сбор данных»."))

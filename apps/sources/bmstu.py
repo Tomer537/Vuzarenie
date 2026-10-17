@@ -24,6 +24,8 @@ from decimal import Decimal, InvalidOperation
 
 from bs4 import BeautifulSoup
 
+from . import sveden
+
 POINTS_URL = "https://bmstu.ru/bachelor/previous_points"
 EDUCATION_URL = "https://bmstu.ru/sveden/education/"
 # Колонки одного года. Если вуз поменяет таблицу — парсер остановится, а не перепутает колонки
@@ -132,27 +134,5 @@ def _avg(value, where, warnings):
     return None
 
 
-# ---------- программы (профили) из /sveden/education/ ----------
-
-ADAPTED_SUFFIX = "-Ц"  # кафедра «ИУ7-Ц» у Бауманки — программы с пометкой «(адаптационный план)»
-
-
-def tracks(sveden_rows):
-    """Строки sveden.education_programs → программы бакалавриата и специалитета с пометками.
-    department — кафедра без «-Ц», faculty — буквы кафедры («ИБМ3» → «ИБМ»): по ним ищется конкурс."""
-    result = []
-    for row in sveden_rows:
-        if row["direction"][3:5] not in ("03", "05"):  # СПО, магистратура, аспирантура — не наш приём
-            continue
-        department = row["department"]
-        adapted = department.endswith(ADAPTED_SUFFIX) or "адаптационный план" in row["name"].lower()
-        department = department.removesuffix(ADAPTED_SUFFIX)
-        result.append({
-            **row,
-            "department": department,
-            "faculty": re.sub(r"\d.*$", "", department),
-            "is_pilot": "пилот" in row["section"].lower(),
-            "is_industry": "(отраслевая)" in row["name"].lower(),
-            "is_adapted": adapted,
-        })
-    return result
+# Программы из /sveden/education/ размечаются одинаково для всех вузов — см. sveden.undergraduate_tracks
+tracks = sveden.undergraduate_tracks

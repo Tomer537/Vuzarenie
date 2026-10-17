@@ -51,6 +51,31 @@ class ProgramFeature(models.Model):
         return f"{self.program} — {self.feature}"
 
 
+class UniversityFeature(models.Model):
+    """Особенность вуза целиком, когда в документе она не привязана к направлениям:
+    «в университете есть военный учебный центр», «управление защиты государственной тайны»."""
+
+    university = models.ForeignKey(
+        "catalog.University", on_delete=models.CASCADE, related_name="features", verbose_name="Вуз",
+    )
+    feature = models.ForeignKey(Feature, on_delete=models.PROTECT, related_name="universities", verbose_name="Особенность")
+    quote = models.TextField("Цитата", help_text="Дословно: по ней проверяют, что особенность правда есть")
+    location = models.CharField("Где в документе", max_length=100, blank=True)
+    source_url = models.URLField("Источник", max_length=500)
+    checked_at = models.DateField("Дата проверки")
+    status = models.CharField("Статус", max_length=10, choices=ProgramFeature.Status.choices,
+                              default=ProgramFeature.Status.PENDING)
+
+    class Meta:
+        verbose_name = "особенность вуза"
+        verbose_name_plural = "особенности вузов"
+        ordering = ["status", "university"]
+        constraints = [models.UniqueConstraint(fields=["university", "feature"], name="university_feature_unique")]
+
+    def __str__(self):
+        return f"{self.university} — {self.feature}"
+
+
 class Partner(models.Model):
     """Компания или инициатива, с которой у вуза своя программа: Яндекс, Т-Банк, AI360…"""
 
@@ -87,8 +112,13 @@ class Partnership(models.Model):
         "catalog.Program", blank=True, related_name="partnerships", verbose_name="Через какие конкурсы попасть",
     )
     url = models.URLField("Страница", max_length=500, blank=True)
+    quote = models.TextField("Цитата", blank=True, help_text="Где партнёр упомянут на сайте вуза — дословно")
     source_url = models.URLField("Источник", max_length=500)
     checked_at = models.DateField("Дата проверки")
+    status = models.CharField(
+        "Статус", max_length=10, choices=ProgramFeature.Status.choices, default=ProgramFeature.Status.CONFIRMED,
+        help_text="Найденное обходом сайта — «На проверке»: упоминание компании ещё не значит, что есть программа",
+    )
 
     class Meta:
         verbose_name = "партнёрская программа"

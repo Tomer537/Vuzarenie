@@ -101,16 +101,37 @@ def _json_tables(html):
     return found
 
 
-def _walk(obj, path, found):
+def _walk(obj, path, found, head=None):
     if isinstance(obj, dict):
+        header = _json_header(obj.get("thead"))
         for key, value in obj.items():
-            _walk(value, f"{path}.{key}" if path else key, found)
+            _walk(value, f"{path}.{key}" if path else key, found, header)
     elif isinstance(obj, list):
         rows = [r for r in obj if isinstance(r, list)]
         if len(rows) >= MIN_JSON_ROWS and len(rows) == len(obj) and all(
             all(c is None or isinstance(c, (str, int, float)) for c in r) for r in rows
         ):
-            found.append(_table(f"JSON: {path}", [["" if c is None else _clean(str(c)) for c in r] for r in rows]))
+            body = [["" if c is None else _clean(str(c)) for c in r] for r in rows]
+            width = max(len(r) for r in body)
+            # Шапка без названий первых колонок короче таблицы — значения годов относятся к правым колонкам
+            header = [[""] * (width - len(h)) + h for h in (head or []) if len(h) <= width]
+            found.append(_table(f"JSON: {path}", header + body))
             return
         for index, value in enumerate(obj):
             _walk(value, f"{path}[{index}]", found)
+
+
+def _json_header(thead):
+    """Шапка таблицы, которую сайт держит рядом с ней в JSON. Бауманка (проходные баллы):
+    {"fields": ["Направление", "Кафедра"], "lastYear": 2026, "countYears": 4, "statistics": ["ОК", "Средний балл", "ПО"]}
+    → две строки шапки: годы и что в колонке — так у таблицы появляется год."""
+    if not isinstance(thead, dict):
+        return None
+    fields = [_clean(BeautifulSoup(str(f), "html.parser").get_text(" ")) for f in thead.get("fields") or []]
+    stats = [_clean(str(s)) for s in thead.get("statistics") or []]
+    try:
+        last, count = int(thead["lastYear"]), int(thead["countYears"])
+    except (KeyError, TypeError, ValueError):
+        return [fields + stats] if fields or stats else None
+    years = [str(last - i) for i in range(count) for _ in stats]
+    return [fields + years, fields + stats * count]

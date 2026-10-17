@@ -186,3 +186,29 @@ def documents(html, base_url=""):
                     seen.add(url)
                     found.append({"kind": element["itemprop"], "title": _text(a) or _text(element), "url": url})
     return found
+
+
+# ---------- программы бакалавриата и специалитета с пометками ----------
+
+ADAPTED_SUFFIX = "-Ц"  # кафедра «ИУ7-Ц» у Бауманки — программы с пометкой «(адаптационный план)»
+
+
+def undergraduate_tracks(rows):
+    """Строки education_programs → только бакалавриат и специалитет, с пометками.
+    department — кафедра без «-Ц», faculty — буквы кафедры («ИБМ3» → «ИБМ»): по ним ищется конкурс."""
+    result = []
+    for row in rows:
+        if row["direction"][3:5] not in ("03", "05"):  # СПО, магистратура, аспирантура — не наш приём
+            continue
+        department = row["department"]
+        adapted = department.endswith(ADAPTED_SUFFIX) or "адаптационн" in f"{row['name']} {row['section']}".lower()
+        department = department.removesuffix(ADAPTED_SUFFIX)
+        result.append({
+            **row,
+            "department": department,
+            "faculty": re.sub(r"\d.*$", "", department),
+            "is_pilot": "пилот" in row["section"].lower(),
+            "is_industry": "(отраслевая)" in row["name"].lower(),
+            "is_adapted": adapted,
+        })
+    return result
