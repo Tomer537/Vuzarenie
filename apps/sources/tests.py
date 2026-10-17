@@ -15,9 +15,9 @@ from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
-from apps.scores.models import PassingScore
+from apps.scores.models import PassingScore, Subject
 
-from . import bmstu, crawler, features, scoretables, sveden, tables
+from . import bmstu, crawler, exams, features, scoretables, sveden, tables
 from .models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 
@@ -550,7 +550,7 @@ NO_DEPARTMENTS = next_page({"typical": {"data": {"content": [{}, {"data": {"text
 <table>
  <tr><td>Код и наименование</td><td>Направленность (профиль)</td><td>Форма обучения</td></tr>
  <tr itemprop="eduOp"><td><span itemprop="eduCode">01.03.02</span> <span itemprop="eduName">ПМИ</span></td>
-  <td itemprop="eduProf">Computer Science</td><td itemprop="eduForm">очная</td></tr>
+  <td itemprop="eduProf">Computer Science (ФПМИ)</td><td itemprop="eduForm">очная</td></tr>
  <tr itemprop="eduOp"><td><span itemprop="eduCode">01.03.02</span> <span itemprop="eduName">ПМИ</span></td>
   <td itemprop="eduProf">Прикладная математика и информатика</td><td itemprop="eduForm">очная</td></tr>
 </table>"""}}]}}})
@@ -567,8 +567,35 @@ class ImportWithoutDepartmentsTests(TestCase):
             for _ in range(2):  # повторный запуск — без дублей
                 call_command("import_scan", str(folder), "mipt", stdout=StringIO())
         names = sorted(Program.objects.values_list("name", flat=True))
-        self.assertEqual(names, ["Computer Science", "Прикладная математика и информатика"])
+        self.assertEqual(names, ["Computer Science", "Прикладная математика и информатика"])  # без «(ФПМИ)»
+        self.assertEqual(Program.objects.get(name="Computer Science").faculty.name, "ФПМИ")
         self.assertEqual(Track.objects.count(), 2)
+
+
+class ExamsTests(SimpleTestCase):
+    def test_list_in_cell_with_choice_and_min_scores(self):
+        self.assertEqual(
+            exams.parse_cell("Математика (профильная) – 75; Физика / Информатика – 75; Русский язык – 70"),
+            [("math", 75, None), ("physics", 75, 1), ("informatics", 75, 1), ("russian", 70, None)],
+        )
+
+    def test_direction_name_is_not_an_exam(self):
+        rows = [["Код", "Направление", "Вступительные испытания"],
+                ["09.03.01", "Информатика и вычислительная техника", "математика 75; физика или информатика 75; русский 70"]]
+        [row] = exams.parse_table(rows)
+        self.assertEqual([s[0] for s in row["subjects"]], ["math", "physics", "informatics", "russian"])
+        # Таблица без колонки испытаний (баллы, цены) — не про предметы
+        self.assertEqual(exams.parse_table([["Код", "Проходной балл"], ["09.03.01 Информатика", "290"]]), [])
+
+    def test_column_per_subject(self):
+        rows = [["Код", "Математика", "Физика", "Информатика", "Русский язык"], ["01.03.02", "80", "—", "80", "70"]]
+        self.assertEqual(exams.parse_table(rows)[0]["subjects"], [("math", 80, None), ("informatics", 80, None), ("russian", 70, None)])
+
+    def test_text_line_without_direction_name(self):
+        pages = [("", "Перечень вступительных испытаний\n01.03.02 Прикладная математика и информатика "
+                      "математика, информатика, русский язык\n")]
+        [row] = exams.parse_text(pages, {"01.03.02": "Прикладная математика и информатика"})
+        self.assertEqual([s[0] for s in row["subjects"]], ["math", "informatics", "russian"])
 
 
 class ImportScanTests(TestCase):
@@ -586,6 +613,9 @@ class ImportScanTests(TestCase):
                                            department="ИБМ")
         PassingScore.objects.create(program=cls.ib, year=2025, place_type="budget", score=270,
                                     source_url="https://vuzopedia.ru", checked_at="2026-10-01")
+        for order, (code, name) in enumerate([("russian", "Русский язык"), ("math", "Математика"),
+                                              ("physics", "Физика"), ("informatics", "Информатика")]):
+            Subject.objects.create(code=code, name=name, order=order)
 
     def scan(self, tmp):
         site = {
@@ -593,6 +623,9 @@ class ImportScanTests(TestCase):
             "https://uni.ru/kafedra-yandex": "<p>Базовая кафедра Яндекса: 10.05.01. Направление 10.05.01: допуск "
                                              "к сведениям, составляющим государственную тайну.</p>",
             "https://uni.ru/about": "<p>В университете есть военный учебный центр.</p>",  # про вуз, без кодов
+            "https://uni.ru/abitur/": "<table><tr><td>Код</td><td>Направление</td><td>Вступительные испытания</td></tr>"
+                                      "<tr><td>10.05.01</td><td>Компьютерная безопасность</td>"
+                                      "<td>Математика – 70; Физика / Информатика – 65; Русский язык – 60</td></tr></table>",
         }
 
         def fetch(url, **kwargs):
@@ -621,6 +654,9 @@ class ImportScanTests(TestCase):
             # Особенности: с кодом — у конкурса, без кода — у вуза; всё «На проверке»
             self.assertEqual(ProgramFeature.objects.get(program=self.ib, feature__code="secrecy").status, "pending")
             self.assertTrue(UniversityFeature.objects.filter(university=self.uni, feature__code="military").exists())
+            # Предметы — со страницы «Абитуриентам»: физика или информатика — один на выбор
+            subjects = {ps.subject.code: (ps.min_score, ps.choice_group) for ps in self.ib.subjects.all()}
+            self.assertEqual(subjects, {"math": (70, None), "physics": (65, 1), "informatics": (65, 1), "russian": (60, None)})
             # Партнёр — на проверку, «базовая кафедра» — не компания
             partnership = Partnership.objects.get(university=self.uni, partner__name="Яндекс")
             self.assertEqual(partnership.status, "pending")

@@ -24,6 +24,8 @@ GOOD = [
     # а адрес бывает свой (МФТИ — mipt.ru/vikon/sveden/). «Образование» внутри — программы и результаты приёма
     (r"сведения\s+об\s+образовательной\s+организации|/sveden/?$|/sveden/education", 20),
     (r"проходн|previous_points|passing|ball|балл", 10),
+    # Предметы ЕГЭ: «Вступительные испытания», «Перечень испытаний» (у Бауманки — /bachelor/examinations)
+    (r"вступительн|испытани|examination|exams|\bегэ\b|ege", 8),
     # Статистика приёма: у МФТИ проходные баллы — pk.mipt.ru/bachelor/statistics/
     (r"статистик|statistic|итоги\s+при[её]м|результат\w*\s+при[её]м|rezul\w*_priem", 10),
     (r"при[её]м|priem|priyom|admission|абитуриент|abitur|поступ|postup|pk\.", 8),

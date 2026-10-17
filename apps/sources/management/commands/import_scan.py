@@ -31,11 +31,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import models, transaction
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
-from apps.scores.models import AdmissionResult, PassingScore
-from apps.sources import scoretables, sveden
+from apps.scores.models import AdmissionResult, PassingScore, ProgramSubject, Subject
+from apps.sources import exams, features, scoretables, sveden
 from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 PENDING = ProgramFeature.Status.PENDING
@@ -47,6 +47,16 @@ def read_csv(path):
         return []
     with open(path, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
+
+
+FACULTY_SUFFIX = re.compile(r"^(.*\S)\s*\(([А-ЯЁA-Z][А-ЯЁA-Z -]{1,20})\)\s*$")
+
+
+def split_faculty(name):
+    """«Computer Science/Информатика (ФПМИ)» → ("Computer Science/Информатика", "ФПМИ"): МФТИ пишет
+    физтех-школу в скобках в названии программы. Скобки не из заглавных букв не трогаем."""
+    match = FACULTY_SUFFIX.match(name or "")
+    return (match.group(1), match.group(2).strip()) if match else (name or "", "")
 
 
 def normalize(name):
@@ -109,6 +119,7 @@ class Command(BaseCommand):
             self.import_tables()   # сначала конкурсы со страницы баллов: там кафедра указана точно
             self.import_tracks()   # потом программы из /sveden/ садятся в эти конкурсы
             self.import_admission()
+            self.import_exams()    # предметы — когда конкурсы уже есть
             self.import_features()
             self.import_partners()
             if options["dry_run"]:
@@ -173,20 +184,46 @@ class Command(BaseCommand):
         """Вуз без кафедр (МФТИ): каждая программа направления — свой конкурс, ищем по названию.
         Общий конкурс направления из старой таблицы (название = названию направления) — если он один."""
         candidates = self.by_direction.get(direction, [])
-        same = [p for p in candidates if normalize(p.name) == normalize(name)]
+        clean, _ = split_faculty(name)
+        same = [p for p in candidates if normalize(p.name) in (normalize(name), normalize(clean))]
         if same:
             return same
         generic = [p for p in candidates if p.pk not in self.created and p.name_differs is False]
         return generic if len(candidates) == 1 and len(generic) == 1 else []
 
+    def faculty(self, short):
+        """Факультет по сокращению. Нет — создаём с одним сокращением (полное название даст таблица вуза)."""
+        if not short:
+            return None
+        found = Faculty.objects.filter(university=self.university).filter(
+            models.Q(short_name=short) | models.Q(name=short)).first()
+        if found is None and self.create:
+            found = Faculty.objects.create(university=self.university, name=short)
+            self.note("Создан факультет (только сокращение — полное название можно дописать в админке)", short)
+        return found
+
+    def tidy_program(self, program, track_name):
+        """Конкурс из прошлого запуска с «(ФПМИ)» в названии — убрать скобку, проставить факультет."""
+        clean, short = split_faculty(program.name)
+        if not short:
+            short = split_faculty(track_name)[1]
+        changed = []
+        if clean != program.name:
+            program.name = clean
+            changed.append("name")
+        if short and program.faculty_id is None:
+            program.faculty = self.faculty(short)
+            changed.append("faculty")
+        if changed:
+            program.save(update_fields=changed)
+
     def create_program(self, direction_code, department, name="", direction_name=""):
         direction = self.direction(direction_code, direction_name)
         if direction is None:
             return None
+        name, short = split_faculty(name)
         letters = re.match(r"[^\d\s]+", department or "")
-        faculty = Faculty.objects.filter(
-            university=self.university, short_name=letters.group(0) if letters else "",
-        ).first() if department else None
+        faculty = self.faculty(short or (letters.group(0) if department and letters else ""))
         program = Program.objects.create(
             university=self.university, direction=direction, faculty=faculty,
             department=department, name=name[:255], checked_at=self.scanned,
@@ -222,6 +259,7 @@ class Command(BaseCommand):
                           f"{t['code']} {t['department'] or '—'} {t['name'][:70]} ({t['section']})")
                 continue
             program = programs[0]
+            self.tidy_program(program, t["name"])
             code = track_code(t)
             track = Track.objects.filter(program__university=self.university, code=code).first() or Track(code=code)
             track.program = program
@@ -237,6 +275,56 @@ class Command(BaseCommand):
         self.count("Программ обучения записано", len(kept))
         stale = Track.objects.filter(program__university=self.university).exclude(pk__in=kept)
         self.count("Устаревших программ обучения удалено", stale.delete()[0])
+
+    # ---------- предметы ЕГЭ: таблицы и документы ----------
+
+    def import_exams(self):
+        found = []
+        for t in read_csv(self.folder / "tables.csv"):
+            path = self.folder / t["file"]
+            if not path.exists() or not self.source_url(t["source"]):
+                continue
+            with open(path, encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.reader(f))
+            found += [{**r, "source": t["source"]} for r in exams.parse_table(rows)]
+        names = dict(Direction.objects.values_list("code", "name"))
+        for name, url in self.sources.items():
+            if not self.source_url(url) or not (name.startswith("doc") or name.startswith("page")):
+                continue
+            try:
+                pages = features.document_pages((self.folder / name).read_bytes(), name)
+            except (OSError, ValueError):
+                continue
+            found += [{**r, "source": url} for r in exams.parse_text(pages, names)]
+        if not found:
+            return
+        subjects = {s.code: s for s in Subject.objects.all()}
+        if not subjects:
+            self.note("Предметы: справочник пуст — сначала python manage.py loaddata subjects")
+            return
+        done = {}
+        for r in found:
+            programs = self.find(r["direction"], r["department"]) if r["department"] else self.by_direction.get(r["direction"], [])
+            if not programs:
+                self.note("Предметы: направления нет среди конкурсов вуза", f"{r['direction']} ({r['source']})")
+                continue
+            for program in programs:
+                if program.pk in done:
+                    if done[program.pk] != r["subjects"]:
+                        self.note("Предметы: источники расходятся — оставлен первый",
+                                  f"{r['direction']} {program.department_code or program.name}")
+                    continue
+                done[program.pk] = r["subjects"]
+                program.subjects.all().delete()
+                groups = {}
+                for code, score, group in r["subjects"]:
+                    if code not in subjects:
+                        continue
+                    ProgramSubject.objects.create(
+                        program=program, subject=subjects[code], min_score=score,
+                        choice_group=groups.setdefault(group, len(groups) + 1) if group else None,
+                    )
+        self.count("Конкурсов с предметами ЕГЭ", len(done))
 
     # ---------- admission.csv → результаты приёма ----------
 
