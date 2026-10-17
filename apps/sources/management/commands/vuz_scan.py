@@ -79,6 +79,7 @@ class Command(BaseCommand):
             old.unlink()
         self.as_browser = options["as_browser"]
         self.summary, self.page_rows, self.pages_saved = [], [], 0
+        self.robots_blocked = []
 
         pages, docs = [], []  # {"url", "content", "explicit", "depth", "interest"}
         for path in options["file"]:
@@ -95,6 +96,7 @@ class Command(BaseCommand):
                 log=self.stdout.write, fetch_doc=self.fetch_doc,
             )
             pages += [{**p, "explicit": False} for p in result["pages"]]
+            self.robots_blocked = result["robots_blocked"]
             docs += [{**d, "explicit": False} for d in result["docs"]]
             self.summary.append(f"Обход: страниц {len(result['pages'])}, документов {len(result['docs'])}, "
                                 f"пропущено адресов {result['skipped']}, запрещено robots.txt {len(result['robots_blocked'])}, "
@@ -122,8 +124,13 @@ class Command(BaseCommand):
         if education is not None:
             self.education(education)
         else:
-            self.summary.append("«Образование» (/sveden/education/) не найдено или сайт строит его скриптом — "
-                                "сохраните страницу из браузера и передайте --file")
+            blocked = [u for u in self.robots_blocked if "sveden" in u]
+            if blocked:
+                self.summary.append(f"«Образование» не скачано: robots.txt сайта закрывает раздел «Сведения» "
+                                    f"({blocked[0]}). Запустите с --ignore-robots или сохраните страницу и передайте --file")
+            else:
+                self.summary.append("«Образование» (раздел «Сведения» → «Образование») не найдено или сайт строит его "
+                                    "скриптом — увеличьте --limit или сохраните страницу из браузера и передайте --file")
         for page in pages:
             if page is not education:
                 self.page(page)

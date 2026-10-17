@@ -371,6 +371,17 @@ class CrawlerTests(SimpleTestCase):
         # Документ — только похожий на правила приёма
         self.assertEqual([d["url"] for d in result["docs"]], ["https://uni.ru/docs/pravila_priema.pdf"])
 
+    def test_sveden_found_by_link_text_on_other_path(self):
+        # МФТИ: раздел «Сведения» не в /sveden/, а в /vikon/sveden/ — находим по тексту ссылки с главной
+        site = {
+            "https://uni.ru/": '<a href="/news/">Новости</a> <a href="/vikon/sveden/">Сведения об образовательной организации</a>',
+            "https://uni.ru/vikon/sveden/": '<a href="/vikon/sveden/education/">Образование</a>',
+            "https://uni.ru/vikon/sveden/education/": EDUCATION,
+        }
+        result = crawler.crawl("uni.ru", lambda url, **kw: site[url].encode() if url in site else (_ for _ in ()).throw(OSError()),
+                               limit=4, respect_robots=False)
+        self.assertIn("https://uni.ru/vikon/sveden/education/", [p["url"] for p in result["pages"]])
+
     def test_limit(self):
         self.assertEqual(len(crawler.crawl("uni.ru", fake_fetch, limit=2)["pages"]), 2)
 
