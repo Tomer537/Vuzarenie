@@ -40,6 +40,10 @@ SKIP = re.compile(
 # Поддомены, где нет приёма на бакалавриат: дополнительное образование для взрослых, библиотека, музей, почта…
 SKIP_HOSTS = re.compile(r"^(?:www\.)?(?:do|dpo|dop|cdo|lib|library|museum|mail|webmail|lk|cabinet|portal|sport|shop|store|"
                         r"forum|wiki|git|gitlab|jira|cloud|disk|video|tv|media|press|en|eng)\.", re.IGNORECASE)
+# Подписи ссылок, по которым видно, что поддомен — курсы для взрослых, а не приём на бакалавриат.
+# У Бауманки в меню: «Дополнительное образование» → БАУМАНТЕХ (ib.bmstu.ru)
+SIDE_SITE_TEXT = re.compile(r"дополнительн\w*\s+(?:профессиональн\w*\s+)?образовани|\bДПО\b|повышени\w*\s+квалификаци|"
+                            r"переподготовк|курс\w*\s+для\s+(?:взрослых|специалистов)", re.IGNORECASE)
 TRACKING = re.compile(r"^(?:utm_\w+|yclid|gclid|fbclid|from|ref)$", re.IGNORECASE)
 SKIP_FILES = re.compile(r"\.(jpe?g|png|gif|svg|webp|ico|mp4|mp3|avi|mov|zip|rar|7z|docx?|xlsx?|pptx?|css|js|xml|json)$", re.I)
 DOC_WORDS = re.compile(r"правила|pravila|при[её]м|priem|перечень|конкурс|баллы|ball", re.IGNORECASE)
@@ -83,16 +87,19 @@ def links(html, base_url):
     return found
 
 
-def _json_links(obj, base_url, found):
+def _json_links(obj, base_url, found, parent=""):
+    """Ссылки из JSON. Текст ссылки — её подпись вместе с подписью пункта меню выше:
+    «Дополнительное образование → БАУМАНТЕХ» — по ней видно, что это курсы для взрослых."""
     if isinstance(obj, dict):
+        title = str(obj.get("title") or obj.get("name") or "")
         url = next((obj[k] for k in ("url", "href", "link", "slug_url") if isinstance(obj.get(k), str)), "")
         if url.startswith(("/", "http")):
-            found.append((urljoin(base_url, url), str(obj.get("title") or obj.get("name") or "")[:200]))
+            found.append((urljoin(base_url, url), f"{parent} {title}".strip()[:200]))
         for value in obj.values():
-            _json_links(value, base_url, found)
+            _json_links(value, base_url, found, title or parent)
     elif isinstance(obj, list):
         for value in obj:
-            _json_links(value, base_url, found)
+            _json_links(value, base_url, found, parent)
 
 
 def sitemap_urls(content):
@@ -124,6 +131,7 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
     robots = _robots(root, fetch) if respect_robots else None
 
     queue, seen, order = [], set(), 0
+    root_host, side_hosts = urlsplit(root).netloc, set()
     docs_queue = []
 
     def push(url, depth, text=""):
@@ -132,7 +140,9 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not ours(parts.netloc) or url in seen:
             return
-        if SKIP_HOSTS.match(parts.netloc):
+        if parts.netloc != root_host and SIDE_SITE_TEXT.search(text):
+            side_hosts.add(parts.netloc)  # дальше на этот поддомен не ходим
+        if SKIP_HOSTS.match(parts.netloc) or parts.netloc in side_hosts:
             seen.add(url)
             result["skipped"] += 1
             return
@@ -160,6 +170,9 @@ def crawl(site, fetch, limit=300, max_docs=10, max_depth=4, respect_robots=True,
 
     while queue and len(result["pages"]) < limit:
         score, depth, _, url = heapq.heappop(queue)
+        if urlsplit(url).netloc in side_hosts:  # поддомен узнали как ДПО уже после того, как поставили в очередь
+            result["skipped"] += 1
+            continue
         try:
             content = fetch(url)
         except Exception as e:  # одна битая страница не должна ронять обход

@@ -89,7 +89,9 @@ class Command(BaseCommand):
         if not options["file"] and not options["no_crawl"]:
             self.stdout.write(f"Обхожу {site}, не больше {options['limit']} страниц…")
             result = crawler.crawl(
-                site, self.fetch, limit=options["limit"], respect_robots=not options["ignore_robots"],
+                # Ссылки на документы часто без .pdf (/file/123/download) — обход узнаёт их только скачав,
+                # поэтому и для страниц разрешаем размер документа
+                site, self.fetch_doc, limit=options["limit"], respect_robots=not options["ignore_robots"],
                 log=self.stdout.write, fetch_doc=self.fetch_doc,
             )
             pages += [{**p, "explicit": False} for p in result["pages"]]

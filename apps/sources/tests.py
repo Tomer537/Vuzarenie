@@ -394,6 +394,26 @@ class CrawlerTests(SimpleTestCase):
         self.assertIn("военную кафедру", text)
         self.assertNotIn("Военный учебный центр", text)  # меню на каждой странице — не находка
 
+    def test_side_site_from_menu_is_skipped(self):
+        # Меню: «Дополнительное образование» → БАУМАНТЕХ на поддомене — курсы для взрослых, туда не ходим
+        menu = next_page({"header": {"data": [{"title": "Дополнительное образование", "children": [
+            {"title": "БАУМАНТЕХ", "url": "https://ib.uni.ru/"}]}]}})
+        site = {"https://uni.ru/": menu, "https://ib.uni.ru/": "<p>Защита государственной тайны</p>"}
+        result = crawler.crawl("uni.ru", lambda url, **kw: site[url].encode() if url in site else (_ for _ in ()).throw(OSError()),
+                               respect_robots=False)
+        self.assertEqual([p["url"] for p in result["pages"]], ["https://uni.ru/"])
+
+    def test_social_icons_and_russian_network_programs_are_not_findings(self):
+        self.assertEqual(features.find_partners([("", "Мы в соцсетях: VK, TG, MAX")]), [])
+        self.assertEqual(features.find([("", "Сетевая образовательная программа с РХТУ им. Д.И. Менделеева. "
+                                              "Сетевое программирование на C++.")]), [])
+        found = features.find([("", "Совместная программа с Университетом Цинхуа (Китай) и обмен студентами.")])
+        self.assertEqual([f["feature"] for f in found], ["international"])
+
+    def test_service_words_from_json_are_not_text(self):
+        html = next_page({"typical": {"data": {"type": "slider", "color": "#ff9200", "text": "Военный учебный центр"}}})
+        self.assertNotIn("slider", features.page_text(html))
+
     def test_clean_url_and_skipped_hosts(self):
         self.assertEqual(crawler.clean_url("https://uni.ru/a/?utm_source=tg&id=5#top"), "https://uni.ru/a/?id=5")
         self.assertTrue(crawler.SKIP_HOSTS.match("do.bmstu.ru"))
