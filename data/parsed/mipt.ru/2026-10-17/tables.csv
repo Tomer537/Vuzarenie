@@ -1,0 +1,24 @@
+﻿file,source,title,rows,rows_with_direction_code
+page2_table1.csv,https://mipt.ru/sveden/education/eduprof,Программы бакалавриата,50,49
+page2_table2.csv,https://mipt.ru/sveden/education/eduprof,Программы базового высшего образования,31,30
+page2_table3.csv,https://mipt.ru/sveden/education/eduprof,Программы магистратуры,64,63
+page2_table4.csv,https://mipt.ru/sveden/education/eduprof,Программы специализированного высшего образования - магистратуры,56,55
+page4_table1.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы бакалавриата,50,49
+page4_table2.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы базового высшего образования,31,30
+page4_table3.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы магистратуры,64,63
+page4_table4.csv,https://mipt.ru/vikon/sveden/education/eduprof,Программы специализированного высшего образования - магистратуры,56,55
+page5_table1.csv,https://mipt.ru/sveden/education/eduaccred,Программы бакалавриата,51,50
+page5_table2.csv,https://mipt.ru/sveden/education/eduaccred,Программы специалитета,2,1
+page5_table3.csv,https://mipt.ru/sveden/education/eduaccred,Программы базового высшего образования,36,35
+page5_table4.csv,https://mipt.ru/sveden/education/eduaccred,Программы магистратуры,61,60
+page5_table5.csv,https://mipt.ru/sveden/education/eduaccred,Программы специализированного высшего образования - магистратуры,61,60
+page9_table1.csv,https://mipt.ru/sveden/education/employment,Программы бакалавриата,84,82
+page9_table2.csv,https://mipt.ru/sveden/education/employment,Программы специалитета,4,2
+page9_table3.csv,https://mipt.ru/sveden/education/employment,Программы базового высшего образования,37,35
+page9_table4.csv,https://mipt.ru/sveden/education/employment,Программы магистратуры,138,136
+page9_table5.csv,https://mipt.ru/sveden/education/employment,Программы специализированного высшего образования - магистратуры,62,60
+page10_table1.csv,https://mipt.ru/vikon/sveden/education/employment,Программы бакалавриата,84,82
+page10_table2.csv,https://mipt.ru/vikon/sveden/education/employment,Программы специалитета,4,2
+page10_table3.csv,https://mipt.ru/vikon/sveden/education/employment,Программы базового высшего образования,37,35
+page10_table4.csv,https://mipt.ru/vikon/sveden/education/employment,Программы магистратуры,138,136
+page10_table5.csv,https://mipt.ru/vikon/sveden/education/employment,Программы специализированного высшего образования - магистратуры,62,60
