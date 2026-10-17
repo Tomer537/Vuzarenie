@@ -1,10 +1,8 @@
 {% extends "base.html" %}
 {% load static %}
 {% comment %}
-  Ввод баллов ЕГЭ (промт подбора 4.3): та же композиция, что у профиля и настроек (.compose, карточки).
-    h1, подсказка, «← Назад»
-    [ Предметы: строка «название — узкое поле», в две колонки XL ][ Достижения M ]
-                                                                   [ статус сохранения, «Готово» ]
+  Ввод баллов ЕГЭ (промт подбора 4.3; PROMPT 6.9): шапка как в профиле — «[ Подбор ]» и «← Назад», «Баллы ЕГЭ» крупно,
+  абзац. Блоки «Предметы» (строки «название — узкое поле» в две колонки) и «Достижения», под ними «Готово» и статус.
   Баллы сохраняются сами (js/exams-autosave.js): через ~1,2 с после последнего ввода. Кнопка внизу — «Готово»
   (уйти по next) и единственный способ сохранить без JS. Пустое поле значит «не сдаю».
   Контекст: form (ExamsForm), next, back_url (безопасный адрес «Назад»), has_exams.
@@ -14,67 +12,65 @@
 {% block title %}Баллы ЕГЭ — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="exams" %}{% endblock %}
 
 {% block content %}
-  <section class="section profile-head">
-    <h1>Баллы ЕГЭ</h1>
-    <p class="lead">Введите баллы по предметам, которые сдаёте. Можно указать примерные баллы и изменить их позже.</p>
-    <div class="profile-head__actions">
-      <a href="{{ back_url }}" class="btn btn--text">← Назад</a>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar">
+      <p class="label">Подбор</p>
+      <div class="page-links"><a href="{{ back_url }}">← Назад</a></div>
     </div>
-  </section>
+    <h1 class="big" id="sheet-title">Баллы ЕГЭ</h1>
+    <p class="comp sheet__lead">Введите баллы по предметам, которые сдаёте. Можно указать примерные баллы и изменить их позже.</p>
 
-  <section class="section" aria-label="Баллы ЕГЭ">
     <form method="post" class="exams-form" data-autosave novalidate>
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
-      <div class="compose">
-        <article class="card span-xl">
-          <h2 class="card__title">Предметы</h2>
-          {% for error in form.non_field_errors %}
-            <p class="form__error" role="alert">{{ error }}</p>
-          {% endfor %}
-          <fieldset class="exams__subjects">
-            <legend class="visually-hidden">Баллы по предметам, от 0 до 100</legend>
-            {% for field in form.subject_fields %}
-              <div class="exam-field">
-                <label for="{{ field.auto_id }}" class="exam-field__label">{{ field.label }}</label>
-                <input type="number" name="{{ field.html_name }}" id="{{ field.auto_id }}" class="input num exam-field__input"
-                       min="0" max="100" inputmode="numeric" placeholder="—"
-                       value="{{ field.value|default_if_none:'' }}"
-                       {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.auto_id }}_error"{% endif %}>
-                {% for error in field.errors %}<p class="field__error exam-field__error" id="{{ field.auto_id }}_error">{{ error }}</p>{% endfor %}
-              </div>
-            {% endfor %}
-          </fieldset>
-        </article>
 
-        <div class="span-m settings-side">
-          <article class="card">
-            <h2 class="card__title">Достижения</h2>
-            <div class="exam-field exam-field--bonus">
-              <label for="{{ form.bonus.auto_id }}" class="exam-field__label">{{ form.bonus.label }}</label>
-              <input type="number" name="{{ form.bonus.html_name }}" id="{{ form.bonus.auto_id }}" class="input num exam-field__input"
-                     min="0" max="10" inputmode="numeric"
-                     value="{{ form.bonus.value|default_if_none:'' }}"
-                     aria-describedby="{{ form.bonus.auto_id }}_hint{% if form.bonus.errors %} {{ form.bonus.auto_id }}_error{% endif %}"
-                     {% if form.bonus.errors %}aria-invalid="true"{% endif %}>
-              <p class="field__hint exam-field__hint" id="{{ form.bonus.auto_id }}_hint">{{ form.bonus.help_text }}</p>
-              {% for error in form.bonus.errors %}<p class="field__error exam-field__error" id="{{ form.bonus.auto_id }}_error">{{ error }}</p>{% endfor %}
+      {# Предметы строками «название — узкое поле» в две колонки; пустое поле — предмет не сдаю #}
+      <section class="block" aria-labelledby="subjects-title">
+        <div class="block__h"><h2 class="block__title" id="subjects-title">Предметы</h2></div>
+        {% for error in form.non_field_errors %}
+          <p class="form__error exams__error" role="alert">{{ error }}</p>
+        {% endfor %}
+        <fieldset class="exams__subjects">
+          <legend class="visually-hidden">Баллы по предметам, от 0 до 100</legend>
+          {% for field in form.subject_fields %}
+            <div class="exam-field">
+              <label for="{{ field.auto_id }}" class="exam-field__label">{{ field.label }}</label>
+              <input type="number" name="{{ field.html_name }}" id="{{ field.auto_id }}" class="input num exam-field__input"
+                     min="0" max="100" inputmode="numeric" placeholder="—"
+                     value="{{ field.value|default_if_none:'' }}"
+                     {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.auto_id }}_error"{% endif %}>
+              {% for error in field.errors %}<p class="field__error exam-field__error" id="{{ field.auto_id }}_error">{{ error }}</p>{% endfor %}
             </div>
-          </article>
+          {% endfor %}
+        </fieldset>
+      </section>
 
-          <div class="exams-actions">
-            {# «Сохранено» / «Сохраняем…» / ошибка — пишет exams-autosave.js #}
-            <p class="note" role="status" aria-live="polite" data-autosave-status></p>
-            <button type="submit" class="btn btn--primary btn--lg">{% if has_exams %}Готово{% else %}Подобрать программы{% endif %}</button>
-            {% if not user.is_authenticated %}
-              <p class="note">Баллы сохранятся в этом браузере. <a href="{% url 'register' %}">Зарегистрируйтесь</a>, и они останутся в профиле.</p>
-            {% endif %}
+      <section class="block" aria-labelledby="bonus-title">
+        <div class="block__h"><h2 class="block__title" id="bonus-title">Достижения</h2></div>
+        <div class="exams__subjects">
+          <div class="exam-field exam-field--bonus">
+            <label for="{{ form.bonus.auto_id }}" class="exam-field__label">{{ form.bonus.label }}</label>
+            <input type="number" name="{{ form.bonus.html_name }}" id="{{ form.bonus.auto_id }}" class="input num exam-field__input"
+                   min="0" max="10" inputmode="numeric"
+                   value="{{ form.bonus.value|default_if_none:'' }}"
+                   aria-describedby="{{ form.bonus.auto_id }}_hint{% if form.bonus.errors %} {{ form.bonus.auto_id }}_error{% endif %}"
+                   {% if form.bonus.errors %}aria-invalid="true"{% endif %}>
+            <p class="field__hint exam-field__hint" id="{{ form.bonus.auto_id }}_hint">{{ form.bonus.help_text }}</p>
+            {% for error in form.bonus.errors %}<p class="field__error exam-field__error" id="{{ form.bonus.auto_id }}_error">{{ error }}</p>{% endfor %}
           </div>
         </div>
+      </section>
+
+      <div class="sheet__actions exams-actions">
+        <button type="submit" class="btn">{% if has_exams %}Готово{% else %}Подобрать программы{% endif %}</button>
+        {# «Сохранено» / «Сохраняем…» / ошибка — пишет exams-autosave.js #}
+        <p class="exams-actions__status" role="status" aria-live="polite" data-autosave-status></p>
       </div>
+      {% if not user.is_authenticated %}
+        <p class="sheet__after">Баллы сохранятся в этом браузере. <a href="{% url 'register' %}">Зарегистрируйтесь</a>, и они останутся в профиле.</p>
+      {% endif %}
     </form>
   </section>
 {% endblock %}

@@ -8,7 +8,7 @@ from apps.accounts.models import User
 
 from .test_scoring import SAFE, ScoringTestCase
 
-LIVE_REGIONS = ["exams", "summary", "reset", "fee-errors", "results"]
+LIVE_REGIONS = ["s-areas", "s-city", "reset", "fee-errors", "results"]  # тексты кнопок фразы, сброс, ошибки, результаты
 # Заголовки, которые Firefox ставит у fetch(): не переход по странице, а фоновый запрос
 FETCH_HEADERS = {
     "HTTP_ACCEPT": "*/*",
@@ -49,7 +49,7 @@ class LivePodborTests(ScoringTestCase):
             self.assertIn(f'data-live="{key}"', html)
         self.assertIn("data-live-form", html)
         self.assertIn('data-live-status', html)
-        self.assertRegex(html, r'<button type="submit" class="btn" data-live-submit>Показать программы</button>')
+        self.assertRegex(html, r'<button type="submit" class="btn btn--sm" data-live-submit>Показать программы</button>')
         self.assertIn("js/live-podbor.js", html)
         self.assertNotIn("js/live-podbor.js", self.client.get(reverse("feed")).content.decode())
 

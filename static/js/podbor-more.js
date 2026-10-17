@@ -39,7 +39,6 @@
     const batch = hiddenExtras(group).slice(0, STEP);
     batch.forEach((el) => {
       el.hidden = false;
-      window.navMotion?.refresh(el); // всплытие и прорисовка графиков у открытых карточек
     });
     render(group);
     // Кнопка исчезла — фокус на первой открытой карточке, а не в никуда

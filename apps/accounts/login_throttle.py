@@ -9,8 +9,10 @@ import redis
 from django.conf import settings
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
-from django.http import HttpResponse
+from django.shortcuts import render
 from django.utils.crypto import salted_hmac
+
+from apps.scores.services import cached_latest_year
 
 logger = logging.getLogger(__name__)
 LIMIT = 15
@@ -85,14 +87,27 @@ def login_succeeded(sender, request, **kwargs):
         request._login_throttle_success = True
 
 
-def unavailable():
-    response = HttpResponse(
-        "Вход временно недоступен. Попробуйте через минуту.",
-        status=503, content_type="text/plain; charset=utf-8",
+def refused(request, heading, text, status, retry_after):
+    """Отказ входа страницей на бумаге (docs/redesign-v5/PROMPT.md, 6.9; accounts/login_refused.html). Без запросов
+    к базе — год в подвале только из кэша, пароль не проверяется. Код и заголовки ответа — как у прежнего текста."""
+    response = render(
+        request, "accounts/login_refused.html",
+        {"heading": heading, "text": text, "footer_year": cached_latest_year}, status=status,
     )
-    response["Retry-After"] = "60"
+    response["Retry-After"] = str(retry_after)
     response["Cache-Control"] = "no-store"
     return response
+
+
+def unavailable(request):
+    """503: защита не может проверить попытки (Redis недоступен) — вход закрыт."""
+    return refused(request, "Вход временно недоступен", "Попробуйте через минуту.", 503, 60)
+
+
+def too_many(request, wait):
+    """429: слишком много попыток с этого адреса; wait — секунд до следующей попытки."""
+    minutes = (wait + 59) // 60
+    return refused(request, "Слишком много попыток входа", f"Попробуйте через {minutes} мин.", 429, wait)
 
 
 class LoginThrottleMiddleware:
@@ -111,12 +126,12 @@ class LoginThrottleMiddleware:
                 )
                 if not finished:
                     logger.warning("Login throttle reservation expired before completion")
-                    return unavailable()
+                    return unavailable(request)
             except redis.RedisError as error:
                 # The reservation still consumes a slot until its short lease expires.
                 logger.warning("Could not finish login throttle reservation (%s)", type(error).__name__)
                 # Never return an unaccounted successful login cookie to the client.
-                return unavailable()
+                return unavailable(request)
         return response
 
     def process_view(self, request, view_func, view_args, view_kwargs):
@@ -132,7 +147,7 @@ class LoginThrottleMiddleware:
         key = client_key(request)
         if key is None:
             logger.warning("Login throttle missing or invalid client IP (trusted_proxy=%s)", settings.LOGIN_TRUST_PROXY)
-            return unavailable()
+            return unavailable(request)
         client = redis_client(settings.LOGIN_REDIS_URL)
         keys = (key, key + ":pending")
         token = secrets.token_hex(16)
@@ -140,15 +155,8 @@ class LoginThrottleMiddleware:
             wait = client.eval(RESERVE, 2, *keys, token, LIMIT, LEASE)
         except redis.RedisError as error:
             logger.warning("Login throttle Redis unavailable; refusing login (%s)", type(error).__name__)
-            return unavailable()
+            return unavailable(request)
         if wait:
-            minutes = (wait + 59) // 60
-            response = HttpResponse(
-                f"Слишком много попыток входа. Попробуйте через {minutes} мин.",
-                status=429, content_type="text/plain; charset=utf-8",
-            )
-            response["Retry-After"] = str(wait)
-            response["Cache-Control"] = "no-store"
-            return response
+            return too_many(request, wait)
         request._login_throttle_reservation = (client, keys, token)
         return None

@@ -1,12 +1,18 @@
-"""Графики проходных баллов (визуальный план v3, раздел 10).
+"""Проходные баллы по годам для строк программ (docs/Визуальный-план-v4.md, раздел 8: «Проходной по годам»).
 
 Сервер сам считает точки линий, шаблон только вставляет их в <svg>.
 Здесь нет request и шаблонов, поэтому функции легко проверять тестами.
 """
+from django.core.cache import cache
+from django.db.models import Max
+
+from .models import PassingScore
 
 # Размеры графиков (совпадают с viewBox в шаблоне _chart_line.html)
 FULL = {"width": 320, "height": 120, "top": 10, "bottom": 100, "pad": 8}
 MINI = {"width": 160, "height": 48, "top": 4, "bottom": 44, "pad": 4}
+# Линия «Проходной по годам» в строке программы на странице вуза (PROMPT 6.7): 100×38, без осей и подписей
+SPARK = {"width": 100, "height": 38, "top": 4, "bottom": 34, "pad": 4}
 
 # Ось Y не уже этой доли максимального балла
 MIN_SPAN_SHARE = 0.12
@@ -124,3 +130,27 @@ def _label(budget, paid):
             values = ", ".join(f"{y} — {v}" for y, v in sorted(data.items()))
             parts.append(f"{title}: {values}")
     return "Проходной балл, " + "; ".join(parts) if parts else ""
+
+
+# ---------- Год проходных для подвала (docs/redesign-v5/PROMPT.md, 6.1) ----------
+
+LATEST_YEAR_KEY = "scores:latest_year"
+LATEST_YEAR_TTL = 60 * 60   # час: год меняется раз в приёмную кампанию
+LATEST_YEAR_DEFAULT = 2025  # проходных в базе нет
+
+
+def latest_year():
+    """Последний год проходных в базе: «Проходные баллы с сайтов вузов, приём 2025» в подвале.
+    Кэш на час, чтобы не считать на каждой странице; данных нет — LATEST_YEAR_DEFAULT."""
+    year = cache.get(LATEST_YEAR_KEY)
+    if year is None:
+        year = PassingScore.objects.aggregate(year=Max("year"))["year"] or LATEST_YEAR_DEFAULT
+        cache.set(LATEST_YEAR_KEY, year, LATEST_YEAR_TTL)
+    return year
+
+
+def cached_latest_year():
+    """Год для подвала без запроса к базе: из кэша latest_year, нет в кэше — LATEST_YEAR_DEFAULT.
+    Для ответов, которые не должны трогать базу (вход недоступен, apps.accounts.login_throttle)."""
+    year = cache.get(LATEST_YEAR_KEY)
+    return LATEST_YEAR_DEFAULT if year is None else year

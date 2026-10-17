@@ -1,4 +1,4 @@
-// Меню телефона (визуальный план v3, 12.3): бургер открывает полноэкранную панель.
+// Меню (docs/redesign-v5/PROMPT.md, 6.1): до 900 px бургер открывает полноэкранную панель.
 // Закрытие: крестик, Esc, выбор пункта. Пока открыто — страница не прокручивается,
 // фокус ходит только по бургеру и панели и после закрытия возвращается на бургер,
 // а остальная страница недоступна (inert) — в том числе для программ чтения с экрана.
@@ -8,7 +8,7 @@
   if (!burger || !panel) return;
 
   const html = document.documentElement;
-  const phone = matchMedia('(max-width: 599.98px)');
+  const narrow = matchMedia('(max-width: 899.98px)');  // ширина, где ссылки шапки уходят в бургер
   let hideTimer;
   let showFrame;
 
@@ -35,7 +35,7 @@
     showFrame = requestAnimationFrame(() => {
       showFrame = requestAnimationFrame(() => {
         showFrame = null;
-        if (isOpen() && phone.matches) panel.classList.add('is-open');
+        if (isOpen() && narrow.matches) panel.classList.add('is-open');
       });
     });
     document.addEventListener('keydown', onKeydown);
@@ -81,8 +81,8 @@
     if (event.target.closest('a')) close({ returnFocus: false });
   });
 
-  // Экран стал шире телефона — меню больше не нужно
-  phone.addEventListener('change', (event) => {
+  // Экран стал шире 900 px — ссылки снова в шапке, меню не нужно
+  narrow.addEventListener('change', (event) => {
     if (!event.matches && isOpen()) close({ returnFocus: false });
   });
 })();

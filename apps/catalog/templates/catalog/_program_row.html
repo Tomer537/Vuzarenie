@@ -1,133 +1,79 @@
 {% comment %}
-  Строка программы во вкладке «Программы» страницы вуза: короткая строка + подробности по клику.
-  Контекст: program (из university_detail/_prepare_row: .item, .chart, .type_code, .score, .score_kind, .score_year, .form_note,
-  .you, .places, .has_left, .show_exams, .show_problem, .has_min_scores, .has_details), has_scores, saved_ids,
-  request, user.
+  Строка программы на странице вуза (docs/redesign-v5/PROMPT.md, 6.7; эталон screens/6-vuz-*): та же сетка,
+  что components/_program_line.html, но название без ссылки, а по клику строка раскрывается (<details>).
+    [ Название ]                                        [ крупный проходной ]   [ В список ]
+    [ бакалавриат · 4 года · Область ]                   [ проходной 2025 · запас +12 ]
+  Область — короткое имя, .fill цветом типа: залита (is-on), если она в ваших областях, иначе серая.
+  Число и подпись — components/_pscore.html. Без звёзд, точек и плашек шансов: шанс — подписью у числа.
 
-  Свёрнутая (summary) — сетка 2×2 и колонки действий, в строке всего два размера текста (--fs-body, --fs-small):
-    название .......................................... число проходного (--fs-body, 600, .num)
-    ● ИУ7 · специалитет [· заочная] ............. [платное · 2024 ·] ● Надёжно +64
-    [предметы ЕГЭ — только без баллов]                              [закладка] [⌄]
-  Повторов нет: «проходной, бюджет, 2025» написано один раз над списком (scores_year), здесь — только отклонения
-  (платное, другой год). «У вас 300» — в подробностях. Баллов нет — на месте шанса отклонения, если они есть.
-  Шанс и короткая причина («Нужен ЕГЭ: Физика», «Нет проходных», «С ДВИ · от 75») — components/_chance.html.
+  Раскрытая часть .pbody — две колонки (на телефоне одна), только заполненное:
+    слева «Что сдавать»: предметы с минимумами («от 40»), испытания вуза; «Один предмет на выбор» и предметы
+      строкой; полный текст причины (например, сколько нужно за ДВИ);
+    справа «Проходной по годам»: линия 100×38 без осей и годы с баллами (последний жирным); строками —
+      бюджетные места, платное, «Как посчитали» (из чего сложилась ваша сумма);
+    внизу во всю ширину .svc: код направления, источник баллов и дата проверки.
+  Нечего раскрыть (has_details) — строка <div> того же вида.
 
-  Подробности (только заполненное), порядок сверху вниз, левый край — по названию:
-    пары «подпись — значение» (Кафедра, Направление, Срок, Стоимость); описание;
-    от 768 px две колонки: «Проходной по годам» (график с числами у точек, под ним «у вас 300» и места) |
-    «Что сдавать» (предметы с минимальными баллами, «или» выделено; под ними полный текст причины, например ДВИ);
-    источник и дата проверки. Нечего раскрыть (has_details) — строка <div> того же вида, без стрелки.
-
-  «В мой список» — кнопка в той же сетке, что и числа (по центру двух строк; на телефоне — в одну линию с числом).
-  Форма стоит отдельно (<form id="save-<id>" hidden>), кнопка привязана к ней атрибутом form: так кнопка внутри
-  summary остаётся кнопкой, а не частью формы, и клик по ней строку не раскрывает (у кнопки своё действие).
-  id="program-<id>" — сюда ведут ссылки из подбора, «Моего списка», плитки «Проходной»
-  (tabs.js открывает вкладку, папку факультета и саму строку).
+  Контекст: program (из university_detail/_prepare_row: .item, .chart, .form_note, .years, .spark, .paid, .places,
+  .years_paid, .how, .show_exams, .show_problem, .has_details), saved_ids, request, user.
+  «В список» — кнопка внутри summary, привязана к отдельной форме атрибутом form: клик по ней строку не раскрывает.
+  id="program-<id>" — сюда ведут ссылки из подбора и «Моего списка» (tabs.js открывает вкладку, факультет и строку).
 {% endcomment %}
-{% load recs_tags %}
-{# spaceless: 100+ строк на странице, пробелы отступов весили четверть HTML; между фактами точки ставит CSS #}
+{% load labels_tags recs_tags %}
+{# spaceless: 100+ строк на странице, пробелы отступов весили четверть HTML #}
 {% spaceless %}{% with item=program.item chart=program.chart pid=program.id|stringformat:"d" %}
-<li class="program{{ program.type_code|type_class }}{% if item.marked %} is-chosen{% endif %}">
-  <{% if program.has_details %}details{% else %}div{% endif %} class="program-row" id="program-{{ program.id }}">
-    <{% if program.has_details %}summary{% else %}div{% endif %} class="program-row__summary">
-      <span class="program-row__name">{{ program.title }}{% if item.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>
-      <span class="program-row__meta">
-        <span class="dot" aria-hidden="true"{% if item.area %} title="{{ item.area.name }}"{% endif %}></span>
-        {% if program.subtitle %}<span class="program-row__fact">{{ program.subtitle }}</span>{% endif %}
-        {% if program.direction.level %}<span class="program-row__fact">{{ program.direction.level|lower }}</span>{% endif %}
-        {% if program.form_note %}<span class="program-row__fact">{{ program.form_note }}</span>{% endif %}
+<div class="prog uprog{% if item.type_code %} c--{{ item.type_code }}{% endif %}{% if item.marked %} is-chosen{% endif %}">
+  <{% if program.has_details %}details{% else %}div{% endif %} class="prow" id="program-{{ program.id }}">
+    <{% if program.has_details %}summary{% else %}div{% endif %} class="row prow__sum">
+      <span class="prow__main">
+        <span class="pname">{{ program.title }}{% if item.marked %} <span class="visually-hidden">выбрана вами</span>{% endif %}</span>
+        <span class="pmeta">{% if program.direction.level %}<span class="prow__fact">{{ program.direction.level|lower }}</span>{% endif %}{% if program.duration_years %}<span class="prow__fact">{{ program.duration_years }} {{ program.duration_years|plural:"год,года,лет" }}</span>{% endif %}{% if program.form_note %}<span class="prow__fact">{{ program.form_note }}</span>{% endif %}{% if item.area %}<span class="prow__fact"><span class="a fill{% if item.marked %} is-on{% endif %}">{{ item.area.code|area_short:item.area.name }}</span></span>{% endif %}</span>
       </span>
-      {% if not has_scores %}
-        {# Предметы ЕГЭ (12.18) — только без баллов: сравнивать не с чем. Внутри summary только строчные элементы #}
-        {% regroup program.subjects.all by choice_group as subject_groups %}
-        {% if subject_groups %}
-          <span class="subjects program-row__subjects" role="list" aria-label="Вступительные испытания">{% for g in subject_groups %}{% if g.grouper is None %}{% for ps in g.list %}<span role="listitem">{{ ps.subject.name|lower }}</span>{% endfor %}{% endif %}{% endfor %}{% for g in subject_groups %}{% if g.grouper is not None %}<span role="listitem">{% for ps in g.list %}{{ ps.subject.name|lower }}{% if not forloop.last %} или {% endif %}{% endfor %}</span>{% endif %}{% endfor %}</span>
-        {% endif %}
-      {% endif %}
-
-      {% if program.score %}<span class="num program-row__score" title="Проходной: {{ program.score.label }}, {{ program.score.year }}"><span class="visually-hidden">проходной </span>{{ program.score.score }}</span>{% endif %}
-      {% if program.score_kind or program.score_year or has_scores %}
-        <span class="program-row__aside">
-          {% if program.score_kind %}<span class="program-row__fact">{{ program.score_kind }}</span>{% endif %}
-          {% if program.score_year %}<span class="program-row__fact num">{{ program.score_year }}</span>{% endif %}
-          {% if has_scores %}<span class="program-row__fact">{% include "components/_chance.html" with compact=True no_place=True %}</span>{% endif %}
-        </span>
-      {% endif %}
-
+      {% include "components/_pscore.html" %}
       {% if user.is_authenticated %}
-        {% if program.id in saved_ids %}
-          <button type="submit" form="save-{{ pid }}" class="like program-row__save" aria-pressed="true" title="Убрать из списка" data-like-key="program-{{ program.id }}" data-on="Убрать из списка" data-off="В мой список"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">Убрать из списка</span></button>
-        {% else %}
-          <button type="submit" form="save-{{ pid }}" class="like program-row__save" aria-pressed="false" title="В мой список" data-like-key="program-{{ program.id }}" data-on="Убрать из списка" data-off="В мой список"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">В мой список</span></button>
-        {% endif %}
+        <button type="submit" form="save-{{ pid }}" class="save" aria-pressed="{% if program.id in saved_ids %}true{% else %}false{% endif %}" data-like-key="program-{{ program.id }}" data-on="В списке" data-off="В список">{% if program.id in saved_ids %}В списке{% else %}В список{% endif %}</button>
       {% else %}
-        <a href="{% url 'login' %}?next={{ request.path|add:'#program-'|add:pid|urlencode }}" class="like program-row__save" title="Войдите, чтобы сохранить"><svg class="like__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg><span class="like__label">В мой список</span></a>
-      {% endif %}
-      {% if program.has_details %}
-        {# Tabler Icons (MIT): chevron-down #}
-        <svg class="program-row__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <a href="{% url 'login' %}?next={{ request.path|add:'#program-'|add:pid|urlencode }}" class="save" title="Войдите, чтобы сохранить">В список</a>
       {% endif %}
     </{% if program.has_details %}summary{% else %}div{% endif %}>
 
     {% if program.has_details %}
-      <div class="program-row__body">
-        <dl class="program-row__pairs">
-          <div><dt>Направление</dt><dd><span class="num">{{ program.direction.code }}</span> {{ program.direction.name }}</dd></div>
-          {% if item.area %}<div><dt>Область</dt><dd>{{ item.area.name }}</dd></div>{% endif %}
-          {% if program.duration_years %}<div><dt>Срок</dt><dd><span class="num">{{ program.duration_years }}</span> {{ program.duration_years|plural:"год,года,лет" }}</dd></div>{% endif %}
-          {% if program.tuition_fee %}<div><dt>Стоимость</dt><dd>платное от <span class="num">{{ program.tuition_fee|floatformat:"0g" }}</span> ₽ в год</dd></div>{% endif %}
-          {% if program.you is not None %}<div><dt>Ваша сумма ЕГЭ</dt><dd><span class="num">{{ program.you }}</span></dd></div>{% endif %}
-        </dl>
-
-        {% if program.description %}<p class="program-row__text">{{ program.description }}</p>{% endif %}
-
-        {% if program.has_left or program.show_exams %}
-          <div class="program-row__cols">
-            {% if program.has_left %}
-              <section class="program-row__col">
-                {% if chart.has_chart %}
-                  <h4 class="program-row__label">Проходной по годам</h4>
-                  {% if chart.year_count == 2 %}
-                    {# Два года — график только преувеличил бы разницу: словами #}
-                    <div class="program-row__history">
-                      {% for line in chart.history %}
-                        <p>{% if line.label != "бюджет" %}<span class="program-row__history-kind">{{ line.label }}</span> {% endif %}{% for v in line.values %}<span class="program-row__fact"><span class="num">{{ v.year }}</span> — <span class="num">{{ v.score }}</span></span>{% endfor %}</p>
-                      {% endfor %}
-                    </div>
-                  {% else %}
-                    <div class="program-row__chart">{% include "components/_chart_line.html" with values=True %}</div>
-                  {% endif %}
-                {% endif %}
-                {% if program.places %}
-                  <p class="program-row__you"><span class="program-row__fact"><span class="num">{{ program.places.places }}</span> {{ program.places.places|plural:"бюджетное место,бюджетных места,бюджетных мест" }} в <span class="num">{{ program.places.year }}</span></span></p>
-                {% endif %}
-              </section>
+      <div class="pbody">
+        <div class="pbody__col">
+          {% if program.description %}<p class="pbody__text">{{ program.description }}</p>{% endif %}
+          {% if program.show_exams %}
+            {% regroup program.subjects.all by choice_group as subject_groups %}
+            {% if subject_groups %}
+              <p class="pbody__h">Что сдавать</p>
+              <ul class="ex">
+                {% for g in subject_groups %}{% if g.grouper is None %}{% for ps in g.list %}
+                  <li>{{ ps.subject.name }}{% if ps.min_score %} <span class="m">от {{ ps.min_score }}</span>{% endif %}</li>
+                {% endfor %}{% endif %}{% endfor %}
+              </ul>
+              {% for g in subject_groups %}{% if g.grouper is not None %}
+                <div class="choice">Один предмет на выбор<div>{% for ps in g.list %}<span>{{ ps.subject.name|lower }}{% if ps.min_score %} <span class="m">{{ ps.min_score }}</span>{% endif %}</span>{% endfor %}</div></div>
+              {% endif %}{% endfor %}
             {% endif %}
-            {% if program.show_exams %}
-              <section class="program-row__col">
-                <h4 class="program-row__label">Что сдавать</h4>
-                {% regroup program.subjects.all by choice_group as subject_groups %}
-                {% if subject_groups %}
-                  <ul class="program-row__exam-list">
-                    {% for g in subject_groups %}{% if g.grouper is None %}{% for ps in g.list %}
-                      <li>{{ ps.subject.name }}{% if ps.min_score %} от <span class="num">{{ ps.min_score }}</span>{% endif %}</li>
-                    {% endfor %}{% endif %}{% endfor %}
-                    {% for g in subject_groups %}{% if g.grouper is not None %}
-                      <li>{% for ps in g.list %}{% if not forloop.first %} <span class="program-row__or">или</span> {{ ps.subject.name|lower }}{% else %}{{ ps.subject.name }}{% endif %}{% if ps.min_score %} от <span class="num">{{ ps.min_score }}</span>{% endif %}{% endfor %}</li>
-                    {% endif %}{% endfor %}
-                  </ul>
-                {% endif %}
-                {% if program.show_problem %}<p class="program-row__problem">{{ item.problem }}</p>{% endif %}
-              </section>
-            {% endif %}
-          </div>
-        {% endif %}
-
-        {% if chart.source_url or chart.checked_at %}
-          <p class="program-row__source">
-            {% if chart.source_url %}Источник баллов: <a href="{{ chart.source_url }}" target="_blank" rel="noopener">сайт вуза</a>{% endif %}{% if chart.source_url and chart.checked_at %}, {% endif %}{% if chart.checked_at %}проверено <time datetime="{{ chart.checked_at|date:'Y-m-d' }}">{{ chart.checked_at|date:"d.m.Y" }}</time>{% endif %}
-          </p>
-        {% endif %}
+            {% if program.show_problem %}<p class="pbody__problem">{{ item.problem }}</p>{% endif %}
+          {% endif %}
+        </div>
+        <div class="pbody__col">
+          {% if program.years %}
+            <p class="pbody__h">Проходной по годам{% if program.years_paid %}, платное{% endif %}</p>
+            <div class="hist">
+              {% if program.spark %}<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" aria-hidden="true"><polyline points="{{ program.spark }}"/></svg>{% endif %}
+              {% for v in program.years %}<div><small>{{ v.year }}</small>{% if forloop.last %}<b>{{ v.score }}</b>{% else %}{{ v.score }}{% endif %}</div>{% endfor %}
+            </div>
+          {% endif %}
+          {% if program.places or program.paid or program.tuition_fee or program.how %}
+            <ul class="pfacts">
+              {% if program.places %}<li>{{ program.places.places }} {{ program.places.places|plural:"бюджетное место,бюджетных места,бюджетных мест" }} в {{ program.places.year }}</li>{% endif %}
+              {% if program.paid or program.tuition_fee %}<li>Платное: {% if program.paid %}проходной {{ program.paid.year }} — {{ program.paid.score }}{% endif %}{% if program.paid and program.tuition_fee %}, {% endif %}{% if program.tuition_fee %}от {{ program.tuition_fee|floatformat:"0g" }} ₽ в год{% endif %}</li>{% endif %}
+              {% if program.how %}<li>Как посчитали: {% for part in program.how.parts %}{{ part.name }} {{ part.score }}{% if not forloop.last %} + {% endif %}{% endfor %}{% if program.how.bonus %} + достижения {{ program.how.bonus }}{% endif %} = <b>{{ program.how.total }}</b></li>{% endif %}
+            </ul>
+          {% endif %}
+        </div>
+        <p class="svc">{{ program.direction.code }}{% if chart.source_url %} · баллы с <a href="{{ chart.source_url }}" target="_blank" rel="noopener">сайта вуза</a>{% endif %}{% if chart.checked_at %}{% if chart.source_url %}, проверено{% else %} · проверено{% endif %} <time datetime="{{ chart.checked_at|date:'Y-m-d' }}">{{ chart.checked_at|date:"d.m.Y" }}</time>{% endif %}</p>
       </div>
     {% endif %}
   </{% if program.has_details %}details{% else %}div{% endif %}>
@@ -138,5 +84,5 @@
       <input type="hidden" name="next" value="{{ request.get_full_path }}#program-{{ program.id }}">
     </form>
   {% endif %}
-</li>
+</div>
 {% endwith %}{% endspaceless %}
