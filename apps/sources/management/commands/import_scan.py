@@ -22,6 +22,7 @@
 Решения человека в админке («Подтверждено», «Не подтвердилось») повторная загрузка не трогает.
 """
 import csv
+import hashlib
 import json
 import re
 from datetime import date
@@ -46,6 +47,18 @@ def read_csv(path):
         return []
     with open(path, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
+
+
+def normalize(name):
+    return re.sub(r"\s+", " ", (name or "").strip().lower().replace("ё", "е"))
+
+
+def track_code(row):
+    """Код программы у вуза; нет своего (только код направления) — направление + метка названия,
+    чтобы программы одного направления не затирали друг друга."""
+    if row["code"] and row["code"] != row["direction"]:
+        return row["code"][:40]
+    return f"{row['direction']}-{hashlib.md5(normalize(row['name']).encode()).hexdigest()[:6]}"
 
 
 def to_int(text):
@@ -121,6 +134,7 @@ class Command(BaseCommand):
         return ""
 
     def load_index(self):
+        self.created = set()  # конкурсы, созданные этим запуском
         self.programs = list(Program.objects.filter(university=self.university).select_related("direction", "faculty"))
         self.by_key, self.by_direction = {}, {}
         for p in self.programs:
@@ -155,6 +169,16 @@ class Command(BaseCommand):
             self.note("Направления не было в справочнике — добавлено с названием с сайта вуза", f"{code} {name}")
         return direction
 
+    def find_without_department(self, direction, name):
+        """Вуз без кафедр (МФТИ): каждая программа направления — свой конкурс, ищем по названию.
+        Общий конкурс направления из старой таблицы (название = названию направления) — если он один."""
+        candidates = self.by_direction.get(direction, [])
+        same = [p for p in candidates if normalize(p.name) == normalize(name)]
+        if same:
+            return same
+        generic = [p for p in candidates if p.pk not in self.created and p.name_differs is False]
+        return generic if len(candidates) == 1 and len(generic) == 1 else []
+
     def create_program(self, direction_code, department, name="", direction_name=""):
         direction = self.direction(direction_code, direction_name)
         if direction is None:
@@ -168,6 +192,7 @@ class Command(BaseCommand):
             department=department, name=name[:255], checked_at=self.scanned,
         )
         self.programs.append(program)
+        self.created.add(program.pk)
         self.by_key.setdefault((direction_code, program.department_code), []).append(program)
         self.by_direction.setdefault(direction_code, []).append(program)
         self.note("Создан конкурс", f"{direction_code} {department or program.name}")
@@ -182,9 +207,10 @@ class Command(BaseCommand):
         source = self.source_url(self.sources.get("education.html", ""), "/sveden/education/")
         kept = set()
         for t in rows:
-            programs = self.find(t["direction"], t["department"], t["name"], faculty_wide=True)
-            if not programs and not t["department"]:
-                programs = self.find(t["direction"], name=t["name"])
+            if t["department"]:
+                programs = self.find(t["direction"], t["department"], t["name"], faculty_wide=True)
+            else:
+                programs = self.find_without_department(t["direction"], t["name"])
             if not programs and self.create:
                 # Конкурс — кафедра на направлении; кафедры у вуза нет — сама программа
                 created = self.create_program(t["direction"], t["department"],
@@ -196,7 +222,8 @@ class Command(BaseCommand):
                           f"{t['code']} {t['department'] or '—'} {t['name'][:70]} ({t['section']})")
                 continue
             program = programs[0]
-            track = Track.objects.filter(program__university=self.university, code=t["code"]).first() or Track(code=t["code"])
+            code = track_code(t)
+            track = Track.objects.filter(program__university=self.university, code=code).first() or Track(code=code)
             track.program = program
             track.name = t["name"][:500]
             track.department = t["department"][:50]

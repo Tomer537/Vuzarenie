@@ -545,6 +545,32 @@ class ScoreTablesTests(SimpleTestCase):
         self.assertEqual(scoretables.last_campaign_year(date(2026, 3, 1)), 2025)
 
 
+# Вуз без кафедр и без своих кодов программ (как МФТИ): у направления несколько программ — несколько конкурсов
+NO_DEPARTMENTS = next_page({"typical": {"data": {"content": [{}, {"data": {"text": """
+<table>
+ <tr><td>Код и наименование</td><td>Направленность (профиль)</td><td>Форма обучения</td></tr>
+ <tr itemprop="eduOp"><td><span itemprop="eduCode">01.03.02</span> <span itemprop="eduName">ПМИ</span></td>
+  <td itemprop="eduProf">Computer Science</td><td itemprop="eduForm">очная</td></tr>
+ <tr itemprop="eduOp"><td><span itemprop="eduCode">01.03.02</span> <span itemprop="eduName">ПМИ</span></td>
+  <td itemprop="eduProf">Прикладная математика и информатика</td><td itemprop="eduForm">очная</td></tr>
+</table>"""}}]}}})
+
+
+class ImportWithoutDepartmentsTests(TestCase):
+    def test_each_program_is_its_own_competition(self):
+        University.objects.create(name="МФТИ", slug="mipt", city="Долгопрудный", website="https://mipt.ru")
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "education.html"
+            page.write_text(NO_DEPARTMENTS, encoding="utf-8")
+            call_command("vuz_scan", "mipt.ru", "--file", str(page), "--out", tmp, stdout=StringIO())
+            [folder] = (Path(tmp) / "mipt.ru").iterdir()
+            for _ in range(2):  # повторный запуск — без дублей
+                call_command("import_scan", str(folder), "mipt", stdout=StringIO())
+        names = sorted(Program.objects.values_list("name", flat=True))
+        self.assertEqual(names, ["Computer Science", "Прикладная математика и информатика"])
+        self.assertEqual(Track.objects.count(), 2)
+
+
 class ImportScanTests(TestCase):
     """vuz_scan → папка → import_scan → база, на маленьком выдуманном вузе."""
 
