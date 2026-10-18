@@ -697,12 +697,13 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .go__n b { font-weight: var(--fw-semibold); color: var(--text); }
 .go .btn { width: 100%; }
 
-/* ===== Как пользоваться (PROMPT 6.9): заголовок .display, главы — [ Шаг N ], h2.big, абзац .comp, кнопка,
+/* ===== Как пользоваться (PROMPT 6.9): один крупный заголовок — h1 .display; главы — разделы как в профиле:
+   .block (отступ 56 px), [ Шаг N из 5 ], заголовок раздела .block__title, абзац 17 px (.sheet__text), кнопка,
    ниже содержимое главы строками на бумаге (типы, группы, вузы, новости) ===== */
 .guide__title { margin-top: 22px; max-width: 14ch; text-wrap: balance; }
-.chap { margin-top: 120px; scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
-.chap .big { margin-top: 18px; text-wrap: balance; }
-.chap > .comp { margin-top: 24px; }
+.chap { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
+.sheet .chap.block { margin-top: 56px; }   /* все главы одним ритмом, и первая тоже (не 48 px у .block:first-of-type) */
+.chap > .label + .block__h { margin-top: 10px; }
 .chap__note { margin-top: 14px; max-width: 60ch; font-size: 15px; color: var(--text-2); }
 .chap__list { margin-top: 40px; border-top: 1.5px solid var(--text); }
 .chap .block { margin-top: 48px; }
@@ -711,9 +712,6 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .guide-group .pmeta { max-width: 60ch; }
 .guide-keep .pmeta { margin-top: 0; font-size: 17px; color: var(--text); }
 .guide-keep .row { align-items: center; }
-@media (max-width: 700px) {
-  .chap { margin-top: 88px; }
-}
 
 /* Фильтр по вузам: кнопка и окно с поиском (unis-filter.js) */
 .unis-open { display: flex; align-items: center; justify-content: space-between; text-align: start; cursor: pointer; }
