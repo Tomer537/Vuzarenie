@@ -54,17 +54,18 @@ def tables(html):
         if r.get("degree") not in (None, "bachelor", "specialist") or not r.get("year"):
             continue
         codes = r.get("direction_codes") or DIRECTION.findall(r.get("title") or "")
-        if len(codes) != 1:
-            continue
         name = re.sub(r"^\s*\d{2}\.\d{2}\.\d{2}\s*", "", r.get("title") or "").strip(" «»\"")
         values = {}
         if isinstance(r.get("pass_score"), int) and 0 < r["pass_score"] <= 500:
             values[("score", "budget")] = r["pass_score"]
-        by_year.setdefault(int(r["year"]), []).append({
-            "direction": codes[0], "faculty": "", "faculty_name": "", "group": name, "program": "",
-            "exams": "", "min_score": None, "subjects": _subjects(r.get("disciplines") or []),
-            "form": FORMS.get(r.get("study_form"), "очная"), "values": values,
-        })
+        # Общий конкурс на два направления («Фотоника и оптоинформатика и Лазерная техника…»: 12.03.03 и
+        # 12.03.05) — конкурс в базе у каждого направления, балл у них один
+        for code in codes:
+            by_year.setdefault(int(r["year"]), []).append({
+                "direction": code, "faculty": "", "faculty_name": "", "group": name, "program": "",
+                "exams": "", "min_score": None, "subjects": _subjects(r.get("disciplines") or []),
+                "form": FORMS.get(r.get("study_form"), "очная"), "values": values,
+            })
     return [{"year": year, "rows": rows, "problems": []} for year, rows in sorted(by_year.items())]
 
 
