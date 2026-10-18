@@ -3,7 +3,7 @@
   Радиокнопки в <label>, без <select>: без JS это обычная форма, выбор уходит отправкой.
   С JS (sentence.js, [data-choices]) клик, Enter или Пробел выбирают и закрывают панель, фокус — на слово фразы;
   стрелки только двигают отметку; Esc и уход фокуса из списка не применяют и возвращают отметку к применённому варианту.
-  Вставляется внутрь <fieldset class="podbor-panel">: {% include "components/_choices.html" with title="Город" name="city" options=… current=… %}
+  Вставляется внутрь <fieldset class="podbor-panel__body">: {% include "components/_choices.html" with title="Город" name="city" options=… current=… %}
     options — [(значение, подпись), …], первым «Любой город»; current — выбранное значение.
 {% endcomment %}
 <legend class="podbor-panel__title">{{ title }}</legend>

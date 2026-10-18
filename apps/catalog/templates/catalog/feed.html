@@ -26,18 +26,26 @@
       {% if sortable %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
       <p class="sentence">{% if has_areas and not mine %}<button type="button" aria-expanded="false" aria-controls="panel-mine" data-sentence-toggle>Все вузы</button>{% else %}Вузы{% endif %} в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle>{{ sentence_city }}</button>{% if has_areas and mine %}, где есть программы по <button type="button" aria-expanded="false" aria-controls="panel-mine" data-sentence-toggle>вашим областям</button>{% endif %}</p>
 
-      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
-        {% include "components/_choices.html" with title="Город" name="city" options=city_options current=city %}
-      </fieldset>
+      <div class="podbor-panel" id="panel-city" data-sentence-panel>
+        <div class="podbor-panel__clip">
+          <fieldset class="podbor-panel__body">
+            {% include "components/_choices.html" with title="Город" name="city" options=city_options current=city %}
+          </fieldset>
+        </div>
+      </div>
 
       {% if has_areas %}
-        <fieldset class="podbor-panel" id="panel-mine" data-sentence-panel>
-          <legend class="podbor-panel__title">Какие вузы показать</legend>
-          <p class="cloud cloud--options">
-            <span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="mine" value="1"{% if mine %} checked{% endif %}>Только с программами по моим областям</label>, </span>
-            <span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="mine" value="0"{% if not mine %} checked{% endif %}>все вузы</label></span>
-          </p>
-        </fieldset>
+        <div class="podbor-panel" id="panel-mine" data-sentence-panel>
+          <div class="podbor-panel__clip">
+            <fieldset class="podbor-panel__body">
+              <legend class="podbor-panel__title">Какие вузы показать</legend>
+              <p class="cloud cloud--options">
+                <span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="mine" value="1"{% if mine %} checked{% endif %}>Только с программами по моим областям</label>, </span>
+                <span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="mine" value="0"{% if not mine %} checked{% endif %}>все вузы</label></span>
+              </p>
+            </fieldset>
+          </div>
+        </div>
       {% endif %}
 
       <button type="submit" class="btn btn--sm unis-form__submit" data-autosubmit-button>Показать</button>

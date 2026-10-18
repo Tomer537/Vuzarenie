@@ -1,5 +1,6 @@
 // Фраза-фильтр (docs/redesign-v5/PROMPT.md, 6.5): слова в скобках — кнопки [data-sentence-toggle], каждая раскрывает
-// свою панель [data-sentence-panel] (id в aria-controls) с полями формы. Открыта одна панель: другая закрывается.
+// свою панель [data-sentence-panel] (id в aria-controls) с полями формы. Открыта одна панель: другая закрывается
+// сразу, новая раскрывается (высота и прозрачность за 200 мс, закрытие 150 мс; «уменьшить движение» — мгновенно).
 // Повторный клик и Esc закрывают (фокус возвращается на кнопку). Состояние — aria-expanded у кнопки и .is-open у панели.
 // Без JS панели открыты все (CSS прячет закрытые только при html.js), форма работает обычной отправкой.
 // Форма с data-autosubmit (вузы, GET) уходит сама при любом изменении; её кнопка [data-autosubmit-button] не нужна.
@@ -62,18 +63,36 @@
   const toggles = [...document.querySelectorAll('[data-sentence-toggle]')];
   if (!toggles.length) return;
   const panelOf = (toggle) => document.getElementById(toggle.getAttribute('aria-controls'));
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const durationOf = (name, fallback) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || fallback;
 
-  function set(toggle, open) {
+  // Раскрытие (CSS, pages.css: .podbor-panel): .is-open запускает переход высоты и прозрачности. Когда панель открылась,
+  // .is-settled снимает обрезку содержимого. instant — без перехода: прежняя панель при переключении закрывается сразу,
+  // чтобы страница не дёргалась двумя движениями
+  function set(toggle, open, instant = false) {
     const panel = panelOf(toggle);
     if (!panel) return;
     toggle.setAttribute('aria-expanded', String(open));
+    clearTimeout(panel.settleTimer);
+    panel.classList.remove('is-settled');
+    if (instant) panel.classList.add('is-instant');
     panel.classList.toggle('is-open', open);
+    if (instant) {
+      getComputedStyle(panel).gridTemplateRows; // применить без перехода, потом вернуть переходы
+      panel.classList.remove('is-instant');
+    }
+    if (!open) return;
+    const settle = () => { if (panel.classList.contains('is-open')) panel.classList.add('is-settled'); };
+    if (reduceMotion.matches || instant) settle();
+    else panel.settleTimer = setTimeout(settle, durationOf('--dur-base', 200) + 30);
   }
 
   toggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
       const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggles.forEach((other) => { if (other !== toggle) set(other, false); });
+      toggles.forEach((other) => {
+        if (other !== toggle && other.getAttribute('aria-expanded') === 'true') set(other, false, true);
+      });
       set(toggle, open);
       // Панель со списком вариантов — фокус сразу на отмеченный вариант, как у выпадающего списка: в разметке панели
       // стоят ниже всех слов фразы, и Tab до списка шёл бы через всю форму

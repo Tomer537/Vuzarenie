@@ -89,38 +89,42 @@ def is_fit(item, profile):
 
 
 def group_by_faculty(programs, profile):
-    """Программы по факультетам: факультеты по порядку (position, сокращение), внутри — как пришли
-    (по счёту профиля). Программы без факультета — последней группой с faculty=None.
+    """Программы по факультетам — оглавление страницы вуза. Внутри факультета программы как пришли (по счёту профиля).
+    Порядок факультетов: сначала те, где есть подходящие программы (больше подходящих — выше, при равенстве по алфавиту),
+    потом остальные (position, сокращение). Программы без факультета — последней группой с faculty=None.
     Ни у одной программы нет факультета → None: шаблон покажет плоский список.
 
     У каждой программы должен быть .item (evaluate_programs). К группе дописываются:
       count      — число программ;
-      fit_count  — сколько программ подходит этому человеку (is_fit);
-      open       — папка открыта сразу: у человека есть области и в папке есть подходящие («N из M подходят», N > 0).
-    Без областей все папки закрыты; закрытую открывает клик или якорь #program-<id> (tabs.js).
+      fit_count  — сколько программ подходит этому человеку (is_fit): «2 из 4 подходят»;
+      open       — папка открыта сразу: только когда она одна. Остальные закрыты (с JS; без JS открыты все),
+                   их открывает клик или ссылка на программу #program-<id> (tabs.js).
     """
     if not any(p.faculty_id for p in programs):
         return None
     groups = {}
     for program in programs:
         groups.setdefault(program.faculty, []).append(program)
-    order = sorted(
-        (f for f in groups if f is not None),
-        key=lambda f: (f.position, f.short_name or f.name, f.name),
-    )
-    if None in groups:
-        order.append(None)
-    has_areas = bool(profile.interests_on)
     result = []
-    for f in order:
-        fit_count = sum(is_fit(p.item, profile) for p in groups[f])
+    for f in sorted((f for f in groups if f is not None), key=lambda f: (f.position, f.short_name or f.name, f.name)):
         result.append({
             "faculty": f,
             "programs": groups[f],
             "count": len(groups[f]),
-            "fit_count": fit_count,
-            "open": has_areas and fit_count > 0,
+            "fit_count": sum(is_fit(p.item, profile) for p in groups[f]),
         })
+    # Подходящие — наверх; sorted устойчив, остальные остаются в прежнем порядке
+    result.sort(key=lambda g: (-g["fit_count"], f"{g['faculty'].short_name} {g['faculty'].name}".lower())
+                if g["fit_count"] else (0, ""))
+    if None in groups:
+        result.append({
+            "faculty": None,
+            "programs": groups[None],
+            "count": len(groups[None]),
+            "fit_count": sum(is_fit(p.item, profile) for p in groups[None]),
+        })
+    for group in result:
+        group["open"] = len(result) == 1
     return result
 
 

@@ -1,8 +1,9 @@
-// Плавное раскрытие папок факультетов и строк программ на странице вуза (docs/Визуальный-план-v4.md, разделы 8 и 10).
+// Плавное раскрытие папок факультетов, строк программ и «Ответить» в отзывах на странице вуза
+// (docs/Визуальный-план-v4.md, разделы 8 и 10). Правило то же, что у панелей фразы-фильтра (sentence.js): высота от 0
+// и прозрачность 0 → 1, открытие --dur-base (200 мс), закрытие --dur-fast (150 мс), --ease; без сдвига и масштаба.
 // <details> остаётся: без JS и при «уменьшить движение» всё раскрывается мгновенно, как обычный <details>.
 // С JS клик (и Enter/Space — они тоже дают click) по summary перехватывается: содержимое — не сам <details>, а его
-// блок (.faculty__programs, .pbody) — растёт по высоте от 0 и проявляется (opacity, лёгкий сдвиг как у
-// .reveal) за --disclosure-dur (400 мс, --ease, как у меню телефона). Закрытие — обратно: на время анимации <details>
+// блок (.faculty__programs, .pbody, форма ответа) — растёт по высоте и проявляется. Закрытие — обратно: на время анимации <details>
 // остаётся open, но получает .is-closing — стили «открыто» (заливка, стрелка) снимаются сразу, а атрибут open
 // снимается, когда содержимое свернулось.
 //
@@ -29,7 +30,7 @@
     return Number.isFinite(value) ? value : fallback;
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const SELECTOR = 'details.faculty, details.prow';
+  const SELECTOR = 'details.faculty, details.prow, details.comment__reply';
 
   const running = new WeakMap(); // <details> → { animation, opening, stopScroll }
   const SCROLL_GAP = 16; // запас от шапки и от низа окна, px
@@ -94,8 +95,9 @@
     };
   }
 
+  const CONTENT = { faculty: ':scope > .faculty__programs', prow: ':scope > .pbody', comment__reply: ':scope > form' };
   const contentOf = (details) => details.querySelector(
-    details.matches('.faculty') ? ':scope > .faculty__programs' : ':scope > .pbody',
+    CONTENT[Object.keys(CONTENT).find((name) => details.classList.contains(name))],
   );
 
   function settle(details, content) {
@@ -126,7 +128,6 @@
     const current = state ? {
       height: content.getBoundingClientRect().height,
       opacity: cs.opacity,
-      transform: cs.transform === 'none' ? 'translateY(0px)' : cs.transform,
       padding: parseFloat(cs.paddingBottom),
     } : null;
     if (state) { state.stopScroll?.(); state.animation.cancel(); }
@@ -141,11 +142,10 @@
     // Естественная высота и нижний отступ блока (после cancel и открытия — без анимации)
     const natural = content.getBoundingClientRect().height;
     const naturalPadding = parseFloat(getComputedStyle(content).paddingBottom);
-    const shift = `translateY(${-token('--reveal-shift', 16) / 2}px)`;
-    const hidden = { height: '0px', paddingBottom: '0px', opacity: 0, transform: shift };
-    const shown = { height: `${natural}px`, paddingBottom: `${naturalPadding}px`, opacity: 1, transform: 'translateY(0px)' };
+    const hidden = { height: '0px', paddingBottom: '0px', opacity: 0 };
+    const shown = { height: `${natural}px`, paddingBottom: `${naturalPadding}px`, opacity: 1 };
     const from = current
-      ? { height: `${current.height}px`, paddingBottom: `${current.padding}px`, opacity: current.opacity, transform: current.transform }
+      ? { height: `${current.height}px`, paddingBottom: `${current.padding}px`, opacity: current.opacity }
       : (opening ? hidden : shown);
     const to = opening ? shown : hidden;
 
@@ -153,7 +153,7 @@
     const update = opening ? planOpen(details) : planClose(details);
     content.style.overflow = 'hidden';
     const animation = content.animate([from, to], {
-      duration: token('--dur-slow', 400),
+      duration: opening ? token('--dur-base', 200) : token('--dur-fast', 150),
       easing: root.getPropertyValue('--ease').trim() || 'ease',
     });
     running.set(details, { animation, opening, stopScroll: update && followScroll(animation, update) });
