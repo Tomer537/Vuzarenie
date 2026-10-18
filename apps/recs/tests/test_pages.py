@@ -847,6 +847,24 @@ class PodborPaperTests(PagesTestCase):
         self.assertNotIn("data-reserve>Программы", html)
         self.assertNotIn('<p class="sentence sentence--rows" data-reserve', html)  # резерва у фразы больше нет
 
+    def test_panels_have_clip_and_body(self):
+        """Раскрытие панелей (v4, раздел 10): снаружи сетка .podbor-panel (0fr → 1fr), внутри обрезка .podbor-panel__clip,
+        линия и отступы — у .podbor-panel__body, поэтому закрытая панель места не занимает. То же в вузах."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        html = self.page().content.decode()
+        for panel, tag in (("panel-areas", "fieldset"), ("panel-city", "fieldset"), ("panel-sum", "div"), ("panel-more", "div")):
+            self.assertRegex(html, rf'<div class="podbor-panel" id="{panel}" data-sentence-panel>\s*'
+                                   rf'<div class="podbor-panel__clip">\s*<{tag} class="podbor-panel__body">')
+        feed = self.client.get(reverse("feed")).content.decode()
+        self.assertRegex(feed, r'<div class="podbor-panel" id="panel-city" data-sentence-panel>\s*'
+                               r'<div class="podbor-panel__clip">\s*<fieldset class="podbor-panel__body">')
+        import pathlib
+        css = pathlib.Path("static/css/pages.css").read_text()
+        self.assertNotIn(".js .podbor-panel:not(.is-open) { display: none; }", css)  # больше не рывком
+        self.assertIn("grid-template-rows var(--dur-base) var(--ease)", css)  # открытие 200 мс
+        self.assertIn("grid-template-rows var(--dur-fast) var(--ease)", css)  # закрытие 150 мс
+        self.assertIn("@media (prefers-reduced-motion: reduce) { .js .podbor-panel { transition: none; } }", css)
+
     def test_all_areas_is_the_same_filter_as_none(self):
         """Все области — без отбора по областям: программа вне областей видна, число то же, отметки остаются."""
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -880,7 +898,7 @@ class PodborPaperTests(PagesTestCase):
         self.login()
         self.assertContains(self.client.get(reverse("profile_edit")), "js/select.js")
         self.client.logout()
-        self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
+        self.assertIn('<div class="podbor-panel" id="panel-city" data-sentence-panel>', html)
         self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
         self.assertIn('<div class="choices" data-choices>', html)
         self.assertIn('<label class="choices__item"><input type="radio" class="visually-hidden" name="city" value="">'

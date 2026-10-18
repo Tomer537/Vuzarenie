@@ -388,7 +388,7 @@
   transition: color var(--dur-fast) var(--ease);
 }
 .comment__reply summary:hover { color: var(--text); }
-.comment__reply form { margin-top: var(--sp-3); }
+.comment__reply form { padding-top: var(--sp-3); }   /* отступ внутри: форма раскрывается по высоте (disclosure.js) */
 
 /* ===== Шапка (PROMPT 6.1): одна строка на бумаге, снизу тонкая линия =====
    Вне .page: с JS fixed, без JS sticky у корня. Фон — бумага с тем же зерном, что у страницы (плитка от окна,

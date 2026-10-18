@@ -241,9 +241,33 @@
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
 .podbor-form.is-live [data-live-submit] { display: none; }
 
-/* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все */
-.podbor-panel { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
-.js .podbor-panel:not(.is-open) { display: none; }
+/* Панели под фразой (sentence.js): с JS открыта одна, без JS — все. Одно правило раскрытия на сайт (v4, раздел 10):
+   высота 0 → по содержимому (grid-template-rows 0fr → 1fr) и прозрачность 0 → 1; открытие --dur-base (200 мс),
+   закрытие --dur-fast (150 мс), --ease; без сдвига и масштаба, содержимое внутри не движется — его открывает обёртка.
+   Линия 1.5 px и отступы — у .podbor-panel__body внутри .podbor-panel__clip (overflow: hidden), поэтому закрытая
+   панель места не занимает. Закрытая — visibility: hidden после закрытия: недоступна с клавиатуры и дикторам.
+   .is-instant — без перехода (прежняя панель при переключении на другую); .is-settled — открылась, обрезка снята
+   (иначе срезалась бы обводка фокуса у крайних вариантов) */
+.podbor-panel { display: grid; grid-template-rows: 1fr; min-width: 0; }
+.podbor-panel__clip { min-height: 0; min-width: 0; }
+.podbor-panel__body { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
+.js .podbor-panel {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease),
+    visibility 0s linear var(--dur-fast);
+}
+.js .podbor-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition: grid-template-rows var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease), visibility 0s;
+}
+.js .podbor-panel__clip { overflow: hidden; }
+.js .podbor-panel.is-settled .podbor-panel__clip { overflow: visible; }
+.js .podbor-panel.is-instant { transition: none; }
+@media (prefers-reduced-motion: reduce) { .js .podbor-panel { transition: none; } }
 .podbor-panel__title { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--text-2); }
 .podbor-panel__title + * { clear: both; }
 .podbor-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
@@ -336,7 +360,7 @@
 /* ===== Программы: факультеты <details class="faculty"> с заголовком .fac, строки catalog/_program_row.html =====
    Раскрытие папок и строк плавное (static/js/disclosure.js): высота содержимого и проявление за --disclosure-dur.
    JS на время закрытия вешает .is-closing; без JS и при «уменьшить движение» — мгновенно, как обычный <details> */
-.faculty, .uprog { --disclosure-dur: var(--dur-slow); }
+.faculty, .uprog { --disclosure-dur: var(--dur-base); }
 /* Закрытые папки идут плотно: заголовок .fac (линия 1.5 px, название 22 px, подпись) и стрелка справа */
 .faculty .fac { flex-wrap: nowrap; margin-top: 0; padding-block: 14px 16px; list-style: none; cursor: pointer; }
 /* Название и подпись переносятся внутри своего блока, стрелка всегда справа в первой строке */

@@ -345,41 +345,67 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertTrue(phys.id)
 
     def test_faculties_closed_by_default(self):
+        """Папки факультетов — оглавление: с JS закрыты (data-closed, закрывает скрипт сразу после списка), без JS открыты
+        (в разметке у всех open). Подходящие тоже закрыты — решение Глеба 18.10.2026 отменило «подходящие открыты сразу»."""
         first = Faculty.objects.create(university=self.a, short_name="ФА", name="Первый", position=1)
         second = Faculty.objects.create(university=self.a, short_name="ФБ", name="Второй", position=2)
         low = self.program(self.a, self.econ, "Экономика низко", LOW)
         safe = self.program(self.a, self.phys, "Физика надёжно", SAFE)
         Program.objects.filter(pk=low.pk).update(faculty=first)
         Program.objects.filter(pk=safe.pk).update(faculty=second)
-        self.login(exams=EXAMS)
-        groups = self.page().context["program_groups"]
-        self.assertEqual([(g["faculty"], g["fit_count"]) for g in groups], [(first, 0), (second, 1)])
-        html = self.page().content.decode()
-        self.assertEqual(len(re.findall(r'<details class="faculty">', html)), 2)
-        self.assertNotRegex(html, r'<details class="(?:faculty|prow)"[^>]*\sopen')
-
-    def test_folders_with_my_fitting_programs_open(self):
-        """Папка открыта сразу, если в ней есть подходящие программы ваших областей («N из M подходят», N > 0);
-        остальные закрыты, строки программ закрыты всегда. Без областей закрыто всё (test_faculties_closed_by_default)."""
-        mine = Faculty.objects.create(university=self.a, short_name="ФА", name="Физика", position=1)
-        other = Faculty.objects.create(university=self.a, short_name="ФБ", name="Экономика", position=2)
-        for name, direction, folder in (("Физика надёжно", self.phys, mine), ("Физика реально", self.phys, mine),
-                                        ("Экономика надёжно", self.econ, other)):
-            program = self.program(self.a, direction, name, SAFE)
-            Program.objects.filter(pk=program.pk).update(faculty=folder)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
-        self.assertEqual([(g["faculty"], g["fit_count"], g["open"]) for g in response.context["program_groups"]],
-                         [(mine, 2, True), (other, 0, False)])
+        groups = response.context["program_groups"]
+        # Подходящие — наверх: «Второй» (1 подходит) раньше «Первого», хотя position у него больше
+        self.assertEqual([(g["faculty"], g["fit_count"], g["open"]) for g in groups], [(second, 1, False), (first, 0, False)])
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r'<details class="faculty" open>', html)), 1)
-        self.assertEqual(len(re.findall(r'<details class="faculty">', html)), 1)
-        self.assertEqual(len(re.findall(r'<details class="prow"', html)), 3)
-        self.assertNotRegex(html, r'<details class="prow"[^>]*\sopen')
-        # Области есть, но подходящих в папке нет (баллов не хватает) — папка закрыта
-        Program.objects.filter(faculty=mine).update(faculty=other)
-        PassingScore.objects.filter(program__faculty=other).update(score=LOW)
-        self.assertEqual([g["open"] for g in self.page().context["program_groups"]], [False])
+        self.assertEqual(len(re.findall(r'<details class="faculty" open data-closed>', html)), 2)  # без JS открыты
+        self.assertIn("<script>document.querySelectorAll('details.faculty[data-closed]').forEach((d) => "
+                      "{ d.open = false; });</script>", html)
+        self.assertNotRegex(html, r'<details class="prow"[^>]*\sopen')  # строки программ закрыты всегда
+
+    def test_faculties_order_fit_first_then_rest(self):
+        """Сначала папки с подходящими (больше подходящих — выше, поровну — по алфавиту), потом остальные в прежнем
+        порядке (position), «Другие программы» — последней."""
+        folders = {code: Faculty.objects.create(university=self.a, short_name=code, name=f"Факультет {code}", position=i)
+                   for i, code in enumerate(["А", "Б", "В", "Г"])}
+        layout = [("А", self.econ, LOW), ("Б", self.phys, SAFE), ("В", self.phys, SAFE), ("В", self.phys, REAL),
+                  ("Г", self.phys, SAFE), (None, self.phys, SAFE)]
+        for n, (code, direction, passing) in enumerate(layout):
+            program = self.program(self.a, direction, f"Программа {n}", passing)
+            Program.objects.filter(pk=program.pk).update(faculty=folders.get(code))
+        self.login({"physics": ("on", "manual")}, exams=EXAMS)
+        groups = self.page().context["program_groups"]
+        self.assertEqual([(g["faculty"].short_name if g["faculty"] else None, g["fit_count"]) for g in groups],
+                         [("В", 2), ("Б", 1), ("Г", 1), ("А", 0), (None, 1)])
+        self.assertEqual({g["open"] for g in groups}, {False})
+
+    def test_single_faculty_open(self):
+        """Один факультет — папка открыта сразу и с JS (data-closed нет)."""
+        only = Faculty.objects.create(university=self.a, short_name="ФА", name="Единственный", position=1)
+        program = self.program(self.a, self.phys, "Физика", SAFE)
+        Program.objects.filter(pk=program.pk).update(faculty=only)
+        response = self.page()
+        self.assertEqual([g["open"] for g in response.context["program_groups"]], [True])
+        self.assertContains(response, '<details class="faculty" open>')
+        self.assertNotContains(response, " data-closed>")
+
+    def test_program_link_opens_its_faculty(self):
+        """Ссылка на программу (#program-<id> из подбора и профиля) — папка закрыта в разметке, её открывает tabs.js:
+        строка лежит внутри своей папки, а tabs.js раскрывает всех предков-<details> якоря и докручивает к нему."""
+        import pathlib
+        first = Faculty.objects.create(university=self.a, short_name="ФА", name="Первый", position=1)
+        second = Faculty.objects.create(university=self.a, short_name="ФБ", name="Второй", position=2)
+        for name, folder in (("Физика", first), ("Экономика", second)):
+            program = self.program(self.a, self.phys, name, SAFE)
+            Program.objects.filter(pk=program.pk).update(faculty=folder)
+        html = self.page().content.decode()
+        target = Program.objects.get(name="Экономика")
+        row = html.index(f'id="program-{target.id}"')
+        self.assertLess(html.rindex('<details class="faculty" open data-closed>', 0, row), row)
+        self.assertGreater(html.rindex("ФБ", 0, row), html.rindex("ФА", 0, row))  # строка внутри своей папки
+        tabs = pathlib.Path("static/js/tabs.js").read_text()
+        self.assertIn("for (let d = target.closest('details'); d; d = d.parentElement.closest('details'))", tabs)
 
     def test_saved_button_returns_to_row(self):
         program = self.program(self.a, self.phys, "Физика", SAFE)

@@ -59,9 +59,11 @@
 
     {% comment %}
       ===== Программы: факультеты — <details class="faculty">, заголовок .fac: линия 1.5 px, название и одна подпись
-      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Сразу открыты папки, где есть
-      подходящие программы в ваших областях; остальные — по клику или по #program-<id>. Строки — catalog/_program_row.html, одна и та же в папках и в
-      плоском списке (вуз без факультетов). Под списком — оговорка о проходных прошлых лет =====
+      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Список работает как оглавление:
+      сначала факультеты с подходящими программами, папки закрыты. Открыта сразу только единственная папка; по ссылке
+      #program-<id> tabs.js открывает папку программы и докручивает к ней. Без JS открыты все: в разметке у всех open,
+      а закрывает их (data-closed) скрипт сразу после списка — до первой отрисовки. Строки — catalog/_program_row.html,
+      одна и та же в папках и в плоском списке (вуз без факультетов). Под списком — оговорка о проходных прошлых лет =====
     {% endcomment %}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
       <h2 id="programs-title" class="uni-panel__title">Программы</h2>
@@ -69,7 +71,7 @@
         {% if program_groups %}
           <div class="uni-faculties">
             {% for group in program_groups %}
-              <details class="faculty"{% if group.open %} open{% endif %}>
+              <details class="faculty" open{% if not group.open %} data-closed{% endif %}>
                 <summary class="fac">
                   <span class="fac__text"><h3>{% if group.faculty %}{% if group.faculty.short_name %}<span class="fac__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</h3>
                   {# Одна подпись: «12 из 20 подходят» / «все 20 подходят» / «1 программа, подходит» (нет подходящих — просто число программ) #}
@@ -83,6 +85,8 @@
               </details>
             {% endfor %}
           </div>
+          {# С JS папки закрыты (кроме единственной); без JS остаются открытыми #}
+          <script>document.querySelectorAll('details.faculty[data-closed]').forEach((d) => { d.open = false; });</script>
         {% else %}
           <div class="uni-progs">
             {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
