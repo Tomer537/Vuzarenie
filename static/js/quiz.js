@@ -66,8 +66,9 @@
     busy = false;  // новые кнопки кликабельны сразу после вставки
     shownAt = performance.now();
 
+    // Ответили с клавиатуры (стрелки, Enter) — фокус на первом занятии нового вопроса; кликом — не двигаем (input-mode.js)
     const first = slot.querySelector('.opts .opt');
-    if (first) first.focus({ preventScroll: true });
+    if (first && window.navKeyboard?.()) first.focus({ preventScroll: true });
     if (!still) {
       slot.getBoundingClientRect();  // начальное положение (справа, прозрачный) применяется до перехода
       slot.classList.remove('is-entering');

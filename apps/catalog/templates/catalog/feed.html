@@ -1,12 +1,16 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static recs_tags %}
 {% comment %}
   Вузы (docs/redesign-v5/PROMPT.md, 6.6; эталон screens/5-vuzy-*).
     [ Вузы ]
-    Фраза-фильтр: «Вузы в [городе], где есть программы по [вашим областям]»; выключен фильтр по областям —
-      «[Все вузы] в [городе]»; областей нет — «Вузы в [городе]». Слова в скобках раскрывают свои панели (sentence.js):
-      город и «Какие вузы показать» — абзацем вариантов (components/_choices.html), области — «только с программами по моим областям» / «все вузы». Форма GET, с JS уходит
-      сама при изменении (data-autosubmit), без JS — кнопкой «Показать».
+    Фраза-фильтр той же формы, что в подборе (podbor.html): «Вузы по [вашим областям | всем областям]» / «в [городе]».
+      Строки задаёт разметка (.sentence__row / .sentence__seg): на десктопе две, перенос перед «в»; на телефоне каждая
+      часть своей строкой — «Вузы» / «по …» / «в …». Слова в скобках раскрывают свои панели (sentence.js): «Какие вузы
+      показать» — «по вашим областям, по всем областям», и город — абзацами вариантов (components/_choices.html).
+      Областей нет (тест не пройден) — выбирать нечего: «по всем областям» простым текстом, без панели, строк столько же.
+      Форма GET. С JS страница обновляется на месте (live-filter.js, как подбор): выбор в панели и вкладки сортировки —
+      фоновый GET того же адреса, из ответа подменяются области data-live (слова фразы, вкладки, список вузов и пустая
+      выдача), адрес — history.replaceState (data-live-url — без пустых параметров). Без JS — кнопкой «Показать» и ссылками.
     Вкладки сортировки ссылками ?sort=: «По вашим баллам» и «По алфавиту» — только когда введены баллы.
     Строки вузов includes/_university_line.html: сразу 9, дальше «Показать ещё» по 12 (podbor-more.js).
     Поиск — поле в шапке (feed-search.js), здесь только строка «Найдено: N вузов».
@@ -22,15 +26,12 @@
   <section class="unis" aria-labelledby="unis-title">
     <h1 class="label" id="unis-title">Вузы</h1>
 
-    <form method="get" action="{% url 'feed' %}" class="unis-form" data-autosubmit>
-      {% if sortable %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-      <p class="sentence">{% if has_areas and not mine %}<button type="button" aria-expanded="false" aria-controls="panel-mine" data-sentence-toggle>Все вузы</button>{% else %}Вузы{% endif %} в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle>{{ sentence_city }}</button>{% if has_areas and mine %}, где есть программы по <button type="button" aria-expanded="false" aria-controls="panel-mine" data-sentence-toggle>вашим областям</button>{% endif %}</p>
+    <form method="get" action="{% url 'feed' %}" class="unis-form" data-live-form data-live-url="{{ here }}">
+      {# Сортировка уходит вместе с фильтрами; после смены вкладки поле приходит новым из ответа #}
+      <span data-live="sort-field">{% if sortable %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}</span>
+      <p class="sentence sentence--rows"><span class="sentence__row"><span class="sentence__seg">Вузы</span> <span class="sentence__seg">по {% if has_areas %}<button type="button" aria-expanded="false" aria-controls="panel-mine" data-sentence-toggle><span data-live="s-areas">{% if mine %}вашим областям{% else %}всем областям{% endif %}</span></button>{% else %}всем областям{% endif %}</span></span> <span class="sentence__row"><span class="sentence__seg">в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city">{{ sentence_city }}</span></button></span></span></p>
 
-      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
-        <legend class="podbor-panel__title">Город</legend>
-        {% include "components/_choices.html" with name="city" options=city_options current=city %}
-      </fieldset>
-
+      {# Панели в порядке слов фразы: без JS они идут подряд под ней #}
       {% if has_areas %}
         <fieldset class="podbor-panel" id="panel-mine" data-sentence-panel>
           <legend class="podbor-panel__title">Какие вузы показать</legend>
@@ -38,35 +39,48 @@
         </fieldset>
       {% endif %}
 
-      <button type="submit" class="btn btn--sm unis-form__submit" data-autosubmit-button>Показать</button>
+      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
+        <legend class="podbor-panel__title">Город</legend>
+        {% include "components/_choices.html" with name="city" options=city_options current=city %}
+      </fieldset>
+
+      <button type="submit" class="btn btn--sm unis-form__submit" data-live-submit>Показать</button>
     </form>
+
+    {# Для экранного диктора: после обновления на месте — «Найдено N вузов» (текст из ответа) #}
+    <p class="visually-hidden" role="status" aria-live="polite" data-live-status data-busy="Обновляем вузы…">Найдено {{ universities|length }} {{ universities|length|plural:"вуз,вуза,вузов" }}</p>
 
     {# Итог поиска из шапки (feed-search.js): поле — в шапке, на этой странице оно фильтрует список на лету #}
     <p class="feed-search__count" data-search-count role="status" aria-live="polite" hidden></p>
 
-    {% if sortable %}
-      <nav class="tabs results__tabs" aria-label="Сортировка">
-        <a href="{{ sort_links.score }}"{% if sort == "score" %} aria-current="page"{% endif %}>По вашим баллам</a>
-        <a href="{{ sort_links.alpha }}"{% if sort == "alpha" %} aria-current="page"{% endif %}>По алфавиту</a>
-      </nav>
-    {% endif %}
+    {# Вкладки сверяются, а не заменяются (data-live-patch): фокус остаётся на нажатой #}
+    <div data-live="sort" data-live-patch>
+      {% if sortable %}
+        <nav class="tabs results__tabs" aria-label="Сортировка">
+          <a href="{{ sort_links.score }}"{% if sort == "score" %} aria-current="page"{% endif %} data-live-link>По вашим баллам</a>
+          <a href="{{ sort_links.alpha }}"{% if sort == "alpha" %} aria-current="page"{% endif %} data-live-link>По алфавиту</a>
+        </nav>
+      {% endif %}
+    </div>
 
-    {% if universities %}
-      {# «Показать ещё» как в подборе (podbor-more.js): сразу 9 строк, дальше по 12. Без JS видны все #}
-      <section class="unis__list" aria-label="Все вузы" data-search-grid data-more>
-        {% for university in universities %}{% include "includes/_university_line.html" with index=forloop.counter %}{% endfor %}
-        {% include "podbor/_more.html" with total=universities|length %}
-      </section>
-      <section class="results__empty" data-search-empty hidden>
-        <p class="results__empty-title">Вузы не найдены</p>
-        <p>Проверьте название или введите город.</p>
-      </section>
-    {% else %}
-      <section class="results__empty">
-        <p class="results__empty-title">Вузов не найдено</p>
-        <p>{% if city or mine %}Выберите другой город или покажите все вузы.{% else %}Добавляем вузы в каталог. Попробуйте позже.{% endif %}</p>
-      </section>
-    {% endif %}
+    <div data-live="unis">
+      {% if universities %}
+        {# «Показать ещё» как в подборе (podbor-more.js): сразу 9 строк, дальше по 12. Без JS видны все #}
+        <section class="unis__list" aria-label="Все вузы" data-search-grid data-more>
+          {% for university in universities %}{% include "includes/_university_line.html" with index=forloop.counter %}{% endfor %}
+          {% include "podbor/_more.html" with total=universities|length %}
+        </section>
+        <section class="results__empty" data-search-empty hidden>
+          <p class="results__empty-title">Вузы не найдены</p>
+          <p>Проверьте название или введите город.</p>
+        </section>
+      {% else %}
+        <section class="results__empty">
+          <p class="results__empty-title">Вузов не найдено</p>
+          <p>{% if city or mine %}Выберите другой город или вузы по всем областям.{% else %}Добавляем вузы в каталог. Попробуйте позже.{% endif %}</p>
+        </section>
+      {% endif %}
+    </div>
   </section>
 {% endblock %}
 
@@ -76,4 +90,5 @@
   {# podbor-more.js раньше поиска: при ?q= в адресе поиск уже застаёт лишние строки свёрнутыми #}
   <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/feed-search.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/live-filter.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

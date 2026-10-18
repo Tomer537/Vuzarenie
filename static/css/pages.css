@@ -183,9 +183,9 @@
 
 /* ===== Вузы (PROMPT 6.6, эталон screens/5-vuzy-*): подпись, фраза-фильтр, вкладки сортировки, строки вузов ===== */
 .unis { padding-bottom: 72px; }
-.unis .sentence { margin-top: 18px; max-width: 30ch; }
+/* Фраза — та же форма, что в подборе (.sentence--rows ниже): «Вузы по [областям]» / «в [городе]», на телефоне три строки */
+.unis .sentence { margin-top: 18px; max-width: 25em; }
 .unis-form__submit { margin-top: var(--sp-4); }
-.unis-form.is-auto [data-autosubmit-button] { display: none; }   /* с JS форма уходит сама (sentence.js) */
 .unis__list .prog:first-child { padding-top: 22px; }
 /* Совпадение поиска в названии (feed-search.js) — заливка цветом линии, без браузерного жёлтого */
 .pname mark { background: var(--line); color: inherit; border-radius: 2px; padding-inline: 1px; }
@@ -224,7 +224,8 @@
    Десктоп: две строки, «Программы по [областям]» и «в [городе] для суммы [N]». Длинные области удлиняют только первую:
    самая длинная, «Программы по программированию и машиностроению», — 24.2em, отсюда max-width 25em (замер: в одну строку
    на 1024, 1280, 1440, 1920). Телефон (≤ 700 px): четыре строки при 26 px — «Программы» / «по …» / «в …» / «для суммы …»,
-   области — короткой формой (одна словами, от двух числом). Самая длинная, «для суммы введите баллы», — 299 px из 308 на 360 */
+   области — короткой формой (одна словами, от двух числом). Самая длинная, «для суммы введите баллы», — 299 px из 308 на 360.
+   Тем же правилом строится фраза Вузов (feed.html): «Вузы по [областям]» / «в [городе]», на телефоне «Вузы» / «по …» / «в …» */
 .podbor .sentence { margin-top: 18px; max-width: 25em; }
 .sentence--rows .sentence__row { display: block; }
 .sentence__narrow { display: none; }
@@ -238,8 +239,8 @@
 .sentence-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 12px; margin-top: 16px; }
 .sentence-actions .btn--text { padding-inline: 0; }
 .sentence-actions__status { font-size: 13px; color: var(--text-3); }
-/* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
-.podbor-form.is-live [data-live-submit] { display: none; }
+/* Живой фильтр (live-filter.js, подбор и Вузы): форма применяется сама — кнопка «Показать программы» / «Показать» не нужна */
+form.is-live [data-live-submit] { display: none; }
 
 /* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все.
    Раскрытие мгновенное (v4, раздел 10): закрытая панель — display: none, недоступна с клавиатуры и дикторам */
@@ -687,6 +688,9 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .cloud label { cursor: pointer; }
 .cloud label:hover { --off: var(--text-2); }
 .cloud label:has(input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+/* Варианты одного выбора (components/_choices.html): абзац переносится между вариантами, сам вариант — никогда,
+   и на телефоне тоже («Санкт-Петербург» не рвётся по дефису) */
+.cloud[data-choices] .item { white-space: nowrap; }
 
 .go { display: flex; flex-direction: column; gap: 10px; }
 .go__n { margin-bottom: 6px; font-size: 15px; color: var(--text-2); }

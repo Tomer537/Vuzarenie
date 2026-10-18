@@ -29,8 +29,9 @@
     setInert(true);
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Закрыть меню');
-    // Safari не всегда фокусирует кнопку по клику; Tab должен начинаться в меню.
-    burger.focus({ preventScroll: true });
+    // С клавиатуры фокус и так на кнопке; после клика ставить его не нужно (общее правило, input-mode.js): всё вне
+    // меню inert, и Tab всё равно начнётся в меню.
+    if (window.navKeyboard?.()) burger.focus({ preventScroll: true });
     // Два кадра: браузер успевает отрисовать панель прозрачной, и переход запускается
     showFrame = requestAnimationFrame(() => {
       showFrame = requestAnimationFrame(() => {
@@ -52,7 +53,7 @@
     burger.setAttribute('aria-label', 'Открыть меню');
     document.removeEventListener('keydown', onKeydown);
     hideTimer = setTimeout(() => { panel.hidden = true; }, panelDuration());
-    if (returnFocus) burger.focus({ preventScroll: true });
+    if (returnFocus && window.navKeyboard?.()) burger.focus({ preventScroll: true }); // Esc — фокус обратно на кнопку
   }
 
   // Esc закрывает; Tab не выпускает фокус за пределы бургера и панели
