@@ -23,7 +23,7 @@ START = {
     "spbu": ["https://abiturient.spbu.ru/programs/bakalavriat/"],
     "hse": ["https://ba.hse.ru/"],
     "itmo": ["https://abit.itmo.ru/bachelor"],
-    "mgu": ["https://cpk.msu.ru/"],
+    "mgu": ["https://cpk.msu.ru/", "https://msu.ru/entrance/pr-b-2025.php"],
 }
 
 

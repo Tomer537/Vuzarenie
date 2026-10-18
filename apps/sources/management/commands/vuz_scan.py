@@ -23,6 +23,7 @@
 """
 import csv
 import json
+import re
 from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -56,6 +57,9 @@ def advice(error):
     if any(word in text for word in ("timed out", "timeout", "name or service", "nodename", "resolve", "connection")):
         return "Сайт не отвечает: проверьте адрес и интернет, попробуйте позже или включите/выключите VPN"
     return "Сохраните страницы в браузере («Исходный код страницы») и передайте --file"
+
+
+SCORE_PAGE = re.compile(r"проходн\w*\s+балл|pr-b-|prokhodn", re.IGNORECASE)
 
 
 class Command(BaseCommand):
@@ -242,6 +246,10 @@ class Command(BaseCommand):
             text_pages = features.document_pages(content, url)
         except ValueError:
             text_pages = []
+        # Страница проходных баллов без кодов направлений (МГУ: «Факультет | Направление | Балл») —
+        # сохраняем все её таблицы, разберёт import_scan
+        if not useful_tables and SCORE_PAGE.search(f"{url} " + " ".join(t for _, t in text_pages)[:5000]):
+            useful_tables = [t for t in found_tables if len(t["rows"]) >= 3]
         found_features = self.mark(features.find(text_pages), url)
         found_partners = self.mark(features.find_partners(text_pages), url)
 

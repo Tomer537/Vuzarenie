@@ -43,7 +43,9 @@ GOOD = [
 SKIP = re.compile(
     r"/(news|novosti|events?|sobytiya|media|photo|foto|video|gallery|galereya|person|persons|staff|people|"
     r"sotrudniki|employees|archive|arhiv|library|biblioteka|search|login|auth|cabinet|lk|en|eng|english|"
-    r"tag|tags|calendar|afisha|press|smi|blog)(/|$|\?)|\?(page|sort|print)=|/page/\d+",
+    r"tag|tags|calendar|afisha|press|smi|blog)(/|$|\?)|\?(page|sort|print)=|/page/\d+|"
+    # Списки поданных заявлений, рейтинги и приказы с фамилиями: страниц сотни, баллов конкурса там нет
+    r"/(submitted|ratings?|rankings?|orders?|applications(?:_v2)?|konkursnye-spiski|spiski)(/|$)",
     re.IGNORECASE,
 )
 # Поддомены, где нет приёма на бакалавриат: дополнительное образование для взрослых, библиотека, музей, почта…
