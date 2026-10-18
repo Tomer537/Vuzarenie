@@ -1,0 +1,9 @@
+﻿url,error
+http://statistics.hse.ru/,"HTTPConnectionPool(host='statistics.hse.ru', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(""HTTPConnection(host='statistics.hse.ru', port=80): Failed to resolve 'statistics"
+http://new.hse.ru/C16/C2/MIEF/default.aspx,"HTTPConnectionPool(host='new.hse.ru', port=80): Max retries exceeded with url: /C16/C2/MIEF/default.aspx (Caused by NameResolutionError(""HTTPConnection(host='new.hse.ru', port=80): Failed to resolve '"
+http://nes.hse.ru/,"HTTPConnectionPool(host='nes.hse.ru', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(""HTTPConnection(host='nes.hse.ru', port=80): Failed to resolve 'nes.hse.ru' ([Errno -2] "
+http://new.hse.ru/C4/C18/opi/default.aspx,"HTTPConnectionPool(host='new.hse.ru', port=80): Max retries exceeded with url: /C4/C18/opi/default.aspx (Caused by NameResolutionError(""HTTPConnection(host='new.hse.ru', port=80): Failed to resolve 'n"
+http://se.hse.ru/,"HTTPConnectionPool(host='se.hse.ru', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(""HTTPConnection(host='se.hse.ru', port=80): Failed to resolve 'se.hse.ru' ([Errno -2] Nam"
+https://ma.hse.ru/base2021-1,404 Client Error: Not Found for url: https://ma.hse.ru/base2021-1
+https://ma.hse.ru/passingrade,404 Client Error: Not Found for url: https://ma.hse.ru/passingrade
+http://new.hse.ru/C16/C2/MIEF/default.aspx?dID=1,"HTTPConnectionPool(host='new.hse.ru', port=80): Max retries exceeded with url: /C16/C2/MIEF/default.aspx?dID=1 (Caused by NameResolutionError(""HTTPConnection(host='new.hse.ru', port=80): Failed to res"

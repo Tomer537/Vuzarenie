@@ -1,0 +1,4143 @@
+<!DOCTYPE html>
+<html lang="ru" itemscope itemtype="https://schema.org/FAQPage">
+<head>
+	<title>ФинАналитика.Кейсы – Банковский институт – Национальный исследовательский университет «Высшая школа экономики»</title>
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	
+		<meta name="theme-color" content="#1658DA"/>
+	
+
+	<link rel="stylesheet" href="/f/src/global/css/main.css" />
+	<link rel="stylesheet" href="/f/src/global/css/fotorama.css" />
+	<link rel="stylesheet" href="/f/src/global/css/sitemap.css" />
+	<link rel="stylesheet" href="/f/src/home/owl.carousel.css" />
+	<link rel="stylesheet" href="/f/src/projects/faculty/faculty.css" />
+	<link rel="stylesheet" href="/f/src/global/css/magnific-popup.min.css">
+	<link rel="stylesheet" href="/f/src/global/css/vision.css" />
+	<meta property="og:title" content="ФинАналитика.Кейсы">
+	<meta name="mrc__share_title" content="ФинАналитика.Кейсы">
+	<meta itemprop="name" content="ФинАналитика.Кейсы"><meta property="og:image" content="https://www.hse.ru/images/fb/hse_ru_thumb.jpg">
+	<meta itemprop="image" content="https://www.hse.ru/images/fb/hse_ru_thumb.jpg">
+	<link rel="image_src" href="https://www.hse.ru/images/fb/hse_ru_thumb.jpg"><meta property="og:url" content="https://binst.hse.ru/case"><meta property="og:type" content="website">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/f/src/global/i/favicon/favicon_ios_180x180.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/f/src/global/i/favicon/favicon_32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/f/src/global/i/favicon/favicon_16x16.png">
+	<link rel="mask-icon" href="/f/src/global/i/favicon/favicon.svg" color="#0F2D69">
+	<link rel="manifest" href="https://www.hse.ru/f/src/manifest/manifest_ru.json">
+	<meta name="msapplication-config" content="/f/src/global/i/favicon/browserconfig.xml">
+	<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+	
+	<link href="https://binst.hse.ru/case" rel="canonical">
+	<script src="/f/src/global/js/cache/jquery-1.12.4.min/jquery-ui/jquery.ui.touch-punch.min/hse.utils/errtrack/main/popup/ctrlshifte/switcher/jquery.cookie/sitemap.ajax/fotorama/jquery.magnific-popup.min/owl.carousel.min/vision.js"></script>
+	<script type="text/javascript" src="/f/src/global/bower_components/moment/min/moment-with-locales.min.js"></script>
+	<script type="text/javascript" src="/f/src/global/js/gibs.js"></script>
+	
+	<link rel="stylesheet" href="/f/src/global/css/fa_person.css"/>
+	
+	
+	
+		
+			<!--builderSliderHeadPrc-->
+	       		
+		
+	
+		
+			<!--abiturBuilderJS-->
+	       		
+	
+
+		
+	
+		
+			<!--relatedCollectionJS-->
+	       		
+	
+
+		
+	
+		
+			<!--bookmarkBuilderMainJs-->
+	       		
+	
+
+		
+	
+
+	<script type="text/javascript">
+	(function() {
+		var s = document.createElement('script'); s.type = 'text/javascript'; s.async = true;
+		s.src = '/f/src/_/jquery.orfo.js';
+		s.onload = s.onreadystatechange = function() {
+			if ($.fn.hseOrfo) {	// old IE...
+				$(document).hseOrfo({
+					'lang': 'ru'
+				});
+			}
+		};
+		var t = document.getElementsByTagName('script')[0]; t.parentNode.insertBefore(s, t);
+	})();
+
+	$(function(){
+		if (("ontouchstart" in document.documentElement)) {
+			document.documentElement.className = "detect-touch";
+		}
+		const menu = document.querySelector('.fa-sidemenu');
+		if (menu) {
+			document.querySelector('.fa-sidemenu').addEventListener('click', function(e){
+				const arr = e.target.closest('.fa-sidemenu__arr');
+				const label = e.target.closest('.fa-sidemenu__link--parent');
+				const notLink = label && !label.hasAttribute('href');
+				if (arr || notLink) {
+					const item = e.target.closest('.fa-sidemenu__item');
+					if (item) item.classList.toggle('js-active');
+				}
+			});
+		}
+		//Вешаем спец класс для  воздушного скролла (Safari c системной настройкой и мобильные браузеры)
+		var scrollbarWidth = window.innerWidth - document.body.clientWidth;
+		if (scrollbarWidth === 0 && !$('body').hasClass('has-hiddenscroll')) $('body').addClass('has-hiddenscroll');
+
+		//выпадай-ка сайдбара
+		//Также решаем проблему (баг): скролл body под оверлеем в touch-устройствах (несмотря на z-index)
+		//Запоминаем scrollTop и фиксируем body (добавляем класс)
+		var rememberScrollTop = 0;
+		$(window).on('scroll mousemove touchmove', function(){
+			rememberScrollTop = $(window).scrollTop()
+		});
+
+		var sidebarTopSecondary;
+		var localStorageScrollTop = 0;
+		$('.js-control_menu_open').on('click',function(){
+			$('.fa-sidebar__top--secondary').addClass('is-fixed');
+			//sidebarTopSecondary = $('.fa-sidebar__top--secondary').innerHeight() - $('.fa-sidebar__controls').innerHeight();
+			//$('.fa-sidemenu--primary').css('margin-top', sidebarTopSecondary +'px');
+			try {
+				localStorage.rememberScrollTop = rememberScrollTop;
+				localStorageScrollTop = localStorage.rememberScrollTop;
+			} catch (e) {} //safari private mode
+			$('.fa-sidebar').addClass('is-open');
+			setTimeout(function(e){
+				$('body').addClass('has-sidebar');
+				$('.page').addClass('page--under_overlay');
+				return false;
+			}, 700);
+		});
+
+		function closeMobileMenu() {
+			$('body').removeClass('has-sidebar');
+			$('.page').removeClass('page--under_overlay');
+			$(window).scrollTop(0 + parseInt(localStorageScrollTop));
+			$('.fa-sidebar').removeClass('is-open');
+			collect();
+			return false;
+		}
+
+		$('.js-control_menu_close').on('click',function(){
+			closeMobileMenu();
+		});
+
+		//Если ссылка якорь с тем же адресом, то схлопываем меню
+		$('.fa-sidemenu__link[href*="#"]').on('click',function(){
+			var url = location.protocol + '//' + location.host + location.pathname;
+			var href = $(this).attr('href').split('#')[0].split('?')[0];
+			if ( (url == href) || ( location.host + location.pathname == href) || (location.pathname == href) ) {
+				closeMobileMenu();
+			}
+		});
+
+
+		//Функционал для узких экранов
+		var mediaMobile = window.matchMedia("(max-width: 768px)");
+		var footerSliderFlag;
+		footerCarousel();
+		$(window).resize(footerCarousel);
+		function footerCarousel() {
+			if(window.matchMedia && mediaMobile) {
+				if (mediaMobile.matches && !footerSliderFlag) {
+					footerSliderFlag = true;
+					$(".fa-footer__menu_inner").owlCarousel({
+						items: 2,
+						itemsCustom: [[0, 1], [768, 2]],
+						scrollPerPage: true,
+						addClassActive: true,
+						slideSpeed: '800'
+					});
+				} else if (!mediaMobile.matches && footerSliderFlag) {
+					$(".fa-footer__menu_inner").data('owlCarousel').destroy();
+					footerSliderFlag = false;
+				}
+			}
+		}
+
+		$('.js-search_mobile_control').on('click', function(){
+			$('.js-search_mobile_popup').slideToggle(400);
+		});
+
+
+		//Чиним свайп (не даем кликать на ссылку)
+		var touchmoved;
+		$('a.fa-sidemenu__link').on('touchend', function(e){
+			if(touchmoved != true){
+				window.location = $(this).attr('href')
+				//$(this).prev('input').val("");
+			}
+		}).on('touchmove', function(e){
+			touchmoved = true;
+		}).on('touchstart', function(){
+			touchmoved = false;
+		});
+
+
+
+		//Копия верхушки сайдбара/контактов для мобильной версии
+		var sidebarTopPrimary = $('.fa-sidebar__top--primary');
+		var mobileTopPrimary = sidebarTopPrimary.clone().prependTo('.fa-primary')
+		mobileTopPrimary.addClass('is-mobile fa-sidebar__top--mobile');
+		mobileTopPrimary.find('[href="#contacts"]').attr('href','#contacts_m');
+		sidebarTopPrimary.addClass('is-desktop');
+
+		var sidebarContacts =  $('.fa-sidemenu__section--contacts');
+		var mobileContacts = sidebarContacts.clone().appendTo('.fa-secondary')
+		mobileContacts.addClass('is-mobile .fa-sidemenu__section--mobile');
+		mobileContacts.find('[name="contacts"]').attr('name','contacts_m');
+		sidebarContacts.addClass('is-desktop');
+
+		//Общие
+
+		//var ControlTopPrimary = $('.header__controls');
+		//ControlTopPrimary.clone().prependTo('.fa-sidebar__top--secondary').addClass('is-mobile1').removeClass('header__controls1').wrap('<div class="header" style="display:table-row" class="box"><div style="display:table-cell;width:100%;"></div></div>');
+		//ControlTopPrimary.addClass('is-desktop');
+
+		//var SearchPrimary = $('.search-form')
+		//SearchPrimary.clone().prependTo('.fa-sidebar__top--secondary');
+
+
+		$('.fa-social .from_social__date').each(function(){
+			var locale = $('body').data('lang') || 'en';
+			var rawDate = $(this).data('raw-date') || $(this).data('date');
+			if( rawDate ) {
+				var date = moment(rawDate, ( rawDate.match(/\./) ? 'DD.MM.YYYY' : 'YYYY-MM-DD' ), locale ).fromNow();
+				$(this).text(date);
+			}
+		});
+		$(".fa-primary .fa-social").owlCarousel({
+			items: 4,
+			itemsCustom: [[0, 2], [768, 3], [1000, 4], [1180, 3], [1380, 4], [1600, 4]],
+			scrollPerPage: true,
+			addClassActive: true,
+			slideSpeed: '800',
+			LazyLoad: true
+		});
+		$(".fa-secondary  .fa-social").owlCarousel({
+			items: 2,
+			itemsDesktop: [1180, 4],
+			scrollPerPage: true,
+			addClassActive: true,
+			slideSpeed: '800',
+			LazyLoad: true
+		});
+		$('a[href*="#"]:not([href="#"])').click(function() {
+			if (location.pathname.replace(/^\//,'') == this.pathname.replace(/^\//,'') && location.hostname == this.hostname) {
+				var target = $(this.hash);
+				target = target.length ? target : $('[name=' + this.hash.slice(1) +']');
+				if (target.length) {
+					$('html,body').animate({
+					scrollTop: target.offset().top
+					}, 1000);
+					return false;
+				}
+			}
+		});
+		var eplength = $('.fa-card_group.fa-card_group--education-programs').data('length') || 3;
+		if( $('.fa-card--box.fa-card--education-programs').length > eplength  ) {
+			var rands = [];	
+			var items = $('.fa-card--box.fa-card--education-programs');
+			items.hide();
+			var epfixed = $('.fa-card--ep-fixed');
+			if( epfixed.length ) {
+				if( epfixed.length <= eplength ) {	
+					var i;
+					for(i=0; i < epfixed.length; i++ ){
+						$(epfixed.get(i)).show();	
+						rands.push(i);
+					}
+				}
+			}
+			while( rands.length < eplength ) {
+				var randLength = epfixed.length > eplength ? epfixed.length : items.length;
+				var idx = Math.floor(Math.random() * randLength);
+				if ( $.grep(rands, function(v) { return v == idx; }).length == 0 ) {
+					rands.push(idx);
+					$(items[idx]).show();
+				}
+			} 
+		} else {
+			$('.fa-card_group--education-programs .all-set').hide();
+		}	
+
+
+function catchFrame (fotorama, $frame) {
+	fotorama.resize({height: $('.fotorama__html > *', $frame).outerHeight()}, 100);
+}
+
+$('.fotorama--html')
+	.on('fotorama:load ' + 'fotorama:show ', function (e, fotorama) {
+	var $frame = fotorama.activeFrame.$stageFrame;
+	if (!$frame.data('state')) {
+		$frame.on('f:load f:error', function () {
+		fotorama.activeFrame.$stageFrame === $frame && catchFrame(fotorama, $frame);
+		});
+	} else {
+		catchFrame(fotorama, $frame);
+	}
+	})
+	.fotorama();
+
+			//menu more/
+			var elemWidth, fitCount, varWidth = 0, ctr, extra = 0,
+			$menu = $("ul.js-switcher_menu, ul#menu"), $collectedSet;
+			$submenu = $(".switcher_tab__sub")
+			$card = $("ul.js-switcher_menu, ul#menu").closest('.fa-card');
+			ctr = $menu.children().length;
+			$menu.children().each(function() {
+				varWidth += $(this).outerWidth();
+			});
+			if ($card.find('.js-switcher__popup')) {
+				varWidth = varWidth + $card.find('.js-switcher__popup').outerWidth();
+				extra = 1;
+			}
+			$submenu = $(".js-more .switcher_tab__sub").empty().append($menu.children(":not('.js-more')").clone().show());
+			collect();
+			$(window).resize(collect);
+
+			function collect() {
+				elemWidth = $card.width();
+				fitCount = Math.floor((elemWidth / varWidth) * ctr) - (1 + extra);
+				if (fitCount < 1) {
+					fitCount = 1;
+				}
+				$menu.children().show();
+				$submenu.children().show().addClass('active');
+				$collectedSet = $menu.children(":gt(" + (fitCount - 1 ) + "):not('.js-more')");
+
+				$subSet = $submenu.children(":lt(" + (fitCount ) + "):not('.js-more')");
+				//$("#submenu").empty().append($collectedSet.clone().attr('style',''));
+				$collectedSet.hide();
+				$subSet.hide().removeClass('active');
+				if ( $submenu.children('.active').length === 0 || ctr - 1 == fitCount) {
+					$('.js-more').hide();
+				} else {
+					$('.js-more').show();
+				}
+			}
+
+			$('.js-switcher_tab__item').on('click', function() {
+				var value = $(this).data('tab_button');
+				var id = $(this).data('id');
+				var groupValue = $(this).closest('.js-switcher_tab').data('tab_group');
+				$('[data-tab_group='+ groupValue +'].js-switcher_tab').children().removeClass('selected');
+				$(this).addClass('selected');
+				$('[data-tab_group='+ groupValue +'].js-switcher_content').children().addClass('not_display');
+				$('[data-tab_group='+ groupValue +'].js-switcher_content').children().each(function() {
+					if ( $(this).data('tab_content') == value ) {
+						$(this).removeClass('not_display');
+
+						var href = $(this).data('href');
+						if( href ) {
+							$('.fa-card-news .fa-card__more').prop('href', href);
+						}
+
+						if( id ) {
+							var area = $(this);
+							$.ajax({
+								url: document.location.href,
+								data: {
+									action: 'news',
+									topic: id
+								}
+							}).success(function(data) {
+								$(area).html(data);
+								var pages = $(area).find(".posts.posts_general").data('pages');
+								if( pages > 1 ) {
+									$('.fa-card-news .fa-card__more').show();
+								} else {
+									$('.fa-card-news .fa-card__more').hide();
+								}
+								
+
+								$(function () {
+								var fotorama = $(area).find('.fotorama');
+								fotorama.on('fotorama:load ' + 'fotorama:show ',
+									function (e, fotorama) {
+										var caption = fotorama.activeFrame.caption || '';
+										var description = fotorama.activeFrame.description || '';
+										var copyright = fotorama.activeFrame.copyright || '';
+										var activeStage = fotorama.activeFrame.$stageFrame;
+										if (fotorama.activeFrame.copyright) {
+											if (!activeStage.children().hasClass('fotorama__caption')) {
+												activeStage.append('<div class="fotorama__caption"><div class="fotorama__caption__wrap"></div></div>');
+											}
+											activeStage.children('.fotorama__caption').children('.fotorama__caption__wrap').html((description || caption) + '<div class="fotorama__copyright i grey">' + copyright + '</div>');
+										}
+										activeStage.children('.fotorama__caption').addClass('fotorama__select');
+									}
+								)
+								.fotorama();
+								});
+							});
+							
+						
+						}
+						//return false
+					}
+				});
+			});
+
+			$('.js-switcher_tab__more').on('click', function(e) {
+				var sub = $(this).find('.switcher_tab__sub');
+				var arr = $(this).find('.b-arr');
+				e.stopPropagation();
+				if (sub.hasClass('switcher_tab__sub--active')) {
+					$(this).removeClass('js-switcher_tab__more--active');
+					sub.removeClass('switcher_tab__sub--active').hide();
+					arr.addClass('b-arr_down').removeClass('b-arr_up');
+				} else {
+					$(this).addClass('js-switcher_tab__more--active');
+					sub.addClass('switcher_tab__sub--active').show();
+					arr.addClass('b-arr_up').removeClass('b-arr_down');
+				}
+			});
+			$(document).click(function(e) {
+				$('.js-switcher_tab__more').find('.switcher_tab__sub').removeClass('switcher_tab__sub--active').hide();
+				$('.js-switcher_tab__more').find('.b-arr').addClass('b-arr_down').removeClass('b-arr_up');
+			});
+			var opacity = $(window).scrollTop() / 250;
+			$(".fa-footer").css("background-color", 'rgba(255,255,255,'+ ( .5 - opacity * .5) + ')');
+
+			function compareSidebar() {
+				var delta = $('.fa-sidebar__top--primary').outerHeight() - $('.fa-sidebar__top--secondary').outerHeight() + 45;
+				var height =  $('.fa-sidemenu--primary').outerHeight() + delta;
+				var contactsTop = $('.fa-sidebar__top--secondary').height() + 20;
+				var contactsHeight = $('.fa-sidemenu__section--contacts').outerHeight();
+
+				if ( $(window).scrollTop() > height && contactsHeight < document.body.clientHeight - contactsTop ) {
+					$('.fa-sidemenu__section--contacts').addClass('fa-sidemenu__section--fixed').css('top', contactsTop +'px');
+					$('.fa-sidemenu__section--target').css({'position' : 'relative' , 'top' : 'auto'});
+				} else {
+					$('.fa-sidemenu__section--contacts').removeClass('fa-sidemenu__section--fixed').css('top', 'auto');
+					$('.fa-sidemenu__section--target').css({'position' : 'relative' , 'top' : '-' + contactsTop - 30 + 'px'});
+				}
+				opacity = $(window).scrollTop() / 250;
+				if (opacity > 1) opacity = 1;
+				$(".fa-bg").css("opacity", (1 - opacity));
+				$(".fa-footer").css("background-color", 'rgba(255,255,255,'+ ( .5 - opacity * .5) + ')');
+
+				if($(window).scrollTop() > delta) {
+					$('.fa-sidebar__top--secondary').addClass('is-scrolled');
+				} else {
+					$('.fa-sidebar__top--secondary').removeClass('is-scrolled');
+				}
+			}
+
+			function calculateMenuPopup() {
+				//Центруем выпадающее меню относительно родителя, если это возможно
+				$('.fa-sidemenu__item--parent').each(function(){
+						var topDelta = 0;
+						var popupItemTop = 0;
+						if ($(this)) {
+							popupItemTop =  $(this)[0].getBoundingClientRect().top;
+						}
+						var height = $(this).children('.fa-sidemenu__popup').height();
+						var wHeight = $(window).height();
+						if (popupItemTop > height/2){
+							$(this).children('.fa-sidemenu__popup').css('top', (popupItemTop - height/2 - topDelta) +'px');
+							var popupBottom = 0 || $(this).children('.fa-sidemenu__popup')[0].getBoundingClientRect().bottom;
+							if (popupBottom && popupBottom > wHeight) {
+								topDelta = popupBottom - wHeight;
+								$(this).children('.fa-sidemenu__popup').css('top', (popupItemTop - height/2 - topDelta) +'px');
+							}
+						} else {
+							$(this).children('.fa-sidemenu__popup').css('top', '0');
+						}
+					});
+			}
+
+			$('.fa-sidemenu__item--parent').hover(function(){
+				$('.fa-fade').addClass('is-active');
+			},function(){
+				$('.fa-fade').removeClass('is-active');
+			});
+
+			$('.detect-touch .fa-sidemenu__link').on('click', function(){
+				if (!$(this).hasClass('is-activated')) {
+					event.preventDefault();
+					$(this).addClass('is-activated')
+				}
+			});
+
+			compareSidebar();
+			calculateMenuPopup();
+
+			$(window).on('scroll', function(){
+				compareSidebar();
+				calculateMenuPopup();
+				$('.fa-sidemenu__popup').css('margin-left', 230 - $(this).scrollLeft() + "px");
+				$('.fa-sidebar__top--secondary, .fa-sidemenu__section--fixed').css('margin-left', '-' + $(this).scrollLeft()+ "px");
+			});
+			$(window).resize(function(){
+				compareSidebar();
+				calculateMenuPopup();
+			});
+
+			var hsh = document.location.hash ? document.location.hash.replace(/^#/, '') : '';
+			if( hsh ) $('li.js-switcher_tab__item[data-tab_button=' + hsh.replace(/\W/g, '') + ']').click();
+	});
+
+	</script>
+	
+	<!-- counter --><script src="/f/gtm/ip"></script><script type='text/javascript'><!--
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+	new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+	j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+	'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+	})(window,document,'script','dataLayer','GTM-P6DCQX');
+//-->
+</script><script type="text/javascript">(function(m,e,t,r,i,k,a){
+					m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+					m[i].l=1*new Date();
+					for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+					k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+				    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
+				    ym(113261094, 'init', {
+					referrer: document.referrer,
+					url: location.href,
+					accurateTrackBounce:true,
+					trackLinks:true,
+					disableYtm: true,
+					webvisor: false
+				    });</script><!-- /counter -->
+	<style>
+			/*fix*/
+			.page {
+				background: none;
+			}
+			.fa-content {
+				box-shadow: -250px 0 0 #fff;
+			}
+			/**/
+			.fa-sidebar::after {
+				content: '';
+				width: 100%;
+				top: 100%;
+				left: 0;
+			}
+			.fa-sidebar {
+				padding-bottom: 0;
+				margin-bottom:0;
+			}
+		
+			.fa-card__switcher li:after {
+				box-shadow: -2px 2px 0 #140085;
+			}
+
+			.fa-card__switcher li:first-child:before {
+				box-shadow: 2px 2px 0 #140085;
+			}
+		
+		
+			.fa-content--indent {
+    padding-top: 5px;
+}
+		
+	</style>
+	
+
+	
+
+	
+	<script src="https://www.hse.ru/f/src/global/js/job.js" async></script>
+</head>
+<body data-unit="263451" data-lang="ru">
+
+
+	
+
+	
+<div class="page">
+	<div class="layout fa-overlay">
+		<div class="fa-fade"></div>
+		
+		<div class="header">
+			
+
+
+
+			
+
+			
+<!--noindex-->
+	<div style="display:none;" class="browser_outdate">
+		В старых версиях браузеров сайт может отображаться некорректно. Для оптимальной работы с сайтом рекомендуем воспользоваться современным браузером.
+	</div>
+	
+	<div style="display:none;" class="gdpr_bar">
+		<div class="gdpr_bar__inner">
+			<noindex>
+<p>Мы используем файлы cookies для улучшения работы сайта НИУ ВШЭ и большего удобства его использования. Более подробную информацию об использовании файлов cookies можно найти&nbsp;<a href="https://www.hse.ru/cookie.html" rel="nofollow noopener" target="_blank" title="Пройти по ссылке">здесь</a>, наши правила обработки персональных данных &ndash;&nbsp;<a href="https://www.hse.ru/data_protection_regulation" rel="nofollow noopener" target="_blank" title="Пройти по ссылке">здесь</a>. Продолжая пользоваться сайтом, вы подтверждаете, что были проинформированы об использовании файлов cookies сайтом НИУ ВШЭ и согласны с нашими правилами обработки персональных данных. Вы можете отключить файлы cookies в настройках Вашего браузера.</p>
+</noindex>
+			<span class="gdpr_bar__close">&#x2716;</span>
+		</div>
+	</div>
+	
+<!--/noindex-->
+
+			<div class="sv-control">
+			<div class="sv-control__block">
+				<ul class="sv-control__list sv-size">
+					<li data-type="size" data-value="normal" class="sv-control__item sv-control__item--s_normal active">A</li>
+					<li data-type="size" data-value="medium" class="sv-control__item sv-control__item--s_medium">A</li>
+					<li data-type="size" data-value="large" class="sv-control__item sv-control__item--s_large">A</li>
+				</ul>
+			</div>
+			<div class="sv-control__block">
+				<ul class="sv-control__list sv-spacing">
+					<li data-type="spacing" data-value="normal" class="active sv-control__item sv-control__item--ls_normal">АБB</li>
+					<li data-type="spacing" data-value="medium" class="sv-control__item sv-control__item--ls_medium">АБB</li>
+					<li data-type="spacing" data-value="large" class="sv-control__item sv-control__item--ls_large">АБB</li>
+				</ul>
+			</div>
+			<div class="sv-control__block">
+				<ul class="sv-control__list sv-contrast">
+					<li data-type="contrast" data-value="normal" class="sv-control__item sv-control__item---color1 active">А</li>
+					<li data-type="contrast" data-value="invert" class="sv-control__item sv-control__item---color2">А</li>
+					<li data-type="contrast" data-value="blue" class="sv-control__item sv-control__item---color3">А</li>
+					<li data-type="contrast" data-value="beige" class="sv-control__item sv-control__item---color4">А</li>
+					<li data-type="contrast" data-value="brown" class="sv-control__item sv-control__item---color5">А</li>
+				</ul>
+			</div>
+			<div class="sv-control__block">
+				<ul class="sv-control__list sv-image">
+					<li data-type="image" data-value="on" class="sv-control__item sv-control__item--image_on active"></li>
+					<li data-type="image" data-value="off" class="sv-control__item sv-control__item--image_off"></li>
+				</ul>
+			</div>
+			<div class="sv-control__block">
+				<div class="sv-off js-sv-off">
+					Обычная версия сайта
+				</div>
+			</div>
+		</div>
+			<div class="header-top header-top--gradient row">
+				<div class="left">
+					
+		<span class="control control_sitemap">
+			<!--ins></ins-->
+			<span class="control_sitemap__line"></span>
+		</span>
+
+					<a class="control control_home_white" href="//www.hse.ru/"><ins><svg class="control_svg" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 309 309" fill="none">
+	<path class="control__path" fill-rule="evenodd" clip-rule="evenodd" d="M68.4423 26.0393C93.7686 9.06174 123.545 0 154.005 0C194.846 0 234.015 16.275 262.896 45.2451C291.777 74.2153 308.005 113.508 308.01 154.481C308.013 185.039 298.984 214.911 282.065 240.321C265.145 265.731 241.094 285.537 212.953 297.234C184.813 308.931 153.847 311.993 123.972 306.034C94.0966 300.074 66.6537 285.361 45.1138 263.755C23.5739 242.148 8.90442 214.619 2.96053 184.649C-2.98335 154.678 0.0653089 123.612 11.721 95.3799C23.3767 67.1476 43.1159 43.0168 68.4423 26.0393ZM180.336 140.561C212.051 151.8 224.284 177.329 224.284 215.345V255.047H99.593V48.1729H154.908C175.847 48.1729 184.602 51.8575 194.493 59.5386C208.902 70.8654 211.166 87.3096 211.166 95.5561C211.299 106.453 207.484 117.028 200.43 125.316C195.128 132.023 188.214 137.269 180.336 140.561ZM196.038 211.485C196.038 168.722 182.396 145.328 147.339 145.328V134.927H147.553C152.962 134.963 158.306 133.751 163.173 131.385C168.041 129.018 172.301 125.561 175.624 121.28C182.066 113.463 183.387 106.093 183.688 99.5137H147.582V89.3566H183.378C182.573 82.4432 179.883 75.8863 175.604 70.4072C167.413 60.1917 155.812 58.4761 148.175 58.4761H127.771V243.779H147.582V174.57H173.554V243.652H196.038V211.485Z" fill="#0F2D69"/>
+</svg></ins></a>
+				</div>
+				<div class="right">
+					<div class="header__controls">
+						
+							<ul class="control_lang2 control_lang2--dark"><!--
+								
+									--><li class="control_lang2_item activated first_child">
+										
+										<span class="link link_no-visited link_no-underline">РУС</span>
+										
+									</li><!--
+								
+									--><li class="control_lang2_item last_child">
+										
+										<a class="link link_no-visited link_no-underline" href="https://binst.hse.ru/en/">EN</a>
+										
+									</li><!--
+								
+							--></ul>
+						
+						<span class="control control_white control_vision" title="Версия для слабовидящих" itemprop="copy">
+							<a style="color: inherit;" class="control_vision-link link link_no-underline" href="https://binst.hse.ru/?vision=enabled">						
+		<svg width="21" height="12" viewBox="0 0 21 12" xmlns="http://www.w3.org/2000/svg"><title>vision</title><path d="M10.5 0c3.438 0 6.937 2.016 10.5 6.047-.844.844-1.383 1.375-1.617 1.594-.234.219-.805.703-1.711 1.453-.906.75-1.641 1.266-2.203 1.547-.563.281-1.305.578-2.227.891-.922.313-1.836.469-2.742.469-1.125 0-2.156-.141-3.094-.422-.938-.281-1.875-.766-2.813-1.453-.938-.688-1.672-1.273-2.203-1.758-.531-.484-1.328-1.273-2.391-2.367 2.031-2.031 3.836-3.539 5.414-4.523 1.578-.984 3.273-1.477 5.086-1.477zm0 10.266c1.156 0 2.148-.422 2.977-1.266.828-.844 1.242-1.844 1.242-3s-.414-2.156-1.242-3c-.828-.844-1.82-1.266-2.977-1.266-1.156 0-2.148.422-2.977 1.266-.828.844-1.242 1.844-1.242 3s.414 2.156 1.242 3c.828.844 1.82 1.266 2.977 1.266zm0-5.766c0 .438.141.797.422 1.078s.641.422 1.078.422c.313 0 .625-.109.938-.328v.328c0 .688-.234 1.273-.703 1.758-.469.484-1.047.727-1.734.727-.688 0-1.266-.242-1.734-.727-.469-.484-.703-1.07-.703-1.758s.234-1.273.703-1.758c.469-.484 1.047-.727 1.734-.727h.375c-.25.313-.375.641-.375.984z" fill="#1658DA"/></svg>
+		<span style="display: none;">
+			Версия для слабовидящих
+		</span>
+	</a>
+						</span>
+						<a class="control control_white control_user" href="//www.hse.ru/lkuser/" title="Личный кабинет сотрудника ВШЭ"><ins><svg class="control_svg" width="17" height="18" viewBox="0 0 17 18" xmlns="http://www.w3.org/2000/svg"><path d="M13.702 13.175c.827.315 1.486.817 1.978 1.506.492.689.738 1.467.738 2.333h-16.419c0-1.417.532-2.5 1.595-3.248.394-.276 1.358-.591 2.894-.945.945-.118 1.457-.374 1.536-.768.039-.157.059-.61.059-1.358 0-.118-.039-.217-.118-.295-.157-.157-.315-.433-.472-.827-.079-.315-.157-.787-.236-1.417-.157.039-.285-.02-.384-.177-.098-.157-.177-.364-.236-.62l-.089-.443c-.157-.866-.098-1.28.177-1.24-.118-.157-.217-.532-.295-1.122-.118-.866-.059-1.634.177-2.303.276-.748.768-1.319 1.476-1.713.709-.394 1.476-.571 2.303-.532.787.039 1.506.276 2.156.709.65.433 1.093 1.024 1.329 1.772.197.551.217 1.319.059 2.303-.079.472-.157.768-.236.886.118-.039.207 0 .266.118.059.118.079.266.059.443l-.059.472c-.02.138-.049.246-.089.325l-.118.413c-.039.276-.108.472-.207.591-.098.118-.226.157-.384.118-.079.866-.217 1.476-.413 1.831 0 .039-.069.138-.207.295-.138.157-.207.256-.207.295v.65c0 .394.039.689.118.886.079.197.354.354.827.472.276.118.679.217 1.211.295.532.079.935.177 1.211.295z" fill="#0F2D69"/></svg></ins></a>
+						<span class="control control_white control_search" title="Поиск">
+							<ins class="popup_opener"><svg class="control_svg" width="19" height="19" viewBox="0 0 19 19" xmlns="http://www.w3.org/2000/svg"><path d="M12.927 7.9c0-1.384-.492-2.568-1.476-3.552s-2.168-1.476-3.552-1.476-2.568.492-3.552 1.476-1.476 2.168-1.476 3.552.492 2.568 1.476 3.552 2.168 1.476 3.552 1.476 2.568-.492 3.552-1.476 1.476-2.168 1.476-3.552zm4.053 11.1l-4.603-4.592c-1.339.928-2.832 1.391-4.477 1.391-1.07 0-2.093-.208-3.069-.623-.976-.415-1.818-.976-2.525-1.683-.707-.707-1.268-1.549-1.683-2.525-.415-.976-.623-1.999-.623-3.069 0-1.07.208-2.093.623-3.069.415-.976.976-1.818 1.683-2.525.707-.707 1.549-1.268 2.525-1.683.976-.415 1.999-.623 3.069-.623 1.07 0 2.093.208 3.069.623.976.415 1.818.976 2.525 1.683.707.707 1.268 1.549 1.683 2.525.415.976.623 1.999.623 3.069 0 1.646-.464 3.138-1.391 4.477l4.603 4.603-2.031 2.02z" fill="#0F2D69"/></svg></ins>
+							<div class="popup popup_search not_display">
+								<div class="popup__inner">
+									<div class="search-form">
+										<form action="/search/search.html">
+											<div class="search-form__button">
+												<button class="button button_grey ">Найти</button>
+											</div>
+											<div class="search-form__input">
+												<input type="text" name="text" placeholder="Поиск по сайту" class="input input100 input_mr">
+												<input type="hidden" name="simple" value="1">
+											</div>
+										</form>
+									</div>
+										<div class="popup__block popup__block_indent">
+										<a href="//www.hse.ru/search/search.html?simple=0" class="link link_dark no-visited">Расширенный поиск по сайту</a>
+										<ins class="b-adv-search"></ins>
+									</div>
+								</div>
+							</div>
+						</span>
+						<span onclick="void(0)" class="control is-mobile control_menu js-control_menu_open">
+							<ins></ins>
+							<span class="control__text">
+								Меню
+							</span>
+						</span>
+					</div>
+				</div>
+				<div class="header_body large">
+					<div class="header_body__title">
+						
+					</div>
+					<div class="header_body__abbr">
+						ФКН
+					</div><div class="header_breadcrumb is-desktop">
+			<div class="header_breadcrumb__inner js-header_breadcrumb__inner--wide no_crumb_arrow">
+				<ul class="header_breadcrumb__list">
+		
+			<li class="header_breadcrumb__item">
+				
+					<a class="link header_breadcrumb__link" href="//www.hse.ru">
+						<span>Национальный исследовательский университет «Высшая школа экономики»</span>
+					</a>
+				
+			</li>
+		
+			<li class="header_breadcrumb__item">
+				
+					<a class="link header_breadcrumb__link" href="http://busedu.hse.ru/">
+						<span>Подразделения дополнительного образования</span>
+					</a>
+				
+			</li>
+		
+			<li class="header_breadcrumb__item">
+				
+					<a class="link header_breadcrumb__link" href="https://binst.hse.ru/">
+						<span>Банковский институт</span>
+					</a>
+				
+			</li>
+		
+			<li class="header_breadcrumb__item">
+				
+					<span class="header_breadcrumb__current">
+						<span>ФинАналитика.Кейсы</span>
+					</span>
+				
+			</li>
+		
+	</ul>
+			</div>
+		</div>
+		
+			<div class="header_breadcrumb is-mobile">
+	<div class="header_breadcrumb__inner no_crumb_arrow">
+		<a class="header_breadcrumb__link fa-header_body__crumb--first fa-header_body__crumb" href="https://www.hse.ru">Высшая школа экономики</a>
+	</div>
+</div>
+		</div>
+			</div>
+			<div style="background: #140085" class="header-top__cover"></div>
+		</div>
+		<div class="fa-sidebar"><div class="fa-sidebar__inner">
+			<div class="fa-sidebar__top fa-sidebar__top--secondary" style="background: #140085">
+				<div class="fa-sidebar__controls is-mobile">
+					
+						<ul class="control_lang2 control_lang2--dark"><!--
+							
+								--><li class="control_lang2_item activated first_child">
+									<a class="link link_no-visited link_no-underline" href="https://binst.hse.ru/case/">РУС</a>
+								</li><!--
+							
+								--><li class="control_lang2_item last_child">
+									<a class="link link_no-visited link_no-underline" href="https://binst.hse.ru/en/">EN</a>
+								</li><!--
+							
+						--></ul>
+					
+					<span class="control control_white control_vision" title="Версия для слабовидящих">
+						<a style="color: inherit;" class="control_vision-link link link_no-underline" href="https://binst.hse.ru/?vision=enabled">						
+		<svg width="21" height="12" viewBox="0 0 21 12" xmlns="http://www.w3.org/2000/svg"><title>vision</title><path d="M10.5 0c3.438 0 6.937 2.016 10.5 6.047-.844.844-1.383 1.375-1.617 1.594-.234.219-.805.703-1.711 1.453-.906.75-1.641 1.266-2.203 1.547-.563.281-1.305.578-2.227.891-.922.313-1.836.469-2.742.469-1.125 0-2.156-.141-3.094-.422-.938-.281-1.875-.766-2.813-1.453-.938-.688-1.672-1.273-2.203-1.758-.531-.484-1.328-1.273-2.391-2.367 2.031-2.031 3.836-3.539 5.414-4.523 1.578-.984 3.273-1.477 5.086-1.477zm0 10.266c1.156 0 2.148-.422 2.977-1.266.828-.844 1.242-1.844 1.242-3s-.414-2.156-1.242-3c-.828-.844-1.82-1.266-2.977-1.266-1.156 0-2.148.422-2.977 1.266-.828.844-1.242 1.844-1.242 3s.414 2.156 1.242 3c.828.844 1.82 1.266 2.977 1.266zm0-5.766c0 .438.141.797.422 1.078s.641.422 1.078.422c.313 0 .625-.109.938-.328v.328c0 .688-.234 1.273-.703 1.758-.469.484-1.047.727-1.734.727-.688 0-1.266-.242-1.734-.727-.469-.484-.703-1.07-.703-1.758s.234-1.273.703-1.758c.469-.484 1.047-.727 1.734-.727h.375c-.25.313-.375.641-.375.984z" fill="#1658DA"/></svg>
+		<span style="display: none;">
+			Версия для слабовидящих
+		</span>
+	</a>
+					</span>
+					<a class="control control_white control_user" href="//www.hse.ru/user/" title="Личный кабинет сотрудника ВШЭ"><ins><svg class="control_svg" width="17" height="18" viewBox="0 0 17 18" xmlns="http://www.w3.org/2000/svg"><path d="M13.702 13.175c.827.315 1.486.817 1.978 1.506.492.689.738 1.467.738 2.333h-16.419c0-1.417.532-2.5 1.595-3.248.394-.276 1.358-.591 2.894-.945.945-.118 1.457-.374 1.536-.768.039-.157.059-.61.059-1.358 0-.118-.039-.217-.118-.295-.157-.157-.315-.433-.472-.827-.079-.315-.157-.787-.236-1.417-.157.039-.285-.02-.384-.177-.098-.157-.177-.364-.236-.62l-.089-.443c-.157-.866-.098-1.28.177-1.24-.118-.157-.217-.532-.295-1.122-.118-.866-.059-1.634.177-2.303.276-.748.768-1.319 1.476-1.713.709-.394 1.476-.571 2.303-.532.787.039 1.506.276 2.156.709.65.433 1.093 1.024 1.329 1.772.197.551.217 1.319.059 2.303-.079.472-.157.768-.236.886.118-.039.207 0 .266.118.059.118.079.266.059.443l-.059.472c-.02.138-.049.246-.089.325l-.118.413c-.039.276-.108.472-.207.591-.098.118-.226.157-.384.118-.079.866-.217 1.476-.413 1.831 0 .039-.069.138-.207.295-.138.157-.207.256-.207.295v.65c0 .394.039.689.118.886.079.197.354.354.827.472.276.118.679.217 1.211.295.532.079.935.177 1.211.295z" fill="#0F2D69"/></svg></ins></a>
+					<span class="control control_white control_search js-search_mobile_control" title="Поиск"><ins><svg class="control_svg" width="19" height="19" viewBox="0 0 19 19" xmlns="http://www.w3.org/2000/svg"><path d="M12.927 7.9c0-1.384-.492-2.568-1.476-3.552s-2.168-1.476-3.552-1.476-2.568.492-3.552 1.476-1.476 2.168-1.476 3.552.492 2.568 1.476 3.552 2.168 1.476 3.552 1.476 2.568-.492 3.552-1.476 1.476-2.168 1.476-3.552zm4.053 11.1l-4.603-4.592c-1.339.928-2.832 1.391-4.477 1.391-1.07 0-2.093-.208-3.069-.623-.976-.415-1.818-.976-2.525-1.683-.707-.707-1.268-1.549-1.683-2.525-.415-.976-.623-1.999-.623-3.069 0-1.07.208-2.093.623-3.069.415-.976.976-1.818 1.683-2.525.707-.707 1.549-1.268 2.525-1.683.976-.415 1.999-.623 3.069-.623 1.07 0 2.093.208 3.069.623.976.415 1.818.976 2.525 1.683.707.707 1.268 1.549 1.683 2.525.415.976.623 1.999.623 3.069 0 1.646-.464 3.138-1.391 4.477l4.603 4.603-2.031 2.02z" fill="#0F2D69"/></svg></ins></span>
+					<span onclick="void(0)" class="control is-mobile control_menu js-control_menu_close control_menu--close"><ins></ins></span>
+				</div>
+				<div class="js-search_mobile_popup not_display is-mobile">
+					<div class="search-form">
+						<form action="/search/search.html">
+							<div class="search-form__button">
+								<button class="button button_grey ">Найти</button>
+							</div>
+							<div class="search-form__input">
+								<input type="text" name="text" placeholder="Поиск по сайту" class="input fa-search_input input100 input_mr">
+								<input type="hidden" name="simple" value="1">
+							</div>
+						</form>
+					</div>
+					<div class="popup__block">
+						<a href="//www.hse.ru/search/search.html?simple=0" class="link link_white no-visited">Расширенный поиск по сайту</a>
+					</div>
+				</div>
+				<div class="fa-sidebar__title_inner">
+					<a href="https://binst.hse.ru/">Банковский институт</a>
+				</div>
+				<div style="background-image: linear-gradient(45deg, rgba(255,255,255,0) 6px, #140085 0), linear-gradient(-45deg, rgba(255,255,255,0) 6px, #140085 0);" class="fa-sidebar__zigzag"></div>
+			</div>
+			<div class="fa-sidebar__top fa-sidebar__top--primary" style="background: #140085">
+				
+				<div data-title="Банковский институт" class="fa-sidebar__title">
+					<div class="fa-sidebar__title_inner">
+						<a href="https://binst.hse.ru/">Банковский институт</a>
+					</div>
+				</div>
+				
+				<div class="fa-sidebar__box">
+					
+					
+					<div class="fa-sidebar_social">
+							
+									<a class="fa-sidebar_social__item link_no-underline with-icon with-icon_vk-light" href="http://vk.com/hsebinst" target="_blank"></a>
+									
+							
+									<a class="fa-sidebar_social__item link_no-underline with-icon with-icon_tg-light" href="https://t.me/hsebinst" target="_blank"></a>
+									
+							
+					</div>
+					
+				</div>
+				<div style="background-image: linear-gradient(45deg, rgba(255,255,255,0) 6px, #140085 0), linear-gradient(-45deg, rgba(255,255,255,0) 6px, #140085 0);" class="fa-sidebar__zigzag"></div>
+			</div><!--/.fa-sidebar__top-->
+			<ul class="fa-sidemenu fa-sidemenu--primary">
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span></span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/openday" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Календарь мероприятий</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/polls/796141429.html" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Подписаться на анонсы Банковского института</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/consultations" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Записаться на консультацию по поступлению в магистратуру</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/science?_r=10530401696054995.06901&__t=7591711&__r=OK" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Научные исследования</a>
+									
+								
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span>Международные конкурсы</span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/irc" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">CFA Institute Research Challenge</a>
+									
+								
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span>Магистратура по международным стандартам</span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1  fa-sidemenu__item--parent">
+								
+								
+									
+										<span class="link link_dark2 no-visited link_no-underline fa-sidemenu__link fa-sidemenu__link--parent">Магистратура</span>
+									
+								
+								
+									<i class="fa-sidemenu__arr"></i>
+									<div class="fa-sidemenu__popup">
+										<div class="fa-sidemenu__popup_inner">
+											<ul class="fa-sidemenu">
+													
+												<li class="fa-sidemenu__section">
+													<div class="fa-sidemenu__header"><span></span></div>
+													<ul class="fa-sidemenu__sub">
+														
+															<li class="fa-sidemenu__item"><a href="https://www.hse.ru/ma/fin/" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Финансовый аналитик</a></li>
+														
+													</ul>
+												</li>
+												
+											</ul>
+										</div>
+									</div>
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1  fa-sidemenu__item--parent">
+								
+								
+									
+										<span class="link link_dark2 no-visited link_no-underline fa-sidemenu__link fa-sidemenu__link--parent">Онлайн магистратура</span>
+									
+								
+								
+									<i class="fa-sidemenu__arr"></i>
+									<div class="fa-sidemenu__popup">
+										<div class="fa-sidemenu__popup_inner">
+											<ul class="fa-sidemenu">
+													
+												<li class="fa-sidemenu__section">
+													<div class="fa-sidemenu__header"><span></span></div>
+													<ul class="fa-sidemenu__sub">
+														
+															<li class="fa-sidemenu__item"><a href="https://www.hse.ru/ma/finance/" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Финансы</a></li>
+														
+													</ul>
+												</li>
+												
+											</ul>
+										</div>
+									</div>
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1  fa-sidemenu__item--parent">
+								
+								
+									
+										<span class="link link_dark2 no-visited link_no-underline fa-sidemenu__link fa-sidemenu__link--parent">Льготы при поступлении</span>
+									
+								
+								
+									<i class="fa-sidemenu__arr"></i>
+									<div class="fa-sidemenu__popup">
+										<div class="fa-sidemenu__popup_inner">
+											<ul class="fa-sidemenu">
+													
+												<li class="fa-sidemenu__section">
+													<div class="fa-sidemenu__header"><span></span></div>
+													<ul class="fa-sidemenu__sub">
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/meetups" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">ФинАналитика. Митапы: максимальный балл за портфолио</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/case" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">ФинАналитика. Кейсы: грант на обучение</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/seminars" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">ФинАналитика. Семинары</a></li>
+														
+													</ul>
+												</li>
+												
+											</ul>
+										</div>
+									</div>
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span>Программы дополнительного образования по международным стандартам</span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1  fa-sidemenu__item--parent">
+								
+								
+									
+										<span class="link link_dark2 no-visited link_no-underline fa-sidemenu__link fa-sidemenu__link--parent">Мастер делового администрирования (МВА)</span>
+									
+								
+								
+									<i class="fa-sidemenu__arr"></i>
+									<div class="fa-sidemenu__popup">
+										<div class="fa-sidemenu__popup_inner">
+											<ul class="fa-sidemenu">
+													
+												<li class="fa-sidemenu__section">
+													<div class="fa-sidemenu__header"><span></span></div>
+													<ul class="fa-sidemenu__sub">
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/mba" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Управление инвестициями</a></li>
+														
+													</ul>
+												</li>
+												
+											</ul>
+										</div>
+									</div>
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1  fa-sidemenu__item--parent">
+								
+								
+									
+										<span class="link link_dark2 no-visited link_no-underline fa-sidemenu__link fa-sidemenu__link--parent">Подготовка к сдаче экзамена CFA</span>
+									
+								
+								
+									<i class="fa-sidemenu__arr"></i>
+									<div class="fa-sidemenu__popup">
+										<div class="fa-sidemenu__popup_inner">
+											<ul class="fa-sidemenu">
+													
+												<li class="fa-sidemenu__section">
+													<div class="fa-sidemenu__header"><span></span></div>
+													<ul class="fa-sidemenu__sub">
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/cfa" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Подготовка к сдаче экзамена CFA Level 1</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/cfa2" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Подготовка к сдаче экзамена CFA Level 2 </a></li>
+														
+													</ul>
+												</li>
+												
+											</ul>
+										</div>
+									</div>
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://www.hse.ru/edu/dpo/1000624242" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Совместная программа с Cbonds. Рынок облигаций: инструменты, аналитика, тренды</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://www.hse.ru/edu/dpo/1118597341" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Совместная программа с Cbonds. Фундаментальный анализ компаний на российском рынке - отраслевые особенности и современные подходы</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://www.hse.ru/edu/dpo/1006054590" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Цифровые финансовые активы как инструмент развития бизнеса</a>
+									
+								
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span>Корпоративные программы</span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/corporate" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Корпоративным клиентам</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/cdto/" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Цифровая трансформация в бизнесе</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/pb/#about" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Частный банкир</a>
+									
+								
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span></span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/aspirantura" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Аспирантура</a>
+									
+								
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+				<li class="fa-sidemenu__section">
+					<div class="fa-sidemenu__header"><span>Об Институте</span></div>
+					<ul class="fa-sidemenu__sub">
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1  fa-sidemenu__item--parent">
+								
+								
+									
+										<span class="link link_dark2 no-visited link_no-underline fa-sidemenu__link fa-sidemenu__link--parent">Об Институте</span>
+									
+								
+								
+									<i class="fa-sidemenu__arr"></i>
+									<div class="fa-sidemenu__popup">
+										<div class="fa-sidemenu__popup_inner">
+											<ul class="fa-sidemenu">
+													
+												<li class="fa-sidemenu__section">
+													<div class="fa-sidemenu__header"><span></span></div>
+													<ul class="fa-sidemenu__sub">
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/dir" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Обращение директора</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/history" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">История Банковского института НИУ ВШЭ</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/lic" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Нормативные документы</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/staff" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Сотрудники</a></li>
+														
+															<li class="fa-sidemenu__item"><a href="https://binst.hse.ru/contacts" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Наши координаты</a></li>
+														
+													</ul>
+												</li>
+												
+											</ul>
+										</div>
+									</div>
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://l.facebook.com/l.php?u=https%3A%2F%2Ft.me%2F%2Bzp71g-0L24MxZDEy%3Ffbclid%3DIwAR3znFIcYLAHb9qWjmyK16tVSsqxIMlncpSmkGzsl1uYmbNcz3loo2byGWk&h=AT00B07vejvni56Ns8z9snciEZebk61l0jUYKgGR09qIKCCHx4QucHCeknFQs2kaawQiDsoZ_uR8Q44vS074uSHVdJP6Ck76AEj-QXb0x01-kCMEE8y6uOJLcpddf1t9XA&__tn__=-UK-R&c[0]=AT2HFlrbY5-4zq-DwBD4ZKBka5hPHuRjO6TUxaZ6NxI_k4-BZ1-tsCw8gdKSqo0_do6xFajuYzMlm1FZiJHbHNLjzQs0AzIS1WHEOvp2U_TcEq-cr6Tgzl9QYc5I-vBWUWxkdE85_to8gOeSjxQCmTDP_TGV4kYZayVG6crMBBRrZKhpj6f7P--YfPbDtDuslJu3gs6vJiLcVV8PuZM" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link" rel="nofollow">Клуб выпускников Банковского института</a>
+									
+								
+								
+							</li>
+						
+							<li class="fa-sidemenu__item fa-sidemenu__item--lv1 ">
+								
+								
+									
+									<a href="https://binst.hse.ru/publications/?search=15a2d174e97e87863dd28c8cfacb3ee1" class="link link_dark2 no-visited link_no-underline fa-sidemenu__link">Публикации</a>
+									
+								
+								
+							</li>
+						
+					</ul>
+				</li>
+				
+			</ul>
+			
+				<div class="fa-sidemenu__section fa-sidemenu__section--contacts">
+					<div class="fa-sidemenu__header"><a class="fa-sidemenu__section--target" name="contacts"></a>Контакты</div>
+					<div class="fa-sidemenu__sub">
+						
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<p>101000, г.&nbsp;Москва,&nbsp;<a href="http://maps.google.ru/maps/ms?ie=UTF8&amp;hl=ru&amp;msa=0&amp;msid=107802125041030857184.00044021f822deacd936a" rel="nofollow">ул. Мясницкая, д. 20</a>, кабинет М20-541. Проезд: м. Лубянка, м. Китай-город.</p>
+
+<p>+7 (495)&nbsp;772 95 90 доб. 22463/ 22484/&nbsp;22454</p>
+
+<p>e-mail:&nbsp;<a data-mce-href="mailto:bank@hse.ru" href="mailto:bank@hse.ru">bank@hse.ru</a></p>
+
+<p>Мы в&nbsp;<a href="https://t.me/hsebinst">Telegram</a> и <a href="https://vk.com/hsebinst">Вконтакте</a><br />
+&nbsp;</p>
+
+	</div>
+
+
+		
+					</div>
+				</div>
+			
+		</div></div>
+		<div class="fa-content">
+			
+		<div class="fa-single">
+			
+			
+	<div class="fa-card fa-card--page">
+		
+			<div style="background: #140085" class="fa-card__header fa-card__header--helper fa-card__header--short">
+					<h1 class="fa-card__big_caption">
+						
+							ФинАналитика.Кейсы
+						
+					</h1>
+				
+	
+		
+			<ul class="navigation navigation_horizontal navigation_1 navigation_tab navigation_tab_violet b switcher static_tabs">
+				
+				
+					<li>
+						
+							<a class="pseudo link_dark2 no-visited link" href="https://binst.hse.ru/case#about">О Конкурсе</a>
+						
+					</li>
+				
+					<li>
+						
+							<a class="pseudo link_dark2 no-visited link" href="https://binst.hse.ru/case#for_what">Зачем?</a>
+						
+					</li>
+				
+					<li>
+						
+							<a class="pseudo link_dark2 no-visited link" href="https://binst.hse.ru/case#stages">Даты и Этапы</a>
+						
+					</li>
+				
+					<li>
+						
+							<a class="pseudo link_dark2 no-visited link" href="https://binst.hse.ru/case#faq">FAQ</a>
+						
+					</li>
+				
+					<li>
+						
+							<a class="pseudo link_dark2 no-visited link" href="https://binst.hse.ru/case#register">Регистрация</a>
+						
+					</li>
+				
+					<li>
+						
+							<a class="pseudo link_dark2 no-visited link" href="https://binst.hse.ru/case#cont">Контакты</a>
+						
+					</li>
+				
+			</ul>
+		
+	
+
+			</div>
+		
+		<div class="fa-card__content js-calculate_content">
+				
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_3">
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<div class="column column4_1 rarrow">
+<p><svg style="width: 195px" version="1.1" viewbox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><filter filterunits="objectBoundingBox" height="192.9%" id="f" width="192.9%" x="-46.4%" y="-39.3%"><feoffset dy="5" in="SourceAlpha" result="shadowOffsetOuter1"></feoffset><fegaussianblur in="shadowOffsetOuter1" result="shadowBlurOuter1" stddeviation="10"></fegaussianblur><fecolormatrix in="shadowBlurOuter1" result="shadowMatrixOuter1" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"></fecolormatrix><femerge><femergenode in="shadowMatrixOuter1"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge></filter><rect height="70" id="a" rx="5" width="70" x="0" y="0"></rect></defs><g fill="none" fill-rule="evenodd" id="Page-1" stroke="none" stroke-width="1"><g filter="url(#f)" id="cal" transform="translate(20, 15)"><mask fill="white" id="b"><use xlink:href="#a"></use></mask><use fill="#FFFFFF" id="Mask" xlink:href="#a"></use><text fill="#000000" font-family="FuturaPTWebDemi" font-size="22" font-weight="500" id="DATE" mask="url(#b)"><tspan text-anchor="middle" x="35" y="42">12</tspan></text><text fill="#000000" font-family="FuturaPTWebDemi" font-size="12" font-weight="500" id="MONTH" letter-spacing="0.3" mask="url(#b)"><tspan text-anchor="middle" x="35" y="58">января</tspan></text><path d="M5,0 L65,0 C67.7614237,-5.07265313e-16 70,2.23857625 70,5 L0,5 L0,5 C-3.38176876e-16,2.23857625 2.23857625,5.07265313e-16 5,0 Z" fill="#CF1E1D" fill-rule="nonzero"></path></g></g></svg></p>
+</div>
+
+	</div>
+
+
+		</div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_6">
+			
+	
+	<br/><br/>
+
+
+		
+			
+	
+	
+<style>.h4 + .decorator-person-info {
+    margin-top: 0;
+    padding-top: 0;
+}</style>
+
+
+
+
+
+
+
+    
+    
+    <!-- Кнопка -->
+    <p class="promo-section">
+        <a class="button button_large button_wide button_blue c" href="https://www.hse.ru/ma/fin/polls/1120365873.html">
+            Начало регистрации участников
+        </a>
+    </p>
+
+
+
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<p>Подробнее&nbsp;в разделе &quot;<a href="https://binst.hse.ru/case#stages">Даты и этапы</a>&quot;.</p>
+
+	</div>
+
+
+		</div>
+                
+            
+        </div>
+        
+            
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	 
+<div class="builder-section builder-section--with_indent0"><a name="about"></a></div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<p class="lead-in" style="margin-left: 14.2pt;"><strong>Банковский институт НИУ ВШЭ</strong> ежегодно проводит конкурс по решению кейсов для абитуриентов <a href="https://www.hse.ru/ma/fin/">магистерских&nbsp;программ&nbsp;&quot;Финансовый аналитик&quot;</a>&nbsp;и <a href="https://www.hse.ru/ma/finance/">&quot;Финансы&quot;</a> с целью отобрать и поддержать наиболее талантливых ребят, ориентированных на обучение по программе.</p>
+
+<p class="lead-in" style="margin-left: 14.2pt;">Участникам Конкурса предлагается решить актуальные задачи в финансах и бизнесе, подготовленные известными компаниями &ndash; лидерами рынка. В Жюри Конкурса входят их представители.</p>
+
+<p style="margin-left:14.2pt;">&nbsp;</p>
+
+	</div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<h2 style="margin-left: 14.2pt;">Партнерами конкурса традиционно выступают крупные компании и финансовые организации:</h2>
+
+	</div>
+
+
+		
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_1"></div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_10">
+			
+	
+	
+<style>.builder-section_wide .builder-section__title {
+    padding-left: 0;
+}
+
+.wdj-partners {
+    font-size: 78%;
+    flex-wrap: wrap;
+}
+.wdj-partners--c wdj-partners__item:first-child {
+    margin-left: auto;
+}
+.wdj-partners--c wdj-partners__item:last-child {
+    margin-right: auto;
+}
+.wdj-partners--scroll {
+    overflow: auto;
+    flex-wrap: nowrap;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.detect_no-touch .wdj-partners--scroll {
+    overflow: hidden;
+}
+
+.wdj-partners__item {
+    margin-bottom: 2em;
+}
+
+.wdj-partners--scroll .wdj-partners__item {
+    width: auto;
+    max-width: 200px;
+    flex-basis: auto;
+    align-self: center;
+}
+.wdj-partners .link_no-underline {
+    display: inline-block;
+}
+.wdj-partners__img,
+.wdj-partners__img.wdj-partners__img.wdj-partners__img {
+    display: block;
+    width: auto;
+    height: 50px;
+    margin-bottom: .3em;
+    object-fit: contain;
+}
+.wdj-partners--scroll .wdj-partners__img,
+.wdj-partners--scroll .wdj-partners__img.wdj-partners__img {
+    width: 100%;
+    height: auto;
+}
+
+.wdj-partners__item--filter .wdj-partners__img {
+    filter: saturate(0);
+    transition: all 0.2s ease;
+    width: auto;
+}
+
+.wdj-partners__item--filter:hover .wdj-partners__img {
+    filter: saturate(1);
+}</style>
+    <div class="builder-section builder-section_wide builder-section--bottom0">
+        
+    	<div class="b-row b-row--wrap1 wdj-partners">
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://www.aton.ru" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/343266912.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Инвестиционная группа "АТОН" (2020-2025)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://sberbank-pb.ru/about.html" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/454734976.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Sber Private Banking (2021-2025)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://b1.ru/" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/988507601.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Группа компаний Б1 (2024-2025)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="http://www.ach.gov.ru" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/343272818.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Счетная палата РФ (2021-2023)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://www.acra-ratings.ru/" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/808340479.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Рейтинговое агентство "АКРА" (2020-2023)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://frankrg.com/" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/888420014.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Frank RG (2022)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://vkusvill.ru/" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/888402013.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                ВкусВилл (2021)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+                <div class="b-row__item b-row__item--3 b-row__item--m6 wdj-partners__item">
+                    
+                        <a class="link_no-underline" href="https://moskva.beeline.ru/customers/products/" target="_blank" rel="nofollow">
+                    
+                    
+                        <img class="wdj-partners__img" alt="" src="/pubs/share/direct/888474545.png">
+                    
+                    
+                        
+                            <span class="wdj-partners__title link link_dark">
+                                Beeline (2020)
+                            </span>
+                        
+                    
+                    
+                        </a>
+                    
+                </div>
+            
+        </div>
+        
+    </div>
+
+
+
+		</div>
+                
+            
+        </div>
+        
+            
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	 
+<div class="builder-section builder-section--with_indent0"><a name="for_what"></a></div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<h2 style="margin-left: 14.2pt;"><strong>Зачем?</strong></h2>
+
+	</div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<p style="margin-left: 14.2pt;">Участники Конкурса имеют возможность погрузиться в профессиональную среду, применяя свои знания для решения практических задач. &laquo;Попробовать на зуб&raquo; будущую профессию &ndash; важный шаг в принятии решения&nbsp;на какую образовательную программу поступать. Кроме того, участники очного этапа получат обратную связь напрямую от ведущих специалистов индустрии.</p>
+
+<p style="margin-left: 14.2pt;">Для заинтересованных в поступлении на <a href="https://www.hse.ru/ma/fin/">магистерские&nbsp;программы&nbsp;&quot;Финансовый аналитик&quot;</a>&nbsp;и <a href="https://www.hse.ru/ma/finance/">&quot;Финансы&quot;</a> результаты Конкурса дают свои <strong>бонусы</strong>:</p>
+
+<ul style="margin-left: 40px;">
+	<li style="margin-left: 14.2pt;">участие в очном этапе Конкурса дает баллы по <a href="https://www.hse.ru/ma/fin/requirements">Конкурсу портфолио</a> в позиции &laquo;повышение квалификации, тренинги, олимпиады и тд&raquo;;</li>
+	<li style="margin-left: 14.2pt;">партнеры Конкурса могут предложить победителям и (или) призерам Конкурса работу или стажировку в компании.</li>
+	<li style="margin-left: 14.2pt;">дипломанты I и II степени&nbsp;Конкурса получают максимальные баллы по&nbsp;Конкурсу портфолио, а дипломант I степени - также скидку 50% на оплату обучения;</li>
+</ul>
+
+	</div>
+
+
+		
+			
+	 
+<div class="builder-section builder-section--with_indent0"><a name="stages"></a></div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<h2 style="margin-left: 14.2pt;"><strong>Даты и Этапы</strong></h2>
+
+	</div>
+
+
+		
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_12">
+			
+	
+	
+<style>.b-row--gap-p1 {
+	margin-left: -1%;
+	margin-right: -1%;
+}
+
+.b-row--gap-p1 > .b-row__item {
+  padding: 0; 
+  
+  @media (min-width: 768px) {
+    padding: 1%;
+  }
+}
+
+.course_program__item {
+	padding-top: 2em;
+}
+
+.course_program__inner {
+	bottom: .5em;
+	position: relative;
+}
+
+.course_program__item {
+    color: #1b94d1;
+	border-left: solid 1px currentColor;
+	margin: 0 0 0 .3em;
+	padding: 0 0 2em 1.5em;
+	position: relative;
+
+    @media (width > 1600px) {
+		padding-left: 3em;
+	}
+}
+
+.course_program__text {
+    margin: .8em 0 0;
+    color: #000;
+}
+
+.course_program__item:last-child {
+	/*border-image: linear-gradient(to bottom, rgb(27, 148, 209), rgba(27, 148, 209, 0) 90%) 1 100%;*/
+	border-image: linear-gradient(to bottom, currentColor, currentColor 50%, transparent 90%) 1 100%;
+	border-right: 0px;
+}
+
+.course_program__item::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+    margin: 0;
+	width: .4em;
+	height: .4em;
+	border-radius: 50%;
+	background-color: currentColor;
+	transform: translateX(-50%);
+}
+
+.course_program__group {
+    padding-top: .8em;
+    color: #000;
+}
+
+.course_program__header {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+.course_program__subitem {
+    background: white;
+    border-radius: 5px;
+    padding: 15px 20px 5px;
+    box-shadow: 0 5px 20px -5px rgba(0,0,0,.25);
+    margin-bottom: 10px;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+    .course_program__subitem {
+        height: auto;
+    }
+}
+
+
+</style>
+<div class="builder-section builder-section--bottom0">
+    <ul class="course_program">
+        
+    	<li style="color: #1b94d1" class="course_program__item">
+        	<div class="course_program__inner">
+        		<h4 class="course_program__header">
+        		    
+        		    до 1 марта 2026
+                </h4>
+                <div class="course_program__text"><p><span style="font-size:11px;"><em>*включительно</em></span></p>
+
+<h5>Регистрация участников</h5>
+</div>
+                
+        	</div>
+    	</li>
+    	
+    	<li style="color: #1b94d1" class="course_program__item">
+        	<div class="course_program__inner">
+        		<h4 class="course_program__header">
+        		    
+        		    2 марта - 16 марта 2026
+                </h4>
+                <div class="course_program__text"><h5>Решение высланных заданий заочного этапа зарегистрированными участниками</h5>
+</div>
+                
+        	</div>
+    	</li>
+    	
+    	<li style="color: #1b94d1" class="course_program__item">
+        	<div class="course_program__inner">
+        		<h4 class="course_program__header">
+        		    
+        		    до 6 апреля 2026
+                </h4>
+                <div class="course_program__text"><h5>Объявление результатов заочного этапа</h5>
+</div>
+                
+        	</div>
+    	</li>
+    	
+    	<li style="color: #1b94d1" class="course_program__item">
+        	<div class="course_program__inner">
+        		<h4 class="course_program__header">
+        		    
+        		    до 17 апреля 2026
+                </h4>
+                <div class="course_program__text"><h5>Очная презентация решения кейса отобранными участниками перед Жюри Конкурса</h5>
+</div>
+                
+        	</div>
+    	</li>
+    	
+    	<li style="color: #1b94d1" class="course_program__item">
+        	<div class="course_program__inner">
+        		<h4 class="course_program__header">
+        		    
+        		    до 24 апреля 2026
+                </h4>
+                <div class="course_program__text"><h5>объявление результатов очного этапа</h5>
+</div>
+                
+        	</div>
+    	</li>
+    	
+    </ul>
+</div>
+
+
+
+		</div>
+                
+            
+        </div>
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	 
+<div class="builder-section builder-section--with_indent0"><a name="faq"></a></div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<h2 style="margin-left: 14.2pt;"><strong>Вопросы и Ответы</strong></h2>
+
+	</div>
+
+
+		
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_1"></div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_10">
+			
+	
+	
+	<div class="builder-section">
+		
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Кто может участвовать в конкурсе?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">На добровольной основе могут принимать индивидуальное участие независимо от гражданства лица:</p>
+
+<ul style="margin-left: 40px;">
+	<li style="margin-left: 40px;">осваивающие или окончившие обучение по образовательным программам высшего образования &ndash; программам бакалавриата, программам специалитета или программам магистратуры;&nbsp;</li>
+	<li style="margin-left: 40px;">по специальности / направлению подготовки &laquo;Экономика и финансы&raquo; или смежным специальностям / направлениям подготовки;&nbsp;</li>
+	<li style="margin-left: 40px;">образовательных организаций высшего образования Российской Федерации и зарубежных стран</li>
+</ul>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Сколько кейсов необходимо решить в каждом этапе Конкурса?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">В <strong>заочном этапе</strong> Конкурса в обязательном порядке Участники Конкурса должны представить <strong>решение по одному кейсу</strong>, выбранному самостоятельно из задания, направленного Организатором.</p>
+
+<p style="margin-left: 40px;">В<strong> очном этапе</strong>&nbsp;Участники Конкурса должны презентовать очно&nbsp;<strong>решение по тому же одному&nbsp;кейсу</strong>, выбранному в заочном этапе.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Как оформлять результаты выполненного задания?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">Конкурсная работа должна быть выполнена в <strong>формате pdf</strong> в виде презентации.</p>
+
+<p style="margin-left: 40px;">Презентации для заочного и очного этапов Конкурса должны соответствовать следующим требованиям к оформлению:</p>
+
+<ul style="margin-left: 40px;">
+	<li style="margin-left: 40px;">объем &ndash; до 5&nbsp;слайдов на каждый разобранный кейс;</li>
+	<li style="margin-left: 40px;">название каждого кейса;</li>
+	<li style="margin-left: 40px;">фамилия, имя, отчество (при наличии) Участника;</li>
+	<li style="margin-left: 40px;">методы решения проблемы, указанной в кейсе;</li>
+	<li style="margin-left: 40px;">полученные результаты и их анализ;</li>
+	<li style="margin-left: 40px;">рекомендации по использованию конкурсной работы.</li>
+</ul>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Куда направлять результаты выполненного задания?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">Конкурсные работы направляются Организатору Конкурса только в электронном виде на корпоративную электронную почту по адресу: <a href="mailto:bank@hse.ru">bank@hse.ru</a>, с пометкой &quot;Конкурс кейсов_ФИО&quot;.</p>
+
+<p style="margin-left: 40px;">Все конкурсные работы, присланные на Конкурс, обратно не возвращаются и не рецензируются.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Каковы критерии оценивания выполненного задания?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">Жюри Конкурса оценивает представленные на всех этапах Конкурса решения кейсов и заданий Участников Конкурса в соответствии с критериями оценки:</p>
+
+<ol style="margin-left: 40px;">
+	<li>соответствие требованиям к оформлению конкурсной работы;</li>
+	<li>самостоятельно решенное задание;</li>
+	<li>качество изложения материала;</li>
+	<li>глубина проработки материала;</li>
+	<li>оригинальность решения.</li>
+</ol>
+
+<p style="margin-left: 40px;">Жюри Конкурса проводит оценку конкурсных работ Участников по десятибалльной шкале (от 0 до 10 баллов), где &laquo;0&raquo;&nbsp; ̵̶&nbsp; самый низкий балл, а &laquo;10&raquo;&nbsp; ̶&nbsp; самый высокий, определяя соответствие работ Участников выше указанным критериям.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Сколько времени дается на презентацию в очном этапе?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">На выступление с презентацией на очном этапе Конкурса отводится до 10 минут, на обсуждение презентации с членами Жюри до 15 минут.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Является ли решение Жюри Конкурса окончательным?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">Решение Жюри Конкурса является окончательным и обязательным для Участников, пересмотру не подлежит.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Как долго действуют преференции, полученные по результатам Конкурса?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p style="margin-left: 40px;">Победители и призеры Конкурса <strong>в течение 1 года </strong>с момента утверждения списков победителей и призеров Конкурса могут получить привилегии при поступлении на <a href="https://www.hse.ru/ma/fin/">магистерские&nbsp;программы&nbsp;&quot;Финансовый аналитик&quot;</a>&nbsp;и <a href="https://www.hse.ru/ma/finance/">&quot;Финансы&quot;</a>.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Если я студент невыпускного курса, могу ли я участвовать?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p>Студенты невыпускного курса могут принимать участие в Конкурсе. По результатам Конкурса в&nbsp;случае получения баллов, приравненных к статусу победителя/призера, выдается<em> <strong>Сертификат участника Конкурса</strong></em><strong> </strong>без возможности претендовать на привилегии при поступлении.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Язык проведения Конкурса?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p>Рабочим языком Конкурса является русский язык.</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+			<div style="--icon-color: #0050CF" class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+				
+					<div class="important faq__question" itemprop="name">
+						<svg style="color: var(--icon-color, #0050CF)" class="faq__icon">
+							<use href="#icon-question" />
+						</svg>
+						<div class="faq__text">
+							Каким документом регулируется Конкурс?
+						</div>
+					</div>
+				
+				
+					<div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+						<div class="faq__answer" itemprop="text">
+							<svg style="color: var(--icon-color, #0050CF)" class="faq__icon faq__icon_answer">
+								<use href="#icon-answer" />
+							</svg>
+							<div class="faq__text">
+								<p><a href="https://www.hse.ru/docs/825765442.html">Положение о Конкурсе по решению кейсов</a>&nbsp;поступающими на обучение по образовательным программам&nbsp;высшего образования &ndash; программам магистратуры &laquo;Финансовый аналитик&raquo; и &laquo;Финансы&raquo; Национального исследовательского университета &laquo;Высшая школа экономики&raquo;</p>
+
+							</div>
+						</div>
+					</div>
+				
+			</div>
+		
+	</div>
+	
+
+
+		</div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_1"></div>
+                
+            
+        </div>
+        
+            
+        
+            
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_6">
+			
+	
+	
+<style>.h4 + .decorator-person-info {
+    margin-top: 0;
+    padding-top: 0;
+}</style>
+
+
+
+
+
+
+
+    
+    
+        <div class="incut incut_decorator" style="background-color: #EDF2F0">
+            
+
+            
+                <p style="text-align: center;">
+                     <img alt="" class="g-pic" height="200" src="/pubs/share/direct/894386111.jpg" width="200">
+                </p>
+            
+            
+                <p class="h4 c">
+                    
+                    Владислав Баканов
+                    
+                </p>   
+            
+            <p class="h4 c decorator-person-info" style="color:#696969;"><em>SBER Private Banking, бронзовый призер Конкурса «ФинАналитика. Кейсы» 2021, выпускник магистерской программы «Финансовый Аналитик»</em></p>
+            <p>&quot;Коллегам из Sber Private Banking понравилось мое выступление на конкурсе, и они пригласили меня на работу. Благодаря конкурсу я поступил на программу &laquo;Финансовый аналитик&raquo; и работаю в элитном подразделении крупнейшего банка в России&quot;</p>
+
+            
+                <div class="with-indent foldable_control unfolded">
+                    <strong>Читать далее&nbsp;</strong>
+                </div>
+                <div class="foldable" style="display:none;">
+                    <p>После учебного курса от Вышки о рынке ценных бумаг и стратегиях инвестирования я понял, что хочу ещё глубже погрузиться в финансовый мир, и выбрал для этого магистерскую программу &laquo;Финансовый аналитик&raquo;. На дне открытых дверей нам рассказали о карьерных перспективах после окончания магистратуры, особенностях обучения и конкурсе кейсов, успешное выступление в котором даёт скидку в 50% на обучение. Я решил, что буду поступать на финансового аналитика, и заодно поучаствую в конкурсе, чтобы, как минимум, проверить свои силы.<br />
+<br />
+В конкурсе предлагалось выбрать инвестиционный кейс от одной из компаний. Меня больше всего заинтересовал кейс Sber Private Banking. В нём предлагалось решить классические для финансового аналитика задачи &ndash; проанализировать отчётности и собрать инвестиционный портфель. Была и нестандартная задача &ndash; угадать по отчётности, какая компания представлена.&nbsp;<br />
+<br />
+Задачи я решил и был немного удивлен, когда набрал почти максимальное количество баллов. Думаю, мне помогли навыки, которые я приобрел на курсе ВШЭ &laquo;Рынок ценных бумаг и производных финансовых инструментов: стратегии управления&raquo;. Там нам преподавала портфельное управление и корпоративные финансы Елена Анатольевна Димова &ndash; одна из лучших преподавателей в Вышке. К слову, сейчас на магистерской программе эти предметы у нас ведет так же Елена Анатольевна, но уже гораздо детальнее.<br />
+<br />
+Итак, после заочного этапа нужно было защитить кейс перед комиссией. Здесь уже понадобились навыки устной презентации. Я немного волновался, потому что у меня было совсем немного опыта в публичных выступлениях, но решил сконцентрироваться на кейсе и просто спокойно рассказать о его решении.<br />
+<br />
+По итогу, я занял 3 место. Этого было недостаточно для скидки в 50%. Но, как оказалось потом, я получил гораздо больше. Коллегам из Sber Private Banking понравилось мое выступление на конкурсе, и они пригласили меня на работу. Благодаря конкурсу теперь я учусь на программе &laquo;Финансовый аналитик&raquo; и работаю в элитном подразделении крупнейшего банка в России.</p>
+
+                </div>
+            
+        </div>
+
+
+
+
+
+		</div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_6">
+			
+	
+	
+<style>.h4 + .decorator-person-info {
+    margin-top: 0;
+    padding-top: 0;
+}</style>
+
+
+
+
+
+
+
+    
+    
+        <div class="incut incut_decorator" style="background-color: #EDF2F0">
+            
+
+            
+                <p style="text-align: center;">
+                     <img alt="" class="g-pic" height="200" src="/pubs/share/direct/894388081.jpg" width="200">
+                </p>
+            
+            
+                <p class="h4 c">
+                    
+                    Гарик Хачатрян
+                    
+                </p>   
+            
+            <p class="h4 c decorator-person-info" style="color:#696969;"><em>SBER Private Banking, дипломант I степени Конкурса «ФинАналитика. Кейсы» 2023, студент магистерской онлайн-программы «Финансы»</em></p>
+            <p>&quot;В конкурсе на выбор было представлено несколько кейсов от ряда крупных финансовых компаний. Наиболее интересным и креативным мне показался инвестиционный кейс от Sber Private Banking, поскольку в нем я увидел перспективу проявления не только знаний, но и критического образа мышления&quot;</p>
+
+            
+                <div class="with-indent foldable_control unfolded">
+                    <strong>Читать далее&nbsp;</strong>
+                </div>
+                <div class="foldable" style="display:none;">
+                    <p>В последний год своего обучения на факультете права НИУ ВШЭ у меня возникло четкое понимание, что связывать с юриспруденцией дальнейшую жизнь мне не хочется, а значит надо освоить новую профессию. Помню, как тогда один из преподавателей сказал мне, что &quot;коней на переправе не меняют&quot;, подразумевая запоздалость смены направления учебной деятельности, однако я решил всё же прислушаться к зову своего сердца и, как оказалось, не зря.</p>
+
+<p>После прослушенного на майноре курса Николая Иосифовича Берзона &laquo;Финансовые рынки и финансовые институты&raquo; я стал ощущать особую тягу к изучению инвестиционных процессов, которую захотел полноценно развить и трансформировать в профессиональной интерес. Посетив онлайн-митап &laquo;В магистратуру без экзаменов&raquo;, я узнал о возможности получения льготных преимуществ при поступлении в магистратуру Банковского Института НИУ ВШЭ, поэтому решил попробовать свои силы в конкурсе и зарегистрировался для участия (в лучших традициях Вышки форму регистрации заполнил за считанные минуты до дедлайна приема заявок).</p>
+
+<p>В конкурсе на выбор было представлено несколько кейсов от ряда крупных финансовых компаний. Наиболее интересным и креативным мне показался инвестиционный кейс от Sber Private Banking, поскольку в нем я увидел перспективу проявления не только знаний, но и критического образа мышления. Задача заключалась в формировании оптимальных стратегий хеджирования для различных рыночных сценариев, исходя из уже имеющихся ценных бумаг в портфеле гипотетического инвестора.</p>
+
+<p>На решение кейса давалось около двух недель. Так, я успел на основе анализа данных по каждому из рыночных сценариев определить уязвимые портфельные позиции, уровни корреляций активов, динамику их потенциальных изменений, произвести соответствующие расчёты и дать обоснования выбранным стратегиям хеджирования, консолидировав результаты в одной презентации. Предложенный мной вариант решения кейса на заочном этапе был оценен высоким баллом, в связи с чем я получил приглашение на финальный этап, где необходимо было защитить свое решение уже перед жюри, состоящим из экспертов российского финансового рынка. Несмотря на некоторое волнение, успешно представить свое решение кейса и ответить на все вопросы оценивающей комиссии мне помогли навыки устной презентации и имеющийся непосредственный торговый опыт на фондовом рынке.</p>
+
+<p>По итогу, я занял 1 место. Как победителю конкурса &laquo;ФинАналитика.Кейсы&raquo; мне был начислен максимальный балл по конкурсу портфолио, а также была предоставлена скидка в размере 50% на весь период обучения, которая суммировалась со скидкой в 5% за раннюю подачу документов. Однако на этом приятные последствия моего участия в конкурсе не закончились. Спустя неделю по прошествии финала со мной связались коллеги из Sber Private Banking, лично присутствовавшие на защите, и пригласили меня на работу ввиду того, что им понравилось мое выступление и предложенное решение кейса. Так, благодаря конкурсу мне удалось продолжить свое обучение в лучшем вузе страны, сменив направление учебной деятельности, а также начать работать в элитном подразделении крупнейшего банка в России.</p>
+
+                </div>
+            
+        </div>
+
+
+
+
+
+		</div>
+                
+            
+        </div>
+        
+            
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_6">
+			
+	
+	
+<style>.h4 + .decorator-person-info {
+    margin-top: 0;
+    padding-top: 0;
+}</style>
+
+
+
+
+
+
+
+    
+    
+        <div class="incut incut_decorator" style="background-color: #EDF2F0">
+            
+
+            
+                <p style="text-align: center;">
+                     <img alt="" class="g-pic" height="200" src="/pubs/share/direct/1015015132.jpg" width="200">
+                </p>
+            
+            
+                <p class="h4 c">
+                    
+                    Юлия Журавкова
+                    
+                </p>   
+            
+            <p class="h4 c decorator-person-info" style="color:#696969;"><em>Серебряный призер Конкурса «ФинАналитика. Кейсы» 2024, студентка магистерской программы «Финансовый Аналитик»</em></p>
+            <p>&quot;Благодаря конкурсу я поступила в лучший вуз страны, познакомилась с удивительными людьми, а главное &mdash; доказала себе, что все возможно, если прикладывать усилия и верить в себя&quot;</p>
+
+            
+                <div class="with-indent foldable_control unfolded">
+                    <strong>Читать далее&nbsp;</strong>
+                </div>
+                <div class="foldable" style="display:none;">
+                    <p>Во время учебы на 4 курсе на экономическом факультете НГУ я поняла, что финансовая сфера привлекает меня больше всего. Это осознание стало для меня толчком к продолжению получения образования в магистратуре, и мой выбор пал на НИУ ВШЭ. ВШЭ привлекла меня своей репутацией и качеством образовательных программ, и, после долгого изучения предлагаемых магистерских программ, я выбрала программу &laquo;Финансовый аналитик&raquo; от Банковского института.</p>
+
+<p>Поскольку до поступления оставалось еще достаточно времени, я решила принять участие в индивидуальном кейс-чемпионате ФинАналитика.Кейсы. Участникам предложили три кейса от компаний-партнеров, и я выбрала задачу от компании АТОН. Задача заключалась в составлении портфеля рублевых облигаций, который принесет максимальную прибыль на горизонте 36 месяцев, с учетом заданных макроэкономических условий. Этот кейс показался мне очень практикоориентированным, и меня заинтересовало, как в реальных условиях действовал бы инвестор.</p>
+
+<p>Несмотря на то, что на тот момент я не имела глубоких знаний о принципах работы с облигациями, это не стало для меня преградой. Напротив, я почувствовала, что это отличная возможность для роста. Я погрузилась в задачу с головой, несмотря на плотный график, совмещая учебу с полной занятостью на работе. Своим основным приоритетом я сделала быстрое восполнение пробелов в знаниях: за короткий срок я изучила теоретические основы инвестирования в облигации и основные подходы к составлению портфеля. Это позволило мне уверенно приступить к разработке собственного виртуального инвестиционного портфеля.</p>
+
+<p>Волнение перед очным этапом защиты было, конечно, значительным, но я постаралась не позволить ему взять верх. Я настроилась решительно и понимала, что это мой шанс продемонстрировать не только уверенность в своем решении, но и степень глубины, с которой я разобралась в задаче.</p>
+
+<p>По результатам конкурса я заняла 2 место, что гарантировало мне поступление на магистерскую программу &laquo;Финансовый аналитик&raquo; без вступительных испытаний. Я была очень рада, что мои старания были оценены. Благодаря конкурсу я поступила в лучший вуз страны, познакомилась с удивительными людьми, а главное &mdash; доказала себе, что все возможно, если прикладывать усилия и верить в себя.</p>
+
+                </div>
+            
+        </div>
+
+
+
+
+
+		</div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_6">
+			
+	
+	
+<style>.h4 + .decorator-person-info {
+    margin-top: 0;
+    padding-top: 0;
+}</style>
+
+
+
+
+
+
+
+    
+    
+        <div class="incut incut_decorator" style="background-color: #EDF2F0">
+            
+
+            
+                <p style="text-align: center;">
+                     <img alt="" class="g-pic" height="200" src="/pubs/share/thumb/1132800147:c581x581+14+23:r190x190!.jpg" width="200">
+                </p>
+            
+            
+                <p class="h4 c">
+                    
+                    Матвей Крысин
+                    
+                </p>   
+            
+            <p class="h4 c decorator-person-info" style="color:#696969;"><em>Победитель Конкурса «ФинАналитика. Кейсы» 2025, студент магистерской программы «Финансовый Аналитик»</em></p>
+            <p>&laquo;Победа в чемпионате превратила мою цель поступить в магистратуру ВШЭ в &laquo;золотой билет&raquo; &mdash; не только на программу мечты со скидкой, но и сразу в профессию. Сегодня я применяю знания, полученные при решении кейса, участвуя в управлении капиталом HNWI клиентов Сбера&raquo;</p>
+
+            
+                <div class="with-indent foldable_control unfolded">
+                    <strong>Читать далее&nbsp;</strong>
+                </div>
+                <div class="foldable" style="display:none;">
+                    <p>Во время учебы на 4 курсе МГТУ им. Баумана по направлению &laquo;Финансы&raquo; я уже пробовал свои силы на практике, создавая финансовые модели для стартапов. Однако я четко понимал, что для серьезной карьеры в инвестициях мне необходима сильная академическая база лучшего экономического вуза страны. Поэтому моей главной целью стало поступление в магистратуру НИУ ВШЭ, а конкурс &laquo;ФинАналитика.Кейсы&raquo; я рассматривал как идеальный шанс не только получить заветную скидку в 50%, но и доказать свой уровень будущим работодателям. Мой предыдущий опыт участия в отборочных кейсах ВШЭ очень помог мне понять высокую планку требований и настроиться на серьезную работу.</p>
+
+<p>Среди предложенных задач мой выбор сразу пал на кейс от Sber Private Banking. Меня всегда привлекал портфельный менеджмент и специфика работы с капиталом состоятельных лиц, а Сбер, как ведущий банк страны, представлялся тем самым &laquo;золотым билетом&raquo; в индустрию. Задача стояла амбициозная: разработать стратегию ребалансировки портфеля в условиях цикла снижения ключевой ставки и подкрепить ее собственным макроэкономическим прогнозом.</p>
+
+<p>Работа далась непросто. Мне пришлось погрузиться в множество новых концепций и детально изучить, как различные классы активов реагируют на изменения монетарной политики. Самым сложным было построить не просто красивый, а устойчивый и фундаментально обоснованный макропрогноз. Я потратил много времени на анализ данных, чтобы моя модель была не спекуляцией, а взвешенным выводом.</p>
+
+<p>Защита проходила в онлайн-формате перед представителями ключевых игроков рынка &mdash; АТОН, Б1 и Sber Private. Справиться с нервами мне помог боевой настрой и тщательная подготовка: я несколько раз отрепетировал презентацию, что позволило мне говорить уверенно и свободно.</p>
+
+<p>По итогу я занял первое место. Это дало мне максимальный балл за портфолио, гарантированное зачисление на программы &laquo;Финансовый аналитик&raquo; и &laquo;Финансы&raquo; и, конечно, ту самую скидку в 50% на обучение. Однако главным подарком стало приглашение на стажировку от Sber Private Banking, чьи эксперты высоко оценили мое решение. Эта стажировка успешно переросла в полноценную позицию в штате. Сегодня я, как инвестиционный эксперт Sber Private Banking, каждый день применяю на практике тот самый аналитический подход, который когда-то помог мне победить в кейс-чемпионате. Этот опыт наглядно показал мне, как правильный вызов, принятый в университетские годы, может напрямую построить траекторию твоей карьеры.</p>
+
+                </div>
+            
+        </div>
+
+
+
+
+
+		</div>
+                
+            
+        </div>
+        
+            
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	 
+<div class="builder-section builder-section--with_indent0"><a name="register"></a></div>
+
+
+		
+			
+	
+	<br/><hr/><br/>
+
+
+		
+			
+	
+	
+<style>._row {
+    position: relative;
+}
+
+@media screen and (min-width: 768px) {
+    .b-row__item--size_2 .person-avatar,
+    .b-row__item--size_3 .person-avatar,
+    .b-row__item--size_4 .person-avatar {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.b-row__item .splash_preview {
+    margin-right: 0;
+}
+
+.b-row__item .splash_preview__item {
+    width: auto;
+    flex: 0 0 100%;
+    margin: 0 0 10px;
+}
+
+@media screen and (max-width: 767px) {
+    ._row_no-spaces .b-row__item, 
+    ._row_no-spaces .b-row__item p:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="_row  promo-section builder-section--with_indent0">
+        
+         
+        <div class="b-row">
+            
+                
+                    <div class="b-row__item  b-row__item--size_1"></div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_10">
+			
+	
+	
+		<script src="https://www.hse.ru/n/exp/widgets/widgetPassExpressPoll/1120365873.js" data-tag-poll-name="h2"></script>
+	
+
+
+		</div>
+                
+            
+                
+                    <div class="b-row__item  b-row__item--size_1"></div>
+                
+            
+        </div>
+        
+            
+        
+            
+        
+            
+        
+    </div>
+
+
+
+		
+			
+	
+	<hr/><br/>
+
+
+		
+			
+	 
+<div class="builder-section builder-section--with_indent0"><a name="cont"></a></div>
+
+
+		
+			
+	 
+	<div class="builder-section builder-section--with_indent0">
+		
+		<h2 style="margin-left: 14.2pt;"><strong>Контакты</strong></h2>
+
+	</div>
+
+
+		
+			
+	
+<div data-uuid="66c96efb-120d-4eb2-a2f3-0d7878872a8a" style="" class="builder-section">
+
+
+
+	<div class="fa-card__group persons-department__group fa-card--list_view" >
+		<div class="fa-person__item">
+			<div class="first_child g-pic">
+				
+					<a class="link link_no-underline" href="//www.hse.ru/staff/parush">
+				
+					<img alt="" class="fa-person__avatar" src="/pubs/share/thumb/861911678:c960x960+0+33:r190x190!.jpg">
+					</img>
+				
+					</a>
+				
+			</div>
+			<div class="fa-person__box">
+				
+						<a class="link fa-person__name" href="//www.hse.ru/staff/parush">
+							Парушкина Маргарита
+						</a>
+				
+				<p class="last_child fa-person__info">
+					
+				</p>
+			</div>
+			 
+				<div class="fa-person__descr">
+					тел.: (495) 772 95 90 доб. 22463 e-mail: mparushkina@hse.ru
+				</div>
+			
+		</div>
+	</div>
+
+
+
+</div>
+
+
+		
+				
+				
+				<style type="text/css">
+	.ya-share2 {
+		margin-top: 2em;
+	}
+	.ya-share2__item a {
+		border-bottom-width: 0px;
+	}
+	li.ya-share2__item:before {
+		content: none;
+	}
+</style>
+<script type="text/javascript" src="//yastatic.net/share2/share.js" charset="utf-8"></script>
+<div class="ya-share2" data-services="vkontakte,telegram" data-limit="6" data-lang="ru"></div>
+
+
+
+		</div>
+	</div>
+
+		</div><!--fa-primary-->
+		<div style="clear:both;"></div>
+		<div class="fa-footer">
+			<div class="fa-column fa-footer__menu fa-column-4">
+				<div class="fa-footer__menu_inner">
+				 
+				<ul class="navigation fa-column__item">
+					<li class="navigation__item navigation__item--parent">
+						<a class="navigation__link" href="//www.hse.ru/org/hse/info/">О ВЫШКЕ</a>
+					</li>
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://figures.hse.ru/">Цифры и факты</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/orgstructure/">Руководство и структура</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://sustainability.hse.ru/">Устойчивое развитие в НИУ ВШЭ</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/org/persons/">Преподаватели и сотрудники</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/buildinghse">Корпуса и общежития</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/org/hse/aup/procurement/">Закупки</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/appeal/">Обращения граждан в НИУ ВШЭ</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//endowment.hse.ru/">Фонд целевого капитала</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/anticorruption">Противодействие коррупции</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/anticorruption/information">Сведения о доходах, расходах, об имуществе и обязательствах имущественного характера</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/sveden/">Сведения об образовательной организации</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://inclusive.hse.ru/">Людям с ограниченными возможностями здоровья</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://pay.hse.ru/">Единая платежная страница</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/career">Работа в Вышке</a>
+							</li>
+						
+					
+				</ul>
+				 
+				<ul class="navigation fa-column__item">
+					<li class="navigation__item navigation__item--parent">
+						<a class="navigation__link" href="//www.hse.ru/education/">ОБРАЗОВАНИЕ</a>
+					</li>
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//school.hse.ru">Лицей</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://fdp.hse.ru/">Довузовская подготовка</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//olymp.hse.ru/">Олимпиады</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//ba.hse.ru/">Прием в бакалавриат</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/plus">Вышка+</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//ma.hse.ru/">Прием в магистратуру</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//aspirantura.hse.ru/">Аспирантура</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//busedu.hse.ru/">Дополнительное образование</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://career.hse.ru/">Центр развития карьеры</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="http://inc.hse.ru/">Бизнес-инкубатор ВШЭ</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://dd.hse.ru/">Образовательные партнерства</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/feedback">Обратная связь и взаимодействие с получателями услуг</a>
+							</li>
+						
+					
+				</ul>
+				 
+				<ul class="navigation fa-column__item">
+					<li class="navigation__item navigation__item--parent">
+						<a class="navigation__link" href="//www.hse.ru/science/">НАУКА</a>
+					</li>
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/science/centers">Научные подразделения</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://www.hse.ru/org/projects/">Исследовательские проекты</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/monitoring/">Мониторинги</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/science/disscoun/">Диссертационные советы</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://aspirantura.hse.ru/defence/announcements/">Защиты диссертаций</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//academics.hse.ru/">Академическое развитие</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/science/hsegrants">Конкурсы и гранты</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://sezam.hse.ru/">Внешние научно-информационные ресурсы</a>
+							</li>
+						
+					
+				</ul>
+				 
+				<ul class="navigation fa-column__item">
+					<li class="navigation__item navigation__item--parent">
+						<a class="navigation__link" href="//publications.hse.ru">РЕСУРСЫ</a>
+					</li>
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://library.hse.ru/">Библиотека</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//id.hse.ru">Издательский дом ВШЭ</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//bookshop.hse.ru/">Книжный магазин «БукВышка»</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://print.hse.ru/">Типография</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="https://mc.hse.ru/">Медиацентр</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//www.hse.ru/science/journals">Журналы ВШЭ</a>
+							</li>
+						
+					
+						
+							<li class="navigation__item">
+								<a class="navigation__link" href="//publications.hse.ru">Публикации</a>
+							</li>
+						
+					
+				</ul>
+				
+				</div>
+			</div>
+			
+			<div class="with-indent3 fa-column fa-footer__menu fa-column-3">
+				<ul class="ul">
+					
+							<li class="fa-column__item">
+								<a class="link" href="http://www.minobrnauki.gov.ru/" rel="nofollow">http://www.minobrnauki.gov.ru/</a>
+								<div>Министерство науки и высшего образования РФ</div>
+							</li>
+					
+							<li class="fa-column__item">
+								<a class="link" href="https://edu.gov.ru/" rel="nofollow">https://edu.gov.ru/</a>
+								<div>Министерство просвещения РФ</div>
+							</li>
+					
+							<li class="fa-column__item">
+								<a class="link" href="https://elearning.hse.ru/mooc">https://elearning.hse.ru/mooc</a>
+								<div>Массовые открытые онлайн-курсы</div>
+							</li>
+					
+				</ul>
+			</div>
+			
+			<div class="with-indent3 fa-column fa-footer__menu fa-column-2">
+				<ul class="ul">
+					<li class="fa-column__item small">
+						<span class="fa-grey">&copy; НИУ ВШЭ 1993&ndash;2026</span>&nbsp;
+						
+							
+								<a class="link" href="https://www.hse.ru/contacts.html">Адреса и контакты</a> 
+							
+								<a class="link" href="https://www.hse.ru/copyright">Условия использования материалов</a> 
+							
+								<a class="link" href="https://www.hse.ru/data_protection_regulation">Политика обработки персональных данных</a> 
+							
+								<a class="link" href="https://www.hse.ru/sitemap.html">Карта сайта</a> 
+							
+						
+					</li>
+				<li class="fa-column__item fa-column__item--editor">
+					<a class="link_dashed link link_editor link_btm_editor" href="https://www.hse.ru/adm/edit/edit.html?goto=%2AaHR0cDovL2JpbnN0LmhzZS5ydS9jYXNlP19yPTExNzIwNzcxNzkyMzE5NTM3LjE4NTMx%5E&id=342765883&cid=20594&addon_name=default&newportal=1">Редактору</a>
+				</li>
+				</ul>
+			</div>
+		</div><!--footer-->
+	</div><!--fa-content-->
+	<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" class="svg-mask"><defs><clipPath id="hse-mask"><use xlink:href="#hse-mask-path" x="0" y="0"></use></clipPath><path id="hse-mask-path" fill="none" stroke="#000000" stroke-width="1" stroke-opacity="0.3" d="M0,70 M64.979,3.055l-25.904,0.05 c-21.8,0-36.163,11.798-36.163,31.612c0,19.389,13.387,32.251,35.769,32.251c13.183,0,30.315-0.071,30.315-0.071l-4.029-5.025 L64.979,3.055L64.979,3.055z"></path></defs>
+	</svg>
+</div>
+</div><!--page-->
+
+
+	
+<script src="//code.jivosite.com/widget.js" jv-id="WQEBz9FknI" async></script>
+	
+
+	
+</body>
+</html>

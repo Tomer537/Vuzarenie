@@ -1,0 +1,49 @@
+﻿file,source,title,rows,rows_with_direction_code
+page2_table1.csv,https://ba.hse.ru/minkrit,Специалитет:,11,2
+page2_table2.csv,https://ba.hse.ru/minkrit,Бакалавриат:,256,39
+page12_table1.csv,https://hse.ru/sveden/education/2d593afa-c8a5-4006-a6cc-23bc18634ccc/,Москва,322,265
+page12_table2.csv,https://hse.ru/sveden/education/2d593afa-c8a5-4006-a6cc-23bc18634ccc/,Нижний Новгород,45,26
+page12_table3.csv,https://hse.ru/sveden/education/2d593afa-c8a5-4006-a6cc-23bc18634ccc/,Пермь,16,14
+page12_table4.csv,https://hse.ru/sveden/education/2d593afa-c8a5-4006-a6cc-23bc18634ccc/,Санкт-Петербург,61,45
+page13_table1.csv,https://ba.hse.ru/result2025,НИУ ВШЭ (г. Москва),134,40
+page14_table1.csv,https://perm.hse.ru/bacalavr/minball,Регламент проведения вступительных испытаний,41,10
+page15_table1.csv,https://ba.hse.ru/minkrit?roistat_visit=8836267,Специалитет:,11,2
+page15_table2.csv,https://ba.hse.ru/minkrit?roistat_visit=8836267,Бакалавриат:,256,39
+page16_table1.csv,https://ba.hse.ru/result2024,НИУ ВШЭ (г. Москва),107,35
+page17_table1.csv,https://ba.hse.ru/result2023,НИУ ВШЭ (Москва),106,35
+page18_table1.csv,https://ba.hse.ru/result2022,НИУ ВШЭ (Москва),106,35
+page19_table1.csv,https://ba.hse.ru/result2021,НИУ ВШЭ (Москва):,103,35
+page20_table1.csv,https://ba.hse.ru/result2020,Проходные баллы на бюджетные места - 2020,103,35
+page21_table1.csv,https://ba.hse.ru/result2019,Проходные баллы на бюджетные места - 2019,100,34
+page22_table1.csv,https://ba.hse.ru/ball2016,Проходные баллы - 2016,62,28
+page23_table1.csv,https://ba.hse.ru/ball2015,Проходные баллы - 2015,62,28
+page24_table1.csv,https://perm.hse.ru/bacalavr/oldballs,"""Проходные баллы"" на места, финансируемые за счёт бюджетных ассигнований из федерального бюджета на образовательные программы бакалавриата 2026",8,7
+page35_table1.csv,https://ma.hse.ru/entrance,НИУ ВШЭ (г. Москва),195,43
+page36_table1.csv,https://ma.hse.ru/cost2021,Стоимость платных образовательных услуг НИУ ВШЭ - Нижний Новгород Стоимость платных образовательных услуг НИУ ВШЭ - Пермь Стоимость платных образовательных услуг НИУ ВШЭ - Санкт-Петербург,213,43
+page37_table1.csv,https://ma.hse.ru/cost2020,Стоимость платных образовательных услуг на программы магистратуры в 2020 году,204,41
+page38_table1.csv,https://ma.hse.ru/cost2019,Стоимость платных образовательных услуг для поступающих на образовательные программы магистратуры в 2019 году,196,39
+page39_table1.csv,https://ma.hse.ru/cost2018,Стоимость обучения для поступающих на образовательные программы магистратуры в 2018 году,186,39
+page43_table1.csv,https://ma.hse.ru/entrance2024,Проходные баллы на бесплатные места очных программ,137,39
+page43_table2.csv,https://ma.hse.ru/entrance2024,Проходные баллы на бесплатные места очно-заочных программ,9,4
+page44_table1.csv,https://ma.hse.ru/passingrade2023,Прием – 2023 на очно-заочные образовательные программы магистратуры завершен.,11,5
+page44_table2.csv,https://ma.hse.ru/passingrade2023,Прием – 2023 на очные образовательные программы магистратуры завершен.,171,38
+page45_table1.csv,https://ma.hse.ru/passingrade2022och,Очно-заочные программы,16,5
+page45_table2.csv,https://ma.hse.ru/passingrade2022och,Очные программы,190,37
+page46_table1.csv,https://ma.hse.ru/passingrade2021och,pkmag@hse.ru .,192,37
+page47_table1.csv,https://ma.hse.ru/passingrade2021_oz,pkmag@hse.ru .,17,5
+page48_table1.csv,https://ma.hse.ru/passingrade2020_1,"Очная форма обучения. Проходные баллы, критерии для заключения договора и списки рекомендованных на бюджет в 2020 году",182,35
+page49_table1.csv,https://ma.hse.ru/passingrade2020_oz,"Очно-заочная форма обучения. Проходные баллы, критерии для заключения договора и списки рекомендованных на бюджет в 2020 году",17,5
+page50_table1.csv,https://ma.hse.ru/passingrade2019,Проходные баллы и критерии для заключения договора в 2019 году.Очная форма обучения.,179,34
+page51_table1.csv,https://ma.hse.ru/passingrade2019_2,Проходные баллы и критерии заключения договоров в 2019 году. Очно-заочная форма обучения,13,5
+page52_table1.csv,https://ma.hse.ru/greenwave2017,Проходные баллы и критерии заключения договоров на очно-заочные образовательные программы.,18,5
+page52_table2.csv,https://ma.hse.ru/greenwave2017,Проходные баллы и критерии заключения договоров на очные образовательные программы.,130,30
+page53_table1.csv,https://ma.hse.ru/ball2016,Очно-заочная форма обучения,12,5
+page53_table2.csv,https://ma.hse.ru/ball2016,Очная форма обучения,106,28
+page54_table1.csv,http://ma.hse.ru/prikaz2014,Проходные баллы и списки рекомендованных к зачислению на бюджетные места — 2014,12,5
+page54_table2.csv,http://ma.hse.ru/prikaz2014,60,115,32
+page77_table1.csv,https://ba.hse.ru/kolmest,НИУ ВШЭ (г. Москва),120,41
+page80_table1.csv,https://perm.hse.ru/magistr/oldballs_mag,"""Проходные баллы"" на места, финансируемые за счёт бюджетных ассигнований из федерального бюджета на образовательные программы магистратуры 2026",6,5
+page81_table1.csv,https://ba.hse.ru/bolimp,"Победители и призеры олимпиад, включенных в Перечень, получают льготы при поступлении в НИУ ВШЭ (г. Москва) по образовательным программам",107,39
+page85_table1.csv,https://ma.hse.ru/mesta,НИУ ВШЭ (г. Москва),224,43
+page92_table1.csv,https://admissions.hse.ru/undergraduate-apply/acknowledged_olympiads,Факультет социальных наук,156,4
+page98_table1.csv,https://perm.hse.ru/bacalavr/br,"Памятка абитуриенту, поступающему на целевое обучение",15,10
