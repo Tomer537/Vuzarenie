@@ -1,4 +1,5 @@
 """Лента «Вузы», стартовая главная и инструкция. Номера сценариев — из плана, 12.1."""
+import pathlib
 import re
 
 from django.urls import reverse
@@ -52,8 +53,16 @@ class FeedTests(PagesTestCase):
 
     def sentence(self, response):
         html = response.content.decode()
-        start = html.index('<p class="sentence">')
+        start = html.index('<p class="sentence')
         return re.sub(r"<[^>]+>", "", html[start:html.index("</p>", start)])
+
+    def rows(self, response):
+        """Строки фразы по разметке: [[части строки], …] (.sentence__row > .sentence__seg), без тегов."""
+        html = response.content.decode()
+        start = html.index('<p class="sentence')
+        sentence = html[start:html.index("</p>", start)]
+        return [[re.sub(r"<[^>]+>", "", seg) for seg in re.findall(r'<span class="sentence__seg">(.*?)</span>(?=</span>| <span)', row)]
+                for row in re.split(r'<span class="sentence__row">', sentence)[1:]]
 
     def test_guest_alphabet_without_tabs(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -63,7 +72,9 @@ class FeedTests(PagesTestCase):
         self.assertEqual((response.context["sort"], response.context["sortable"]), ("alpha", False))
         self.assertNotContains(response, 'aria-label="Сортировка"')  # без баллов вкладок нет
         self.assertEqual(self.slugs(response.context["universities"]), ["a", "b"])  # по алфавиту
-        self.assertEqual(self.sentence(response), "Вузы в любом городе")  # областей нет — фраза короче
+        self.assertEqual(self.sentence(response), "Вузы по всем областям в любом городе")  # областей нет — выбирать нечего
+        self.assertNotContains(response, 'aria-controls="panel-mine"')  # «всем областям» — простой текст, без панели
+        self.assertNotContains(response, 'id="panel-mine"')
         html = response.content.decode()
         self.assertIn('<p class="pmeta">Москва · 2 программы</p>', html)
         self.assertRegex(html, r"<b>130</b>\s*<span>самый низкий проходной</span>")
@@ -81,22 +92,25 @@ class FeedTests(PagesTestCase):
         mine = self.feed()
         self.assertTrue(mine.context["mine"])
         self.assertEqual(self.slugs(mine.context["universities"]), ["a"])  # только с программами по моим областям
-        self.assertEqual(self.sentence(mine), "Вузы в любом городе, где есть программы по вашим областям")
+        self.assertEqual(self.sentence(mine), "Вузы по вашим областям в любом городе")
         html = mine.content.decode()
         self.assertIn('<p class="pmeta">Долгопрудный · 2 программы, <b>1</b> в ваших областях</p>', html)
         self.assertRegex(html, r"<b>140</b>\s*<span>самый низкий проходной в ваших областях</span>")  # не 120 экономики
         everything = self.feed("?mine=0")
         self.assertFalse(everything.context["mine"])
         self.assertEqual(set(self.slugs(everything.context["universities"])), {"a", "b", "design"})  # и «не моё» тоже
-        self.assertEqual(self.sentence(everything), "Все вузы в любом городе")
+        self.assertEqual(self.sentence(everything), "Вузы по всем областям в любом городе")
         self.assertContains(everything, 'name="mine" value="0" checked')
+        # «Какие вузы показать» — абзац вариантов, оба со строчной, как продолжение фразы
+        self.assertContains(everything, 'value="1">по вашим областям</label>,</span> <span class="item">')
+        self.assertContains(everything, 'value="0" checked>по всем областям</label></span></p>')
 
     def test_city_filter(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика", SAFE)
         moscow = self.feed("?city=Москва")
         self.assertEqual(self.slugs(moscow.context["universities"]), ["b"])
-        self.assertEqual(self.sentence(moscow), "Вузы в Москве")
+        self.assertEqual(self.sentence(moscow), "Вузы по всем областям в Москве")
         # Город — список вариантов в панели (радиокнопки, без <select>), выбранный отмечен checked
         self.assertContains(moscow, '<label class="fill"><input type="radio" class="visually-hidden" '
                                     'name="city" value="Москва" checked>Москва</label>')
@@ -109,8 +123,50 @@ class FeedTests(PagesTestCase):
         self.assertEqual([v for v, _ in response.context["city_options"]], ["", "Долгопрудный", "Москва"])
         self.assertNotContains(response, 'value="Нижний Новгород"')
         # Без JS форма GET отправляет city — список вузов отбирается по нему
-        self.assertContains(self.feed(), '<form method="get" action="/feed/" class="unis-form" data-autosubmit>')
-        self.assertContains(self.feed(), 'name="city" value="" checked>Любой город</label>, </span>')
+        self.assertContains(self.feed(), '<form method="get" action="/feed/" class="unis-form" data-live-form data-live-url="/feed/">')
+        self.assertContains(self.feed(), 'name="city" value="" checked>Любой город</label>,</span> <span class="item">')
+
+    def test_sentence_rows_same_as_podbor(self):
+        """Фраза — та же форма, что в подборе: две строки с переносом перед «в» при любом выборе, на телефоне каждая
+        часть своей строкой (три .sentence__seg) — фраза не скачет при переключении областей."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        guest = self.feed()
+        self.login({"physics": ("on", "manual")})
+        variants = {
+            "guest": guest,
+            "mine": self.feed(),
+            "all": self.feed("?mine=0"),
+            "city": self.feed("?mine=0&city=Долгопрудный"),
+        }
+        for name, response in variants.items():
+            with self.subTest(name):
+                self.assertContains(response, '<p class="sentence sentence--rows">')
+                rows = self.rows(response)
+                self.assertEqual([len(row) for row in rows], [2, 1])  # «Вузы» «по …» / «в …»
+                self.assertEqual(rows[0][0], "Вузы")
+                self.assertRegex(rows[0][1], r"^по (вашим|всем) областям$")
+                self.assertTrue(rows[1][0].startswith("в "))
+        self.assertEqual(self.rows(variants["mine"])[0][1], "по вашим областям")
+        self.assertEqual(self.rows(variants["all"])[0][1], "по всем областям")
+        # Слово областей раскрывает панель «Какие вузы показать»
+        self.assertContains(variants["mine"], '<button type="button" aria-expanded="false" aria-controls="panel-mine" '
+                                              'data-sentence-toggle><span data-live="s-areas">вашим областям</span></button>')
+
+    def test_choices_paragraph_wraps_between_options(self):
+        """Абзац вариантов переносится по ширине колонки: между вариантами — пробел снаружи неразрывного .item
+        (было: «, » внутри .item без пробела между ними — абзац из 6 городов уходил за правый край)."""
+        cities = ["Екатеринбург", "Казань", "Нижний Новгород", "Ростов-на-Дону", "Санкт-Петербург", "Новосибирск"]
+        for i, city in enumerate(cities):
+            self.program(University.objects.create(name=f"Вуз {i}", slug=f"u{i}", city=city), self.phys, f"Физика {i}")
+        html = self.feed().content.decode()
+        start = html.index('<p class="cloud" data-choices>', html.index('id="panel-city"'))
+        paragraph = html[start:html.index("</p>", start)]
+        items = re.findall(r'<span class="item">.*?</span>', paragraph)
+        self.assertEqual(len(items), 7)  # «Любой город» и шесть городов с программами
+        self.assertEqual(paragraph.count('</span> <span class="item">'), len(items) - 1)  # перенос возможен после каждого
+        self.assertIn('>Ростов-на-Дону</label>,</span>', paragraph)  # запятая — с вариантом, не переносится отдельно
+        css = pathlib.Path("static/css/pages.css").read_text()
+        self.assertIn(".cloud[data-choices] .item { white-space: nowrap; }", css)  # и на телефоне вариант целиком
 
     def test_sort_by_scores_then_lowest_passing(self):
         c = University.objects.create(name="В университет", slug="c", city="Томск")
@@ -124,11 +180,11 @@ class FeedTests(PagesTestCase):
         response = self.feed()
         self.assertEqual((response.context["sort"], response.context["sortable"]), ("score", True))
         self.assertEqual(self.slugs(response.context["universities"]), ["a", "c", "b"])
-        self.assertContains(response, '<a href="/feed/?sort=score" aria-current="page">По вашим баллам</a>')
-        self.assertContains(response, '<a href="/feed/?sort=alpha">По алфавиту</a>')
+        self.assertContains(response, '<a href="/feed/?sort=score" aria-current="page" data-live-link>По вашим баллам</a>')
+        self.assertContains(response, '<a href="/feed/?sort=alpha" data-live-link>По алфавиту</a>')
         alpha = self.feed("?sort=alpha")
         self.assertEqual(self.slugs(alpha.context["universities"]), ["a", "b", "c"])
-        self.assertContains(alpha, '<a href="/feed/?sort=alpha" aria-current="page">По алфавиту</a>')
+        self.assertContains(alpha, '<a href="/feed/?sort=alpha" aria-current="page" data-live-link>По алфавиту</a>')
         self.assertContains(self.feed("?city=Томск&sort=alpha"), 'href="/feed/?city=%D0%A2%D0%BE%D0%BC%D1%81%D0%BA&amp;sort=score"')
 
     def test_empty_universities_last_and_no_zero_areas_tail(self):
@@ -586,7 +642,7 @@ class WordingTests(PagesTestCase):
         self.assertNotIn("Мои интересы", html)
 
     def test_plural_forms_python_and_js_agree(self):
-        """Склонение «программа/программы/программ»: Python (podbor.services.plural, фильтр plural) и JS (live-podbor.js)."""
+        """Склонение «программа/программы/программ»: Python (podbor.services.plural, фильтр plural) и JS (home.js)."""
         import pathlib
         from apps.podbor.services import plural
         expected = {1: "программа", 2: "программы", 5: "программ", 11: "программ", 21: "программа", 22: "программы",
@@ -597,12 +653,11 @@ class WordingTests(PagesTestCase):
         for n, word in expected.items():
             out = Template('{% load recs_tags %}{{ n|plural:"программа,программы,программ" }}').render(Context({"n": n}))
             self.assertEqual(out, word, n)
+        # Живой фильтр своей копии не держит: «Найдено N программ» берёт из ответа сервера (тот же фильтр plural)
+        js = pathlib.Path("static/js/live-filter.js").read_text()
+        self.assertNotIn("const plural = ", js)
+        self.assertIn("doc.querySelector('[data-live-status]')?.textContent", js)
         # JS-копии: те же формы и те же условия (проверить числа без запуска JS нельзя, поэтому сверяем правила)
-        js = pathlib.Path("static/js/live-podbor.js").read_text()
-        self.assertEqual(js.count("const plural = "), 1)
-        for rule in ("n10 === 1 && n100 !== 11", "n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)",
-                     "plural(total, 'программа', 'программы', 'программ')"):
-            self.assertIn(rule, js)
         home = pathlib.Path("static/js/home.js").read_text()  # главная: области и программы
         for rule in ("n10 === 1 && n100 !== 11", "n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)",
                      "plural(programs, 'программа', 'программы', 'программ')",
@@ -896,11 +951,11 @@ class PodborPaperTests(PagesTestCase):
         self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
         self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
         radio = '<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{}" value="{}"{}>{}</label>'
-        self.assertIn('<p class="cloud" data-choices>' + radio.format("city", "", "", "Любой город") + ", </span>",
+        self.assertIn('<p class="cloud" data-choices>' + radio.format("city", "", "", "Любой город") + ",</span> <span class=\"item\">",
                       html)
-        self.assertIn(radio.format("city", "Долгопрудный", "", "Долгопрудный") + ", </span>", html)
+        self.assertIn(radio.format("city", "Долгопрудный", "", "Долгопрудный") + ",</span> <span class=\"item\">", html)
         self.assertIn(radio.format("city", "Москва", " checked", "Москва") + "</span></p>", html)
-        self.assertIn(radio.format("place", "any", "", "Бюджет и платное") + ", </span>", html)
+        self.assertIn(radio.format("place", "any", "", "Бюджет и платное") + ",</span> <span class=\"item\">", html)
         self.assertIn(radio.format("place", "budget", " checked", "только бюджет"), html)
         self.assertIn(radio.format("place", "paid", "", "только платное"), html)
         self.assertRegex(html, r"data-fee-field hidden")  # только бюджет — поле цены не нужно
@@ -918,11 +973,11 @@ class PodborPaperTests(PagesTestCase):
         self.assertContains(response, 'name="city" value="Москва" checked>')
 
     def test_found_and_reserve_on_first_load(self):
-        """«Найдено N программ» — в HTML сразу, без live-podbor.js; варианты слов для резерва высоты — в разметке."""
+        """«Найдено N программ» — в HTML сразу, без live-filter.js; варианты слов для резерва высоты — в разметке."""
         self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика", SAFE)
         html = self.page().content.decode()
-        self.assertIn('data-live-status data-longest="Обновляем программы…|Найдено 1000 программ">Найдено 2 программы</p>',
+        self.assertIn('data-live-status data-busy="Обновляем программы…" data-longest="Обновляем программы…|Найдено 1000 программ">Найдено 2 программы</p>',
                       html)
         self.assertNotIn("{#", html)  # многострочный комментарий шаблона не попал на страницу
         self.assertIn('<div class="sentence-actions" data-reserve>', html)
@@ -980,7 +1035,7 @@ class PodborPaperTests(PagesTestCase):
 
     def test_found_count_equals_tabs(self):
         """«Найдено N» = сумма вкладок: программы «не хватает много» и «не подходят предметы» во вкладках не видны
-        и не считаются — ни при загрузке, ни в ответе живого обновления (тот же HTML, что берёт live-podbor.js)."""
+        и не считаются — ни при загрузке, ни в ответе живого обновления (тот же HTML, что берёт live-filter.js)."""
         self.program(self.a, self.phys, "Физика надёжно", SAFE)
         self.program(self.a, self.econ, "Экономика мечта", DREAM)
         self.program(self.b, self.design, "Дизайн без данных")

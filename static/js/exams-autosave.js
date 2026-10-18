@@ -9,7 +9,7 @@
 // Пока ничего не введено, сервер отвечает «Укажите балл хотя бы по одному предмету» — это не ошибка человека,
 // статус остаётся тихим. Новый запрос отменяет предыдущий. Ошибка сети — «Не получилось сохранить».
 //
-// exams:saved слушает страница: подбор (live-podbor.js) обновляет сумму во фразе и выдачу; на других страницах здесь же
+// exams:saved слушает страница: подбор (live-filter.js) обновляет сумму во фразе и выдачу; на других страницах здесь же
 // подменяются области [data-exams-refresh="…"] из свежей копии страницы — открытые папки и строки остаются открытыми.
 // Ссылка на /exams/ с [data-exams-open] (страница вуза, гайд) с JS не уводит, а показывает блок на месте.
 (() => {
@@ -100,7 +100,7 @@
   form.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); });
 
   // «ещё предметы» / «скрыть» (в сетке — «+ предмет» / «Скрыть»; подписи — data-more / data-less, aria-expanded):
-  // раскрыть предметы без балла и встать на первый из них; «скрыть» прячет предметы без балла — стёртый балл значит
+  // раскрыть предметы без балла и (с клавиатуры) встать на первый из них; «скрыть» прячет предметы без балла — стёртый балл значит
   // «предмет убран». «Достижения» в строке только если > 0, подсказка про них — только когда они видны. Пока строка
   // раскрыта, ничего не исчезает. Кнопки нет, когда прятать или раскрывать нечего
   const more = form.querySelector('[data-exams-more]');
@@ -126,13 +126,13 @@
       items.forEach((item) => item.classList.toggle('is-extra', !filled(item)));
       form.classList.remove('is-all');
       syncMore();
-      if (more.hidden) form.querySelector('.exams-inline__num')?.focus();
+      if (more.hidden && window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus(); // кнопки больше нет
       return;
     }
     const first = items.find((item) => item.classList.contains('is-extra'));
     form.classList.add('is-all');
     syncMore();
-    first?.querySelector('input').focus();
+    if (window.navKeyboard?.()) first?.querySelector('input').focus(); // фокус — только после клавиатуры (input-mode.js)
   });
 
   // Абзац: число шириной по содержимому («100», «—»), где браузер не умеет field-sizing: content
@@ -145,7 +145,7 @@
   });
   syncMore();
 
-  // Ссылка на /exams/ с data-exams-open: с JS — к блоку на этой странице. На странице вуза блок скрыт до клика
+  // Ссылка на /exams/ с data-exams-open: с JS — к блоку на этой странице (с клавиатуры — и фокус на первое число). На странице вуза блок скрыт до клика
   // ([data-exams-host], над программами), в гайде виден всегда — ссылка просто ведёт к нему
   const host = form.closest('[data-exams-host]');
   document.querySelectorAll('a[data-exams-open]').forEach((link) => {
@@ -158,7 +158,7 @@
         host.hidden = false;
       }
       (host || form).scrollIntoView({ block: host ? 'nearest' : 'center' });
-      form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
+      if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
     });
   });
 
