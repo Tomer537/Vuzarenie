@@ -65,6 +65,9 @@
         <h2 class="block__title" id="list-title">Мой список</h2>
         <span class="label">{{ saved|length }} {{ saved|length|plural:"программа,программы,программ" }}</span>
       </div>
+      {% comment %}После сохранения баллов (exams-autosave.js) шансы обновляются сразу: подменяются сводка и содержимое
+        вкладок (data-exams-refresh), сами вкладки остаются — как список программ на странице вуза{% endcomment %}
+      <div data-exams-refresh="list-sum">
       {% if saved %}
         <div class="nums">
           {% for g in list_groups %}<div><b>{{ g.count }}</b><span>{{ g.label }}</span></div>{% endfor %}
@@ -77,6 +80,7 @@
       {% else %}
         <p class="prof__empty">Пока пусто. Нажмите «В список» у программы в <a href="{% url 'podbor' %}">подборе</a>.</p>
       {% endif %}
+      </div>
 
       <nav class="tabs prof__tabs" aria-label="Мой список" data-tabs>
         <a href="#my-programs">Программы{% if saved %} <span class="tabs__count">{{ saved|length }}</span>{% endif %}</a>
@@ -85,17 +89,21 @@
 
       <div id="my-programs" class="prof__panel">
         {# Пустой список уже назван над вкладками («Пока пусто…»): здесь без второй строки #}
+        <div data-exams-refresh="my-programs">
         {% for item in saved %}
           {% include "components/_program_line.html" with show_group=True %}
         {% endfor %}
+        </div>
       </div>
 
       <div id="my-unis" class="prof__panel">
+        <div data-exams-refresh="my-unis">
         {% for university in universities %}
           {% include "includes/_university_line.html" with in_list=university.recs_stats.in_list %}
         {% empty %}
           <p class="prof__empty">Понравившихся вузов нет. Отметьте «Нравится» на странице вуза, например в <a href="{% url 'feed' %}">списке вузов</a>.</p>
         {% endfor %}
+        </div>
       </div>
     </section>
 

@@ -1,6 +1,6 @@
 {% comment %}
   Варианты одного выбора абзацем (docs/Визуальный-план-v4.md, раздел 8): город в подборе и вузах, места в «Ещё условиях»,
-  «Какие вузы показать». Через запятую, крупный текст .cloud--options; невыбранные серые, выбранный залит чернилами (.fill).
+  «Какие вузы показать». Через запятую, тем же размером, что абзац областей (.cloud); невыбранные серые, выбранный залит чернилами (.fill).
   Радиокнопки в <label>: без JS это обычная форма, выбор уходит отправкой.
   С JS (sentence.js, [data-choices]): клик, Enter или Пробел применяют, панель остаётся открытой; стрелки только двигают
   отметку; Esc и уход фокуса из абзаца не применяют и возвращают отметку к применённому варианту.
@@ -8,4 +8,4 @@
     options — [(значение, подпись), …]; current — выбранное значение (строка);
     lower_rest — со второго варианта подпись со строчной («Бюджет и платное, только бюджет, только платное»).
 {% endcomment %}
-<p class="cloud cloud--options" data-choices>{% for value, label in options %}<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{{ name }}" value="{{ value }}"{% if value == current %} checked{% endif %}>{% if lower_rest and not forloop.first %}{{ label|lower }}{% else %}{{ label }}{% endif %}</label>{% if not forloop.last %}, {% endif %}</span>{% endfor %}</p>
+<p class="cloud" data-choices>{% for value, label in options %}<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{{ name }}" value="{{ value }}"{% if value == current %} checked{% endif %}>{% if lower_rest and not forloop.first %}{{ label|lower }}{% else %}{{ label }}{% endif %}</label>{% if not forloop.last %}, {% endif %}</span>{% endfor %}</p>

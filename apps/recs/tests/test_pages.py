@@ -896,7 +896,7 @@ class PodborPaperTests(PagesTestCase):
         self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
         self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
         radio = '<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{}" value="{}"{}>{}</label>'
-        self.assertIn('<p class="cloud cloud--options" data-choices>' + radio.format("city", "", "", "Любой город") + ", </span>",
+        self.assertIn('<p class="cloud" data-choices>' + radio.format("city", "", "", "Любой город") + ", </span>",
                       html)
         self.assertIn(radio.format("city", "Долгопрудный", "", "Долгопрудный") + ", </span>", html)
         self.assertIn(radio.format("city", "Москва", " checked", "Москва") + "</span></p>", html)
@@ -1071,7 +1071,10 @@ class ExamsInlineTests(PagesTestCase):
         self.assertEqual(block["main"], [("Русский язык", "90"), ("Физика", "80"), ("Достижения", "2")])
         self.assertIn(("Химия", ""), block["extra"])
         self.assertIn('<button type="button" class="exams-inline__more" data-exams-more aria-expanded="false" '
-                      'aria-controls="exams-extra">+ предмет</button>', html)
+                      'aria-controls="exams-line">+ предмет</button>', html)
+        line = html[html.index('id="exams-line"'):html.index("</p>", html.index('id="exams-line"'))]
+        self.assertLess(line.index(">Химия<"), line.index(">Достижения<"))  # «Достижения» — после всех предметов
+        self.assertNotIn("exams-inline__sep", html)  # между парами отступ, без «·»
         self.assertIn('class="exams-inline" data-exams-inline', html)  # не is-all: остальные за «+ предмет»
         # Сумма во фразе — область live-podbor.js: после сохранения она обновляется вместе с выдачей
         self.assertIn('<span data-live="s-sum"><span class="num">170</span></span>', html)
@@ -1083,7 +1086,8 @@ class ExamsInlineTests(PagesTestCase):
         self.assertEqual(block["main"][-1], ("Достижения", "0"))
         self.assertEqual(block["extra"], [])
         self.assertIn('class="exams-inline is-all" data-exams-inline', html)
-        self.assertNotIn("+ предмет", html)
+        self.assertNotIn("+ предмет", html)  # раскрыто всё — кнопка «Скрыть» (JS прячет её, пока нет ни одного балла)
+        self.assertIn('aria-expanded="true" aria-controls="exams-line">Скрыть</button>', html)
         self.assertIn('<span data-live="s-sum">введите баллы</span>', html)
 
     def test_fetch_save_and_errors(self):

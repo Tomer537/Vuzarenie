@@ -11,7 +11,7 @@
 //
 // exams:saved слушает страница: подбор (live-podbor.js) обновляет сумму во фразе и выдачу; на других страницах здесь же
 // подменяются области [data-exams-refresh="…"] из свежей копии страницы — открытые папки и строки остаются открытыми.
-// Ссылка на /exams/ с [data-exams-open] (страница вуза) с JS не уводит, а показывает блок на месте ([data-exams-host]).
+// Ссылка на /exams/ с [data-exams-open] (страница вуза, гайд) с JS не уводит, а показывает блок на месте.
 (() => {
   const form = document.querySelector('form[data-exams-inline]');
   if (!form || !window.fetch || !window.AbortController) return;
@@ -99,26 +99,48 @@
   // Кнопка («Готово» на /exams/) отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
   form.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); });
 
-  // «+ предмет»: показать остальные предметы и встать на первый из них
+  // «+ предмет» / «Скрыть» (aria-expanded): раскрыть предметы без балла и встать на первый из них; «Скрыть» прячет
+  // предметы без балла — стёртый балл значит «предмет убран». Пока строка раскрыта, ничего не исчезает. Кнопки нет,
+  // когда прятать или раскрывать нечего (все предметы с баллами / ни одного балла)
   const more = form.querySelector('[data-exams-more]');
+  const subjects = [...form.querySelectorAll('[data-subject]')];
+  const filled = (item) => item.querySelector('input').value.trim() !== '';
+  const syncMore = () => {
+    if (!more) return;
+    const expanded = form.classList.contains('is-all');
+    more.textContent = expanded ? 'Скрыть' : '+ предмет';
+    more.setAttribute('aria-expanded', String(expanded));
+    more.hidden = expanded ? !subjects.some(filled) : !subjects.some((item) => item.classList.contains('is-extra'));
+  };
   more?.addEventListener('click', () => {
+    if (form.classList.contains('is-all')) {
+      subjects.forEach((item) => item.classList.toggle('is-extra', !filled(item)));
+      form.classList.remove('is-all');
+      syncMore();
+      if (more.hidden) form.querySelector('.exams-inline__num')?.focus();
+      return;
+    }
+    const first = subjects.find((item) => item.classList.contains('is-extra'));
     form.classList.add('is-all');
-    more.setAttribute('aria-expanded', 'true');
-    more.hidden = true;
-    document.getElementById(more.getAttribute('aria-controls'))?.querySelector('input')?.focus();
+    syncMore();
+    first?.querySelector('input').focus();
   });
+  form.addEventListener('input', syncMore);
+  syncMore();
 
-  // Ссылка «Введите баллы» на странице вуза: блок появляется на месте, над программами
+  // Ссылка на /exams/ с data-exams-open: с JS — к блоку на этой странице. На странице вуза блок скрыт до клика
+  // ([data-exams-host], над программами), в гайде виден всегда — ссылка просто ведёт к нему
   const host = form.closest('[data-exams-host]');
   document.querySelectorAll('a[data-exams-open]').forEach((link) => {
-    if (!host) return;
     link.addEventListener('click', (event) => {
       event.preventDefault();
-      // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
-      const panel = host.closest('[role="tabpanel"]');
-      if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
-      host.hidden = false;
-      host.scrollIntoView({ block: 'nearest' });
+      if (host) {
+        // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
+        const panel = host.closest('[role="tabpanel"]');
+        if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
+        host.hidden = false;
+      }
+      (host || form).scrollIntoView({ block: host ? 'nearest' : 'center' });
       form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
     });
   });

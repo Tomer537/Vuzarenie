@@ -326,7 +326,13 @@ class ViewTests(PodborTestCase):
         self.assertGreaterEqual(summary["counts"]["total"], 1)
         self.assertContains(response, "Ваш результат")  # в главе «Подбор» вместо описания групп
         main = response.content.decode().split('<main', 1)[1].split('</main>', 1)[0]
-        self.assertNotIn("<input", main)  # баллы в инструкции не вводятся (поле поиска — в шапке, вне main)
+        # Баллы вводятся в шаге 1 тем же встроенным блоком (решение Глеба, этап 3а): блок один, кнопок «Изменить баллы» нет
+        self.assertEqual(main.count('<form method="post" action="/exams/" class="exams-inline'), 1)
+        self.assertLess(main.index('id="step-points"'), main.index('class="exams-inline'))
+        for gone in ("Изменить баллы", "Обновить баллы", ">Ввести баллы<"):
+            self.assertNotIn(gone, main)
+        self.assertIn('<a href="/exams/" data-exams-open>баллы ЕГЭ в шаге 1</a>', main)
+        self.assertIn('data-exams-refresh="guide-list"', main)  # «Ваш результат» обновляется после сохранения
 
     def test_sentence_shows_best_three_and_exams_line(self):
         """Фраза подбора: «для суммы 255» — три лучших результата без достижений (не сумма всех предметов);

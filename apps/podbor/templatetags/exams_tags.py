@@ -22,13 +22,14 @@ def exams_inline(context, form=None, next_url="", done_label=""):
         form = ExamsForm(initial=ExamsForm.initial_from(services.get_exams(request)))
     fields = form.subject_fields()
     filled = [f for f in fields if f.value() not in (None, "")]
-    filled_names = {f.name for f in filled}
-    # С баллами в строке только заполненные предметы, остальные — за «+ предмет»; без баллов раскрыто всё
+    # Заполненные предметы — первыми, за ними пустые: с баллами пустые спрятаны за «+ предмет» (is-extra),
+    # без баллов раскрыто всё. «Достижения» шаблон ставит последними, после всех предметов
     has_exams = bool(filled)
+    subjects = [(f, False) for f in filled] + [(f, has_exams) for f in fields if f not in filled]
     return {
         "form": form,
-        "main": filled if has_exams else fields,
-        "extra": [f for f in fields if f.name not in filled_names] if has_exams else [],
+        "subjects": subjects,  # [(поле, спрятан ли за «+ предмет»)]
+        "has_exams": has_exams,
         "next": next_url or request.get_full_path(),
         "done_label": done_label,
         "csrf_token": context.get("csrf_token"),

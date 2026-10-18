@@ -268,64 +268,75 @@
 }
 
 /* ===== Баллы ЕГЭ встроенным блоком (components/_exams_inline.html, exams-autosave.js): подбор (панель «Баллы ЕГЭ»),
-   страница вуза, профиль, настройки, /exams/. Строка текстом «Русский язык 100 · Физика 100 · Достижения 5»: числа —
-   поля, оформленные как слова фразы (подчёркивание линией снизу, без рамки, фона и стрелок), ширина ~3 знака.
-   Ошибка — текстом под числом. С JS предметы без баллов — за «+ предмет» (.exams-inline__extra), без JS видно всё ===== */
+   страница вуза, профиль, настройки, гайд, /exams/. Пары «предмет балл» строкой с переносом: название — основным
+   текстом --text-2, балл — крупным числом, как проходной в строке программы (.pscore b), на одной базовой линии.
+   Пара не разрывается, между парами отступ. Поле без рамки и фона; пустое — «—» цветом --text-3 и тонкая линия
+   снизу, в фокусе — линия 2 px --text (forced-colors — системная обводка). С JS предметы без балла — за «+ предмет»
+   (.is-extra), без JS видно всё ===== */
 .exams-inline { min-width: 0; }
 .exams-inline__set { min-width: 0; margin: 0; padding: 0; border: 0; }
-.exams-inline__line { font-size: 20px; line-height: 1.7; color: var(--text-2); }
-.exams-inline__line + .exams-inline__line { margin-top: 2px; }
-.exams-inline__item { display: inline-flex; align-items: baseline; gap: .35em; white-space: nowrap; }
-.exams-inline__item label { cursor: pointer; }
+.exams-inline__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 32px; }
+.exams-inline__item { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.exams-inline__item label { font-size: var(--fs-body); color: var(--text-2); cursor: pointer; }
 .exams-inline__cell { display: inline-flex; flex-direction: column; align-items: flex-start; }
 .exams-inline__num {
-  width: 3.2ch;
-  padding: 0;
+  width: 2.1em;
+  padding: 0 0 2px;
   border: 0;
-  border-bottom: .06em solid var(--text-3);
+  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: none;
   color: var(--text);
   font: inherit;
-  font-weight: var(--fw-medium);
+  font-size: 46px;
+  font-weight: var(--fw-bold);
+  line-height: .95;
+  letter-spacing: -.045em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
   -moz-appearance: textfield;
   appearance: textfield;
 }
 .exams-inline__num::-webkit-inner-spin-button,
 .exams-inline__num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .exams-inline__num::placeholder { color: var(--text-3); opacity: 1; }
-.exams-inline__num:hover { border-bottom-color: var(--text); }
-.exams-inline__num:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: 2px; border-bottom-color: var(--text); }
-.exams-inline__num[aria-invalid="true"] { border-bottom-color: var(--danger); }
-.exams-inline__error { font-size: 13px; line-height: 1.3; color: var(--danger); white-space: nowrap; }
-.exams-inline__sep { color: var(--text-3); }
+/* Тонкая линия снизу — только у пустого поля (фоном, чтобы фокус в 2 px ничего не сдвигал) */
+.exams-inline__num:placeholder-shown { background: linear-gradient(var(--text-3), var(--text-3)) left bottom / 100% 1px no-repeat; }
+.exams-inline__num:focus { outline: none; border-bottom-color: var(--text); background: none; }   /* поле ввода — фокус виден всегда */
+.exams-inline__num[aria-invalid="true"] { border-bottom-color: var(--danger); background: none; }
+@media (forced-colors: active) {
+  .exams-inline__num:focus { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+.exams-inline__error { margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--danger); white-space: nowrap; }
 .exams-inline__more {
   display: none;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
+  font-size: var(--fs-body);
   color: var(--text);
   text-decoration: underline;
-  text-decoration-thickness: .06em;
-  text-underline-offset: .14em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
   text-decoration-color: var(--text-3);
   cursor: pointer;
 }
 .exams-inline__more:hover { text-decoration-color: var(--text); }
 .js .exams-inline__more { display: inline; }
-.js .exams-inline:not(.is-all) .exams-inline__extra { display: none; }
-.exams-inline__hint,
+.js .exams-inline:not(.is-all) .is-extra { display: none; }
+.exams-inline__hint { margin-top: 6px; font-size: 13px; color: var(--text-3); }
 .exams-inline__note { margin-top: 8px; font-size: 13px; color: var(--text-3); }
 .exams-inline__note a { color: var(--text-2); text-decoration: underline; text-underline-offset: .2em; }
 .exams-inline__problem { margin-bottom: 8px; font-size: 15px; color: var(--danger); }
 .exams-inline__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; }
+.exams-inline__foot:empty { display: none; }
 .exams-inline__foot .btn--text { padding-inline: 0; }
 .js .exams-inline__submit:not(.is-done) { display: none; }   /* с JS баллы сохраняются сами */
 .exams-inline__status { font-size: 13px; color: var(--text-3); }
-@media (max-width: 620px) { .exams-inline__line { font-size: 18px; } }
+@media (max-width: 700px) {
+  .exams-inline__num { font-size: 36px; }   /* как .pscore b на телефоне */
+  .exams-inline__line { column-gap: 24px; }
+}
 .sheet .exams-inline { margin-top: 32px; }
 .uni-exams { margin-bottom: 32px; padding-top: 18px; border-top: 1.5px solid var(--text); }
 .prof__sum { margin-top: 12px; font-size: 15px; color: var(--text-2); }

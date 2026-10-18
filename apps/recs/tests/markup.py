@@ -20,10 +20,10 @@ def program_rows(html):
 
 def exams_inline(html):
     """Встроенный блок баллов (components/_exams_inline.html): {"main": [(название, значение)], "extra": [...]} —
-    строка с заполненными предметами и достижениями и предметы за «+ предмет»."""
+    пары, видные в строке (заполненные предметы и «Достижения» последними), и предметы за «+ предмет» (.is-extra)."""
     start = html.index('<form method="post" action="/exams/" class="exams-inline')
     block = html[start:html.index("</form>", start)]
-    item = r'<label for="[^"]+">([^<]+)</label> <span class="exams-inline__cell"><input type="number" name="[^"]+"[^>]*? value="([^"]*)"'
-    extra_at = block.find('class="exams-inline__line exams-inline__extra"')
-    main, extra = (block[:extra_at], block[extra_at:]) if extra_at != -1 else (block, "")
-    return {"main": re.findall(item, main), "extra": re.findall(item, extra)}
+    item = (r'<span class="exams-inline__item( is-extra)?"[^>]*><label for="[^"]+">([^<]+)</label>'
+            r'<span class="exams-inline__cell"><input type="number" name="[^"]+"[^>]*? value="([^"]*)"')
+    rows = re.findall(item, block)
+    return {"main": [(n, v) for extra, n, v in rows if not extra], "extra": [(n, v) for extra, n, v in rows if extra]}
