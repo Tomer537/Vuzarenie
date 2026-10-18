@@ -263,7 +263,7 @@ def university_lines(universities, items, has_areas):
 
 
 def feed(request):
-    """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр «Вузы в [городе], где есть программы по [вашим областям]»,
+    """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр «Вузы по [вашим областям | всем областям] в [городе]»,
     сортировка «По вашим баллам» / «По алфавиту» и строки вузов.
 
     GET: city — город (нет в базе — любой); mine=0 — все вузы, иначе при отмеченных областях только вузы с программами
@@ -309,7 +309,7 @@ def feed(request):
         "universities": universities,  # у каждого .programs_count, .in_areas, .fit, .min_score
         "cities": cities,
         "city_options": [("", "Любой город")] + [(c, c) for c in cities],  # абзац вариантов в панели «Город»
-        "mine_options": [("1", "Только с программами по моим областям"), ("0", "все вузы")],  # «Какие вузы показать»
+        "mine_options": [("1", "по вашим областям"), ("0", "по всем областям")],  # «Какие вузы показать»
         "city": city,
         "sentence_city": labels.city_in(city),
         "has_areas": has_areas,
