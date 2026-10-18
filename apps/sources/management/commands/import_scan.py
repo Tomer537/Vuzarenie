@@ -600,7 +600,8 @@ class Command(BaseCommand):
             found += [{**r, "source": t["source"]} for r in exams.parse_table(rows)]
         names = dict(Direction.objects.values_list("code", "name"))
         for name, url, pages in self.documents:
-            listed = exams.parse_list(pages)  # перечень испытаний по программам (СПбГУ)
+            # перечень испытаний по программам (СПбГУ) или таблица минимальных баллов по предметам (Бауманка)
+            listed = exams.parse_list(pages) or exams.parse_matrix(pages)
             found += [{**r, "source": url} for r in listed or exams.parse_text(pages, names)]
         if not found:
             return

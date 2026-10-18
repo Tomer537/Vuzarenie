@@ -985,3 +985,21 @@ class GroupsTests(SimpleTestCase):
 
     def test_not_a_group_table(self):
         self.assertIsNone(groups.parse([["Код", "Проходной балл"], ["01.03.02", "290"]]))
+
+
+class ExamMatrixTests(SimpleTestCase):
+    def test_bmstu_minimum_scores_with_priorities(self):
+        text = ("Значения минимально необходимых баллов ЕГЭ\n"
+                "Наименование направления подготовки\n(специальности) – НП(С)\nКод\nНП(С)\n"
+                "Минимально необходимые баллы по 100-балльной шкале\nРусск.\nязык\nМате-\nматика Физика\n"
+                "Инфо-\nрматика\nи ИКТ\nОбще-\nство-\nзнание\nАнглийс\nкий язык\n"
+                "Прикладная математика и информатика 01.03.02 46\n(III)\n46\n(II)\n46\n(I)\n46\n(I) - -\n"
+                "Экономика 38.03.01 46\n(III)\n46\n(I) - - 46\n(II) 46\n(II)\n"
+                "Механика 01.04.03 46\n(III)\n46\n(II)\n46\n(I) - - -\n")
+        rows = exams.parse_matrix([("", text)])
+        self.assertEqual(rows, [
+            {"direction": "01.03.02", "department": "", "subjects": [
+                ("russian", 46, None), ("math", 46, None), ("physics", 46, 1), ("informatics", 46, 1)]},
+            {"direction": "38.03.01", "department": "", "subjects": [
+                ("russian", 46, None), ("math", 46, None), ("social", 46, 1), ("foreign", 46, 1)]},
+        ])
