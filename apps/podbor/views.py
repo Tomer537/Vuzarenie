@@ -109,8 +109,12 @@ def podbor(request):
         "area_choices": area_choices,
         "selected_areas": filters["area_codes"],
         # Фраза «Программы по [областям] в [городе] для суммы [286]» (PROMPT 6.5): тексты кнопок
-        "sentence_areas": labels.areas_dative(selected),
+        # Ни одной области и все области — один фильтр, одно название «всем областям»
+        "sentence_areas": labels.areas_dative(selected, total=len(area_choices)),
         "sentence_city": labels.city_in(filters["city"]),
+        # Самые длинные варианты слов фразы: sentence.js заранее резервирует под них высоту
+        "sentence_longest": labels.sentence_longest(
+            [a["code"] for a in area_choices], [value for value, _ in form.fields["city"].choices]),
         "best_sum": services.best_three_sum(exams),  # None — баллов нет: «[введите баллы]»
         "uni_options": services.university_options(),
         "selected_unis": filters["uni_slugs"],

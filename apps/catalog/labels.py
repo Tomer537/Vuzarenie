@@ -40,20 +40,39 @@ CITY_IN = {
     "Санкт-Петербург": "Санкт-Петербурге", "Томск": "Томске",
 }
 
-AREAS_LISTED = 3  # больше трёх областей во фразе не перечисляем: «5 областям»
+AREAS_LISTED = 2  # словами — одна или две области: «по истории и дизайну»; от трёх — числом, «по 3 областям»
 
 
-def areas_dative(codes):
-    """Кнопка фразы подбора «Программы по [ … ]»: до трёх областей словами через запятую и «и»,
-    больше — «5 областям», ни одной — «всем областям». codes — в порядке, в котором их показывать."""
-    if not codes:
+def _areas_count(n):
+    """«3 областям», «21 области» — дательный падеж после «по»."""
+    return f"{n} {'области' if n % 10 == 1 and n % 100 != 11 else 'областям'}"
+
+
+def areas_dative(codes, total=None):
+    """Кнопка фразы подбора «Программы по [ … ]»: одна или две области словами через «и», больше — «5 областям».
+    Ни одной или все (total — сколько областей вообще можно выбрать) — «всем областям»: это один и тот же фильтр.
+    codes — в порядке, в котором их показывать."""
+    if not codes or (total and len(codes) >= total):
         return "всем областям"
     if len(codes) > AREAS_LISTED:
-        n = len(codes)
-        # дательный падеж: 21 области, 4 областям, 5 областям
-        word = "области" if n % 10 == 1 and n % 100 != 11 else "областям"
-        return f"{n} {word}"
+        return _areas_count(len(codes))
     return join_ru([AREA_DATIVE.get(code, code) for code in codes])
+
+
+def sentence_longest(area_codes, cities):
+    """Самые длинные варианты слов-кнопок фразы подбора — по ним sentence.js заранее резервирует высоту фразы,
+    чтобы смена областей, города или суммы не сдвигала страницу: {"areas": […], "city": […], "sum": […]}.
+
+    area_codes — все области, которые можно выбрать; cities — города из списка. В каждом списке несколько
+    кандидатов: какой из них займёт больше строк, решает замер в браузере (ширина букв разная)."""
+    names = sorted((AREA_DATIVE.get(code, code) for code in area_codes), key=len, reverse=True)
+    areas = ["всем областям"]
+    if len(names) > AREAS_LISTED:
+        areas.append(_areas_count(len(names)))
+    if names:
+        areas.append(join_ru(names[:AREAS_LISTED]))
+    places = sorted({city_in(c) for c in cities if c}, key=len, reverse=True)[:2]
+    return {"areas": areas, "city": [city_in("")] + places, "sum": ["введите баллы", "300"]}
 
 
 def city_in(city):
