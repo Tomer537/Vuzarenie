@@ -55,19 +55,9 @@
         <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
       </fieldset>
 
-      <div class="podbor-panel" id="panel-city" data-sentence-panel>
-        <div class="field podbor-panel__field">
-          <label for="{{ form.city.auto_id }}" class="field__label">{{ form.city.label }}</label>
-          <span class="select">
-            <select name="{{ form.city.html_name }}" id="{{ form.city.auto_id }}" class="input">
-              {% for value, label in form.city.field.choices %}
-                <option value="{{ value }}"{% if value == form.city.value %} selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
-            <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </span>
-        </div>
-      </div>
+      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
+        {% include "components/_choices.html" with title=form.city.label name=form.city.html_name options=form.city.field.choices current=form.city.value|default:"" %}
+      </fieldset>
 
       <div class="podbor-panel" id="panel-sum" data-sentence-panel>
         <p class="podbor-panel__title">Баллы ЕГЭ</p>
@@ -85,17 +75,13 @@
       <div class="podbor-panel" id="panel-more" data-sentence-panel>
         <p class="podbor-panel__title">Ещё условия</p>
         <div class="podbor-more">
-          <div class="field">
-            <label for="{{ form.place.auto_id }}" class="field__label">{{ form.place.label }}</label>
-            <span class="select">
-              <select name="{{ form.place.html_name }}" id="{{ form.place.auto_id }}" class="input">
-                {% for value, label in form.place.field.choices %}
-                  <option value="{{ value }}"{% if value == form.place.value %} selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </select>
-              <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </span>
-          </div>
+          {# Места — фразой из .fill-радиокнопок, как «Какие вузы показать» в вузах; варианты после первого со строчной #}
+          <fieldset class="podbor-place">
+            <legend class="field__label">{{ form.place.label }}</legend>
+            <p class="cloud cloud--options">
+              {% for value, label in form.place.field.choices %}<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{{ form.place.html_name }}" value="{{ value }}"{% if value == form.place.value %} checked{% endif %}>{% if forloop.first %}{{ label }}{% else %}{{ label|lower }}{% endif %}</label>{% if not forloop.last %}, {% endif %}</span>{% endfor %}
+            </p>
+          </fieldset>
 
           <div class="field" data-fee-field{% if form.place.value == "budget" %} hidden{% endif %}>
             <label for="{{ form.max_fee.auto_id }}" class="field__label">{{ form.max_fee.label }}</label>

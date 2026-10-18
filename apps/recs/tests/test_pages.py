@@ -97,8 +97,20 @@ class FeedTests(PagesTestCase):
         moscow = self.feed("?city=Москва")
         self.assertEqual(self.slugs(moscow.context["universities"]), ["b"])
         self.assertEqual(self.sentence(moscow), "Вузы в Москве")
-        self.assertContains(moscow, '<option value="Москва" selected>Москва</option>')
+        # Город — список вариантов в панели (радиокнопки, без <select>), выбранный отмечен checked
+        self.assertContains(moscow, '<label class="choices__item"><input type="radio" class="visually-hidden" '
+                                    'name="city" value="Москва" checked>Москва</label>', html=False)
+        self.assertNotContains(moscow, '<select name="city"')
         self.assertEqual(self.slugs(self.feed("?city=Атлантида").context["universities"]), ["a", "b"])  # нет в базе — любой
+        # Город, где вузы есть, а программ нет, в списке не показываем и как фильтр не принимаем
+        University.objects.create(name="Пустой", slug="empty", city="Нижний Новгород")
+        response = self.feed("?city=Нижний Новгород")
+        self.assertEqual(response.context["city"], "")
+        self.assertEqual([v for v, _ in response.context["city_options"]], ["", "Долгопрудный", "Москва"])
+        self.assertNotContains(response, 'value="Нижний Новгород"')
+        # Без JS форма GET отправляет city — список вузов отбирается по нему
+        self.assertContains(self.feed(), '<form method="get" action="/feed/" class="unis-form" data-autosubmit>')
+        self.assertContains(self.feed(), 'name="city" value="" checked>Любой город</label>')
 
     def test_sort_by_scores_then_lowest_passing(self):
         c = University.objects.create(name="В университет", slug="c", city="Томск")
@@ -836,6 +848,39 @@ class PodborPaperTests(PagesTestCase):
         cities = [value for value, _ in response.context["form"].fields["city"].choices]
         self.assertEqual(cities, ["", "Долгопрудный"])
         self.assertIn('data-longest="любом городе|Долгопрудном"', response.content.decode())
+
+    def test_city_and_place_are_radios(self):
+        """Город — список вариантов в панели, места — фраза из .fill-радиокнопок; <select> в подборе нет."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        html = self.page("?city=Москва&place=budget&only_areas=on").content.decode()
+        self.assertNotIn("<select", html)
+        self.assertNotIn('class="select"', html)
+        self.assertNotIn("js/select.js", html)  # выпадающий список остался только в настройках профиля
+        self.login()
+        self.assertContains(self.client.get(reverse("profile_edit")), "js/select.js")
+        self.client.logout()
+        self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
+        self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
+        self.assertIn('<div class="choices" data-choices>', html)
+        self.assertIn('<label class="choices__item"><input type="radio" class="visually-hidden" name="city" value="">'
+                      'Любой город</label>', html)
+        self.assertIn('name="city" value="Москва" checked>Москва</label>', html)
+        self.assertIn('name="city" value="Долгопрудный">Долгопрудный</label>', html)
+        self.assertIn('<label class="fill"><input type="radio" class="visually-hidden" name="place" value="any">'
+                      'Бюджет и платное</label>, </span>', html)
+        self.assertIn('name="place" value="budget" checked>только бюджет</label>', html)
+        self.assertIn('name="place" value="paid">только платное</label>', html)
+        self.assertRegex(html, r"data-fee-field hidden")  # только бюджет — поле цены не нужно
+
+    def test_form_without_js_sends_city(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        response = self.client.post(reverse("interests_save"), {"only_areas": "on", "city": "Москва", "place": "any",
+                                                                "max_fee": ""}, follow=True)
+        self.assertEqual(response.context["result"]["total"], 1)
+        self.assertEqual(response.context["sentence_city"], "Москве")
+        self.assertContains(response, 'name="city" value="Москва" checked>')
 
     def test_found_and_reserve_on_first_load(self):
         """«Найдено N программ» — в HTML сразу, без live-podbor.js; варианты слов для резерва высоты — в разметке."""

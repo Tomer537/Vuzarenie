@@ -19,11 +19,13 @@
   let timer = null;
   let controller = null;
 
-  // Поле цены нужно, только если есть платные места
-  const place = form.querySelector('select[name="place"]');
+  // Поле цены нужно, только если есть платные места (места — радиокнопки фразой в «Ещё условиях»)
   const feeField = form.querySelector('[data-fee-field]');
-  const syncFee = () => { if (place && feeField) feeField.hidden = place.value === 'budget'; };
-  place?.addEventListener('change', syncFee);
+  const syncFee = () => {
+    const place = form.querySelector('input[name="place"]:checked');
+    if (place && feeField) feeField.hidden = place.value === 'budget';
+  };
+  form.addEventListener('change', (event) => { if (event.target.name === 'place') syncFee(); });
   syncFee();
   form.classList.add('is-live'); // CSS прячет кнопку «Показать программы»
 

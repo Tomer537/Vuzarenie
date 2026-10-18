@@ -6,6 +6,7 @@
   Данные: form — имя (name), город (city, choices — города вузов, "" = любой),
   места (place: any/budget/paid), max_fee; messages («Сохранено.» и т.п.); user.email.
 {% endcomment %}
+{% load static %}
 
 {% block title %}Настройки — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
@@ -103,4 +104,9 @@
       <div class="sheet__actions"><a href="{% url 'profile_delete' %}" class="btn btn--danger btn--sm">Удалить аккаунт</a></div>
     </section>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  {# Выпадающие списки «Город» и «Бюджет или платное» на бумаге; без JS — обычный <select> #}
+  <script src="{% static 'js/select.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

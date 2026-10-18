@@ -77,6 +77,52 @@
     });
   });
 
+  // Список вариантов в панели ([data-choices], радиокнопки): клик, Enter или Пробел выбирают, панель закрывается,
+  // фокус возвращается на слово фразы. Стрелки только двигают выбор: их change придерживаем и отдаём форме, когда выбор
+  // подтвердили или фокус ушёл из списка — иначе вузы (data-autosubmit) перезагружались бы на первой же стрелке.
+  // Подбор применяет выбор через live-podbor.js, вузы — отправкой формы.
+  document.querySelectorAll('[data-choices]').forEach((list) => {
+    const panel = list.closest('[data-sentence-panel]');
+    const toggle = toggles.find((t) => panelOf(t) === panel);
+    let byArrow = false;
+    let held = null; // радиокнопка, выбранная стрелками: change ещё не отдан форме
+    const release = () => {
+      const input = held;
+      held = null;
+      if (input?.checked) input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const done = () => {
+      release();
+      if (!toggle) return;
+      set(toggle, false);
+      toggle.focus();
+    };
+    list.addEventListener('keydown', (event) => {
+      if (event.key.startsWith('Arrow')) {
+        byArrow = true; // click и change от стрелки придут сразу, в этом же нажатии
+        setTimeout(() => { byArrow = false; });
+      } else if (event.key === 'Enter') {
+        event.preventDefault(); // без неявной отправки формы: применяем сами
+        done();
+      }
+    });
+    list.addEventListener('change', (event) => {
+      if (!byArrow || !event.isTrusted) return;
+      event.stopPropagation(); // форма узнает о выборе при подтверждении
+      held = event.target;
+    });
+    // Клик мышью и Пробел (он тоже даёт click) — выбор подтверждён; change, если выбор новый, придёт следом сам
+    list.addEventListener('click', (event) => {
+      if (byArrow || !event.target.matches('input')) return;
+      if (held === event.target) release();
+      held = null;
+      setTimeout(done);
+    });
+    list.addEventListener('focusout', (event) => {
+      if (!list.contains(event.relatedTarget)) release();
+    });
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     const open = toggles.find((toggle) => toggle.getAttribute('aria-expanded') === 'true');

@@ -265,7 +265,7 @@ def feed(request):
     GET: city — город (нет в базе — любой); mine=0 — все вузы, иначе при отмеченных областях только вузы с программами
     по ним; sort=score|alpha — «По вашим баллам» есть, только когда введены баллы, иначе по алфавиту."""
     profile = get_profile(request)
-    cities = list(University.objects.order_by("city").values_list("city", flat=True).distinct())
+    cities = podbor_services.program_cities()  # только города, где есть программы
     city = request.GET.get("city", "")
     if city not in cities:
         city = ""
@@ -304,6 +304,7 @@ def feed(request):
     return render(request, "catalog/feed.html", {
         "universities": universities,  # у каждого .programs_count, .in_areas, .fit, .min_score
         "cities": cities,
+        "city_options": [("", "Любой город")] + [(c, c) for c in cities],  # список вариантов в панели «Город»
         "city": city,
         "sentence_city": labels.city_in(city),
         "has_areas": has_areas,

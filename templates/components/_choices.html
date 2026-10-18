@@ -1,0 +1,12 @@
+{% comment %}
+  Список вариантов в панели фразы-фильтра (docs/Визуальный-план-v4.md, раздел 8): одно значение из многих — город.
+  Радиокнопки в <label>, без <select>: без JS это обычная форма, выбор уходит отправкой.
+  С JS (sentence.js, [data-choices]) клик, Enter или Пробел выбирают и закрывают панель, фокус — на слово фразы;
+  стрелки только двигают выбор, форма узнаёт о нём при подтверждении или когда фокус уходит из списка.
+  Вставляется внутрь <fieldset class="podbor-panel">: {% include "components/_choices.html" with title="Город" name="city" options=… current=… %}
+    options — [(значение, подпись), …], первым «Любой город»; current — выбранное значение.
+{% endcomment %}
+<legend class="podbor-panel__title">{{ title }}</legend>
+<div class="choices" data-choices>
+  {% for value, label in options %}<label class="choices__item"><input type="radio" class="visually-hidden" name="{{ name }}" value="{{ value }}"{% if value == current %} checked{% endif %}>{{ label }}</label>{% endfor %}
+</div>
