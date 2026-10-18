@@ -1,24 +1,22 @@
 {% comment %}
   Баллы ЕГЭ одним встроенным блоком (docs/Визуальный-план-v4.md, раздел 8): {% load exams_tags %}{% exams_inline %}.
-  Строка текстом «Русский язык 100 · Математика (профильная) 100 · Физика 100 · Достижения 5»: каждое число —
-  <input type="number">, оформленный как слово фразы (подчёркивание, без рамки и стрелок), название — <label for>.
-  С баллами в строке только заполненные предметы, остальные — за кнопкой «+ предмет» (пустое = не сдаю); пока человек
-  вводит, ничего не исчезает: какие предметы в строке, решает сервер при загрузке. Без баллов раскрыто всё.
+  Строка пар «предмет балл»: название — основным текстом, балл — крупным числом, как проходной в строке программы;
+  каждое число — <input type="number"> без рамки и фона, название — <label for>. Пара не разрывается переносом,
+  между парами отступ. «Достижения» — всегда последними, подсказка про 10 баллов — тихой строкой под ними.
+  С баллами в строке только заполненные предметы, остальные — за «+ предмет» (пустое = не сдаю); раскрытые прячет
+  «Скрыть» (стёртый балл = предмет убран). Пока человек вводит, ничего не исчезает. Без баллов раскрыто всё.
   Сохранение само (exams-autosave.js, ~1,2 с после ввода): fetch на exams с JSON-ответом, статус — тихим текстом,
   ошибки — текстом под числом и aria-invalid. После сохранения страница обновляет свои числа (событие exams:saved).
   Без JS «+ предмет» не нужен (видно всё), форма уходит кнопкой «Сохранить баллы» на /exams/ и возвращается по next.
-  Контекст (exams_tags.exams_inline): form, main, extra, next, done_label, csrf_token, user.
+  Контекст (exams_tags.exams_inline): form, subjects [(поле, спрятан)], has_exams, next, done_label, csrf_token, user.
 {% endcomment %}
-<form method="post" action="{% url 'exams' %}" class="exams-inline{% if not extra %} is-all{% endif %}" data-exams-inline novalidate>
+<form method="post" action="{% url 'exams' %}" class="exams-inline{% if not has_exams %} is-all{% endif %}" data-exams-inline novalidate>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">
   {% for error in form.non_field_errors %}<p class="exams-inline__problem" role="alert">{{ error }}</p>{% endfor %}
   <fieldset class="exams-inline__set">
     <legend class="visually-hidden">Баллы ЕГЭ по предметам, от 0 до 100, и достижения</legend>
-    <p class="exams-inline__line">{% for field in main %}{% include "components/_exams_inline_item.html" with limit=100 sep=True %} {% endfor %}{% include "components/_exams_inline_item.html" with field=form.bonus limit=10 describe="exams-bonus-hint" %}{% if extra %} <button type="button" class="exams-inline__more" data-exams-more aria-expanded="false" aria-controls="exams-extra">+ предмет</button>{% endif %}</p>
-    {% if extra %}
-      <p class="exams-inline__line exams-inline__extra" id="exams-extra">{% for field in extra %}{% include "components/_exams_inline_item.html" with limit=100 sep=forloop.last|yesno:",1" %} {% endfor %}</p>
-    {% endif %}
+    <p class="exams-inline__line" id="exams-line">{% for field, extra in subjects %}{% include "components/_exams_inline_item.html" with limit=100 subject=True %} {% endfor %}{% include "components/_exams_inline_item.html" with field=form.bonus limit=10 describe="exams-bonus-hint" extra=False subject=False %} <button type="button" class="exams-inline__more" data-exams-more aria-expanded="{% if has_exams %}false{% else %}true{% endif %}" aria-controls="exams-line">{% if has_exams %}+ предмет{% else %}Скрыть{% endif %}</button></p>
   </fieldset>
   <p class="exams-inline__hint" id="exams-bonus-hint">{{ form.bonus.help_text }}</p>
   <p class="exams-inline__foot">
