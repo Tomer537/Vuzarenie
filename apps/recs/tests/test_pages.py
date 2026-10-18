@@ -814,6 +814,29 @@ class PodborPaperTests(PagesTestCase):
         self.assertEqual(self.sentence(self.page(f"?{every}&only_areas=on").content.decode()),
                          "Программы по всем областям в любом городе для суммы 160")
 
+    def test_all_areas_is_the_same_filter_as_none(self):
+        """Все области — без отбора по областям: программа вне областей видна, число то же, отметки остаются."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        east = Direction.objects.create(code="58.03.01", name="Востоковедение и африканистика")  # ни в одной области
+        self.program(self.b, east, "Востоковедение")
+        none = self.page("?only_areas=on")
+        every = self.page("?areas=physics&areas=economics&only_areas=on")
+        self.assertEqual(none.context["result"]["total"], 3)
+        self.assertEqual(every.context["result"]["total"], none.context["result"]["total"])
+        self.assertEqual(every.context["result"]["shown"], none.context["result"]["shown"])
+        self.assertContains(every, 'value="economics" checked>')  # выбор всех не сброшен в «ничего»
+        self.assertNotContains(none, 'value="economics" checked>')
+        self.assertEqual(self.page("?areas=physics&only_areas=on").context["result"]["total"], 1)
+
+    def test_city_choices_only_with_programs(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        University.objects.create(name="Пустой", slug="empty", city="Нижний Новгород")  # вуз есть, программ нет
+        response = self.page()
+        cities = [value for value, _ in response.context["form"].fields["city"].choices]
+        self.assertEqual(cities, ["", "Долгопрудный"])
+        self.assertIn('data-longest="любом городе|Долгопрудном"', response.content.decode())
+
     def test_found_and_reserve_on_first_load(self):
         """«Найдено N программ» — в HTML сразу, без live-podbor.js; варианты слов для резерва высоты — в разметке."""
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -825,7 +848,7 @@ class PodborPaperTests(PagesTestCase):
         self.assertNotIn("{#", html)  # многострочный комментарий шаблона не попал на страницу
         self.assertIn('<div class="sentence-actions" data-reserve>', html)
         self.assertIn('data-live="s-areas" data-longest="всем областям|экономике и физике"', html)
-        self.assertIn('data-live="s-city" data-longest="любом городе|Долгопрудном|Москве"', html)
+        self.assertIn('data-live="s-city" data-longest="любом городе|Долгопрудном|Москве"', html)  # города с программами
         self.assertIn('data-longest="введите баллы|300"', html)
         # Сбрасывать нечего — кнопка в разметке, но скрыта: место под неё резервируется
         self.assertRegex(html, r'<button type="submit" formaction="/[^"]+" formnovalidate class="btn btn--text btn--sm" '

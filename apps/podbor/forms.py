@@ -73,11 +73,8 @@ class PodborForm(forms.Form):
 
     def __init__(self, *args, area_options=None, **kwargs):
         super().__init__(*args, **kwargs)
-        from apps.catalog.models import University
-
         self.fields["areas"].choices = services.area_choices(area_options)
-        cities = University.objects.order_by("city").values_list("city", flat=True).distinct()
-        self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in cities]
+        self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in services.program_cities()]
         self.fields["unis"].choices = [(u["slug"], u["name"]) for u in services.university_options()]
 
     def filters(self):
