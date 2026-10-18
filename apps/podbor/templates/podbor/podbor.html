@@ -27,7 +27,8 @@
 
 {% block content %}
   <section class="podbor" aria-labelledby="podbor-title">
-    <h1 class="label" id="podbor-title">Подбор</h1>
+    {# Подпись — место и один факт (v4, раздел 8): год приёма, тот же, что в подвале (footer_year) #}
+    <h1 class="label" id="podbor-title">Подбор{% if footer_year %} · приём {{ footer_year }}{% endif %}</h1>
 
     <form method="post" action="{% url 'interests_save' %}" class="podbor-form" data-keep-scroll data-live-form>
       {% csrf_token %}

@@ -2,7 +2,7 @@
 {% load static recs_tags %}
 {% comment %}
   Результат теста (docs/redesign-v5/PROMPT.md, 6.4; эталон screens/3-rezultat-*).
-    [ Ваш результат ]
+    [ Результат теста · 18 октября ] — подпись: место и дата прохождения (taken; у старой сессии гостя даты нет)
     Огромный заголовок на всю ширину: названия сильных типов, «и» серым, перенос после первого имени.
       Имена заливаются цветом типа через 300 мс после того, как зажглась вспышка (result.js, событие flash:play).
     Слева: крупный абзац «Вам интересно …» (проявляется при прокрутке), все шесть типов по убыванию с процентом
@@ -10,7 +10,8 @@
     Справа: вспышка до 440 px, сильные лучи загораются по очереди при появлении (сильнейший первым).
     Ниже: [ Ваши области ] — двумя колонками, область залита цветом своего типа, справа число программ.
   Контекст (apps.quiz.services.result_context): types, top, top_codes, top_codes_str, top_phrase, giant_chars,
-  podbor_url, likely, areas (у области .programs_count), confidence, reason, my_areas; outdated — только старый результат.
+  podbor_url, likely, areas (у области .programs_count), confidence, reason, my_areas, taken (дата для подписи);
+  outdated — только старый результат.
   Сильных типов нет (unclear) — заголовок «Не удалось определить тип интересов» тем же стилем без заливки,
   абзац по reason; так же «Тест обновился» при outdated.
 {% endcomment %}
@@ -21,7 +22,7 @@
 {% block content %}
   <section class="result" aria-labelledby="result-title">
     <div class="result__head">
-      <p class="label">Ваш результат</p>
+      <p class="label">Результат теста{% if taken %} · {{ taken|date:"j E" }}{% endif %}</p>
       {% if outdated %}
         <h1 class="giant" id="result-title">Тест обновился</h1>
       {% elif top %}
@@ -72,10 +73,9 @@
     </div>
 
     {% if not outdated %}
+      {# Вспышка — только когда горит: сильные типы. Тип не определён — серой копии нет (v4, раздел 7.1) #}
       {% if top %}
         {% include "components/_flash.html" with lit=top_codes_str order=top_codes_str play="view" start="300" step="350" class="result__flash" label="Ваша вспышка: горят лучи сильных типов" %}
-      {% else %}
-        {% include "components/_flash.html" with class="result__flash" %}
       {% endif %}
     {% endif %}
   </section>

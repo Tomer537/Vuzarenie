@@ -24,7 +24,8 @@
 
 {% block content %}
   <section class="unis" aria-labelledby="unis-title">
-    <h1 class="label" id="unis-title">Вузы</h1>
+    {# Подпись — место и один факт (v4, раздел 8): год приёма, тот же, что в подвале (footer_year) #}
+    <h1 class="label" id="unis-title">Вузы{% if footer_year %} · приём {{ footer_year }}{% endif %}</h1>
 
     <form method="get" action="{% url 'feed' %}" class="unis-form" data-live-form data-live-url="{{ here }}">
       {# Сортировка уходит вместе с фильтрами; после смены вкладки поле приходит новым из ответа #}

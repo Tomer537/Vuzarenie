@@ -6,10 +6,12 @@
 import json
 import secrets
 import time
+from datetime import datetime
 from urllib.parse import urlencode
 
 from django.db.models import Count
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.catalog.labels import TYPE_PHRASES, join_ru
 from apps.catalog.models import Direction
@@ -22,6 +24,7 @@ SESSION_KEY = "quiz_scores"  # старый тест (версия 1): проц�
 
 RUN_KEY = "quiz_run"        # незаконченное прохождение (план, 5.1)
 RESULT_KEY = "quiz_result"  # результат гостя: те же поля, что у QuizResult
+RESULT_DATE_KEY = "quiz_result_date"  # когда гость прошёл тест (ISO): подпись результата
 RESULT_FIELDS = (
     "version", "scores", "area_scores", "top_types", "top_areas", "consistency",
     "confidence", "reason", "questions_count", "seed", "answers",
@@ -159,6 +162,8 @@ def finish(request, run, snapshot):
         result = QuizResult.objects.create(user=request.user, **data)
     else:
         request.session[RESULT_KEY] = data
+        # Дата прохождения — для подписи «[ Результат теста · 18 октября ]» (у гостя записи в базе нет)
+        request.session[RESULT_DATE_KEY] = timezone.now().isoformat()
         result = QuizResult(**data)
     request.session.pop(RUN_KEY, None)
     take_quiz(get_store(request), result)  # подходящие области — в «Мои области»
@@ -183,6 +188,18 @@ def current_result(request):
     if data and data.get("version") == 2:
         return QuizResult(**{k: data[k] for k in RESULT_FIELDS if k in data})
     return None
+
+
+def result_date(request, result):
+    """Когда пройден тест: у вошедшего — дата записи в базе, у гостя — из сессии (RESULT_DATE_KEY). Нет — None
+    (результат гостя, сохранённый до появления поля)."""
+    if result.pk:
+        return result.created_at
+    finished = request.session.get(RESULT_DATE_KEY)
+    try:
+        return datetime.fromisoformat(finished) if finished else None
+    except ValueError:
+        return None
 
 
 def has_old_result(request):

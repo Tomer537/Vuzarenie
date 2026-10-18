@@ -6,9 +6,9 @@
 
 {% block content %}
   <section class="sheet" aria-labelledby="sheet-title">
-    <div class="page-bar"><p class="label">Отзыв</p></div>
+    {# Подпись — место и один факт (v4, раздел 8): вуз, о котором отзыв, и дата отзыва; слово «отзыв» — в заголовке #}
+    <div class="page-bar"><p class="label">{{ comment.university.short_name|default:comment.university.name|initials }} · {{ comment.created_at|date:"j E Y" }}</p></div>
     <h1 class="big" id="sheet-title">Изменить отзыв</h1>
-    <p class="sheet__note">{{ comment.university.short_name|default:comment.university.name|initials }}, {{ comment.created_at|date:"d.m.Y" }}</p>
 
     <form method="post" class="form sheet__form">
       {% csrf_token %}

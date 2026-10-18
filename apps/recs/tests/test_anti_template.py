@@ -1,0 +1,123 @@
+"""Без шаблонности (ветка design/anti-template, docs/Визуальный-план-v4.md): подвал, вспышка, подписи в скобках,
+«чёрное + серое» только на главной и в результате."""
+import re
+
+from django.core.cache import cache
+from django.template import Context, Template
+from django.urls import reverse
+
+from apps.accounts.models import User
+from apps.quiz import services as quiz_services
+from apps.quiz.testing import finish_quiz, make_quiz_result
+
+from .test_scoring import SAFE, ScoringTestCase
+
+WORDMARK = 'class="wordmark site-footer__mark"'
+SOURCE = "Проходные баллы с сайтов вузов, приём 2025"
+
+
+def label(html):
+    """Первая подпись в скобках на странице (p.label или h1.label), без тегов."""
+    match = re.search(r'<(?:p|h1) class="label"[^>]*>(.*?)</(?:p|h1)>', html, re.S)
+    return re.sub(r"<[^>]+>", "", match.group(1)).strip() if match else None
+
+
+class AntiTemplateTestCase(ScoringTestCase):
+    def setUp(self):
+        cache.clear()  # footer_year кэшируется на час: год — из проходных этого теста
+        self.program(self.a, self.phys, "Физика", SAFE)
+
+    def login(self):
+        user = User.objects.create_user(email="u@example.com", password="pass12345!")
+        self.client.force_login(user)
+        return user
+
+    def get(self, name, *args):
+        return self.client.get(reverse(name, args=args)).content.decode()
+
+
+class FooterTests(AntiTemplateTestCase):
+    def test_wordmark_only_on_home(self):
+        self.assertIn(WORDMARK, self.get("home"))
+        self.assertIn('data-lit="realistic investigative artistic social enterprising conventional"', self.get("home"))
+        finish_quiz(self.client, ["investigative"], [])
+        pages = {name: self.get(name) for name in ("podbor", "feed", "guide", "about", "quiz_result", "login")}
+        pages["university"] = self.get("university_detail", "a")
+        pages["404"] = self.client.get("/нет-такой-страницы/").content.decode()
+        self.login()
+        pages["profile"] = self.get("profile")
+        pages["settings"] = self.get("profile_edit")
+        for name, html in pages.items():
+            with self.subTest(name):
+                self.assertNotIn(WORDMARK, html)
+                self.assertIn(SOURCE, html)  # строка ссылок и источник — везде
+                self.assertIn('<footer class="site-footer">', html)
+
+
+class LabelTests(AntiTemplateTestCase):
+    """Подпись в скобках — место и один факт, не повторяет заголовок."""
+
+    def test_podbor_and_feed_admission_year(self):
+        podbor = self.get("podbor")
+        self.assertIn('<h1 class="label" id="podbor-title">Подбор · приём 2025</h1>', podbor)  # h1 остался
+        self.assertEqual(label(self.get("feed")), "Вузы · приём 2025")
+
+    def test_profile_date_or_place(self):
+        user = self.login()
+        self.assertEqual(label(self.get("profile")), "Профиль")  # без теста — только место
+        result = make_quiz_result(user, ["investigative"], [])
+        html = self.get("profile")
+        day = Template('{{ d|date:"j E" }}').render(Context({"d": result.created_at}))
+        self.assertEqual(label(html), f"Профиль · тест пройден {day}")
+        self.assertNotIn("Тест пройден", html)  # серой фразы под именем нет
+        self.assertNotIn('<span class="g">', html)
+
+    def test_result_date(self):
+        user = self.login()
+        make_quiz_result(user, ["investigative"], [])
+        self.assertRegex(label(self.get("quiz_result")), r"^Результат теста · \d{1,2} \w+$")
+
+    def test_guest_result_date_from_session(self):
+        finish_quiz(self.client, ["investigative"], [])
+        self.assertEqual(label(self.get("quiz_result")), "Результат теста")  # старая сессия без даты
+        session = self.client.session
+        session[quiz_services.RESULT_DATE_KEY] = "2026-10-18T12:00:00+03:00"
+        session.save()
+        self.assertEqual(label(self.get("quiz_result")), "Результат теста · 18 октября")
+
+    def test_university_city_and_programs(self):
+        self.assertIn('<p class="label">Долгопрудный · 1 программа</p>', self.get("university_detail", "a"))
+        self.program(self.a, self.phys, "Физика 2", SAFE)
+        self.assertIn('<p class="label">Долгопрудный · 2 программы</p>', self.get("university_detail", "a"))
+        for i in range(3):
+            self.program(self.a, self.phys, f"Физика {i + 3}", SAFE)
+        html = self.get("university_detail", "a")
+        self.assertIn('<p class="label">Долгопрудный · 5 программ</p>', html)
+        self.assertNotIn("Пять программ.", html)  # отдельной строки с числом под названием нет
+        self.assertIn('<p class="label">Москва</p>', self.get("university_detail", "b"))  # программ нет — только город
+
+    def test_plural_programs(self):
+        render = lambda n: Template('{% load recs_tags %}{{ n }} {{ n|plural:"программа,программы,программ" }}').render(
+            Context({"n": n}))
+        self.assertEqual([render(n) for n in (1, 2, 5, 21, 126)],
+                         ["1 программа", "2 программы", "5 программ", "21 программа", "126 программ"])
+
+    def test_guide_steps_of_five(self):
+        html = self.get("guide")
+        self.assertEqual(re.findall(r'<p class="label">(Шаг \d из 5)</p>', html), [f"Шаг {n} из 5" for n in range(1, 6)])
+
+
+class GreyContinuationTests(AntiTemplateTestCase):
+    """«Чёрная фраза + серое продолжение» — только во вводном абзаце главной и в результате теста."""
+
+    def test_only_home_and_result(self):
+        self.assertIn('<span class="g">', self.get("home"))
+        finish_quiz(self.client, ["investigative"], [])
+        self.assertIn('<span class="g">', self.get("quiz_result"))
+        self.client.logout()
+        user = self.login()
+        make_quiz_result(user, ["investigative"], [])
+        for name, html in {"profile": self.get("profile"), "university": self.get("university_detail", "a"),
+                           "guide": self.get("guide"), "podbor": self.get("podbor"), "feed": self.get("feed")}.items():
+            with self.subTest(name):
+                self.assertNotIn('<span class="g">', html)
