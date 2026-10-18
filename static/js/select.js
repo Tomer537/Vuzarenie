@@ -1,4 +1,5 @@
-// Выпадающий список в стиле сайта вместо браузерного: .select > select.
+// Выпадающий список в стиле сайта вместо браузерного: .select > select. Нужен только в настройках профиля
+// (подключается там же): во фразах-фильтрах город — список вариантов в панели (components/_choices.html).
 // Прогрессивное улучшение: без JS остаётся обычный <select> с нашей стрелкой, форма работает как раньше.
 //
 // Родной <select> остаётся в разметке (скрыт): он хранит значение, уходит в форму и получает событие change —
@@ -7,7 +8,6 @@
 // выбор; Enter и Пробел подтверждают; Esc закрывает и возвращает фокус на кнопку; буква — к первому варианту на неё.
 // Клик мимо закрывает. Не помещается снизу, а сверху места больше — список открывается вверх.
 (() => {
-  const CHECK = '<svg class="select__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
   let openedBox = null;
   let uid = 0;
 
@@ -47,8 +47,7 @@
       li.setAttribute('role', 'option');
       li.id = `${id}-option-${index}`;
       li.dataset.index = String(index);
-      li.innerHTML = `<span></span>${CHECK}`;
-      li.firstChild.textContent = option.textContent;
+      li.textContent = option.textContent; // выбранный — полужирным (CSS), без галочки
       if (option.disabled) li.setAttribute('aria-disabled', 'true');
       list.append(li);
       return li;
@@ -152,14 +151,10 @@
     show();
   }
 
-  function init(root = document) {
-    root.querySelectorAll('.select').forEach(build);
-  }
 
   document.addEventListener('click', (event) => {
     if (openedBox && !openedBox.contains(event.target)) openedBox.dispatchEvent(new Event('select:close'));
   });
   window.addEventListener('blur', () => openedBox?.dispatchEvent(new Event('select:close')));
-  window.navSelect = init;
-  init();
+  document.querySelectorAll('.select').forEach(build);
 })();

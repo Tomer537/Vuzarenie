@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% load recs_tags labels_tags %}
+{% load static recs_tags labels_tags exams_tags %}
 {% comment %}
-  «Как пользоваться» (PROMPT 6.9): пять глав — что в сервисе есть и что делать дальше. Ввода здесь нет: все действия — кнопки.
+  «Как пользоваться» (PROMPT 6.9): пять глав — что в сервисе есть и что делать дальше. Ввод один — баллы ЕГЭ в шаге 1
+  встроенным блоком (components/_exams_inline.html); остальные действия — кнопки и ссылки.
     [ Как пользоваться ] · заголовок .display · абзац .comp
     глава: [ Шаг N ] · h2.big · абзац .comp · кнопка · ниже содержимое главы строками на бумаге:
       1 — подсказка про баллы; 2 — шесть типов строками (название .fill.is-on своего цвета, фраза из 6.4, области, число
@@ -28,9 +29,8 @@
       <h2 class="big" id="step-points-title">Начните с баллов</h2>
       <p class="comp">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом браузере, а после регистрации — в профиле.</p>
       <p class="chap__note">Укажите от 0 до 100 баллов за предмет и до 10 за достижения. Можно начать с одного предмета.</p>
-      <div class="sheet__actions">
-        <a href="{% url 'exams' %}" class="btn">{% if has_exams %}Изменить баллы{% else %}Ввести баллы{% endif %}</a>
-      </div>
+      {# Баллы вводятся здесь же — встроенным блоком (components/_exams_inline.html); после сохранения шаг 3 обновляется #}
+      <div class="guide-exams">{% exams_inline %}</div>
     </section>
 
     {# 2. Интересы: шесть типов строками #}
@@ -63,11 +63,13 @@
       <p class="label">Шаг 3</p>
       <h2 class="big" id="step-list-title">Программы по шансам</h2>
       <p class="comp">Сравните проходные баллы, места и стоимость программ. Группы «Надёжно», «Реально», «Мечта» — оценка по вашим баллам и данным вузов.</p>
+      <div data-exams-refresh="guide-list">
       <div class="sheet__actions">
         {% if has_exams %}
           <a href="{% url 'podbor' %}" class="btn">Подобрать программы</a>
         {% else %}
-          <a href="{% url 'exams' %}" class="btn btn--ghost">Сначала введите баллы</a>
+          {# Без JS — на /exams/, с JS — к блоку баллов в шаге 1 #}
+          <a href="{% url 'exams' %}" class="btn btn--ghost" data-exams-open>Сначала введите баллы</a>
         {% endif %}
       </div>
       {% if summary and summary.counts.total %}
@@ -93,6 +95,7 @@
           {% endfor %}
         </section>
       {% endif %}
+      </div>
     </section>
 
     {# 4. Вузы: строки как в ленте, ниже новости #}
@@ -152,10 +155,12 @@
 
     <section class="block" aria-labelledby="loop-title">
       <div class="block__h"><h2 class="block__title" id="loop-title">Обновить подбор</h2></div>
-      <p class="sheet__text">Измените баллы ЕГЭ, и подбор пересчитается. Можно проверить варианты с другим результатом.</p>
-      <div class="sheet__actions">
-        <a href="{% url 'exams' %}" class="btn">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
-      </div>
+      {# Блок баллов один на странице — в шаге 1; ссылка ведёт к нему (без JS — на /exams/) #}
+      <p class="sheet__text">Измените <a href="{% url 'exams' %}" data-exams-open>баллы ЕГЭ в шаге 1</a>, и подбор пересчитается. Можно проверить варианты с другим результатом.</p>
     </section>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/exams-autosave.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

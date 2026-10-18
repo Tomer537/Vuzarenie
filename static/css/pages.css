@@ -187,7 +187,6 @@
 .unis-form__submit { margin-top: var(--sp-4); }
 .unis-form.is-auto [data-autosubmit-button] { display: none; }   /* с JS форма уходит сама (sentence.js) */
 .unis__list .prog:first-child { padding-top: 22px; }
-.unis-mine { font-size: clamp(22px, 2.4vw, 30px); }
 /* Совпадение поиска в названии (feed-search.js) — заливка цветом линии, без браузерного жёлтого */
 .pname mark { background: var(--line); color: inherit; border-radius: 2px; padding-inline: 1px; }
 
@@ -221,24 +220,38 @@
 
 /* ===== Подбор (PROMPT 6.5, эталон screens/4-podbor-*): подпись, фраза-фильтр с панелями, вкладки групп, строки ===== */
 .podbor { padding-bottom: 72px; }
-.podbor .sentence { margin-top: 18px; }
+/* Фраза подбора строками — разметкой, а не шириной (.sentence__row / .sentence__seg в podbor.html), высоту не резервируем.
+   Десктоп: две строки, «Программы по [областям]» и «в [городе] для суммы [N]». Длинные области удлиняют только первую:
+   самая длинная, «Программы по программированию и машиностроению», — 24.2em, отсюда max-width 25em (замер: в одну строку
+   на 1024, 1280, 1440, 1920). Телефон (≤ 700 px): четыре строки при 26 px — «Программы» / «по …» / «в …» / «для суммы …»,
+   области — короткой формой (одна словами, от двух числом). Самая длинная, «для суммы введите баллы», — 299 px из 308 на 360 */
+.podbor .sentence { margin-top: 18px; max-width: 25em; }
+.sentence--rows .sentence__row { display: block; }
+.sentence__narrow { display: none; }
+@media (max-width: 700px) {
+  .sentence--rows .sentence__seg { display: block; }
+  .sentence__wide { display: none; }
+  .sentence__narrow { display: inline; }
+}
 .sentence button[aria-expanded="true"] { text-decoration-color: var(--text); }
-.sentence-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 16px; }
+/* Строка под фразой: высоту держит sentence.js (data-reserve) — лишнее место остаётся снизу, строки не растягиваются */
+.sentence-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 12px; margin-top: 16px; }
 .sentence-actions .btn--text { padding-inline: 0; }
 .sentence-actions__status { font-size: 13px; color: var(--text-3); }
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
 .podbor-form.is-live [data-live-submit] { display: none; }
 
-/* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все */
+/* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все.
+   Раскрытие мгновенное (v4, раздел 10): закрытая панель — display: none, недоступна с клавиатуры и дикторам */
 .podbor-panel { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
 .js .podbor-panel:not(.is-open) { display: none; }
 .podbor-panel__title { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--text-2); }
 .podbor-panel__title + * { clear: both; }
-.podbor-panel__field { max-width: 360px; }
-.podbor-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.podbor-exams__line { font-size: 17px; }
 .podbor-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--sp-4) var(--sp-5); max-width: 900px; }
 .podbor-more [data-fee-field][hidden] { display: none; }
+/* Места — строкой-фразой на всю ширину над ценой и вузами */
+.podbor-place { grid-column: 1 / -1; min-width: 0; }
+.podbor-place .field__label { padding: 0; margin-bottom: var(--sp-2); }
 
 /* Результаты: вкладки групп, под ними подсказка группы и строки программ */
 .results__tabs { margin-top: 44px; }
@@ -254,37 +267,95 @@
   .row > .save-form { justify-self: start; }
 }
 
-/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3; PROMPT 6.9): блоки «Предметы» и «Достижения» под линией 1.5 px,
-   предмет — строка «название — узкое поле» через тонкую линию, на ≥ 700 px в две колонки.
-   Баллы сохраняются сами (exams-autosave.js), статус — тихой строкой рядом с кнопкой ===== */
-.exams__subjects {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 48px;
-  min-width: 0;
-  margin: 0;
+/* ===== Баллы ЕГЭ встроенным блоком (components/_exams_inline.html, exams-autosave.js). Логика одна, вид — два варианта:
+   --para (подбор, страница вуза, гайд) — абзац .cloud того же размера, что абзацы областей и города: названия серые,
+   числа — поля чернилами тем же размером, ширина по содержимому, пара «предмет число» не разрывается;
+   --grid (профиль, настройки, /exams/) — сетка как «Мой список» (.nums): число сверху, подпись под ним, линия снизу.
+   Поле без рамки и фона: пустое — «—» цветом --text-3, в фокусе — линия 2 px --text (forced-colors — системная
+   обводка). С JS предметы без балла — за «ещё предметы» (.is-extra), без JS видно всё ===== */
+.exams-inline { min-width: 0; }
+.exams-inline__set { min-width: 0; margin: 0; padding: 0; border: 0; }
+.exams-inline__num {
   padding: 0;
   border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
-@media (min-width: 700px) {
-  .exams__subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.exams-inline__num::-webkit-inner-spin-button,
+.exams-inline__num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.exams-inline__num::placeholder { color: var(--text-3); opacity: 1; }
+.exams-inline__num:focus { outline: none; border-bottom-color: var(--text); }   /* поле ввода — фокус виден всегда */
+.exams-inline__num[aria-invalid="true"] { border-bottom-color: var(--danger); }
+@media (forced-colors: active) {
+  .exams-inline__num:focus { outline: 2px solid Highlight; outline-offset: 2px; }
 }
-.exams__error { margin-top: 14px; }
-.exam-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--exam-input);
-  align-items: center;
-  gap: 6px var(--sp-3);
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+.exams-inline__error { margin-top: 4px; font-size: 13px; font-weight: var(--fw-regular); line-height: 1.3; letter-spacing: 0; color: var(--danger); white-space: nowrap; }
+.exams-inline label { cursor: pointer; }
+.js .exams-inline:not(.is-all) .is-extra { display: none; }
+.exams-inline__more { display: none; }
+.js .exams-inline__more { display: inline; }
+.exams-inline__more[hidden] { display: none; }
+
+/* Абзац */
+.exams-inline--para .exams-inline__item { white-space: nowrap; }
+.exams-inline--para label { color: var(--text-2); }
+.exams-inline--para .exams-inline__cell { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.exams-inline--para .exams-inline__num { width: 2.6ch; line-height: 1.1; }
+@supports (field-sizing: content) {
+  .exams-inline--para .exams-inline__num { field-sizing: content; width: auto; min-width: 1ch; }
 }
-.exam-field__label { font-size: 17px; }
-.exam-field__input { text-align: center; }
-.exam-field__hint,
-.exam-field__error { grid-column: 1 / -1; }
-.exam-field:has(.field__error) .input { border-color: var(--danger); }
-.exams-actions__status { font-size: 15px; color: var(--text-2); }
-.exams-actions__status:empty { display: none; }
+.exams-inline--para .exams-inline__comma { color: var(--text-3); }
+html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
+.exams-inline--para .is-last .exams-inline__comma { display: none; }   /* после последней пары кнопки нет */
+.exams-inline--para .exams-inline__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-thickness: .06em;
+  text-underline-offset: .14em;
+  text-decoration-color: var(--text-3);
+  cursor: pointer;
+}
+.exams-inline--para .exams-inline__more:hover { color: var(--text); text-decoration-color: var(--text); }
+
+/* Сетка — как «Мой список»: 4 колонки, на телефоне 2 */
+.exams-inline__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
+@media (max-width: 700px) { .exams-inline__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.exams-inline--grid .exams-inline__item { min-width: 0; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.exams-inline--grid .exams-inline__cell { display: flex; flex-direction: column; align-items: flex-start; }
+.exams-inline--grid .exams-inline__num {
+  width: 100%;
+  font-size: 46px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+.exams-inline--grid label { display: block; margin-top: 6px; font-size: 15px; color: var(--text-2); }
+.exams-inline__under { margin-top: 10px; }
+.exams-inline__under .btn--text { padding-inline: 0; }
+
+.exams-inline__hint { margin-top: 8px; font-size: 13px; color: var(--text-3); }
+.exams-inline__note { margin-top: 8px; font-size: 13px; color: var(--text-3); }
+.exams-inline__note a { color: var(--text-2); text-decoration: underline; text-underline-offset: .2em; }
+.exams-inline__problem { margin-bottom: 8px; font-size: 15px; color: var(--danger); }
+.exams-inline__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; }
+.exams-inline__foot .btn--text { padding-inline: 0; }
+.js .exams-inline__submit:not(.is-done) { display: none; }   /* с JS баллы сохраняются сами */
+.exams-inline__status { font-size: 13px; color: var(--text-3); }
+.sheet .exams-inline { margin-top: 32px; }
+.uni-exams { margin-bottom: 32px; padding-top: 18px; border-top: 1.5px solid var(--text); }
+.prof__sum { margin-top: 12px; font-size: 15px; color: var(--text-2); }
 
 /* ===== Страница вуза (PROMPT 6.7, эталон screens/6-vuz-*): город и пилюли, имя крупно, полное имя, крупный абзац;
    вкладки как в подборе: Программы | О вузе | Новости | Фото | Отзывы (tabs.js) ===== */
@@ -320,9 +391,7 @@
 .uni-empty { font-size: 17px; color: var(--text-2); }
 
 /* ===== Программы: факультеты <details class="faculty"> с заголовком .fac, строки catalog/_program_row.html =====
-   Раскрытие папок и строк плавное (static/js/disclosure.js): высота содержимого и проявление за --disclosure-dur.
-   JS на время закрытия вешает .is-closing; без JS и при «уменьшить движение» — мгновенно, как обычный <details> */
-.faculty, .uprog { --disclosure-dur: var(--dur-slow); }
+   Раскрытие мгновенное, как у обычного <details> (v4, раздел 10) */
 /* Закрытые папки идут плотно: заголовок .fac (линия 1.5 px, название 22 px, подпись) и стрелка справа */
 .faculty .fac { flex-wrap: nowrap; margin-top: 0; padding-block: 14px 16px; list-style: none; cursor: pointer; }
 /* Название и подпись переносятся внутри своего блока, стрелка всегда справа в первой строке */
@@ -339,10 +408,10 @@
   height: 20px;
   margin: 4px 0 0 auto;
   color: var(--text-3);
-  transition: transform var(--disclosure-dur) var(--ease), color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease);
 }
 .fac:hover .fac__chevron { color: var(--text); }
-.faculty[open]:not(.is-closing) .fac__chevron { transform: rotate(180deg); }
+.faculty[open] .fac__chevron { transform: rotate(180deg); }
 .faculty__programs { padding-bottom: 8px; }
 /* Вуз без факультетов: над списком линия 1.5 px, как над папкой */
 .uni-progs { border-top: 1.5px solid var(--text); }

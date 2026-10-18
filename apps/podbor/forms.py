@@ -8,9 +8,14 @@ from . import services
 class ExamsForm(forms.Form):
     """Баллы ЕГЭ: по полю на каждый предмет. Пустое поле — «не сдаю»."""
 
+    # Ошибки короткие: блок баллов пишет их текстом прямо под числом (components/_exams_inline.html)
+    SCORE_ERRORS = {"min_value": "От 0 до 100", "max_value": "От 0 до 100", "invalid": "Введите число"}
+    BONUS_ERRORS = {"min_value": f"От 0 до {services.MAX_BONUS}", "max_value": f"От 0 до {services.MAX_BONUS}",
+                    "invalid": "Введите число"}
+
     bonus = forms.IntegerField(
-        label="Баллы за достижения", min_value=0, max_value=services.MAX_BONUS,
-        required=False, initial=0,
+        label="Достижения", min_value=0, max_value=services.MAX_BONUS,
+        required=False, initial=0, error_messages=BONUS_ERRORS,
         help_text="До 10 баллов за достижения: например, ГТО или аттестат с отличием.",
     )
 
@@ -19,7 +24,7 @@ class ExamsForm(forms.Form):
         self.subjects = list(Subject.objects.filter(is_ege=True))
         for subject in self.subjects:
             self.fields[self.field_name(subject)] = forms.IntegerField(
-                label=subject.name, min_value=0, max_value=100, required=False,
+                label=subject.name, min_value=0, max_value=100, required=False, error_messages=self.SCORE_ERRORS,
                 widget=forms.NumberInput(attrs={"placeholder": "—", "inputmode": "numeric"}),
             )
 
@@ -73,11 +78,8 @@ class PodborForm(forms.Form):
 
     def __init__(self, *args, area_options=None, **kwargs):
         super().__init__(*args, **kwargs)
-        from apps.catalog.models import University
-
         self.fields["areas"].choices = services.area_choices(area_options)
-        cities = University.objects.order_by("city").values_list("city", flat=True).distinct()
-        self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in cities]
+        self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in services.program_cities()]
         self.fields["unis"].choices = [(u["slug"], u["name"]) for u in services.university_options()]
 
     def filters(self):

@@ -98,7 +98,12 @@ def podbor(request):
             "only_areas": True,  # отмеченные области всегда сужают список (план, раздел 2)
         }
 
-    result = services.podbor(profile, **filters)
+    # Все области — тот же фильтр, что ни одной: без отбора по областям, видны и программы вне областей.
+    # Отметки в панели остаются как выбрал человек (filters["area_codes"])
+    search = filters
+    if area_options and {a["code"] for a in area_options} <= set(filters["area_codes"]):
+        search = {**filters, "area_codes": []}
+    result = services.podbor(profile, **search)
     # Области абзацем, как на главной: в порядке базы (pk), а не по числу программ
     order = {area.code: i for i, area in enumerate(profile.all_areas)}
     area_choices = sorted(area_options, key=lambda a: order.get(a["code"], len(order)))
@@ -109,7 +114,10 @@ def podbor(request):
         "area_choices": area_choices,
         "selected_areas": filters["area_codes"],
         # Фраза «Программы по [областям] в [городе] для суммы [286]» (PROMPT 6.5): тексты кнопок
-        "sentence_areas": labels.areas_dative(selected),
+        # Ни одной области и все области — один фильтр, одно название «всем областям». Две формы: на десктопе
+        # словами до двух областей, на телефоне — одна (CSS показывает нужную)
+        "sentence_areas": labels.areas_dative(selected, total=len(area_choices)),
+        "sentence_areas_narrow": labels.areas_dative(selected, total=len(area_choices), listed=labels.AREAS_LISTED_NARROW),
         "sentence_city": labels.city_in(filters["city"]),
         "best_sum": services.best_three_sum(exams),  # None — баллов нет: «[введите баллы]»
         "uni_options": services.university_options(),
