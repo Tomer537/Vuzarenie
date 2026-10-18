@@ -97,8 +97,20 @@ class FeedTests(PagesTestCase):
         moscow = self.feed("?city=Москва")
         self.assertEqual(self.slugs(moscow.context["universities"]), ["b"])
         self.assertEqual(self.sentence(moscow), "Вузы в Москве")
-        self.assertContains(moscow, '<option value="Москва" selected>Москва</option>')
+        # Город — список вариантов в панели (радиокнопки, без <select>), выбранный отмечен checked
+        self.assertContains(moscow, '<label class="fill"><input type="radio" class="visually-hidden" '
+                                    'name="city" value="Москва" checked>Москва</label>')
+        self.assertNotContains(moscow, '<select name="city"')
         self.assertEqual(self.slugs(self.feed("?city=Атлантида").context["universities"]), ["a", "b"])  # нет в базе — любой
+        # Город, где вузы есть, а программ нет, в списке не показываем и как фильтр не принимаем
+        University.objects.create(name="Пустой", slug="empty", city="Нижний Новгород")
+        response = self.feed("?city=Нижний Новгород")
+        self.assertEqual(response.context["city"], "")
+        self.assertEqual([v for v, _ in response.context["city_options"]], ["", "Долгопрудный", "Москва"])
+        self.assertNotContains(response, 'value="Нижний Новгород"')
+        # Без JS форма GET отправляет city — список вузов отбирается по нему
+        self.assertContains(self.feed(), '<form method="get" action="/feed/" class="unis-form" data-autosubmit>')
+        self.assertContains(self.feed(), 'name="city" value="" checked>Любой город</label>, </span>')
 
     def test_sort_by_scores_then_lowest_passing(self):
         c = University.objects.create(name="В университет", slug="c", city="Томск")
@@ -548,10 +560,11 @@ class WordingTests(PagesTestCase):
 
     def test_podbor_filter_texts(self):
         self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.a, self.econ, "Экономика", SAFE)  # одна из двух областей, а не все
         self.login({"physics": ("on", "manual")})
         html = self.client.get(reverse("podbor")).content.decode()
         self.assertIn('<legend class="podbor-panel__title">Области</legend>', html)
-        self.assertIn('Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" '
+        self.assertIn('по <button type="button" aria-expanded="false" aria-controls="panel-areas" '
                       'data-sentence-toggle><span data-live="s-areas">физике</span></button>', html)  # дательный падеж
         self.assertNotIn("Интересы</legend>", html)
         self.assertNotIn("Отметьте, что интересно", html)
@@ -764,9 +777,16 @@ class PodborPaperTests(PagesTestCase):
 
         self.assertEqual(labels.areas_dative([]), "всем областям")
         self.assertEqual(labels.areas_dative(["medicine", "psychology"]), "медицине и психологии")
-        self.assertEqual(labels.areas_dative(["it", "math", "law"]), "программированию, математике и праву")
+        self.assertEqual(labels.areas_dative(["design"]), "дизайну")
+        self.assertEqual(labels.areas_dative(["it", "math", "law"]), "3 областям")  # от трёх — числом
         self.assertEqual(labels.areas_dative(["it", "math", "law", "media", "design"]), "5 областям")
         self.assertEqual(labels.areas_dative(["x"] * 21), "21 области")
+        self.assertEqual(labels.areas_dative(["x"] * 21, total=30), "21 области")
+        self.assertEqual(labels.areas_dative(["it", "math", "law"], total=3), "всем областям")  # все = ни одной
+        narrow = labels.AREAS_LISTED_NARROW  # телефон: словами одна область, от двух — числом
+        self.assertEqual(labels.areas_dative(["design"], total=16, listed=narrow), "дизайну")
+        self.assertEqual(labels.areas_dative(["history", "design"], total=16, listed=narrow), "2 областям")
+        self.assertEqual(labels.areas_dative([], listed=narrow), "всем областям")
         self.assertEqual(labels.city_in("Казань"), "Казани")
         self.assertEqual(labels.city_in("Ростов-на-Дону"), "Ростове-на-Дону")
         self.assertEqual(labels.city_in("Сочи"), "городе Сочи")  # формы нет в словаре
@@ -786,7 +806,10 @@ class PodborPaperTests(PagesTestCase):
         self.assertEqual(best_three_sum({"scores": {"russian": 80, "math": 70}}), 150)
 
     def sentence(self, html):
-        return re.sub(r"<[^>]+>", "", html[html.index('<p class="sentence">'):html.index("</p>", html.index('<p class="sentence">'))])
+        """Текст фразы, как его читает экранный диктор: телефонная форма областей скрыта (display: none)."""
+        start = html.index('<p class="sentence ')
+        part = re.sub(r'<span class="sentence__narrow">[^<]*</span>', "", html[start:html.index("</p>", start)])
+        return re.sub(r"<[^>]+>", "", part)
 
     def test_sentence_states(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -798,9 +821,115 @@ class PodborPaperTests(PagesTestCase):
         two = self.page("?areas=physics&areas=economics&only_areas=on&city=Москва").content.decode()
         self.assertEqual(self.sentence(two), "Программы по физике и экономике в Москве для суммы 160")
         self.program(self.a, self.cs, "Информатика", SAFE)
-        many = "&".join(f"areas={c}" for c in ("physics", "economics", "design", "it"))
-        self.assertEqual(self.sentence(self.page(f"?{many}&only_areas=on&city=Долгопрудный").content.decode()),
-                         "Программы по 4 областям в Долгопрудном для суммы 160")  # больше трёх — числом
+        three = "&".join(f"areas={c}" for c in ("physics", "economics", "design"))
+        self.assertEqual(self.sentence(self.page(f"?{three}&only_areas=on&city=Долгопрудный").content.decode()),
+                         "Программы по 3 областям в Долгопрудном для суммы 160")  # от трёх — числом
+        every = f"{three}&areas=it"  # все четыре области, где есть программы, — как ни одной
+        self.assertEqual(self.sentence(self.page(f"?{every}&only_areas=on").content.decode()),
+                         "Программы по всем областям в любом городе для суммы 160")
+
+    def test_sentence_rows_and_two_area_forms(self):
+        """Строки фразы — разметкой: две строки-блока (десктоп), внутри части (телефон — четыре строки).
+        Две области: на десктопе словами, на телефоне числом; вторая форма скрыта CSS, текст один на каждую ширину."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        self.program(self.b, self.design, "Дизайн", SAFE)
+        html = self.page("?areas=physics&areas=economics&only_areas=on&city=Москва").content.decode()
+        self.assertIn('<p class="sentence sentence--rows"><span class="sentence__row"><span class="sentence__seg">Программы'
+                      '</span> <span class="sentence__seg">по <button', html)
+        self.assertIn('<span data-live="s-areas"><span class="sentence__wide">физике и экономике</span>'
+                      '<span class="sentence__narrow">2 областям</span></span>', html)
+        self.assertIn('</span></span> <span class="sentence__row"><span class="sentence__seg">в <button', html)
+        self.assertIn('</button></span> <span class="sentence__seg">для суммы <button', html)
+        self.assertEqual(self.sentence(html), "Программы по физике и экономике в Москве для суммы введите баллы")
+        one = self.page("?areas=physics&only_areas=on").content.decode()
+        self.assertIn('<span data-live="s-areas">физике</span>', one)  # одна область — одна форма на всех ширинах
+        self.assertNotIn("data-reserve>Программы", html)
+        self.assertNotIn('<p class="sentence sentence--rows" data-reserve', html)  # резерва у фразы больше нет
+
+    def test_panels_open_instantly(self):
+        """Раскрытие мгновенное (этап 3а): панель — один элемент, закрытая — display: none, без переходов и обёрток."""
+        import pathlib
+        self.program(self.a, self.phys, "Физика", SAFE)
+        html = self.page().content.decode()
+        for panel, tag in (("panel-areas", "fieldset"), ("panel-city", "fieldset"), ("panel-sum", "div"), ("panel-more", "div")):
+            self.assertIn(f'<{tag} class="podbor-panel" id="{panel}" data-sentence-panel>', html)
+        self.assertNotIn("podbor-panel__clip", html)
+        css = pathlib.Path("static/css/pages.css").read_text()
+        self.assertIn(".js .podbor-panel:not(.is-open) { display: none; }", css)
+        self.assertNotIn("grid-template-rows var(--dur", css)
+        sentence = pathlib.Path("static/js/sentence.js").read_text()
+        self.assertNotIn("transitionend", sentence)
+        self.assertNotIn("is-settled", sentence)
+
+    def test_all_areas_is_the_same_filter_as_none(self):
+        """Все области — без отбора по областям: программа вне областей видна, число то же, отметки остаются."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        east = Direction.objects.create(code="58.03.01", name="Востоковедение и африканистика")  # ни в одной области
+        self.program(self.b, east, "Востоковедение")
+        none = self.page("?only_areas=on")
+        every = self.page("?areas=physics&areas=economics&only_areas=on")
+        self.assertEqual(none.context["result"]["total"], 3)
+        self.assertEqual(every.context["result"]["total"], none.context["result"]["total"])
+        self.assertEqual(every.context["result"]["shown"], none.context["result"]["shown"])
+        self.assertContains(every, 'value="economics" checked>')  # выбор всех не сброшен в «ничего»
+        self.assertNotContains(none, 'value="economics" checked>')
+        self.assertEqual(self.page("?areas=physics&only_areas=on").context["result"]["total"], 1)
+
+    def test_city_choices_only_with_programs(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        University.objects.create(name="Пустой", slug="empty", city="Нижний Новгород")  # вуз есть, программ нет
+        response = self.page()
+        cities = [value for value, _ in response.context["form"].fields["city"].choices]
+        self.assertEqual(cities, ["", "Долгопрудный"])
+
+    def test_city_and_place_are_radios(self):
+        """Город и места — один компонент: абзац .fill-радиокнопок через запятую (components/_choices.html), без <select>."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        html = self.page("?city=Москва&place=budget&only_areas=on").content.decode()
+        self.assertNotIn("<select", html)
+        self.assertNotIn('class="select"', html)
+        self.assertNotIn("choices__item", html)  # колоночного списка с линиями больше нет
+        self.assertNotIn("js/select.js", html)  # выпадающий список остался только в настройках профиля
+        self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
+        self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
+        radio = '<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{}" value="{}"{}>{}</label>'
+        self.assertIn('<p class="cloud" data-choices>' + radio.format("city", "", "", "Любой город") + ", </span>",
+                      html)
+        self.assertIn(radio.format("city", "Долгопрудный", "", "Долгопрудный") + ", </span>", html)
+        self.assertIn(radio.format("city", "Москва", " checked", "Москва") + "</span></p>", html)
+        self.assertIn(radio.format("place", "any", "", "Бюджет и платное") + ", </span>", html)
+        self.assertIn(radio.format("place", "budget", " checked", "только бюджет"), html)
+        self.assertIn(radio.format("place", "paid", "", "только платное"), html)
+        self.assertRegex(html, r"data-fee-field hidden")  # только бюджет — поле цены не нужно
+        self.login()
+        self.assertContains(self.client.get(reverse("profile_edit")), "js/select.js")
+        self.client.logout()
+
+    def test_form_without_js_sends_city(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        response = self.client.post(reverse("interests_save"), {"only_areas": "on", "city": "Москва", "place": "any",
+                                                                "max_fee": ""}, follow=True)
+        self.assertEqual(response.context["result"]["total"], 1)
+        self.assertEqual(response.context["sentence_city"], "Москве")
+        self.assertContains(response, 'name="city" value="Москва" checked>')
+
+    def test_found_and_reserve_on_first_load(self):
+        """«Найдено N программ» — в HTML сразу, без live-podbor.js; варианты слов для резерва высоты — в разметке."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        html = self.page().content.decode()
+        self.assertIn('data-live-status data-longest="Обновляем программы…|Найдено 1000 программ">Найдено 2 программы</p>',
+                      html)
+        self.assertNotIn("{#", html)  # многострочный комментарий шаблона не попал на страницу
+        self.assertIn('<div class="sentence-actions" data-reserve>', html)
+        # Сбрасывать нечего — кнопка в разметке, но скрыта: место под неё резервируется
+        self.assertRegex(html, r'<button type="submit" formaction="/[^"]+" formnovalidate class="btn btn--text btn--sm" '
+                               r'data-reserve-show hidden>Сбросить фильтры</button>')
+        self.assertIn(">Найдено 1 программа</p>", self.page("?areas=physics&only_areas=on").content.decode())
 
     def test_areas_cloud_like_home(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -894,3 +1023,108 @@ class TabsMarkupTests(PagesTestCase):
         # «Программы» первая (PROMPT 6.7): без хеша tabs.js открывает первую вкладку
         self.assertEqual(re.findall(r'<a href="#(\w+)"', nav), ["programs", "about", "news", "reviews"])
         self.assertIn('aria-label="Разделы страницы"', nav)
+
+
+class ExamsInlineTests(PagesTestCase):
+    """Баллы ЕГЭ одним встроенным блоком (components/_exams_inline.html) вместо перехода на /exams/ (этап 3а)."""
+
+    FORM = '<form method="post" action="/exams/" class="exams-inline'
+
+    def setUp(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+
+    def test_block_on_podbor_uni_profile_settings_and_exams_page(self):
+        podbor = self.client.get(reverse("podbor")).content.decode()
+        panel = podbor[podbor.index('<div class="podbor-panel" id="panel-sum" data-sentence-panel>'):podbor.index('class="results"')]
+        self.assertIn(self.FORM, panel)
+        self.assertLess(podbor.index("</form>", podbor.index("data-live-form")), podbor.index('id="panel-sum"'))  # формы не вложены
+        self.assertIn('<input type="hidden" name="next" value="/podbor/">', podbor)
+        self.assertIn("Баллы сохранятся в этом браузере.", podbor)  # гостю — тихая строка
+        self.assertIn("js/exams-autosave.js", podbor)
+        for gone in ("Ввести баллы ЕГЭ", ">Изменить</a>", "podbor-exams"):
+            self.assertNotIn(gone, podbor)
+        # Страница вуза: «Введите баллы» — ссылкой на /exams/ (без JS), с JS показывает скрытый блок над программами
+        self.login({"physics": ("on", "manual")})
+        uni = self.client.get(reverse("university_detail", args=["a"])).content.decode()
+        self.assertIn('<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>', uni)
+        self.assertRegex(uni, r'<div class="uni-exams" data-exams-host hidden>\s*' + re.escape(self.FORM))
+        self.assertLess(uni.index("data-exams-host"), uni.index('data-exams-refresh="programs"'))
+        self.assertIn("js/exams-autosave.js", uni)
+        # Профиль и настройки — блок вместо ссылки
+        for name in ("profile", "profile_edit"):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn(self.FORM, html, name)
+            self.assertNotIn('href="/exams/?next=', html, name)
+            self.assertNotIn("Баллы сохранятся в этом браузере.", html, name)  # вошедшему — без строки про браузер
+        # Страница /exams/ — тот же блок с кнопкой «Подобрать программы»
+        exams = self.client.get(reverse("exams") + "?next=/university/a/").content.decode()
+        self.assertIn(self.FORM, exams)
+        self.assertIn('<input type="hidden" name="next" value="/university/a/">', exams)
+        self.assertIn("exams-inline__submit is-done\">Подобрать программы</button>", exams)
+
+    def test_filled_subjects_in_line_rest_behind_more(self):
+        """Абзац (подбор): «Русский язык 90, Физика 80, Достижения 2, ещё предметы» — заполненные первыми, пустые за
+        «ещё предметы», «Достижения» всегда последними и в строке только если > 0."""
+        self.client.post(reverse("exams"), {"subject_russian": 90, "subject_physics": 80, "bonus": 2})
+        html = self.client.get(reverse("podbor")).content.decode()
+        block = markup.exams_inline(html)
+        self.assertEqual(block["variant"], "para")
+        self.assertEqual(block["main"], [("Русский язык", "90"), ("Физика", "80"), ("Достижения", "2")])
+        self.assertIn(("Химия", ""), block["extra"])
+        self.assertIn('<p class="cloud exams-inline__line" id="exams-line">', html)  # размер абзаца областей
+        self.assertIn('<button type="button" class="exams-inline__more" data-exams-more data-more="ещё предметы" '
+                      'data-less="скрыть" aria-expanded="false" aria-controls="exams-line">ещё предметы</button></p>', html)
+        self.assertRegex(html, r'value="90"[^>]*></span><span class="exams-inline__comma">,</span></span>')  # «90,»
+        line = html[html.index('id="exams-line"'):html.index("</p>", html.index('id="exams-line"'))]
+        self.assertLess(line.index(">Химия<"), line.index(">Достижения<"))  # «Достижения» — после всех предметов
+        self.assertIn('class="exams-inline__hint" id="exams-bonus-hint"', html)  # достижения видны — подсказка тоже
+        self.assertIn('<span data-live="s-sum"><span class="num">170</span></span>', html)
+
+    def test_zero_bonus_goes_last_into_more(self):
+        self.client.post(reverse("exams"), {"subject_russian": 90, "bonus": 0})
+        block = markup.exams_inline(self.client.get(reverse("podbor")).content.decode())
+        self.assertEqual(block["main"], [("Русский язык", "90")])
+        self.assertEqual(block["extra"][-1], ("Достижения", ""))  # 0 — пусто, «—», последним пунктом раскрытия
+        html = self.client.get(reverse("podbor")).content.decode()
+        self.assertIn('class="exams-inline__hint is-extra" id="exams-bonus-hint"', html)  # подсказка спрятана вместе с ними
+
+    def test_without_scores_everything_open(self):
+        html = self.client.get(reverse("podbor")).content.decode()
+        block = markup.exams_inline(html)
+        self.assertEqual(block["main"][0], ("Русский язык", ""))
+        self.assertEqual(block["main"][-1], ("Достижения", ""))
+        self.assertEqual(block["extra"], [])
+        self.assertIn('class="exams-inline exams-inline--para is-all" data-exams-inline', html)
+        self.assertIn('aria-expanded="true" aria-controls="exams-line">скрыть</button>', html)  # JS прячет её без баллов
+        self.assertIn('<span data-live="s-sum">введите баллы</span>', html)
+
+    def test_variant_per_page(self):
+        """Абзац — подбор, страница вуза, гайд; сетка как «Мой список» — профиль, настройки, /exams/."""
+        self.login({"physics": ("on", "manual")})
+        pages = {"para": [reverse("podbor"), reverse("university_detail", args=["a"]), reverse("guide")],
+                 "grid": [reverse("profile"), reverse("profile_edit"), reverse("exams")]}
+        for variant, urls in pages.items():
+            for url in urls:
+                self.assertEqual(markup.exams_inline(self.client.get(url).content.decode())["variant"], variant, url)
+        grid = self.client.get(reverse("profile")).content.decode()
+        self.assertIn('<div class="exams-inline__grid" id="exams-line">', grid)
+        self.assertIn('data-more="+ предмет" data-less="Скрыть"', grid)
+
+    def test_fetch_save_and_errors(self):
+        fetch = {"HTTP_X_REQUESTED_WITH": "fetch"}
+        ok = self.client.post(reverse("exams"), {"subject_russian": 90, "subject_math": 80, "bonus": 0}, **fetch)
+        self.assertEqual(ok.json(), {"ok": True})
+        bad = self.client.post(reverse("exams"), {"subject_russian": 120, "subject_math": 80, "bonus": 11}, **fetch).json()
+        self.assertFalse(bad["ok"])
+        self.assertEqual(bad["errors"], {"subject_russian": ["От 0 до 100"], "bonus": ["От 0 до 10"]})
+        self.assertEqual(self.client.get(reverse("podbor")).context["best_sum"], 170)  # ошибка не стёрла сохранённое
+
+    def test_without_js_form_returns_by_next(self):
+        response = self.client.post(reverse("exams"), {"subject_russian": 90, "subject_math": 80, "bonus": 0,
+                                                       "next": "/university/a/"})
+        self.assertRedirects(response, "/university/a/", fetch_redirect_response=False)
+        # Ошибка без JS — та же страница /exams/ с текстом ошибки под числом и aria-invalid
+        bad = self.client.post(reverse("exams"), {"subject_russian": 120, "bonus": 0, "next": "/podbor/"}).content.decode()
+        self.assertIn('aria-describedby="id_subject_russian_error" aria-invalid="true">'
+                      '<span class="exams-inline__error" id="id_subject_russian_error">От 0 до 100</span>', bad)

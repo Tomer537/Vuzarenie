@@ -297,6 +297,11 @@ class PodborTests(PodborTestCase):
         self.assertIn("Нет программ в группе «Надёжно». Добавьте вариант с запасом баллов относительно проходного прошлого года.", summary["hints"])
 
 
+def markup_exams(html):
+    from apps.recs.tests import markup
+    return markup.exams_inline(html)
+
+
 class ViewTests(PodborTestCase):
     def post_exams(self):
         return self.client.post(reverse("exams"), {
@@ -321,7 +326,13 @@ class ViewTests(PodborTestCase):
         self.assertGreaterEqual(summary["counts"]["total"], 1)
         self.assertContains(response, "Ваш результат")  # в главе «Подбор» вместо описания групп
         main = response.content.decode().split('<main', 1)[1].split('</main>', 1)[0]
-        self.assertNotIn("<input", main)  # баллы в инструкции не вводятся (поле поиска — в шапке, вне main)
+        # Баллы вводятся в шаге 1 тем же встроенным блоком (решение Глеба, этап 3а): блок один, кнопок «Изменить баллы» нет
+        self.assertEqual(main.count('<form method="post" action="/exams/" class="exams-inline'), 1)
+        self.assertLess(main.index('id="step-points"'), main.index('class="exams-inline'))
+        for gone in ("Изменить баллы", "Обновить баллы", ">Ввести баллы<"):
+            self.assertNotIn(gone, main)
+        self.assertIn('<a href="/exams/" data-exams-open>баллы ЕГЭ в шаге 1</a>', main)
+        self.assertIn('data-exams-refresh="guide-list"', main)  # «Ваш результат» обновляется после сохранения
 
     def test_sentence_shows_best_three_and_exams_line(self):
         """Фраза подбора: «для суммы 255» — три лучших результата без достижений (не сумма всех предметов);
@@ -331,10 +342,13 @@ class ViewTests(PodborTestCase):
         self.assertEqual(response.context["best_sum"], 255)
         html = response.content.decode()
         self.assertIn('для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>'
-                      '<span class="num">255</span></button>', html)
-        for part in ['Русский язык <span class="num">90</span>', 'Информатика <span class="num">85</span>',
-                     'достижения <span class="num">+3</span>']:
-            self.assertIn(part, html)
+                      '<span data-live="s-sum"><span class="num">255</span></span></button>', html)
+        # Панель «Баллы ЕГЭ» — встроенный блок: заполненные предметы и достижения строкой, без кнопок «Изменить»
+        from apps.recs.tests import markup
+        self.assertEqual(markup.exams_inline(html)["main"],
+                         [("Русский язык", "90"), ("Математика (профильная)", "80"), ("Информатика", "85"), ("Достижения", "3")])
+        self.assertNotIn('class="podbor-exams', html)
+        self.assertNotIn(">Изменить</a>", html)
         self.assertNotIn("Как посчитали", html)
         self.assertNotIn("program-card__sum", html)
 
@@ -369,8 +383,8 @@ class ViewTests(PodborTestCase):
         self.assertEqual(len(response.context["saved"]), 1)
         self.assertEqual(response.context["best_sum"], 255)  # сумма трёх лучших, как во фразе подбора
         self.assertEqual(response.context["bonus"], 3)
-        self.assertContains(response, '<div class="sum"><b>255</b><span>лучшая сумма трёх</span></div>')
-        self.assertContains(response, '<div><b>+3</b><span>за достижения</span></div>')
+        self.assertContains(response, 'Лучшая сумма трёх — <span class="num">255</span>.')
+        self.assertIn(("Достижения", "3"), markup_exams(response.content.decode())["main"])
 
         self.client.post(reverse("toggle_saved", args=[self.prog.pk]))
         self.assertFalse(SavedProgram.objects.exists())

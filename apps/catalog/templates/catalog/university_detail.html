@@ -13,7 +13,7 @@
   Контекст: university, programs (у каждой .item, .chart и данные строки из _prepare_row), summary,
   program_groups (факультеты или None), has_scores, saved_ids, liked_ids, comments, comment_form, news, photos.
 {% endcomment %}
-{% load static recs_tags labels_tags %}
+{% load exams_tags static recs_tags labels_tags %}
 
 {% block title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузорение{% endblock %}
 {% block description %}{{ university.short_name|default:university.name }}{% if university.city %}, {{ university.city }}{% endif %}: программы, проходные баллы и места по годам, новости и отзывы. {{ university.description|striptags|truncatechars:110 }}{% endblock %}
@@ -47,7 +47,8 @@
     </div>
     {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" id="uni-title">{{ title|initials }}</h1>{% endwith %}
     {% if university.short_name and university.short_name != university.name %}<p class="uni-fullname">{{ university.name|initials }}</p>{% endif %}
-    <p class="comp lightup uni-sum">{{ summary.lead }}{% if summary.rest or summary.ask_exams %} <span class="g">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}">Введите баллы</a>, чтобы увидеть шансы.{% endif %}</span>{% endif %}</p>
+    {# «Введите баллы» без JS ведёт на /exams/, с JS показывает блок баллов на месте, над программами (data-exams-open) #}
+    <div data-exams-refresh="uni-sum"><p class="comp lightup uni-sum">{{ summary.lead }}{% if summary.rest or summary.ask_exams %} <span class="g">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.{% endif %}</span>{% endif %}</p></div>
 
     <nav class="tabs uni-tabs" aria-label="Разделы страницы" data-tabs>
       <a href="#programs">Программы{% if programs %} <span class="tabs__count">{{ programs|length }}</span>{% endif %}</a>
@@ -59,17 +60,24 @@
 
     {% comment %}
       ===== Программы: факультеты — <details class="faculty">, заголовок .fac: линия 1.5 px, название и одна подпись
-      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Сразу открыты папки, где есть
-      подходящие программы в ваших областях; остальные — по клику или по #program-<id>. Строки — catalog/_program_row.html, одна и та же в папках и в
-      плоском списке (вуз без факультетов). Под списком — оговорка о проходных прошлых лет =====
+      «13 программ» или с баллами и областями «12 из 20 подходят» / «все 20 подходят». Список работает как оглавление:
+      сначала факультеты с подходящими программами, папки закрыты. Открыта сразу только единственная папка; по ссылке
+      #program-<id> tabs.js открывает папку программы и докручивает к ней. Без JS открыты все: в разметке у всех open,
+      а закрывает их (data-closed) скрипт сразу после списка — до первой отрисовки. Строки — catalog/_program_row.html,
+      одна и та же в папках и в плоском списке (вуз без факультетов). Под списком — оговорка о проходных прошлых лет =====
     {% endcomment %}
     <section id="programs" class="uni-panel" aria-labelledby="programs-title">
       <h2 id="programs-title" class="uni-panel__title">Программы</h2>
+      {% comment %}Блок баллов (components/_exams_inline.html): скрыт, пока не нажали «Введите баллы» в абзаце выше.
+        После сохранения exams-autosave.js подменяет абзац и список программ (data-exams-refresh) без перезагрузки,
+        открытые папки и строки остаются открытыми{% endcomment %}
+      {% if summary.ask_exams %}<div class="uni-exams" data-exams-host hidden>{% exams_inline %}</div>{% endif %}
+      <div data-exams-refresh="programs">
       {% if programs %}
         {% if program_groups %}
           <div class="uni-faculties">
             {% for group in program_groups %}
-              <details class="faculty"{% if group.open %} open{% endif %}>
+              <details class="faculty" open{% if not group.open %} data-closed{% endif %}>
                 <summary class="fac">
                   <span class="fac__text"><h3>{% if group.faculty %}{% if group.faculty.short_name %}<span class="fac__code">{{ group.faculty.short_name }}</span> {% endif %}{{ group.faculty.name }}{% else %}Другие программы{% endif %}</h3>
                   {# Одна подпись: «12 из 20 подходят» / «все 20 подходят» / «1 программа, подходит» (нет подходящих — просто число программ) #}
@@ -83,6 +91,8 @@
               </details>
             {% endfor %}
           </div>
+          {# С JS папки закрыты (кроме единственной); без JS остаются открытыми #}
+          <script>document.querySelectorAll('details.faculty[data-closed]').forEach((d) => { d.open = false; });</script>
         {% else %}
           <div class="uni-progs">
             {% for program in programs %}{% include "catalog/_program_row.html" %}{% endfor %}
@@ -92,6 +102,7 @@
       {% else %}
         <p class="uni-empty">Программы пока не внесены.</p>
       {% endif %}
+      </div>
     </section>
 
     {# ===== О вузе: описание, карта (если задана точка), город и ссылка на карты ===== #}
@@ -222,8 +233,8 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
+  {% if summary.ask_exams %}<script src="{% static 'js/exams-autosave.js' %}?v={{ asset_v }}" defer></script>{% endif %}
   {% if university.map_lat %}
     {% comment %}
       MapLibre GL 5 — библиотека карты. Лежит у нас (static/vendor/maplibre-gl), а не на CDN: с чужого CDN файл бывает

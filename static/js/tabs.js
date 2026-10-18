@@ -129,11 +129,8 @@ const keepVisible = (tab) => {
   let flashTimer;
   let flashed;
   function reveal(target, { smooth = false } = {}) {
-    // Раскрываем мгновенно (disclosure.js при этом обрывает идущую анимацию закрытия), без своей анимации
-    for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) {
-      if (window.navDisclosure) window.navDisclosure.open(d);
-      else d.open = true;
-    }
+    // Раскрываем мгновенно, как и всё на сайте
+    for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
     const row = target.matches('.prow') ? target.closest('.prog') : null;
     if (!row) return;

@@ -298,8 +298,8 @@ class FacultyProgramsTests(TestCase):
                          r'<summary class="fac">\s*<span class="fac__text"><h3><span class="fac__code">ИУ</span> Информатика и системы управления</h3>')
         self.assertNotContains(response, 'class="dot')
         self.assertNotContains(response, "ИУ7 - ")
-        # Без баллов и областей папки закрыты (открывает только клик или #program-<id>)
-        self.assertNotContains(response, 'class="faculty" open')
+        # Папки закрыты с JS (data-closed; открывает клик или #program-<id>), без JS — открыты все
+        self.assertContains(response, '<details class="faculty" open data-closed>', count=3)
 
     def test_program_row_id_and_count_plural(self):
         bmstu = University.objects.create(name="МГТУ им. Баумана", slug="bmstu", city="Москва")

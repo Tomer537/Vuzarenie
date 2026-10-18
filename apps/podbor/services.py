@@ -448,6 +448,14 @@ def area_choices(options=None):
     return [(a["code"], a["name"]) for a in (options if options is not None else area_options())]
 
 
+def program_cities():
+    """Города, где есть хотя бы одна программа, по алфавиту — для фильтра города в подборе и в вузах.
+    Город, где вузы есть, а программ нет, в списке не нужен: выбор дал бы ноль программ."""
+    from apps.catalog.models import University
+
+    return list(University.objects.filter(programs__isnull=False).order_by("city").values_list("city", flat=True).distinct())
+
+
 def university_options():
     """Вузы для окна выбора: [{"slug", "name", "short_name", "city", "search"}, …] по алфавиту.
 

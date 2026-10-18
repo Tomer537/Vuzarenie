@@ -160,9 +160,12 @@ class ProfileSettingsTests(TestCase):
     PASSWORD = "Staryi-parol-1"
 
     def setUp(self):
-        from apps.catalog.models import University
+        from apps.catalog.models import Direction, Program, University
 
-        University.objects.create(name="Казанский университет", slug="kfu", city="Казань")
+        kfu = University.objects.create(name="Казанский университет", slug="kfu", city="Казань")
+        # В списке городов — только города с программами (как в подборе и вузах)
+        Program.objects.create(university=kfu, direction=Direction.objects.create(code="03.03.02", name="Физика"),
+                               name="Физика")
         self.user = User.objects.create_user(email="user@mail.ru", password=self.PASSWORD, name="Аня")
         self.client.force_login(self.user)
 
@@ -184,6 +187,29 @@ class ProfileSettingsTests(TestCase):
         self.assertEqual((prefs.city, prefs.place, prefs.max_fee), ("Казань", "budget", None))
         # Форма показывает сохранённое
         self.assertContains(self.client.get(reverse("profile_edit")), '<option value="Казань" selected>')
+
+    def test_city_list_only_with_programs_keeps_saved_city(self):
+        """Город без программ в списке не показываем; но если он уже сохранён — он в списке и выбран,
+        форма сохраняется без ошибки и город не стирается."""
+        from apps.catalog.models import University
+        from apps.recs.models import UserPrefs
+        from apps.recs.store import UserStore
+
+        University.objects.create(name="Томский вуз", slug="tsu", city="Томск")  # программ нет
+        University.objects.create(name="Самарский вуз", slug="ssu", city="Самара")  # программ нет
+        html = self.client.get(reverse("profile_edit")).content.decode()
+        self.assertIn('<option value="Казань">', html)
+        self.assertNotIn('value="Томск"', html)
+        self.assertNotIn('value="Самара"', html)
+
+        UserStore(self.user).set_prefs(city="Томск")
+        html = self.client.get(reverse("profile_edit")).content.decode()
+        self.assertIn('<option value="Томск" selected>', html)
+        self.assertNotIn('value="Самара"', html)
+        response = self.client.post(reverse("profile_edit"), {"name": "Аня", "city": "Томск", "place": "any",
+                                                              "max_fee": ""})
+        self.assertRedirects(response, reverse("profile_edit"))
+        self.assertEqual(UserPrefs.objects.get(user=self.user).city, "Томск")
 
     def test_unknown_city_rejected(self):
         response = self.client.post(reverse("profile_edit"), {"name": "Анна", "city": "Атлантида", "place": "any"})

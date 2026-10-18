@@ -6,6 +6,7 @@
   Данные: form — имя (name), город (city, choices — города вузов, "" = любой),
   места (place: any/budget/paid), max_fee; messages («Сохранено.» и т.п.); user.email.
 {% endcomment %}
+{% load static exams_tags %}
 
 {% block title %}Настройки — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
@@ -80,8 +81,13 @@
       <ul class="sheet__rows">
         <li><span>{{ user.email }}</span> <a href="{% url 'profile_email' %}" class="btn btn--text btn--sm">Изменить</a></li>
         <li><span>Пароль</span> <a href="{% url 'profile_password' %}" class="btn btn--text btn--sm">Сменить</a></li>
-        <li><span>Баллы ЕГЭ и достижения</span> <a href="{% url 'exams' %}?next={% url 'profile_edit' %}" class="btn btn--text btn--sm">Изменить</a></li>
       </ul>
+    </section>
+
+    {# Баллы ЕГЭ — встроенный блок (components/_exams_inline.html), своя форма: правятся на месте, без перехода на /exams/ #}
+    <section class="block" aria-labelledby="exams-title">
+      <div class="block__h"><h2 class="block__title" id="exams-title">Баллы ЕГЭ и достижения</h2></div>
+      {% exams_inline variant="grid" %}
     </section>
 
     <section class="block" aria-labelledby="twofa-title">
@@ -103,4 +109,10 @@
       <div class="sheet__actions"><a href="{% url 'profile_delete' %}" class="btn btn--danger btn--sm">Удалить аккаунт</a></div>
     </section>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  {# Выпадающие списки «Город» и «Бюджет или платное» на бумаге; без JS — обычный <select> #}
+  <script src="{% static 'js/select.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/exams-autosave.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

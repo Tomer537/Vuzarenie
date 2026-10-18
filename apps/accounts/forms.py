@@ -150,11 +150,15 @@ class ProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        from apps.catalog.models import University
+        from apps.podbor.services import program_cities
 
         self.fields["name"].required = True
-        # Те же города, что в фильтре подбора: только где есть вузы
-        cities = University.objects.order_by("city").values_list("city", flat=True).distinct()
+        # Те же города, что в фильтре подбора: только где есть программы. Сохранённый раньше город, где программ
+        # больше нет, остаётся в списке и выбранным — форма не падает и не стирает его молча
+        cities = program_cities()
+        saved = self.initial.get("city") or ""
+        if saved and saved not in cities:
+            cities.append(saved)
         self.fields["city"].choices = [("", "Любой город")] + [(c, c) for c in cities]
 
     def clean_name(self):

@@ -3,7 +3,7 @@
 //
 // С JS форма отправляется в фоне на тот же адрес (interests_save, CSRF уже в форме), ответ —
 // HTML подбора; из него заменяются только области с data-live="…" (результаты, «Шансы»,
-// сводка фильтров, «Сбросить фильтры», ошибки полей). Саму форму не трогаем — фокус,
+// сводка фильтров, «Сбросить фильтры», ошибки полей, сумма баллов во фразе). Саму форму не трогаем — фокус,
 // открытые фильтры и прокрутка остаются. Адрес обновляется, ссылкой можно поделиться.
 //   области, город, места — через 400 мс после последнего изменения;
 //   цена — через 900 мс после ввода, по Enter или при уходе из поля; только пусто или целое число.
@@ -19,11 +19,13 @@
   let timer = null;
   let controller = null;
 
-  // Поле цены нужно, только если есть платные места
-  const place = form.querySelector('select[name="place"]');
+  // Поле цены нужно, только если есть платные места (места — радиокнопки фразой в «Ещё условиях»)
   const feeField = form.querySelector('[data-fee-field]');
-  const syncFee = () => { if (place && feeField) feeField.hidden = place.value === 'budget'; };
-  place?.addEventListener('change', syncFee);
+  const syncFee = () => {
+    const place = form.querySelector('input[name="place"]:checked');
+    if (place && feeField) feeField.hidden = place.value === 'budget';
+  };
+  form.addEventListener('change', (event) => { if (event.target.name === 'place') syncFee(); });
   syncFee();
   form.classList.add('is-live'); // CSS прячет кнопку «Показать программы»
 
@@ -112,6 +114,27 @@
       apply();
     });
   }
+
+  // Баллы сохранены (встроенный блок, exams-autosave.js): фильтры не менялись, поэтому заново открываем текущий адрес
+  // (в нём фильтры — history.replaceState выше) и подменяем те же области: сумму во фразе и выдачу. Панель баллов вне
+  // этих областей и остаётся открытой
+  document.addEventListener('exams:saved', async () => {
+    controller?.abort();
+    const mine = new AbortController();
+    controller = mine;
+    say('Обновляем программы…');
+    try {
+      const response = await fetch(location.href, { credentials: 'same-origin', signal: mine.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (controller !== mine) return;
+      swap(doc);
+      const total = Number(doc.querySelector('[data-live="results"]')?.dataset.total ?? 0);
+      say(`Найдено ${total} ${plural(total, 'программа', 'программы', 'программ')}`);
+    } catch (error) {
+      if (error.name !== 'AbortError') say('');
+    }
+  });
 
   // Отправка формы другим путём (не «Сбросить фильтры» — у неё свой formaction) — тоже в фоне
   form.addEventListener('submit', (event) => {
