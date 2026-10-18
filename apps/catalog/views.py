@@ -202,7 +202,7 @@ def university_detail(request, slug):
     return render(request, "catalog/university_detail.html", {
         "university": university,
         "programs": programs,
-        "summary": summary,  # {"text", "ask_exams"} — labels.uni_summary
+        "summary": summary,  # {"lead", "rest", "ask_exams"} — labels.uni_summary
         # Вкладка «Программы»: у вуза есть факультеты — раскрывающиеся папки, нет — плоский список.
         # [{"faculty": Faculty или None («Другие программы»), "programs", "count", "fit_count", "open"}];
         # None — ни одна программа не привязана к факультету

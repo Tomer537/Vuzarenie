@@ -109,27 +109,29 @@ def _cap(text):
 
 
 def uni_summary(total, mine, enough, has_areas, has_exams):
-    """Абзац под названием вуза одним цветом: {"text": текст, "ask_exams": дописать «Введите баллы, чтобы увидеть
-    шансы.» ссылкой на баллы}. Число программ стоит в подписи над названием («[ Москва · 40 программ ]»), поэтому абзац
-    начинается с областей: «Две в ваших областях, по обеим ваших баллов хватает.»
+    """Абзац под названием вуза: {"lead": число программ («40 программ.»), "rest": про области и шансы,
+    "ask_exams": дописать «Введите баллы, чтобы увидеть шансы.» ссылкой на баллы}.
 
+    На странице число стоит в подписи над названием («[ Москва · 40 программ ]»), поэтому абзац — только rest,
+    одним цветом (университет без программ — lead «Программ пока нет.»).
     total — программ в вузе, mine — из них в областях человека, enough — из mine надёжно или реально.
-    Программ нет — «Программ пока нет.»; нет областей — абзаца нет (text пустой); нет баллов — просьба ввести баллы."""
+    Нет областей — rest пустой, абзаца нет; нет баллов — вместо шансов просьба ввести баллы."""
     if not total:
-        return {"text": "Программ пока нет.", "ask_exams": False}
+        return {"lead": "Программ пока нет.", "rest": "", "ask_exams": False}
+    lead = f"{_cap(number_word(total))} {_programs_word(total)}."
     if not has_areas:
-        return {"text": "", "ask_exams": False}
+        return {"lead": lead, "rest": "", "ask_exams": False}
     if not mine:
-        return {"text": "В ваших областях программ нет.", "ask_exams": False}
+        return {"lead": lead, "rest": "В ваших областях нет ни одной.", "ask_exams": False}
 
     if mine == total:
         where = "Она в вашей области" if total == 1 else "Обе в ваших областях" if total == 2 else "Все в ваших областях"
     elif mine == 1:
-        where = "Одна в вашей области"
+        where = "Одна из них в вашей области"
     else:
-        where = f"{_cap(number_word(mine))} в ваших областях"
+        where = f"{_cap(number_word(mine))} из них в ваших областях"
     if not has_exams:
-        return {"text": f"{where}.", "ask_exams": True}
+        return {"lead": lead, "rest": f"{where}.", "ask_exams": True}
 
     if not enough:
         chances = "по ней пока не хватает баллов" if mine == 1 else "по ним пока не хватает баллов"
@@ -141,7 +143,7 @@ def uni_summary(total, mine, enough, has_areas, has_exams):
         else:
             whom = f"по {number_word(enough, dative=True)} из них"
         chances = f"{whom} ваших баллов хватает"
-    return {"text": f"{where}, {chances}.", "ask_exams": False}
+    return {"lead": lead, "rest": f"{where}, {chances}.", "ask_exams": False}
 
 
 # ---------- Имена вузов: инициалы не отрываются («МГТУ им. Н. Э. Баумана», «имени М. В. Ломоносова») ----------

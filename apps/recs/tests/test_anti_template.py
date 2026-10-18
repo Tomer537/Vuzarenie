@@ -96,6 +96,21 @@ class LabelTests(AntiTemplateTestCase):
         self.assertNotIn("Пять программ.", html)  # отдельной строки с числом под названием нет
         self.assertIn('<p class="label">Москва</p>', self.get("university_detail", "b"))  # программ нет — только город
 
+    def test_university_paragraph_main_words_one_colour(self):
+        """Слова абзаца — дословно как на main (labels.uni_summary rest), только без числа в начале и без серого."""
+        from apps.podbor.services import save_user_exams
+        from apps.recs.store import UserStore
+
+        from .test_scoring import EXAMS
+        self.program(self.a, self.econ, "Экономика", SAFE)
+        user = self.login()
+        UserStore(user).set("physics", "on", "manual")
+        save_user_exams(user, EXAMS["scores"], 0)
+        html = self.get("university_detail", "a")
+        self.assertIn('<p class="label">Долгопрудный · 2 программы</p>', html)
+        self.assertIn('<p class="comp uni-sum">Одна из них в вашей области, по ней ваших баллов хватает.</p>', html)
+        self.assertNotIn("Две программы.", html)
+
     def test_plural_programs(self):
         render = lambda n: Template('{% load recs_tags %}{{ n }} {{ n|plural:"программа,программы,программ" }}').render(
             Context({"n": n}))
