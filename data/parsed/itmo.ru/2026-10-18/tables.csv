@@ -1,0 +1,13 @@
+﻿file,source,title,rows,rows_with_direction_code
+page2_table1.csv,https://itmo.ru/sveden/education,"Таблица 1. Информация о сроке действия государственной аккредитации образовательной программы, о языках, на которых осуществляется образование. Количество строк - 500.",501,332
+page2_table2.csv,https://itmo.ru/sveden/education,"Таблица 5. Информация по образовательным программам, в том числе адаптированным. Количество строк - 500.",501,332
+page2_table3.csv,https://itmo.ru/sveden/education,Таблица 6. «Образовательная программа» (направления и результаты научной (научно-исследовательской) деятельности). Количество строк - 160.,162,160
+page2_table4.csv,https://itmo.ru/sveden/education,Таблица 7. Информация о профессионально-общественной аккредитации образовательной программы Количество строк - 2.,3,2
+page2_table5.csv,https://itmo.ru/sveden/education,Таблица 8. Трудоустройство выпускников,84,82
+page4_table1.csv,https://itmo.ru/sveden/vacant,Таблица 11. Вакантные места.,126,125
+page5_table1.csv,https://itmo.ru/sveden/vacant/,Таблица 11. Вакантные места.,126,125
+page16_table1.csv,https://abit.itmo.ru/page/target_quota,Детализированная целевая квота при поступлении в 2026 году:,44,40
+page101_table1.csv,https://itmo.ru/sveden/teaching,Информация о персональном составе педагогических работников каждой реализуемой образовательной программы.,501,332
+page103_table1.csv,https://itmo.ru/sveden/grants/stipendii_i_inye_vidy_materialnoy_podderzhki.html,Курируемые вопросы:,84,82
+page128_table1.csv,https://itmo.ru/sveden/teaching/,Информация о персональном составе педагогических работников каждой реализуемой образовательной программы.,501,332
+page130_table1.csv,https://itmo.ru/sveden/grants/,Курируемые вопросы:,84,82
