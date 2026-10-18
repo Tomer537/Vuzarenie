@@ -136,3 +136,31 @@ class GreyContinuationTests(AntiTemplateTestCase):
                            "guide": self.get("guide"), "podbor": self.get("podbor"), "feed": self.get("feed")}.items():
             with self.subTest(name):
                 self.assertNotIn('<span class="g">', html)
+
+
+class GuideTests(AntiTemplateTestCase):
+    """«Как это работает»: один крупный заголовок, главы — разделы как в профиле, тексты прежние."""
+
+    def test_one_big_heading_and_profile_sections(self):
+        html = self.get("guide")
+        self.assertEqual(html.count("<h1"), 1)
+        self.assertIn('<h1 class="display guide__title" id="guide-title">Подберите вуз по баллам ЕГЭ</h1>', html)
+        main = html[html.index('id="guide-title"'):html.index("</main>")]
+        self.assertNotIn('class="big"', main)  # заголовки шагов — не крупные
+        self.assertNotIn('class="display', main[20:])
+        steps = re.findall(r'<section class="chap block" id="(step-[a-z]+)"[^>]*>\s*<p class="label">Шаг \d из 5</p>\s*'
+                           r'<div class="block__h"><h2 class="block__title" id="\1-title">([^<]+)</h2></div>\s*'
+                           r'<p class="sheet__text">', html)
+        self.assertEqual([title for _, title in steps], [
+            "Начните с баллов", "Выберите интересующие направления", "Программы по шансам",
+            "Программы и проходные баллы", "Соберите свой список"])
+        # Тексты шагов не менялись
+        self.assertIn('<p class="sheet__text">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом '
+                      'браузере, а после регистрации — в профиле.</p>', html)
+
+    def test_rhythm_like_profile(self):
+        import pathlib
+        css = pathlib.Path("static/css/pages.css").read_text()
+        self.assertIn(".sheet .chap.block { margin-top: 56px; }", css)  # как .block в профиле
+        self.assertNotIn(".chap { margin-top: 120px;", css)
+        self.assertIn(".block { margin-top: 56px; }", pathlib.Path("static/css/components.css").read_text())

@@ -417,11 +417,6 @@ def guide(request):
         "saved_ids": profile.saved_program_ids,  # «В список» / «В списке» у трёх лучших программ
         "type_tiles": _type_tiles(areas, types, profile.lead_types),
         "news": news_services.latest_mixed(),
-        "stats": {
-            "programs": len(direction_codes),
-            "universities": University.objects.count(),
-            "areas": len(areas),
-        },
         "questions_count": quiz_config.TYPICAL_LENGTH,  # «Тест примерно из 24 вопросов» (длина не фиксирована)
         "has_quiz": bool(profile.type_scores),  # тест пройден
         "has_exams": profile.has_exams,  # баллы введены
