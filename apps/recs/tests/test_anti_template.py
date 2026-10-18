@@ -158,6 +158,15 @@ class GuideTests(AntiTemplateTestCase):
         self.assertIn('<p class="sheet__text">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом '
                       'браузере, а после регистрации — в профиле.</p>', html)
 
+    def test_inner_headings_one_step_smaller(self):
+        """Заголовки внутри шага — .chap__sub (17 px жирным, без линии), не заголовок раздела с линией."""
+        import pathlib
+        html = self.get("guide")
+        self.assertIn('<h3 class="chap__sub" id="groups-title">Как устроены группы</h3>', html)  # гость без баллов
+        self.assertNotIn('<h3 class="block__title"', html)
+        css = pathlib.Path("static/css/pages.css").read_text()
+        self.assertIn(".chap__sub { font-size: 17px; font-weight: var(--fw-bold);", css)
+
     def test_rhythm_like_profile(self):
         import pathlib
         css = pathlib.Path("static/css/pages.css").read_text()

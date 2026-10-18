@@ -704,6 +704,10 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .chap { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .sheet .chap.block { margin-top: 56px; }   /* все главы одним ритмом, и первая тоже (не 48 px у .block:first-of-type) */
 .chap > .label + .block__h { margin-top: 10px; }
+/* Заголовок внутри шага — на ступень меньше заголовка шага: размер абзаца шага, жирнее, без линии. Своего подзаголовка
+   внутри раздела у профиля нет, поэтому отдельный класс */
+.chap__sub { font-size: 17px; font-weight: var(--fw-bold); line-height: 1.3; letter-spacing: -.01em; }
+.chap__sub + .nums { margin-top: 4px; }
 .chap__note { margin-top: 14px; max-width: 60ch; font-size: 15px; color: var(--text-2); }
 .chap__list { margin-top: 40px; border-top: 1.5px solid var(--text); }
 .chap .block { margin-top: 48px; }

@@ -9,7 +9,8 @@
       1 — подсказка про баллы; 2 — шесть типов строками (название .fill.is-on своего цвета, фраза из 6.4, области, число
       программ); 3 — с баллами числа по группам и три лучших программы (components/_program_line.html), без баллов —
       группы строками; 4 — вузы строками как в ленте и новости; 5 — «В список» и «Нравится» пилюлями с пояснением.
-    «Обновить подбор». Тексты глав — прежние (без правок).
+    Заголовки внутри шага («Ваш результат», «Новости вузов») — на ступень меньше заголовка шага: .chap__sub, 17 px жирным,
+    без линии. «Обновить подбор». Тексты глав — прежние (без правок).
   Контекст: summary (None или counts + top), groups, samples (с числами строки вуза), has_areas, saved_ids, type_tiles,
   news, has_exams, has_quiz, questions_count.
 {% endcomment %}
@@ -75,7 +76,7 @@
       </div>
       {% if summary and summary.counts.total %}
         <section class="block guide-result" aria-labelledby="result-title">
-          <div class="block__h"><h3 class="block__title" id="result-title">Ваш результат</h3></div>
+          <h3 class="chap__sub" id="result-title">Ваш результат</h3>
           <div class="nums">
             <div><b>{{ summary.counts.safe }}</b><span>надёжно</span></div>
             <div><b>{{ summary.counts.real }}</b><span>реально</span></div>
@@ -87,7 +88,7 @@
         </section>
       {% else %}
         <section class="block" aria-labelledby="groups-title">
-          <div class="block__h"><h3 class="block__title" id="groups-title">{% if summary %}С этими баллами пока нет вариантов{% else %}Как устроены группы{% endif %}</h3></div>
+          <h3 class="chap__sub" id="groups-title">{% if summary %}С этими баллами пока нет вариантов{% else %}Как устроены группы{% endif %}</h3>
           {% for code, title, hint in groups reversed %}
             <div class="prog guide-group">
               <p class="pname">{{ title }}</p>
@@ -114,7 +115,7 @@
       {% endif %}
       {% if news %}
         <section class="block guide-news" aria-labelledby="guide-news-title">
-          <div class="block__h"><h3 class="block__title" id="guide-news-title">Новости вузов</h3></div>
+          <h3 class="chap__sub" id="guide-news-title">Новости вузов</h3>
           <div class="uni-news prof__news">
             {% for item in news %}
               <article class="uni-news__row">
