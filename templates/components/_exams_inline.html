@@ -1,24 +1,35 @@
 {% comment %}
   Баллы ЕГЭ одним встроенным блоком (docs/Визуальный-план-v4.md, раздел 8): {% load exams_tags %}{% exams_inline %}.
-  Строка пар «предмет балл»: название — основным текстом, балл — крупным числом, как проходной в строке программы;
-  каждое число — <input type="number"> без рамки и фона, название — <label for>. Пара не разрывается переносом,
-  между парами отступ. «Достижения» — всегда последними, подсказка про 10 баллов — тихой строкой под ними.
-  С баллами в строке только заполненные предметы, остальные — за «+ предмет» (пустое = не сдаю); раскрытые прячет
-  «Скрыть» (стёртый балл = предмет убран). Пока человек вводит, ничего не исчезает. Без баллов раскрыто всё.
+  Логика одна, вид — два варианта (variant):
+    para — абзац того же размера, что абзацы областей и города (.cloud), через запятую: «Русский язык 100, Физика 80,
+           ещё предметы». Названия серые, числа — поля чернилами тем же размером, пара не разрывается; последнее слово —
+           «ещё предметы» / «скрыть». Подбор (панель «Баллы ЕГЭ»), страница вуза, гайд.
+    grid — сетка крупных чисел, как «Мой список» в профиле: число сверху, подпись под ним, линия снизу у ячейки;
+           «+ предмет» / «Скрыть» — текстовой кнопкой под сеткой. Профиль, настройки, /exams/.
+  Заполненные предметы — первыми, пустые — за «ещё предметы» (пустое = не сдаю); «скрыть» прячет предметы без балла
+  (стёртый балл = предмет убран). Пока человек вводит, ничего не исчезает. Без баллов раскрыто всё.
+  «Достижения» — всегда последними; в строке только если > 0, иначе — последним пунктом раскрытия; подсказка про
+  10 баллов — тихой строкой под блоком, только когда достижения видны.
+  Поле без рамки и фона: пустое — «—» цветом --text-3, в фокусе — линия 2 px --text.
   Сохранение само (exams-autosave.js, ~1,2 с после ввода): fetch на exams с JSON-ответом, статус — тихим текстом,
   ошибки — текстом под числом и aria-invalid. После сохранения страница обновляет свои числа (событие exams:saved).
-  Без JS «+ предмет» не нужен (видно всё), форма уходит кнопкой «Сохранить баллы» на /exams/ и возвращается по next.
-  Контекст (exams_tags.exams_inline): form, subjects [(поле, спрятан)], has_exams, next, done_label, csrf_token, user.
+  Без JS видно всё, кнопки раскрытия нет, форма уходит кнопкой «Сохранить баллы» на /exams/ и возвращается по next.
+  Контекст (exams_tags.exams_inline): form, items, has_exams, bonus_hidden, variant, next, done_label, csrf_token, user.
 {% endcomment %}
-<form method="post" action="{% url 'exams' %}" class="exams-inline{% if not has_exams %} is-all{% endif %}" data-exams-inline novalidate>
+<form method="post" action="{% url 'exams' %}" class="exams-inline exams-inline--{{ variant }}{% if not has_exams %} is-all{% endif %}" data-exams-inline novalidate>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">
   {% for error in form.non_field_errors %}<p class="exams-inline__problem" role="alert">{{ error }}</p>{% endfor %}
   <fieldset class="exams-inline__set">
     <legend class="visually-hidden">Баллы ЕГЭ по предметам, от 0 до 100, и достижения</legend>
-    <p class="exams-inline__line" id="exams-line">{% for field, extra in subjects %}{% include "components/_exams_inline_item.html" with limit=100 subject=True %} {% endfor %}{% include "components/_exams_inline_item.html" with field=form.bonus limit=10 describe="exams-bonus-hint" extra=False subject=False %} <button type="button" class="exams-inline__more" data-exams-more aria-expanded="{% if has_exams %}false{% else %}true{% endif %}" aria-controls="exams-line">{% if has_exams %}+ предмет{% else %}Скрыть{% endif %}</button></p>
+    {% if variant == "grid" %}
+      <div class="exams-inline__grid" id="exams-line">{% for item in items %}{% include "components/_exams_inline_item.html" %}{% endfor %}</div>
+      <p class="exams-inline__under"><button type="button" class="btn btn--text btn--sm exams-inline__more" data-exams-more data-more="+ предмет" data-less="Скрыть" aria-expanded="{% if has_exams %}false{% else %}true{% endif %}" aria-controls="exams-line">{% if has_exams %}+ предмет{% else %}Скрыть{% endif %}</button></p>
+    {% else %}
+      <p class="cloud exams-inline__line" id="exams-line">{% for item in items %}{% include "components/_exams_inline_item.html" %} {% endfor %}<button type="button" class="exams-inline__more" data-exams-more data-more="ещё предметы" data-less="скрыть" aria-expanded="{% if has_exams %}false{% else %}true{% endif %}" aria-controls="exams-line">{% if has_exams %}ещё предметы{% else %}скрыть{% endif %}</button></p>
+    {% endif %}
   </fieldset>
-  <p class="exams-inline__hint" id="exams-bonus-hint">{{ form.bonus.help_text }}</p>
+  <p class="exams-inline__hint{% if bonus_hidden %} is-extra{% endif %}" id="exams-bonus-hint" data-bonus-hint>{{ form.bonus.help_text }}</p>
   <p class="exams-inline__foot">
     <button type="submit" class="btn btn--text btn--sm exams-inline__submit{% if done_label %} is-done{% endif %}">{{ done_label|default:"Сохранить баллы" }}</button>
     {# «Сохраняем…» / «Сохранено» / ошибка — пишет exams-autosave.js #}

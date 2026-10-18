@@ -24,7 +24,7 @@
     <p class="comp sheet__lead">Введите баллы по предметам, которые сдаёте. Можно указать примерные баллы и изменить их позже.</p>
 
     {# Тот же блок, что в подборе, на странице вуза и в профиле. Кнопка «Готово» видна и с JS: уйти по next #}
-    {% if has_exams %}{% exams_inline form=form next_url=back_url done_label="Готово" %}{% else %}{% exams_inline form=form next_url=back_url done_label="Подобрать программы" %}{% endif %}
+    {% if has_exams %}{% exams_inline form=form next_url=back_url done_label="Готово" variant="grid" %}{% else %}{% exams_inline form=form next_url=back_url done_label="Подобрать программы" variant="grid" %}{% endif %}
   </section>
 {% endblock %}
 

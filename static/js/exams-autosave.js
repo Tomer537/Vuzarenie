@@ -99,33 +99,50 @@
   // Кнопка («Готово» на /exams/) отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
   form.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); });
 
-  // «+ предмет» / «Скрыть» (aria-expanded): раскрыть предметы без балла и встать на первый из них; «Скрыть» прячет
-  // предметы без балла — стёртый балл значит «предмет убран». Пока строка раскрыта, ничего не исчезает. Кнопки нет,
-  // когда прятать или раскрывать нечего (все предметы с баллами / ни одного балла)
+  // «ещё предметы» / «скрыть» (в сетке — «+ предмет» / «Скрыть»; подписи — data-more / data-less, aria-expanded):
+  // раскрыть предметы без балла и встать на первый из них; «скрыть» прячет предметы без балла — стёртый балл значит
+  // «предмет убран». «Достижения» в строке только если > 0, подсказка про них — только когда они видны. Пока строка
+  // раскрыта, ничего не исчезает. Кнопки нет, когда прятать или раскрывать нечего
   const more = form.querySelector('[data-exams-more]');
-  const subjects = [...form.querySelectorAll('[data-subject]')];
-  const filled = (item) => item.querySelector('input').value.trim() !== '';
+  const items = [...form.querySelectorAll('[data-subject]')];
+  const hint = form.querySelector('[data-bonus-hint]');
+  const filled = (item) => {
+    const value = item.querySelector('input').value.trim();
+    return value !== '' && !(item.hasAttribute('data-bonus') && Number(value) === 0);
+  };
   const syncMore = () => {
     if (!more) return;
     const expanded = form.classList.contains('is-all');
-    more.textContent = expanded ? 'Скрыть' : '+ предмет';
+    more.textContent = expanded ? more.dataset.less : more.dataset.more;
     more.setAttribute('aria-expanded', String(expanded));
-    more.hidden = expanded ? !subjects.some(filled) : !subjects.some((item) => item.classList.contains('is-extra'));
+    more.hidden = expanded ? !items.some(filled) : !items.some((item) => item.classList.contains('is-extra'));
+    hint?.classList.toggle('is-extra', !!form.querySelector('[data-bonus].is-extra'));
+    // Абзац: кнопки нет — у последней видимой пары запятая не нужна
+    const visible = items.filter((item) => expanded || !item.classList.contains('is-extra'));
+    items.forEach((item) => item.classList.toggle('is-last', more.hidden && item === visible[visible.length - 1]));
   };
   more?.addEventListener('click', () => {
     if (form.classList.contains('is-all')) {
-      subjects.forEach((item) => item.classList.toggle('is-extra', !filled(item)));
+      items.forEach((item) => item.classList.toggle('is-extra', !filled(item)));
       form.classList.remove('is-all');
       syncMore();
       if (more.hidden) form.querySelector('.exams-inline__num')?.focus();
       return;
     }
-    const first = subjects.find((item) => item.classList.contains('is-extra'));
+    const first = items.find((item) => item.classList.contains('is-extra'));
     form.classList.add('is-all');
     syncMore();
     first?.querySelector('input').focus();
   });
-  form.addEventListener('input', syncMore);
+
+  // Абзац: число шириной по содержимому («100», «—»), где браузер не умеет field-sizing: content
+  const sizeByContent = form.classList.contains('exams-inline--para') && !CSS.supports?.('field-sizing', 'content');
+  const fit = (input) => { input.style.width = input.value ? `${input.value.length + 0.15}ch` : '1.05em'; };
+  if (sizeByContent) form.querySelectorAll('.exams-inline__num').forEach(fit);
+  form.addEventListener('input', (event) => {
+    if (sizeByContent && event.target.matches('.exams-inline__num')) fit(event.target);
+    syncMore();
+  });
   syncMore();
 
   // Ссылка на /exams/ с data-exams-open: с JS — к блоку на этой странице. На странице вуза блок скрыт до клика
