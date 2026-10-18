@@ -25,11 +25,13 @@ class ViewsTestCase(TestCase):
     def setUpTestData(cls):
         # По программе в нескольких областях: чипы есть только у областей с программами
         uni = University.objects.create(name="Тестовый", slug="tu", city="Москва")
-        University.objects.create(name="Второй", slug="second", city="Казань")
+        second = University.objects.create(name="Второй", slug="second", city="Казань")
         for code, name in [("54.03.01", "Дизайн"), ("42.03.02", "Журналистика"), ("45.03.02", "Лингвистика"),
                            ("03.03.02", "Физика"), ("31.05.01", "Лечебное дело")]:
             direction = Direction.objects.create(code=code, name=name)
             Program.objects.create(university=uni, direction=direction, name=name)
+        # В списке городов подбора только города с программами — Казани нужна своя
+        Program.objects.create(university=second, direction=direction, name="Лечебное дело")
 
     def interests(self, user):
         return {i.area.code: (i.state, i.source) for i in UserInterest.objects.filter(user=user).select_related("area")}

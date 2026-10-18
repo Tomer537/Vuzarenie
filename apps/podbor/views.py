@@ -98,7 +98,12 @@ def podbor(request):
             "only_areas": True,  # отмеченные области всегда сужают список (план, раздел 2)
         }
 
-    result = services.podbor(profile, **filters)
+    # Все области — тот же фильтр, что ни одной: без отбора по областям, видны и программы вне областей.
+    # Отметки в панели остаются как выбрал человек (filters["area_codes"])
+    search = filters
+    if area_options and {a["code"] for a in area_options} <= set(filters["area_codes"]):
+        search = {**filters, "area_codes": []}
+    result = services.podbor(profile, **search)
     # Области абзацем, как на главной: в порядке базы (pk), а не по числу программ
     order = {area.code: i for i, area in enumerate(profile.all_areas)}
     area_choices = sorted(area_options, key=lambda a: order.get(a["code"], len(order)))
