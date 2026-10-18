@@ -330,8 +330,8 @@ class ViewTests(PodborTestCase):
         response = self.client.get(reverse("podbor") + "?all=1")
         self.assertEqual(response.context["best_sum"], 255)
         html = response.content.decode()
-        self.assertIn('для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle '
-                      'data-longest="введите баллы|300"><span class="num">255</span></button>', html)
+        self.assertIn('для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>'
+                      '<span class="num">255</span></button>', html)
         for part in ['Русский язык <span class="num">90</span>', 'Информатика <span class="num">85</span>',
                      'достижения <span class="num">+3</span>']:
             self.assertIn(part, html)

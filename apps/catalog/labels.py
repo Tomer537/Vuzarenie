@@ -2,6 +2,7 @@
 
 TYPE_PHRASES — короткие фразы типов интересов для «Вам интересно …» (результат теста, гайд).
 AREA_DATIVE  — области в дательном падеже для фразы подбора «Программы по медицине и психологии».
+             На телефоне словами одна область, от двух — числом (AREAS_LISTED_NARROW).
 AREA_SHORT   — короткие имена областей для строки программы («Биология» вместо «Биология и экология»).
 CITY_IN      — города из базы в предложном падеже: «в Москве». Нового города нет в словаре — «в городе Сочи».
 glue_initials — неразрывные пробелы в «им. Н. Э. Баумана», чтобы инициалы не отрывались от фамилии.
@@ -41,6 +42,7 @@ CITY_IN = {
 }
 
 AREAS_LISTED = 2  # словами — одна или две области: «по истории и дизайну»; от трёх — числом, «по 3 областям»
+AREAS_LISTED_NARROW = 1  # на телефоне словами только одна область: «по дизайну», от двух — «по 2 областям»
 
 
 def _areas_count(n):
@@ -48,31 +50,15 @@ def _areas_count(n):
     return f"{n} {'области' if n % 10 == 1 and n % 100 != 11 else 'областям'}"
 
 
-def areas_dative(codes, total=None):
-    """Кнопка фразы подбора «Программы по [ … ]»: одна или две области словами через «и», больше — «5 областям».
+def areas_dative(codes, total=None, listed=AREAS_LISTED):
+    """Кнопка фразы подбора «Программы по [ … ]»: до listed областей словами через «и», больше — «5 областям».
     Ни одной или все (total — сколько областей вообще можно выбрать) — «всем областям»: это один и тот же фильтр.
     codes — в порядке, в котором их показывать."""
     if not codes or (total and len(codes) >= total):
         return "всем областям"
-    if len(codes) > AREAS_LISTED:
+    if len(codes) > listed:
         return _areas_count(len(codes))
     return join_ru([AREA_DATIVE.get(code, code) for code in codes])
-
-
-def sentence_longest(area_codes, cities):
-    """Самые длинные варианты слов-кнопок фразы подбора — по ним sentence.js заранее резервирует высоту фразы,
-    чтобы смена областей, города или суммы не сдвигала страницу: {"areas": […], "city": […], "sum": […]}.
-
-    area_codes — все области, которые можно выбрать; cities — города из списка. В каждом списке несколько
-    кандидатов: какой из них займёт больше строк, решает замер в браузере (ширина букв разная)."""
-    names = sorted((AREA_DATIVE.get(code, code) for code in area_codes), key=len, reverse=True)
-    areas = ["всем областям"]
-    if len(names) > AREAS_LISTED:
-        areas.append(_areas_count(len(names)))
-    if names:
-        areas.append(join_ru(names[:AREAS_LISTED]))
-    places = sorted({city_in(c) for c in cities if c}, key=len, reverse=True)[:2]
-    return {"areas": areas, "city": [city_in("")] + places, "sum": ["введите баллы", "300"]}
 
 
 def city_in(city):
