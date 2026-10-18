@@ -42,17 +42,24 @@
     requestAnimationFrame(function () { queued = false; update(); });
   }
 
+  // Можно вызвать снова, когда абзац подменили (страница вуза после сохранения баллов): window.navLightup()
+  var listening = false;
   function init() {
+    groups = groups.filter(function (r) { return r.el.isConnected; });
     document.querySelectorAll(".lightup .g").forEach(function (g) {
       if (g.dataset.lightup) return;
       g.dataset.lightup = "1";
       groups.push({ el: g, words: split(g) });
     });
     if (!groups.length) return;
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    if (!listening) {
+      listening = true;
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+    }
     update();
   }
 
+  window.navLightup = init;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

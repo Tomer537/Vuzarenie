@@ -241,37 +241,12 @@
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
 .podbor-form.is-live [data-live-submit] { display: none; }
 
-/* Панели под фразой (sentence.js): с JS открыта одна, без JS — все. Одно правило раскрытия на сайт (v4, раздел 10):
-   высота 0 → по содержимому (grid-template-rows 0fr → 1fr) и прозрачность 0 → 1; открытие --dur-base (200 мс),
-   закрытие --dur-fast (150 мс), --ease; без сдвига и масштаба, содержимое внутри не движется — его открывает обёртка.
-   Линия 1.5 px и отступы — у .podbor-panel__body внутри .podbor-panel__clip (overflow: hidden), поэтому закрытая
-   панель места не занимает. Закрытая — visibility: hidden после закрытия: недоступна с клавиатуры и дикторам.
-   .is-instant — без перехода (прежняя панель при переключении на другую); .is-settled — открылась, обрезка снята
-   (иначе срезалась бы обводка фокуса у крайних вариантов) */
-.podbor-panel { display: grid; grid-template-rows: 1fr; min-width: 0; }
-.podbor-panel__clip { min-height: 0; min-width: 0; }
-.podbor-panel__body { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
-.js .podbor-panel {
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  transition: grid-template-rows var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease),
-    visibility 0s linear var(--dur-fast);
-}
-.js .podbor-panel.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  transition: grid-template-rows var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease), visibility 0s;
-}
-.js .podbor-panel__clip { overflow: hidden; }
-.js .podbor-panel.is-settled .podbor-panel__clip { overflow: visible; }
-.js .podbor-panel.is-instant { transition: none; }
-@media (prefers-reduced-motion: reduce) { .js .podbor-panel { transition: none; } }
+/* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все.
+   Раскрытие мгновенное (v4, раздел 10): закрытая панель — display: none, недоступна с клавиатуры и дикторам */
+.podbor-panel { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
+.js .podbor-panel:not(.is-open) { display: none; }
 .podbor-panel__title { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--text-2); }
 .podbor-panel__title + * { clear: both; }
-.podbor-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.podbor-exams__line { font-size: 17px; }
 .podbor-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--sp-4) var(--sp-5); max-width: 900px; }
 .podbor-more [data-fee-field][hidden] { display: none; }
 /* Места — строкой-фразой на всю ширину над ценой и вузами */
@@ -292,37 +267,68 @@
   .row > .save-form { justify-self: start; }
 }
 
-/* ===== Баллы ЕГЭ (/exams/, промт подбора 4.3; PROMPT 6.9): блоки «Предметы» и «Достижения» под линией 1.5 px,
-   предмет — строка «название — узкое поле» через тонкую линию, на ≥ 700 px в две колонки.
-   Баллы сохраняются сами (exams-autosave.js), статус — тихой строкой рядом с кнопкой ===== */
-.exams__subjects {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 48px;
-  min-width: 0;
-  margin: 0;
+/* ===== Баллы ЕГЭ встроенным блоком (components/_exams_inline.html, exams-autosave.js): подбор (панель «Баллы ЕГЭ»),
+   страница вуза, профиль, настройки, /exams/. Строка текстом «Русский язык 100 · Физика 100 · Достижения 5»: числа —
+   поля, оформленные как слова фразы (подчёркивание линией снизу, без рамки, фона и стрелок), ширина ~3 знака.
+   Ошибка — текстом под числом. С JS предметы без баллов — за «+ предмет» (.exams-inline__extra), без JS видно всё ===== */
+.exams-inline { min-width: 0; }
+.exams-inline__set { min-width: 0; margin: 0; padding: 0; border: 0; }
+.exams-inline__line { font-size: 20px; line-height: 1.7; color: var(--text-2); }
+.exams-inline__line + .exams-inline__line { margin-top: 2px; }
+.exams-inline__item { display: inline-flex; align-items: baseline; gap: .35em; white-space: nowrap; }
+.exams-inline__item label { cursor: pointer; }
+.exams-inline__cell { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.exams-inline__num {
+  width: 3.2ch;
   padding: 0;
   border: 0;
+  border-bottom: .06em solid var(--text-3);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
-@media (min-width: 700px) {
-  .exams__subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.exams-inline__num::-webkit-inner-spin-button,
+.exams-inline__num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.exams-inline__num::placeholder { color: var(--text-3); opacity: 1; }
+.exams-inline__num:hover { border-bottom-color: var(--text); }
+.exams-inline__num:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: 2px; border-bottom-color: var(--text); }
+.exams-inline__num[aria-invalid="true"] { border-bottom-color: var(--danger); }
+.exams-inline__error { font-size: 13px; line-height: 1.3; color: var(--danger); white-space: nowrap; }
+.exams-inline__sep { color: var(--text-3); }
+.exams-inline__more {
+  display: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: .06em;
+  text-underline-offset: .14em;
+  text-decoration-color: var(--text-3);
+  cursor: pointer;
 }
-.exams__error { margin-top: 14px; }
-.exam-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--exam-input);
-  align-items: center;
-  gap: 6px var(--sp-3);
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.exam-field__label { font-size: 17px; }
-.exam-field__input { text-align: center; }
-.exam-field__hint,
-.exam-field__error { grid-column: 1 / -1; }
-.exam-field:has(.field__error) .input { border-color: var(--danger); }
-.exams-actions__status { font-size: 15px; color: var(--text-2); }
-.exams-actions__status:empty { display: none; }
+.exams-inline__more:hover { text-decoration-color: var(--text); }
+.js .exams-inline__more { display: inline; }
+.js .exams-inline:not(.is-all) .exams-inline__extra { display: none; }
+.exams-inline__hint,
+.exams-inline__note { margin-top: 8px; font-size: 13px; color: var(--text-3); }
+.exams-inline__note a { color: var(--text-2); text-decoration: underline; text-underline-offset: .2em; }
+.exams-inline__problem { margin-bottom: 8px; font-size: 15px; color: var(--danger); }
+.exams-inline__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; }
+.exams-inline__foot .btn--text { padding-inline: 0; }
+.js .exams-inline__submit:not(.is-done) { display: none; }   /* с JS баллы сохраняются сами */
+.exams-inline__status { font-size: 13px; color: var(--text-3); }
+@media (max-width: 620px) { .exams-inline__line { font-size: 18px; } }
+.sheet .exams-inline { margin-top: 32px; }
+.uni-exams { margin-bottom: 32px; padding-top: 18px; border-top: 1.5px solid var(--text); }
+.prof__sum { margin-top: 12px; font-size: 15px; color: var(--text-2); }
 
 /* ===== Страница вуза (PROMPT 6.7, эталон screens/6-vuz-*): город и пилюли, имя крупно, полное имя, крупный абзац;
    вкладки как в подборе: Программы | О вузе | Новости | Фото | Отзывы (tabs.js) ===== */
@@ -358,9 +364,7 @@
 .uni-empty { font-size: 17px; color: var(--text-2); }
 
 /* ===== Программы: факультеты <details class="faculty"> с заголовком .fac, строки catalog/_program_row.html =====
-   Раскрытие папок и строк плавное (static/js/disclosure.js): высота содержимого и проявление за --disclosure-dur.
-   JS на время закрытия вешает .is-closing; без JS и при «уменьшить движение» — мгновенно, как обычный <details> */
-.faculty, .uprog { --disclosure-dur: var(--dur-base); }
+   Раскрытие мгновенное, как у обычного <details> (v4, раздел 10) */
 /* Закрытые папки идут плотно: заголовок .fac (линия 1.5 px, название 22 px, подпись) и стрелка справа */
 .faculty .fac { flex-wrap: nowrap; margin-top: 0; padding-block: 14px 16px; list-style: none; cursor: pointer; }
 /* Название и подпись переносятся внутри своего блока, стрелка всегда справа в первой строке */
@@ -377,10 +381,10 @@
   height: 20px;
   margin: 4px 0 0 auto;
   color: var(--text-3);
-  transition: transform var(--disclosure-dur) var(--ease), color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease);
 }
 .fac:hover .fac__chevron { color: var(--text); }
-.faculty[open]:not(.is-closing) .fac__chevron { transform: rotate(180deg); }
+.faculty[open] .fac__chevron { transform: rotate(180deg); }
 .faculty__programs { padding-bottom: 8px; }
 /* Вуз без факультетов: над списком линия 1.5 px, как над папкой */
 .uni-progs { border-top: 1.5px solid var(--text); }

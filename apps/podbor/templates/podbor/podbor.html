@@ -12,13 +12,13 @@
   Показать ещё: в группе сразу видны 9 строк, остальные data-extra (podbor-more.js), дальше по 12.
   Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
   Живой подбор (live-podbor.js): форма применяется сама, ответ подменяет только области data-live="…":
-  тексты кнопок фразы (s-areas, s-city), reset, fee-errors, results (у results data-total); после подмены
+  тексты кнопок фразы (s-areas, s-city, s-sum), reset, fee-errors, results (у results data-total); после подмены
   вкладки переинициализируются и остаются на выбранной группе. data-total — сумма программ во вкладках (result.shown):
   её пишет статус «Найдено N».
   Контекст: form, area_choices, selected_areas, sentence_areas, sentence_areas_narrow, sentence_city, best_sum, exams, bonus, has_exams,
   uni_options, selected_unis, result, saved_ids, can_reset.
 {% endcomment %}
-{% load static recs_tags labels_tags %}
+{% load static recs_tags labels_tags exams_tags %}
 
 {% block title %}Подбор программ по баллам ЕГЭ и интересам — Вузорение{% endblock %}
 {% block description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}
@@ -35,7 +35,7 @@
         [N]», на телефоне (≤ 700 px) четыре — «Программы» / «по …» / «в …» / «для суммы …» (.sentence__row и .sentence__seg).
         Пробелы между частями остаются в тексте — экранный диктор читает одно предложение. Области — две формы: на десктопе
         словами до двух, на телефоне одна (.sentence__wide / .sentence__narrow, вторая скрыта display: none){% endcomment %}
-      <p class="sentence sentence--rows"><span class="sentence__row"><span class="sentence__seg">Программы</span> <span class="sentence__seg">по <button type="button" aria-expanded="false" aria-controls="panel-areas" data-sentence-toggle><span data-live="s-areas">{% if sentence_areas == sentence_areas_narrow %}{{ sentence_areas }}{% else %}<span class="sentence__wide">{{ sentence_areas }}</span><span class="sentence__narrow">{{ sentence_areas_narrow }}</span>{% endif %}</span></button></span></span> <span class="sentence__row"><span class="sentence__seg">в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city">{{ sentence_city }}</span></button></span> <span class="sentence__seg">для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>{% if best_sum %}<span class="num">{{ best_sum }}</span>{% else %}введите баллы{% endif %}</button></span></span></p>
+      <p class="sentence sentence--rows"><span class="sentence__row"><span class="sentence__seg">Программы</span> <span class="sentence__seg">по <button type="button" aria-expanded="false" aria-controls="panel-areas" data-sentence-toggle><span data-live="s-areas">{% if sentence_areas == sentence_areas_narrow %}{{ sentence_areas }}{% else %}<span class="sentence__wide">{{ sentence_areas }}</span><span class="sentence__narrow">{{ sentence_areas_narrow }}</span>{% endif %}</span></button></span></span> <span class="sentence__row"><span class="sentence__seg">в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city">{{ sentence_city }}</span></button></span> <span class="sentence__seg">для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle><span data-live="s-sum">{% if best_sum %}<span class="num">{{ best_sum }}</span>{% else %}введите баллы{% endif %}</span></button></span></span></p>
 
       <div class="sentence-actions" data-reserve>
         <button type="button" class="btn btn--text btn--sm" aria-expanded="false" aria-controls="panel-more" data-sentence-toggle>Ещё условия</button>
@@ -48,102 +48,80 @@
         <p class="sentence-actions__status" role="status" aria-live="polite" data-live-status data-longest="Обновляем программы…|Найдено 1000 программ">Найдено {{ result.shown }} {{ result.shown|plural:"программа,программы,программ" }}</p>
       </div>
 
-      <div class="podbor-panel" id="panel-areas" data-sentence-panel>
-        <div class="podbor-panel__clip">
-          <fieldset class="podbor-panel__body">
-            <legend class="podbor-panel__title">{{ form.areas.label }}</legend>
-            <p class="cloud">
-              {% for a in area_choices %}<span class="item"><label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden" name="{{ form.areas.html_name }}" value="{{ a.code }}"{% if a.code in selected_areas %} checked{% endif %}>{{ a.name }}</label>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
-            </p>
-            {# Отмеченные области всегда сужают список; ничего не отмечено — все области (services.podbor) #}
-            <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
-          </fieldset>
-        </div>
-      </div>
+      <fieldset class="podbor-panel" id="panel-areas" data-sentence-panel>
+        <legend class="podbor-panel__title">{{ form.areas.label }}</legend>
+        <p class="cloud">
+          {% for a in area_choices %}<span class="item"><label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden" name="{{ form.areas.html_name }}" value="{{ a.code }}"{% if a.code in selected_areas %} checked{% endif %}>{{ a.name }}</label>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
+        </p>
+        {# Отмеченные области всегда сужают список; ничего не отмечено — все области (services.podbor) #}
+        <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
+      </fieldset>
 
-      <div class="podbor-panel" id="panel-city" data-sentence-panel>
-        <div class="podbor-panel__clip">
-          <fieldset class="podbor-panel__body">
-            {% include "components/_choices.html" with title=form.city.label name=form.city.html_name options=form.city.field.choices current=form.city.value|default:"" %}
-          </fieldset>
-        </div>
-      </div>
-
-      <div class="podbor-panel" id="panel-sum" data-sentence-panel>
-        <div class="podbor-panel__clip">
-          <div class="podbor-panel__body">
-            <p class="podbor-panel__title">Баллы ЕГЭ</p>
-            <div class="podbor-exams">
-              {% if has_exams %}
-                <p class="podbor-exams__line">{% for e in exams %}{{ e.name }} <span class="num">{{ e.score }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}{% if bonus %} · достижения <span class="num">+{{ bonus }}</span>{% endif %}</p>
-                <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--ghost btn--sm">Изменить</a>
-              {% else %}
-                <p class="podbor-exams__line">Без баллов покажем программы, но не шансы.</p>
-                <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}" class="btn btn--sm">Ввести баллы ЕГЭ</a>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
+      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
+        <legend class="podbor-panel__title">{{ form.city.label }}</legend>
+        {% include "components/_choices.html" with name=form.city.html_name options=form.city.field.choices current=form.city.value|default:"" %}
+      </fieldset>
 
       <div class="podbor-panel" id="panel-more" data-sentence-panel>
-        <div class="podbor-panel__clip">
-          <div class="podbor-panel__body">
-            <p class="podbor-panel__title">Ещё условия</p>
-            <div class="podbor-more">
-              {# Места — фразой из .fill-радиокнопок, как «Какие вузы показать» в вузах; варианты после первого со строчной #}
-              <fieldset class="podbor-place">
-                <legend class="field__label">{{ form.place.label }}</legend>
-                <p class="cloud cloud--options">
-                  {% for value, label in form.place.field.choices %}<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{{ form.place.html_name }}" value="{{ value }}"{% if value == form.place.value %} checked{% endif %}>{% if forloop.first %}{{ label }}{% else %}{{ label|lower }}{% endif %}</label>{% if not forloop.last %}, {% endif %}</span>{% endfor %}
-                </p>
-              </fieldset>
+        <p class="podbor-panel__title">Ещё условия</p>
+        <div class="podbor-more">
+          {# Места — тем же абзацем вариантов, что город (components/_choices.html); варианты после первого со строчной #}
+          <fieldset class="podbor-place">
+            <legend class="field__label">{{ form.place.label }}</legend>
+            {% include "components/_choices.html" with name=form.place.html_name options=form.place.field.choices current=form.place.value|default:"any" lower_rest=True %}
+          </fieldset>
 
-              <div class="field" data-fee-field{% if form.place.value == "budget" %} hidden{% endif %}>
-                <label for="{{ form.max_fee.auto_id }}" class="field__label">{{ form.max_fee.label }}</label>
-                <input type="number" name="{{ form.max_fee.html_name }}" id="{{ form.max_fee.auto_id }}" class="input num"
-                       min="0" step="10000" inputmode="numeric" placeholder="без ограничения"
-                       value="{{ form.max_fee.value|default_if_none:'' }}"
-                       {% if form.max_fee.errors %}aria-invalid="true" aria-describedby="{{ form.max_fee.auto_id }}_error"{% endif %}>
-                <div data-live="fee-errors">{% for error in form.max_fee.errors %}<p class="field__error" id="{{ form.max_fee.auto_id }}_error">{{ error }}</p>{% endfor %}</div>
-              </div>
+          <div class="field" data-fee-field{% if form.place.value == "budget" %} hidden{% endif %}>
+            <label for="{{ form.max_fee.auto_id }}" class="field__label">{{ form.max_fee.label }}</label>
+            <input type="number" name="{{ form.max_fee.html_name }}" id="{{ form.max_fee.auto_id }}" class="input num"
+                   min="0" step="10000" inputmode="numeric" placeholder="без ограничения"
+                   value="{{ form.max_fee.value|default_if_none:'' }}"
+                   {% if form.max_fee.errors %}aria-invalid="true" aria-describedby="{{ form.max_fee.auto_id }}_error"{% endif %}>
+            <div data-live="fee-errors">{% for error in form.max_fee.errors %}<p class="field__error" id="{{ form.max_fee.auto_id }}_error">{{ error }}</p>{% endfor %}</div>
+          </div>
 
-              <div class="field">
-                <span class="field__label" id="unis-label">{{ form.unis.label }}</span>
-                {# Без JS окно не открыть — кнопка скрыта до unis-filter.js; пустой выбор = все вузы #}
-                <button type="button" class="input unis-open" data-unis-open aria-haspopup="dialog" aria-labelledby="unis-label unis-open-text" hidden>
-                  <span id="unis-open-text" data-unis-text data-all="Все вузы">{% if selected_unis %}Выбрано: {{ selected_unis|length }}{% else %}Все вузы{% endif %}</span>
-                </button>
-              </div>
-            </div>
-
-            <dialog class="unis-dialog" data-unis-dialog aria-labelledby="unis-title">
-              <div class="unis-dialog__box">
-                <h3 class="unis-dialog__title" id="unis-title">Вузы</h3>
-                <input type="search" class="input" data-unis-search placeholder="Название или сокращение, например МГУ" autocomplete="off" aria-label="Поиск вуза">
-                <ul class="unis-dialog__list" data-unis-list>
-                  {% for u in uni_options %}
-                    <li data-search="{{ u.search }}">
-                      <label class="unis-dialog__item">
-                        <input type="checkbox" name="{{ form.unis.html_name }}" value="{{ u.slug }}"{% if u.slug in selected_unis %} checked{% endif %}>
-                        <span class="unis-dialog__short">{{ u.short_name|default:u.name|initials }}</span>
-                        {% if u.short_name %}<span class="unis-dialog__name">{{ u.name|initials }}</span>{% endif %}
-                        <span class="unis-dialog__city">{{ u.city }}</span>
-                      </label>
-                    </li>
-                  {% endfor %}
-                </ul>
-                <p class="note" data-unis-empty hidden>Вузы не найдены</p>
-                <div class="unis-dialog__actions">
-                  <button type="button" class="btn btn--text" data-unis-clear>Снять выбор</button>
-                  <button type="button" class="btn" data-unis-apply>Применить</button>
-                </div>
-              </div>
-            </dialog>
+          <div class="field">
+            <span class="field__label" id="unis-label">{{ form.unis.label }}</span>
+            {# Без JS окно не открыть — кнопка скрыта до unis-filter.js; пустой выбор = все вузы #}
+            <button type="button" class="input unis-open" data-unis-open aria-haspopup="dialog" aria-labelledby="unis-label unis-open-text" hidden>
+              <span id="unis-open-text" data-unis-text data-all="Все вузы">{% if selected_unis %}Выбрано: {{ selected_unis|length }}{% else %}Все вузы{% endif %}</span>
+            </button>
           </div>
         </div>
+
+        <dialog class="unis-dialog" data-unis-dialog aria-labelledby="unis-title">
+          <div class="unis-dialog__box">
+            <h3 class="unis-dialog__title" id="unis-title">Вузы</h3>
+            <input type="search" class="input" data-unis-search placeholder="Название или сокращение, например МГУ" autocomplete="off" aria-label="Поиск вуза">
+            <ul class="unis-dialog__list" data-unis-list>
+              {% for u in uni_options %}
+                <li data-search="{{ u.search }}">
+                  <label class="unis-dialog__item">
+                    <input type="checkbox" name="{{ form.unis.html_name }}" value="{{ u.slug }}"{% if u.slug in selected_unis %} checked{% endif %}>
+                    <span class="unis-dialog__short">{{ u.short_name|default:u.name|initials }}</span>
+                    {% if u.short_name %}<span class="unis-dialog__name">{{ u.name|initials }}</span>{% endif %}
+                    <span class="unis-dialog__city">{{ u.city }}</span>
+                  </label>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="note" data-unis-empty hidden>Вузы не найдены</p>
+            <div class="unis-dialog__actions">
+              <button type="button" class="btn btn--text" data-unis-clear>Снять выбор</button>
+              <button type="button" class="btn" data-unis-apply>Применить</button>
+            </div>
+          </div>
+        </dialog>
       </div>
     </form>
+
+    {% comment %}Баллы ЕГЭ — встроенным блоком (components/_exams_inline.html) со своей формой, поэтому панель стоит после
+      формы фильтров: формы не вкладываются. С JS открыта, как и другие, словом «для суммы [N]»; после сохранения
+      live-podbor.js обновляет сумму во фразе и выдачу, панель остаётся открытой{% endcomment %}
+    <div class="podbor-panel" id="panel-sum" data-sentence-panel>
+      <p class="podbor-panel__title">Баллы ЕГЭ</p>
+      {% exams_inline %}
+    </div>
 
     <div class="results" aria-label="Программы" data-live="results" data-total="{{ result.shown }}">
       {# shown — программы во вкладках: «Найдено N» совпадает с суммой вкладок #}
@@ -195,5 +173,6 @@
   <script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/unis-filter.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/exams-autosave.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/live-podbor.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

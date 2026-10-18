@@ -1,13 +1,19 @@
-// Баллы ЕГЭ сохраняются сами: через ~1,2 с после последнего ввода (сразу — при уходе из поля).
-// Прогрессивное улучшение: без JS работает обычная кнопка формы (POST → redirect).
+// Встроенный блок баллов ЕГЭ (components/_exams_inline.html, form[data-exams-inline]): один на сайт — панель «Баллы ЕГЭ»
+// в подборе, страница вуза, профиль, настройки и страница /exams/.
+// Прогрессивное улучшение: без JS работает кнопка формы (POST на exams → redirect по next), видны все предметы.
 //
-// Форма уходит в фоне на тот же адрес с X-Requested-With: fetch и получает JSON:
-//   {ok: true}                              — «Сохранено»;
-//   {ok: false, errors: {поле: [текст]}, message} — подсвечиваем поля (aria-invalid), текст ошибки пишем в статус.
+// Баллы сохраняются сами: через ~1,2 с после последнего ввода (сразу — при уходе из поля). Форма уходит в фоне
+// с X-Requested-With: fetch и получает JSON:
+//   {ok: true}                                    — «Сохранено», на документе событие exams:saved;
+//   {ok: false, errors: {поле: [текст]}, message} — текст ошибки под числом, aria-invalid, сообщение — в статус.
 // Пока ничего не введено, сервер отвечает «Укажите балл хотя бы по одному предмету» — это не ошибка человека,
 // статус остаётся тихим. Новый запрос отменяет предыдущий. Ошибка сети — «Не получилось сохранить».
+//
+// exams:saved слушает страница: подбор (live-podbor.js) обновляет сумму во фразе и выдачу; на других страницах здесь же
+// подменяются области [data-exams-refresh="…"] из свежей копии страницы — открытые папки и строки остаются открытыми.
+// Ссылка на /exams/ с [data-exams-open] (страница вуза) с JS не уводит, а показывает блок на месте ([data-exams-host]).
 (() => {
-  const form = document.querySelector('form[data-autosave]');
+  const form = document.querySelector('form[data-exams-inline]');
   if (!form || !window.fetch || !window.AbortController) return;
 
   const status = form.querySelector('[data-autosave-status]');
@@ -15,33 +21,53 @@
   const SOON_MS = 400;
   let timer = null;
   let controller = null;
-  let saved = new URLSearchParams(new FormData(form)).toString(); // что уже на сервере: без изменений не отправляем
+  const serialize = () => new URLSearchParams(new FormData(form)).toString();
+  let saved = serialize(); // что уже на сервере: без изменений не отправляем
 
   const say = (text) => { if (status) status.textContent = text; };
-  const serialize = () => new URLSearchParams(new FormData(form)).toString();
-
   const schedule = (ms) => {
     clearTimeout(timer);
     timer = setTimeout(save, ms);
   };
 
+  // Ошибки — текстом под числом: <span class="exams-inline__error" id="<id>_error">, связан через aria-describedby
   function mark(errors) {
-    form.querySelectorAll('input[aria-invalid]').forEach((input) => input.removeAttribute('aria-invalid'));
-    form.querySelectorAll('.exam-field__error[data-autosave-error]').forEach((p) => p.remove());
-    Object.entries(errors).forEach(([name, messages]) => {
-      const input = form.elements[name];
-      if (input) input.setAttribute('aria-invalid', 'true');
+    form.querySelectorAll('.exams-inline__num').forEach((input) => {
+      const messages = errors[input.name];
+      const errorId = `${input.id}_error`;
+      let note = document.getElementById(errorId);
+      const describedBy = (input.getAttribute('aria-describedby') || '').split(' ').filter((id) => id && id !== errorId);
+      if (messages?.length) {
+        if (!note) {
+          note = document.createElement('span');
+          note.className = 'exams-inline__error';
+          note.id = errorId;
+          input.after(note);
+        }
+        note.textContent = messages[0];
+        input.setAttribute('aria-invalid', 'true');
+        describedBy.push(errorId);
+      } else {
+        note?.remove();
+        input.removeAttribute('aria-invalid');
+      }
+      if (describedBy.length) input.setAttribute('aria-describedby', describedBy.join(' '));
+      else input.removeAttribute('aria-describedby');
     });
   }
 
   async function save() {
     const body = serialize();
-    if (body === saved) return;
+    if (body === saved) { // вернули то, что уже сохранено (например, 120 → 80): ошибок больше нет
+      controller?.abort();
+      mark({});
+      return;
+    }
     controller?.abort();
     controller = new AbortController();
     say('Сохраняем…');
     try {
-      const response = await fetch(form.action || location.href, {
+      const response = await fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
         headers: { 'X-Requested-With': 'fetch', Accept: 'application/json' },
@@ -53,6 +79,7 @@
         saved = body;
         mark({});
         say('Сохранено');
+        document.dispatchEvent(new CustomEvent('exams:saved'));
       } else {
         mark(data.errors || {});
         const quiet = !Object.keys(data.errors || {}).length; // ничего не введено — не ругаемся
@@ -60,16 +87,71 @@
       }
     } catch (error) {
       if (error.name === 'AbortError') return;
-      say('Не удалось сохранить баллы. Отправьте форму кнопкой внизу.');
+      say('Не получилось сохранить баллы. Проверьте соединение и попробуйте ещё раз.');
     }
   }
 
-  form.addEventListener('input', (event) => {
-    const field = event.target;
+  form.addEventListener('input', () => {
     say('');
-    schedule(field.type === 'checkbox' ? SOON_MS : TYPING_MS);
+    schedule(TYPING_MS);
   });
   form.addEventListener('change', () => schedule(SOON_MS)); // ушли из поля — не ждём конца паузы
-  // Кнопка «Готово» отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
+  // Кнопка («Готово» на /exams/) отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
   form.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); });
+
+  // «+ предмет»: показать остальные предметы и встать на первый из них
+  const more = form.querySelector('[data-exams-more]');
+  more?.addEventListener('click', () => {
+    form.classList.add('is-all');
+    more.setAttribute('aria-expanded', 'true');
+    more.hidden = true;
+    document.getElementById(more.getAttribute('aria-controls'))?.querySelector('input')?.focus();
+  });
+
+  // Ссылка «Введите баллы» на странице вуза: блок появляется на месте, над программами
+  const host = form.closest('[data-exams-host]');
+  document.querySelectorAll('a[data-exams-open]').forEach((link) => {
+    if (!host) return;
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
+      const panel = host.closest('[role="tabpanel"]');
+      if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
+      host.hidden = false;
+      host.scrollIntoView({ block: 'nearest' });
+      form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
+    });
+  });
+
+  // Другие страницы: после сохранения подменить их области [data-exams-refresh] из свежей копии страницы
+  const regions = () => [...document.querySelectorAll('[data-exams-refresh]')];
+  if (!regions().length) return;
+  let refreshing = null;
+  document.addEventListener('exams:saved', async () => {
+    refreshing?.abort();
+    const mine = new AbortController();
+    refreshing = mine;
+    try {
+      const response = await fetch(location.href, { credentials: 'same-origin', signal: mine.signal });
+      if (!response.ok) return;
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (refreshing !== mine) return;
+      // Какие папки и строки были открыты — те и останутся (строки по id, папки по заголовку)
+      const keyOf = (d) => d.id || (d.matches('.faculty') ? `faculty:${d.querySelector('.fac h3')?.textContent.trim()}` : '');
+      const openKeys = new Set([...document.querySelectorAll('details[open]')].map(keyOf).filter(Boolean));
+      regions().forEach((old) => {
+        const fresh = doc.querySelector(`[data-exams-refresh="${old.dataset.examsRefresh}"]`);
+        if (!fresh) return;
+        const node = document.importNode(fresh, true);
+        node.querySelectorAll('details').forEach((d) => {
+          const key = keyOf(d);
+          if (key) d.open = openKeys.has(key);
+        });
+        old.replaceWith(node);
+      });
+      window.navLightup?.(); // проявление серого продолжения абзаца — для нового абзаца тоже
+    } catch (error) {
+      /* не вышло — числа обновятся при следующем заходе */
+    }
+  });
 })();

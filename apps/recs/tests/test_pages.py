@@ -98,8 +98,8 @@ class FeedTests(PagesTestCase):
         self.assertEqual(self.slugs(moscow.context["universities"]), ["b"])
         self.assertEqual(self.sentence(moscow), "Вузы в Москве")
         # Город — список вариантов в панели (радиокнопки, без <select>), выбранный отмечен checked
-        self.assertContains(moscow, '<label class="choices__item"><input type="radio" class="visually-hidden" '
-                                    'name="city" value="Москва" checked>Москва</label>', html=False)
+        self.assertContains(moscow, '<label class="fill"><input type="radio" class="visually-hidden" '
+                                    'name="city" value="Москва" checked>Москва</label>')
         self.assertNotContains(moscow, '<select name="city"')
         self.assertEqual(self.slugs(self.feed("?city=Атлантида").context["universities"]), ["a", "b"])  # нет в базе — любой
         # Город, где вузы есть, а программ нет, в списке не показываем и как фильтр не принимаем
@@ -110,7 +110,7 @@ class FeedTests(PagesTestCase):
         self.assertNotContains(response, 'value="Нижний Новгород"')
         # Без JS форма GET отправляет city — список вузов отбирается по нему
         self.assertContains(self.feed(), '<form method="get" action="/feed/" class="unis-form" data-autosubmit>')
-        self.assertContains(self.feed(), 'name="city" value="" checked>Любой город</label>')
+        self.assertContains(self.feed(), 'name="city" value="" checked>Любой город</label>, </span>')
 
     def test_sort_by_scores_then_lowest_passing(self):
         c = University.objects.create(name="В университет", slug="c", city="Томск")
@@ -847,23 +847,20 @@ class PodborPaperTests(PagesTestCase):
         self.assertNotIn("data-reserve>Программы", html)
         self.assertNotIn('<p class="sentence sentence--rows" data-reserve', html)  # резерва у фразы больше нет
 
-    def test_panels_have_clip_and_body(self):
-        """Раскрытие панелей (v4, раздел 10): снаружи сетка .podbor-panel (0fr → 1fr), внутри обрезка .podbor-panel__clip,
-        линия и отступы — у .podbor-panel__body, поэтому закрытая панель места не занимает. То же в вузах."""
+    def test_panels_open_instantly(self):
+        """Раскрытие мгновенное (этап 3а): панель — один элемент, закрытая — display: none, без переходов и обёрток."""
+        import pathlib
         self.program(self.a, self.phys, "Физика", SAFE)
         html = self.page().content.decode()
         for panel, tag in (("panel-areas", "fieldset"), ("panel-city", "fieldset"), ("panel-sum", "div"), ("panel-more", "div")):
-            self.assertRegex(html, rf'<div class="podbor-panel" id="{panel}" data-sentence-panel>\s*'
-                                   rf'<div class="podbor-panel__clip">\s*<{tag} class="podbor-panel__body">')
-        feed = self.client.get(reverse("feed")).content.decode()
-        self.assertRegex(feed, r'<div class="podbor-panel" id="panel-city" data-sentence-panel>\s*'
-                               r'<div class="podbor-panel__clip">\s*<fieldset class="podbor-panel__body">')
-        import pathlib
+            self.assertIn(f'<{tag} class="podbor-panel" id="{panel}" data-sentence-panel>', html)
+        self.assertNotIn("podbor-panel__clip", html)
         css = pathlib.Path("static/css/pages.css").read_text()
-        self.assertNotIn(".js .podbor-panel:not(.is-open) { display: none; }", css)  # больше не рывком
-        self.assertIn("grid-template-rows var(--dur-base) var(--ease)", css)  # открытие 200 мс
-        self.assertIn("grid-template-rows var(--dur-fast) var(--ease)", css)  # закрытие 150 мс
-        self.assertIn("@media (prefers-reduced-motion: reduce) { .js .podbor-panel { transition: none; } }", css)
+        self.assertIn(".js .podbor-panel:not(.is-open) { display: none; }", css)
+        self.assertNotIn("grid-template-rows var(--dur", css)
+        sentence = pathlib.Path("static/js/sentence.js").read_text()
+        self.assertNotIn("transitionend", sentence)
+        self.assertNotIn("is-settled", sentence)
 
     def test_all_areas_is_the_same_filter_as_none(self):
         """Все области — без отбора по областям: программа вне областей видна, число то же, отметки остаются."""
@@ -888,28 +885,28 @@ class PodborPaperTests(PagesTestCase):
         self.assertEqual(cities, ["", "Долгопрудный"])
 
     def test_city_and_place_are_radios(self):
-        """Город — список вариантов в панели, места — фраза из .fill-радиокнопок; <select> в подборе нет."""
+        """Город и места — один компонент: абзац .fill-радиокнопок через запятую (components/_choices.html), без <select>."""
         self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика", SAFE)
         html = self.page("?city=Москва&place=budget&only_areas=on").content.decode()
         self.assertNotIn("<select", html)
         self.assertNotIn('class="select"', html)
+        self.assertNotIn("choices__item", html)  # колоночного списка с линиями больше нет
         self.assertNotIn("js/select.js", html)  # выпадающий список остался только в настройках профиля
+        self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
+        self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
+        radio = '<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{}" value="{}"{}>{}</label>'
+        self.assertIn('<p class="cloud cloud--options" data-choices>' + radio.format("city", "", "", "Любой город") + ", </span>",
+                      html)
+        self.assertIn(radio.format("city", "Долгопрудный", "", "Долгопрудный") + ", </span>", html)
+        self.assertIn(radio.format("city", "Москва", " checked", "Москва") + "</span></p>", html)
+        self.assertIn(radio.format("place", "any", "", "Бюджет и платное") + ", </span>", html)
+        self.assertIn(radio.format("place", "budget", " checked", "только бюджет"), html)
+        self.assertIn(radio.format("place", "paid", "", "только платное"), html)
+        self.assertRegex(html, r"data-fee-field hidden")  # только бюджет — поле цены не нужно
         self.login()
         self.assertContains(self.client.get(reverse("profile_edit")), "js/select.js")
         self.client.logout()
-        self.assertIn('<div class="podbor-panel" id="panel-city" data-sentence-panel>', html)
-        self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
-        self.assertIn('<div class="choices" data-choices>', html)
-        self.assertIn('<label class="choices__item"><input type="radio" class="visually-hidden" name="city" value="">'
-                      'Любой город</label>', html)
-        self.assertIn('name="city" value="Москва" checked>Москва</label>', html)
-        self.assertIn('name="city" value="Долгопрудный">Долгопрудный</label>', html)
-        self.assertIn('<label class="fill"><input type="radio" class="visually-hidden" name="place" value="any">'
-                      'Бюджет и платное</label>, </span>', html)
-        self.assertIn('name="place" value="budget" checked>только бюджет</label>', html)
-        self.assertIn('name="place" value="paid">только платное</label>', html)
-        self.assertRegex(html, r"data-fee-field hidden")  # только бюджет — поле цены не нужно
 
     def test_form_without_js_sends_city(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -1026,3 +1023,83 @@ class TabsMarkupTests(PagesTestCase):
         # «Программы» первая (PROMPT 6.7): без хеша tabs.js открывает первую вкладку
         self.assertEqual(re.findall(r'<a href="#(\w+)"', nav), ["programs", "about", "news", "reviews"])
         self.assertIn('aria-label="Разделы страницы"', nav)
+
+
+class ExamsInlineTests(PagesTestCase):
+    """Баллы ЕГЭ одним встроенным блоком (components/_exams_inline.html) вместо перехода на /exams/ (этап 3а)."""
+
+    FORM = '<form method="post" action="/exams/" class="exams-inline'
+
+    def setUp(self):
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+
+    def test_block_on_podbor_uni_profile_settings_and_exams_page(self):
+        podbor = self.client.get(reverse("podbor")).content.decode()
+        panel = podbor[podbor.index('<div class="podbor-panel" id="panel-sum" data-sentence-panel>'):podbor.index('class="results"')]
+        self.assertIn(self.FORM, panel)
+        self.assertLess(podbor.index("</form>", podbor.index("data-live-form")), podbor.index('id="panel-sum"'))  # формы не вложены
+        self.assertIn('<input type="hidden" name="next" value="/podbor/">', podbor)
+        self.assertIn("Баллы сохранятся в этом браузере.", podbor)  # гостю — тихая строка
+        self.assertIn("js/exams-autosave.js", podbor)
+        for gone in ("Ввести баллы ЕГЭ", ">Изменить</a>", "podbor-exams"):
+            self.assertNotIn(gone, podbor)
+        # Страница вуза: «Введите баллы» — ссылкой на /exams/ (без JS), с JS показывает скрытый блок над программами
+        self.login({"physics": ("on", "manual")})
+        uni = self.client.get(reverse("university_detail", args=["a"])).content.decode()
+        self.assertIn('<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>', uni)
+        self.assertRegex(uni, r'<div class="uni-exams" data-exams-host hidden>\s*' + re.escape(self.FORM))
+        self.assertLess(uni.index("data-exams-host"), uni.index('data-exams-refresh="programs"'))
+        self.assertIn("js/exams-autosave.js", uni)
+        # Профиль и настройки — блок вместо ссылки
+        for name in ("profile", "profile_edit"):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn(self.FORM, html, name)
+            self.assertNotIn('href="/exams/?next=', html, name)
+            self.assertNotIn("Баллы сохранятся в этом браузере.", html, name)  # вошедшему — без строки про браузер
+        # Страница /exams/ — тот же блок с кнопкой «Подобрать программы»
+        exams = self.client.get(reverse("exams") + "?next=/university/a/").content.decode()
+        self.assertIn(self.FORM, exams)
+        self.assertIn('<input type="hidden" name="next" value="/university/a/">', exams)
+        self.assertIn("exams-inline__submit is-done\">Подобрать программы</button>", exams)
+
+    def test_filled_subjects_in_line_rest_behind_more(self):
+        from apps.podbor.services import save_exams  # noqa: F401 — гость сохраняет через POST
+        self.client.post(reverse("exams"), {"subject_russian": 90, "subject_physics": 80, "bonus": 2})
+        html = self.client.get(reverse("podbor")).content.decode()
+        block = markup.exams_inline(html)
+        self.assertEqual(block["main"], [("Русский язык", "90"), ("Физика", "80"), ("Достижения", "2")])
+        self.assertIn(("Химия", ""), block["extra"])
+        self.assertIn('<button type="button" class="exams-inline__more" data-exams-more aria-expanded="false" '
+                      'aria-controls="exams-extra">+ предмет</button>', html)
+        self.assertIn('class="exams-inline" data-exams-inline', html)  # не is-all: остальные за «+ предмет»
+        # Сумма во фразе — область live-podbor.js: после сохранения она обновляется вместе с выдачей
+        self.assertIn('<span data-live="s-sum"><span class="num">170</span></span>', html)
+
+    def test_without_scores_everything_open(self):
+        html = self.client.get(reverse("podbor")).content.decode()
+        block = markup.exams_inline(html)
+        self.assertEqual(block["main"][0], ("Русский язык", ""))
+        self.assertEqual(block["main"][-1], ("Достижения", "0"))
+        self.assertEqual(block["extra"], [])
+        self.assertIn('class="exams-inline is-all" data-exams-inline', html)
+        self.assertNotIn("+ предмет", html)
+        self.assertIn('<span data-live="s-sum">введите баллы</span>', html)
+
+    def test_fetch_save_and_errors(self):
+        fetch = {"HTTP_X_REQUESTED_WITH": "fetch"}
+        ok = self.client.post(reverse("exams"), {"subject_russian": 90, "subject_math": 80, "bonus": 0}, **fetch)
+        self.assertEqual(ok.json(), {"ok": True})
+        bad = self.client.post(reverse("exams"), {"subject_russian": 120, "subject_math": 80, "bonus": 11}, **fetch).json()
+        self.assertFalse(bad["ok"])
+        self.assertEqual(bad["errors"], {"subject_russian": ["От 0 до 100"], "bonus": ["От 0 до 10"]})
+        self.assertEqual(self.client.get(reverse("podbor")).context["best_sum"], 170)  # ошибка не стёрла сохранённое
+
+    def test_without_js_form_returns_by_next(self):
+        response = self.client.post(reverse("exams"), {"subject_russian": 90, "subject_math": 80, "bonus": 0,
+                                                       "next": "/university/a/"})
+        self.assertRedirects(response, "/university/a/", fetch_redirect_response=False)
+        # Ошибка без JS — та же страница /exams/ с текстом ошибки под числом и aria-invalid
+        bad = self.client.post(reverse("exams"), {"subject_russian": 120, "bonus": 0, "next": "/podbor/"}).content.decode()
+        self.assertIn('aria-describedby="id_subject_russian_error" aria-invalid="true">'
+                      '<span class="exams-inline__error" id="id_subject_russian_error">От 0 до 100</span>', bad)

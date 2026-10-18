@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static recs_tags labels_tags %}
+{% load static recs_tags labels_tags exams_tags %}
 {% comment %}
   Профиль (docs/redesign-v5/PROMPT.md, 6.8; эталон screens/7-profil-*).
     [ Профиль ]                                                     Настройки  Выйти
@@ -50,21 +50,13 @@
       {% endif %}
     </div>
 
-    {# ===== Мои баллы ЕГЭ: число и предмет, достижения, сумма трёх лучших (то же число, что во фразе подбора) ===== #}
+    {% comment %}===== Мои баллы ЕГЭ: встроенный блок (components/_exams_inline.html) — правятся на месте, без перехода на /exams/.
+      Ниже тихой строкой сумма трёх лучших (то же число, что во фразе подбора); после сохранения exams-autosave.js
+      подменяет её (data-exams-refresh) ====={% endcomment %}
     <section class="block" aria-labelledby="exams-title">
-      <div class="block__h">
-        <h2 class="block__title" id="exams-title">Мои баллы ЕГЭ</h2>
-        <a href="{% url 'exams' %}?next={% url 'profile' %}" class="btn btn--text btn--sm">{% if exams %}Изменить{% else %}Ввести{% endif %}</a>
-      </div>
-      {% if exams %}
-        <div class="nums">
-          {% for e in exams %}<div><b>{{ e.score }}</b><span>{{ e.name|lower }}</span></div>{% endfor %}
-          {% if bonus %}<div><b>+{{ bonus }}</b><span>за достижения</span></div>{% endif %}
-          <div class="sum"><b>{{ best_sum }}</b><span>лучшая сумма трёх</span></div>
-        </div>
-      {% else %}
-        <p class="prof__empty">Баллы ещё не введены. С ними подбор и «Мой список» покажут шансы.</p>
-      {% endif %}
+      <div class="block__h"><h2 class="block__title" id="exams-title">Мои баллы ЕГЭ</h2></div>
+      {% exams_inline %}
+      <p class="prof__sum" data-exams-refresh="prof-sum">{% if best_sum %}Лучшая сумма трёх — <span class="num">{{ best_sum }}</span>.{% else %}Баллы ещё не введены. С ними подбор и «Мой список» покажут шансы.{% endif %}</p>
     </section>
 
     {# ===== Мой список: числа по группам, ниже вкладки «Программы» и «Вузы» ===== #}
@@ -127,5 +119,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/exams-autosave.js' %}?v={{ asset_v }}" defer></script>
   {% if news|length > 9 %}<script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>{% endif %}
 {% endblock %}
