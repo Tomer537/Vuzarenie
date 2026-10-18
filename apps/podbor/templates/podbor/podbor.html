@@ -11,7 +11,7 @@
       Без JS вкладки — ссылки на группы, группы идут подряд.
   Показать ещё: в группе сразу видны 9 строк, остальные data-extra (podbor-more.js), дальше по 12.
   Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
-  Живой подбор (live-podbor.js): форма применяется сама, ответ подменяет только области data-live="…":
+  Живой подбор (live-filter.js): форма применяется сама, ответ подменяет только области data-live="…":
   тексты кнопок фразы (s-areas, s-city, s-sum), reset, fee-errors, results (у results data-total); после подмены
   вкладки переинициализируются и остаются на выбранной группе. data-total — сумма программ во вкладках (result.shown):
   её пишет статус «Найдено N».
@@ -44,8 +44,8 @@
         {% comment %}Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию. Кнопка в разметке всегда:
           сбрасывать нечего — hidden, но место под неё в строке зарезервировано (data-reserve-show){% endcomment %}
         <span data-live="reset"><button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text btn--sm" data-reserve-show{% if not can_reset %} hidden{% endif %}>Сбросить фильтры</button></span>
-        {# «Найдено N программ» — сразу от сервера; после изменений «Обновляем…» и новое число пишет live-podbor.js #}
-        <p class="sentence-actions__status" role="status" aria-live="polite" data-live-status data-longest="Обновляем программы…|Найдено 1000 программ">Найдено {{ result.shown }} {{ result.shown|plural:"программа,программы,программ" }}</p>
+        {# «Найдено N программ» — сразу от сервера; после изменений live-filter.js пишет data-busy, потом этот же текст из ответа #}
+        <p class="sentence-actions__status" role="status" aria-live="polite" data-live-status data-busy="Обновляем программы…" data-longest="Обновляем программы…|Найдено 1000 программ">Найдено {{ result.shown }} {{ result.shown|plural:"программа,программы,программ" }}</p>
       </div>
 
       <fieldset class="podbor-panel" id="panel-areas" data-sentence-panel>
@@ -117,7 +117,7 @@
 
     {% comment %}Баллы ЕГЭ — встроенным блоком (components/_exams_inline.html) со своей формой, поэтому панель стоит после
       формы фильтров: формы не вкладываются. С JS открыта, как и другие, словом «для суммы [N]»; после сохранения
-      live-podbor.js обновляет сумму во фразе и выдачу, панель остаётся открытой{% endcomment %}
+      live-filter.js обновляет сумму во фразе и выдачу, панель остаётся открытой{% endcomment %}
     <div class="podbor-panel" id="panel-sum" data-sentence-panel>
       <p class="podbor-panel__title">Баллы ЕГЭ</p>
       {% exams_inline %}
@@ -174,5 +174,5 @@
   <script src="{% static 'js/layout-fix.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/unis-filter.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/exams-autosave.js' %}?v={{ asset_v }}" defer></script>
-  <script src="{% static 'js/live-podbor.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/live-filter.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}

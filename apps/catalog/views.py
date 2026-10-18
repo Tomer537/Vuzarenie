@@ -317,6 +317,7 @@ def feed(request):
         "sortable": sortable,
         "sort": sort,
         "sort_links": {"score": link(sort="score"), "alpha": link(sort="alpha")},
+        "here": link(),  # адрес этого выбора без пустых параметров — для history.replaceState (live-filter.js)
     })
 
 

@@ -186,7 +186,6 @@
 /* Фраза — та же форма, что в подборе (.sentence--rows ниже): «Вузы по [областям]» / «в [городе]», на телефоне три строки */
 .unis .sentence { margin-top: 18px; max-width: 25em; }
 .unis-form__submit { margin-top: var(--sp-4); }
-.unis-form.is-auto [data-autosubmit-button] { display: none; }   /* с JS форма уходит сама (sentence.js) */
 .unis__list .prog:first-child { padding-top: 22px; }
 /* Совпадение поиска в названии (feed-search.js) — заливка цветом линии, без браузерного жёлтого */
 .pname mark { background: var(--line); color: inherit; border-radius: 2px; padding-inline: 1px; }
@@ -240,8 +239,8 @@
 .sentence-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 12px; margin-top: 16px; }
 .sentence-actions .btn--text { padding-inline: 0; }
 .sentence-actions__status { font-size: 13px; color: var(--text-3); }
-/* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */
-.podbor-form.is-live [data-live-submit] { display: none; }
+/* Живой фильтр (live-filter.js, подбор и Вузы): форма применяется сама — кнопка «Показать программы» / «Показать» не нужна */
+form.is-live [data-live-submit] { display: none; }
 
 /* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все.
    Раскрытие мгновенное (v4, раздел 10): закрытая панель — display: none, недоступна с клавиатуры и дикторам */
