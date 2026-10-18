@@ -42,7 +42,7 @@ from django.db import models, transaction
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import AdmissionResult, PassingScore, ProgramSubject, Subject
-from apps.sources import exams, features, groups, pdfresults, scoretables, sveden, tables
+from apps.sources import exams, features, groups, jsonscores, pdfresults, scoretables, sveden, tables
 from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 PENDING = ProgramFeature.Status.PENDING
@@ -260,6 +260,8 @@ class Command(BaseCommand):
         same_school = [p for p in current if short and p.faculty and short in (p.faculty.short_name, p.faculty.name)]
         if len(same_school) == 1:
             return same_school
+        if len(current) == 1:  # ИТМО: конкурс — направление целиком, программы внутри
+            return current
         self.note("Программы из /sveden/ без конкурсной группы — не записаны", f"{direction} {t['name'][:80]}")
         return []
 
@@ -350,6 +352,10 @@ class Command(BaseCommand):
                 self.note("Конкурсные группы: не всё понятно", f"{t['file']} ({t['source']}): {problem}")
             if self.source_url(t["source"]):
                 parsed.append((table, self.source_url(t["source"])))
+        # Баллы в JSON страницы (ИТМО: abit.itmo.ru/bachelor — по направлениям за все годы)
+        for name, url in self.sources.items():
+            if name.startswith("page") and self.source_url(url) and (self.folder / name).exists():
+                parsed += [(table, url) for table in jsonscores.tables((self.folder / name).read_bytes())]
         if not parsed:
             return
         if any(p.department for p in self.programs):
@@ -357,7 +363,10 @@ class Command(BaseCommand):
             self.group_files = set()
             return
         self.groups_found = True
-        years = [table["year"] for table, _ in parsed if table["year"] and any(r["values"] for r in table["rows"])]
+        # Последний год приёма — самый свежий год, по которому есть строки бакалавриата и специалитета
+        # (у ИТМО в 2026 баллов ещё нет, но список направлений и испытаний уже свежий)
+        years = [table["year"] for table, _ in parsed
+                 if table["year"] and any(r["direction"][3:5] in ("03", "05") for r in table["rows"])]
         latest = max(years) if years else scoretables.last_campaign_year(self.scanned)
 
         # Группы приёма последнего года — из таблиц этого года (статистика, места, испытания).
@@ -384,6 +393,8 @@ class Command(BaseCommand):
                 if r["exams"] and item["exams_source"] in ("", url):
                     item["exams"].append((r["exams"], r["min_score"]))
                     item["exams_source"] = url
+                if r.get("subjects") and not item.get("subjects"):
+                    item["subjects"], item["exams_source"] = r["subjects"], url
         self.current = set()
         for (direction, group_key, form), item in info.items():
             same = [p for p in self.by_direction.get(direction, [])
@@ -401,7 +412,7 @@ class Command(BaseCommand):
             self.current.add(program.pk)
             for name in item["programs"]:
                 self.group_of[(direction, program_key(name))] = program
-            subjects = group_subjects(item["exams"])
+            subjects = item.get("subjects") or group_subjects(item["exams"])
             if subjects:
                 if len(subjects) >= 2:
                     self.group_exams.append({"direction": direction, "department": "", "programs": [program],
@@ -675,6 +686,8 @@ class Command(BaseCommand):
     # ---------- admission.csv → результаты приёма ----------
 
     def import_admission(self):
+        self.cities = {c.lower() for c in University.objects.values_list("city", flat=True)} | {
+            "москва", "санкт-петербург", "нижний новгород", "пермь", "калуга", "мытищи", "ташкент"}
         # PDF раздела /sveden/ («Информация о результатах приёма за 2025 год») — год написан в заголовке
         for name, url, pages in self.documents:
             table = pdfresults.admission_table(pages) if name.startswith("doc") else None
@@ -682,8 +695,7 @@ class Command(BaseCommand):
                 continue
             # ВШЭ выкладывает по документу на кампус, первая строка — город: чужие кампусы не наши
             first_line = pages[0][1].strip().split("\n", 1)[0].strip()
-            if (re.fullmatch(r"[А-ЯЁ][а-яё]+(?:[- ][А-ЯЁ][а-яё]+)*", first_line)
-                    and first_line.lower() != (self.university.city or "").lower()):
+            if first_line.lower() in self.cities and first_line.lower() != (self.university.city or "").lower():
                 self.note("Результаты приёма в PDF: другой город (филиал, кампус) — пропущены", f"{name}: {first_line}")
                 continue
             if not any(r["direction"][3:5] in ("03", "05") for r in table["rows"]):

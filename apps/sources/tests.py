@@ -1040,3 +1040,29 @@ class HseTablesTests(SimpleTestCase):
         self.assertEqual({r["form"] for r in table["rows"]}, {"очная"})
         self.assertEqual(group_subjects([(r["exams"], r["min_score"]) for r in table["rows"]]), [
             ("math", 75, None), ("physics", 70, 1), ("informatics", 70, 1), ("russian", 65, None)])
+
+
+class JsonScoresTests(SimpleTestCase):
+    """ИТМО: баллы по направлениям за годы — в JSON страницы abit.itmo.ru/bachelor."""
+
+    def test_records_by_year_with_exams(self):
+        from . import jsonscores
+
+        scores = [
+            {"title": "01.03.02 «Прикладная математика и информатика»", "year": 2023, "degree": "bachelor",
+             "study_form": "internal", "pass_score": 294, "average_score": 97.7, "disciplines": []},
+            {"title": "Прикладная математика и информатика", "direction_codes": ["01.03.02"], "year": 2026,
+             "degree": "bachelor", "study_form": "internal", "pass_score": None, "disciplines": [
+                 {"priority": 1, "min_score": 0, "type": "common", "discipline": {"title": "Математика"}},
+                 {"priority": 2, "min_score": 0, "type": "common", "discipline": {"title": "Информатика"}},
+                 {"priority": 2, "min_score": 0, "type": "common", "discipline": {"title": "Физика"}},
+                 {"priority": 3, "min_score": 0, "type": "common", "discipline": {"title": "Русский язык"}},
+                 {"priority": 1, "min_score": 0, "type": "spo", "discipline": {"title": "Информационные технологии"}},
+             ]},
+        ]
+        html = next_page({"x": {"scores": scores}}).replace('"initialState"', '"pageProps"')
+        old, new = jsonscores.tables(html)
+        self.assertEqual((old["year"], old["rows"][0]["group"], old["rows"][0]["values"]),
+                         (2023, "Прикладная математика и информатика", {("score", "budget"): 294}))
+        self.assertEqual(new["rows"][0]["subjects"],
+                         [("math", None, None), ("informatics", None, 1), ("physics", None, 1), ("russian", None, None)])
