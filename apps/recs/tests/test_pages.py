@@ -812,19 +812,22 @@ class PodborPaperTests(PagesTestCase):
         self.assertIn(f"<b>{short}</b>", self.page("?all=1").content.decode())
 
     def test_uni_summary_numbers_in_words(self):
-        """Абзац под названием вуза (PROMPT 6.7): числа до десяти словами, падеж после «по», «Обе/Все/Она»."""
+        """Абзац под названием вуза (PROMPT 6.7): числа до десяти словами, падеж после «по», «Обе/Все/Она». Число
+        программ — в подписи над названием, поэтому абзац начинается с областей и идёт одним цветом."""
         from apps.catalog.labels import uni_summary
 
         def text(*args):
             s = uni_summary(*args)
-            return " ".join(filter(None, [s["lead"], s["rest"]])), s["ask_exams"]
-        self.assertEqual(text(40, 2, 2, True, True), ("40 программ. Две из них в ваших областях, по обеим ваших баллов хватает.", False))
-        self.assertEqual(text(40, 5, 3, True, True), ("40 программ. Пять из них в ваших областях, по трём из них ваших баллов хватает.", False))
-        self.assertEqual(text(40, 3, 0, True, True), ("40 программ. Три из них в ваших областях, по ним пока не хватает баллов.", False))
-        self.assertEqual(text(7, 7, 7, True, True), ("Семь программ. Все в ваших областях, по всем ваших баллов хватает.", False))
-        self.assertEqual(text(21, 11, 1, True, True), ("21 программа. 11 из них в ваших областях, по одной из них ваших баллов хватает.", False))
-        self.assertEqual(text(40, 2, 0, True, False), ("40 программ. Две из них в ваших областях.", True))  # + «Введите баллы…»
-        self.assertEqual(text(40, 2, 2, False, True), ("40 программ.", False))  # областей нет — только число
+            return s["text"], s["ask_exams"]
+        self.assertEqual(text(40, 2, 2, True, True), ("Две в ваших областях, по обеим ваших баллов хватает.", False))
+        self.assertEqual(text(40, 5, 3, True, True), ("Пять в ваших областях, по трём из них ваших баллов хватает.", False))
+        self.assertEqual(text(40, 3, 0, True, True), ("Три в ваших областях, по ним пока не хватает баллов.", False))
+        self.assertEqual(text(40, 1, 1, True, True), ("Одна в вашей области, по ней ваших баллов хватает.", False))
+        self.assertEqual(text(7, 7, 7, True, True), ("Все в ваших областях, по всем ваших баллов хватает.", False))
+        self.assertEqual(text(21, 11, 1, True, True), ("11 в ваших областях, по одной из них ваших баллов хватает.", False))
+        self.assertEqual(text(40, 2, 0, True, False), ("Две в ваших областях.", True))  # + «Введите баллы…»
+        self.assertEqual(text(40, 0, 0, True, True), ("В ваших областях программ нет.", False))
+        self.assertEqual(text(40, 2, 2, False, True), ("", False))  # областей нет — абзаца нет
         self.assertEqual(text(0, 0, 0, True, True), ("Программ пока нет.", False))
 
     def test_labels(self):

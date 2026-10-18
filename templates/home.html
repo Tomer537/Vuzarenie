@@ -45,6 +45,9 @@
   </form>
 {% endblock %}
 
+{# Огромное «Вузорение» в подвале — только здесь: все шесть лучей загораются по очереди, когда подвал появляется #}
+{% block footer_mark %}<p class="wordmark site-footer__mark">Вузорение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>{% endblock %}
+
 {% block scripts %}
   <script src="{% static 'js/home.js' %}?v={{ asset_v }}" defer></script>
 {% endblock %}
