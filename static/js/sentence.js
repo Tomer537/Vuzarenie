@@ -3,7 +3,7 @@
 // Раскрытие мгновенное, без анимации.
 // Повторный клик и Esc закрывают (фокус возвращается на кнопку). Состояние — aria-expanded у кнопки и .is-open у панели.
 // Без JS панели открыты все (CSS прячет закрытые только при html.js), форма работает обычной отправкой.
-// Форма с data-autosubmit (вузы, GET) уходит сама при любом изменении; её кнопка [data-autosubmit-button] не нужна.
+// Выбор применяет live-filter.js (подбор и Вузы обновляются на месте, без перезагрузки).
 //
 // Высота без скачков ([data-reserve], строка «Ещё условия · Сбросить фильтры · Найдено N» под фразой подбора; строки самой
 // фразы задаёт разметка): невидимая копия блока той же ширины, в ней слова
@@ -11,11 +11,6 @@
 // min-height по самому высокому сочетанию. Пересчёт — когда загрузились шрифты и когда меняется ширина окна.
 // Без JS ничего не резервируется.
 (() => {
-  document.querySelectorAll('form[data-autosubmit]').forEach((form) => {
-    form.classList.add('is-auto');
-    form.addEventListener('change', () => (form.requestSubmit ? form.requestSubmit() : form.submit()));
-  });
-
   const reserves = [...document.querySelectorAll('[data-reserve]')];
   const MAX_COMBOS = 64;
 
@@ -49,7 +44,7 @@
     const fitAll = () => reserves.forEach(fit);
     let width = window.innerWidth;
     let timer = 0;
-    // После всех defer-скриптов: live-podbor.js прячет кнопку «Показать программы», она не должна попасть в замер
+    // После всех defer-скриптов: live-filter.js прячет кнопку «Показать программы», она не должна попасть в замер
     if (document.readyState === 'complete') fitAll(); else document.addEventListener('DOMContentLoaded', fitAll);
     document.fonts?.ready.then(fitAll);
     window.addEventListener('resize', () => {
@@ -77,28 +72,25 @@
       const open = toggle.getAttribute('aria-expanded') !== 'true';
       toggles.forEach((other) => { if (other !== toggle) set(other, false); });
       set(toggle, open);
-      // Панель со списком вариантов — фокус сразу на отмеченный вариант, как у выпадающего списка: в разметке панели
-      // стоят ниже всех слов фразы, и Tab до списка шёл бы через всю форму
-      if (open) focusChoice(panelOf(toggle));
+      // Панель со списком вариантов, открытая с клавиатуры, — фокус сразу на отмеченный вариант, как у выпадающего
+      // списка: в разметке панели стоят ниже всех слов фразы, и Tab до списка шёл бы через всю форму. Открыли мышью или
+      // пальцем — фокус остаётся на слове (общее правило: скрипт ставит фокус только после клавиатуры, input-mode.js)
+      if (open && window.navKeyboard?.()) focusChoice(panelOf(toggle));
     });
   });
 
   // Варианты одного выбора абзацем ([data-choices], радиокнопки: город, места, «Какие вузы показать»).
   // Видимая отметка всегда = применённый выбор:
-  //   панель открылась — фокус на отмеченном варианте (выше, у кнопок фразы);
+  //   панель открылась с клавиатуры — фокус на отмеченном варианте (выше, у кнопок фразы);
   //   стрелки двигают отметку, ничего не применяя (их change до формы не доходит);
   //   Enter, Пробел или клик применяют: форма получает change, панель остаётся открытой;
   //   Esc и уход фокуса из абзаца (Tab, клик мимо) не применяют — отметка возвращается к применённому варианту.
-  // Подбор применяет выбор через live-podbor.js, вузы — отправкой формы (data-autosubmit). Перед такой перезагрузкой
-  // запоминаем панель (sessionStorage): после загрузки она снова открыта, фокус на выбранном варианте.
-  const REOPEN_KEY = 'sentence-reopen';
+  // Применяет выбор live-filter.js (подбор и Вузы — на месте): панель и фокус остаются, где были.
   const focusChoice = (panel) => {
     const list = panel?.querySelector('[data-choices]');
     (list?.querySelector('input:checked') || list?.querySelector('input'))?.focus({ preventScroll: true });
   };
   document.querySelectorAll('[data-choices]').forEach((list) => {
-    const panel = list.closest('[data-sentence-panel]');
-    const form = list.closest('form');
     let applied = list.querySelector('input:checked');
     let byArrow = false;
 
@@ -107,9 +99,6 @@
       const chosen = list.querySelector('input:checked');
       if (!chosen || chosen === applied) return;
       applied = chosen;
-      if (panel && form?.hasAttribute('data-autosubmit')) {
-        try { sessionStorage.setItem(REOPEN_KEY, panel.id); } catch (e) { /* без памяти — панель закрыта */ }
-      }
       chosen.dispatchEvent(new Event('change', { bubbles: true }));
     };
 
@@ -135,19 +124,6 @@
       if (!list.contains(event.relatedTarget)) revert();
     });
   });
-
-  // Вузы перезагрузились после выбора в панели — панель снова открыта, фокус на выбранном варианте
-  try {
-    const id = sessionStorage.getItem(REOPEN_KEY);
-    if (id) {
-      sessionStorage.removeItem(REOPEN_KEY);
-      const toggle = toggles.find((t) => t.getAttribute('aria-controls') === id);
-      if (toggle) {
-        set(toggle, true);
-        focusChoice(panelOf(toggle));
-      }
-    }
-  } catch (e) { /* хранилище недоступно — панели закрыты, как обычно */ }
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;

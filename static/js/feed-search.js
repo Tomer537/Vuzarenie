@@ -4,23 +4,26 @@
 // Пока запрос не пуст, вместо ленты — список подходящих строк вузов по релевантности, совпадения в названии подсвечены;
 // список подменяется сразу, без анимации. Запрос хранится в адресе (?q=). Клавиши: «/» — в поиск, Esc — очистить.
 // Без JS форма в шапке отправляется, и сервер отдаёт ленту с тем же ?q= (фильтрует уже этот скрипт после загрузки).
+// Фильтры ленты обновляют список на месте (live-filter.js, событие live:updated) — список строк собирается заново,
+// запрос из поля применяется уже к новым строкам.
 (() => {
   const box = document.querySelector('[data-site-search]');
-  if (!box) return;
+  if (!box || !document.querySelector('[data-search-count]')) return;
   const input = box.querySelector('input');
   const counter = document.querySelector('[data-search-count]');
-  const cards = [...document.querySelectorAll('[data-search-grid] [data-search]')];  // строки вузов
-  const extras = [...document.querySelectorAll('[data-search-hide]')];
-  const empty = document.querySelector('[data-search-empty]');
-  const sections = [...document.querySelectorAll('[data-search-grid]')];
-  if (!cards.length) return;
+  let cards = [];
+  let extras = [];
+  let empty = null;
+  let sections = [];
+  let index = [];
+  let results = null;
 
   const lower = (s) => s.toLowerCase().replace(/ё/g, 'е');
   const norm = (s) => lower(s).replace(/\s+/g, ' ').trim();
   const variants = (w) => (window.navQueryVariants ? window.navQueryVariants(w) : [w]).map(norm);
   const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const index = cards.map((card, order) => {
+  const indexOf = (card, order) => {
     const title = card.querySelector('.pname a');
     return {
       card, order, title, titleText: title ? title.textContent : '',
@@ -28,7 +31,7 @@
       text: norm(card.dataset.search),
       home: { parent: card.parentNode, className: card.className },
     };
-  });
+  };
 
   // Расстояние Левенштейна для мелких опечаток («баумна» → «баумана»)
   const dist = (a, b) => {
@@ -97,12 +100,25 @@
     item.title.innerHTML = html + escapeHtml(text.slice(pos));
   };
 
-  // Список результатов: подходящие строки по релевантности. Создаётся один раз, пустой — скрыт.
-  const results = document.createElement('section');
-  results.className = 'unis__list';
-  results.setAttribute('aria-label', 'Результаты поиска');
-  results.hidden = true;
-  sections[0].before(results);
+  let searching = false;
+
+  // Строки ленты и список результатов (подходящие строки по релевантности, пустой — скрыт). Собираются при загрузке
+  // и заново после обновления ленты на месте: старые узлы к тому времени уже заменены вместе со своим списком
+  const build = () => {
+    extras.forEach((el) => { el.hidden = false; });
+    document.documentElement.classList.remove('is-searching');
+    searching = false;
+    cards = [...document.querySelectorAll('[data-search-grid] [data-search]')];  // строки вузов
+    extras = [...document.querySelectorAll('[data-search-hide]')];
+    empty = document.querySelector('[data-search-empty]');
+    sections = [...document.querySelectorAll('[data-search-grid]')];
+    index = cards.map(indexOf);
+    results = document.createElement('section');
+    results.className = 'unis__list';
+    results.setAttribute('aria-label', 'Результаты поиска');
+    results.hidden = true;
+    sections[0]?.before(results);
+  };
 
   const toResults = (item) => {
     item.card.hidden = false;  // свёрнутые «Показать ещё» (data-extra) тоже ищутся
@@ -129,11 +145,9 @@
     return 'вузов';
   };
 
-  let searching = false;
-
   const filter = () => {
     const words = norm(input.value).split(' ').filter(Boolean);
-    const active = words.length > 0;
+    const active = words.length > 0 && index.length > 0;
 
     if (!active) {
       if (searching) {
@@ -214,6 +228,14 @@
     input.focus();
   });
 
+  build();
   const initial = new URLSearchParams(location.search).get('q');
   if (initial) { input.value = initial; filter(); }
+
+  // Лента обновилась на месте (город, «Какие вузы показать», сортировка): тот же запрос — к новым строкам, ?q= в адрес
+  document.addEventListener('live:updated', () => {
+    build();
+    filter();
+    syncUrl();
+  });
 })();
