@@ -223,7 +223,8 @@
 .podbor { padding-bottom: 72px; }
 .podbor .sentence { margin-top: 18px; }
 .sentence button[aria-expanded="true"] { text-decoration-color: var(--text); }
-.sentence-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 16px; }
+/* Строка под фразой: высоту держит sentence.js (data-reserve) — лишнее место остаётся снизу, строки не растягиваются */
+.sentence-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 12px; margin-top: 16px; }
 .sentence-actions .btn--text { padding-inline: 0; }
 .sentence-actions__status { font-size: 13px; color: var(--text-3); }
 /* Живой подбор (live-podbor.js): форма применяется сама — кнопка «Показать программы» не нужна */

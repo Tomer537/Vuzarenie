@@ -548,11 +548,12 @@ class WordingTests(PagesTestCase):
 
     def test_podbor_filter_texts(self):
         self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.a, self.econ, "Экономика", SAFE)  # одна из двух областей, а не все
         self.login({"physics": ("on", "manual")})
         html = self.client.get(reverse("podbor")).content.decode()
         self.assertIn('<legend class="podbor-panel__title">Области</legend>', html)
-        self.assertIn('Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" '
-                      'data-sentence-toggle><span data-live="s-areas">физике</span></button>', html)  # дательный падеж
+        self.assertRegex(html, r'Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" '
+                               r'data-sentence-toggle><span data-live="s-areas" data-longest="[^"]+">физике</span></button>')
         self.assertNotIn("Интересы</legend>", html)
         self.assertNotIn("Отметьте, что интересно", html)
 
@@ -764,9 +765,16 @@ class PodborPaperTests(PagesTestCase):
 
         self.assertEqual(labels.areas_dative([]), "всем областям")
         self.assertEqual(labels.areas_dative(["medicine", "psychology"]), "медицине и психологии")
-        self.assertEqual(labels.areas_dative(["it", "math", "law"]), "программированию, математике и праву")
+        self.assertEqual(labels.areas_dative(["design"]), "дизайну")
+        self.assertEqual(labels.areas_dative(["it", "math", "law"]), "3 областям")  # от трёх — числом
         self.assertEqual(labels.areas_dative(["it", "math", "law", "media", "design"]), "5 областям")
         self.assertEqual(labels.areas_dative(["x"] * 21), "21 области")
+        self.assertEqual(labels.areas_dative(["x"] * 21, total=30), "21 области")
+        self.assertEqual(labels.areas_dative(["it", "math", "law"], total=3), "всем областям")  # все = ни одной
+        longest = labels.sentence_longest(["it", "math", "law", "engineering"], ["", "Казань", "Ростов-на-Дону"])
+        self.assertEqual(longest["areas"], ["всем областям", "4 областям", "программированию и машиностроению"])
+        self.assertEqual(longest["city"], ["любом городе", "Ростове-на-Дону", "Казани"])
+        self.assertEqual(longest["sum"], ["введите баллы", "300"])
         self.assertEqual(labels.city_in("Казань"), "Казани")
         self.assertEqual(labels.city_in("Ростов-на-Дону"), "Ростове-на-Дону")
         self.assertEqual(labels.city_in("Сочи"), "городе Сочи")  # формы нет в словаре
@@ -786,7 +794,8 @@ class PodborPaperTests(PagesTestCase):
         self.assertEqual(best_three_sum({"scores": {"russian": 80, "math": 70}}), 150)
 
     def sentence(self, html):
-        return re.sub(r"<[^>]+>", "", html[html.index('<p class="sentence">'):html.index("</p>", html.index('<p class="sentence">'))])
+        start = html.index('<p class="sentence"')
+        return re.sub(r"<[^>]+>", "", html[start:html.index("</p>", start)])
 
     def test_sentence_states(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -798,9 +807,30 @@ class PodborPaperTests(PagesTestCase):
         two = self.page("?areas=physics&areas=economics&only_areas=on&city=Москва").content.decode()
         self.assertEqual(self.sentence(two), "Программы по физике и экономике в Москве для суммы 160")
         self.program(self.a, self.cs, "Информатика", SAFE)
-        many = "&".join(f"areas={c}" for c in ("physics", "economics", "design", "it"))
-        self.assertEqual(self.sentence(self.page(f"?{many}&only_areas=on&city=Долгопрудный").content.decode()),
-                         "Программы по 4 областям в Долгопрудном для суммы 160")  # больше трёх — числом
+        three = "&".join(f"areas={c}" for c in ("physics", "economics", "design"))
+        self.assertEqual(self.sentence(self.page(f"?{three}&only_areas=on&city=Долгопрудный").content.decode()),
+                         "Программы по 3 областям в Долгопрудном для суммы 160")  # от трёх — числом
+        every = f"{three}&areas=it"  # все четыре области, где есть программы, — как ни одной
+        self.assertEqual(self.sentence(self.page(f"?{every}&only_areas=on").content.decode()),
+                         "Программы по всем областям в любом городе для суммы 160")
+
+    def test_found_and_reserve_on_first_load(self):
+        """«Найдено N программ» — в HTML сразу, без live-podbor.js; варианты слов для резерва высоты — в разметке."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        html = self.page().content.decode()
+        self.assertIn('data-live-status data-longest="Обновляем программы…|Найдено 1000 программ">Найдено 2 программы</p>',
+                      html)
+        self.assertIn('<p class="sentence" data-reserve>', html)
+        self.assertNotIn("{#", html)  # многострочный комментарий шаблона не попал на страницу
+        self.assertIn('<div class="sentence-actions" data-reserve>', html)
+        self.assertIn('data-live="s-areas" data-longest="всем областям|экономике и физике"', html)
+        self.assertIn('data-live="s-city" data-longest="любом городе|Долгопрудном|Москве"', html)
+        self.assertIn('data-longest="введите баллы|300"', html)
+        # Сбрасывать нечего — кнопка в разметке, но скрыта: место под неё резервируется
+        self.assertRegex(html, r'<button type="submit" formaction="/[^"]+" formnovalidate class="btn btn--text btn--sm" '
+                               r'data-reserve-show hidden>Сбросить фильтры</button>')
+        self.assertIn(">Найдено 1 программа</p>", self.page("?areas=physics&only_areas=on").content.decode())
 
     def test_areas_cloud_like_home(self):
         self.program(self.a, self.phys, "Физика", SAFE)

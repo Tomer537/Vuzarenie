@@ -15,7 +15,7 @@
   тексты кнопок фразы (s-areas, s-city), reset, fee-errors, results (у results data-total); после подмены
   вкладки переинициализируются и остаются на выбранной группе. data-total — сумма программ во вкладках (result.shown):
   её пишет статус «Найдено N».
-  Контекст: form, area_choices, selected_areas, sentence_areas, sentence_city, best_sum, exams, bonus, has_exams,
+  Контекст: form, area_choices, selected_areas, sentence_areas, sentence_city, sentence_longest, best_sum, exams, bonus, has_exams,
   uni_options, selected_unis, result, saved_ids, can_reset.
 {% endcomment %}
 {% load static recs_tags labels_tags %}
@@ -31,16 +31,19 @@
 
     <form method="post" action="{% url 'interests_save' %}" class="podbor-form" data-keep-scroll data-live-form>
       {% csrf_token %}
-      <p class="sentence">Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" data-sentence-toggle><span data-live="s-areas">{{ sentence_areas }}</span></button> в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city">{{ sentence_city }}</span></button> для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>{% if best_sum %}<span class="num">{{ best_sum }}</span>{% else %}введите баллы{% endif %}</button></p>
+      {% comment %}data-reserve: sentence.js заранее держит высоту под самые длинные варианты слов (data-longest, через «|»),
+        чтобы смена областей, города или суммы не сдвигала страницу{% endcomment %}
+      <p class="sentence" data-reserve>Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" data-sentence-toggle><span data-live="s-areas" data-longest="{{ sentence_longest.areas|join:'|' }}">{{ sentence_areas }}</span></button> в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city" data-longest="{{ sentence_longest.city|join:'|' }}">{{ sentence_city }}</span></button> для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle data-longest="{{ sentence_longest.sum|join:'|' }}">{% if best_sum %}<span class="num">{{ best_sum }}</span>{% else %}введите баллы{% endif %}</button></p>
 
-      <div class="sentence-actions">
+      <div class="sentence-actions" data-reserve>
         <button type="button" class="btn btn--text btn--sm" aria-expanded="false" aria-controls="panel-more" data-sentence-toggle>Ещё условия</button>
         {# С JS кнопка не нужна (форма применяется сама) — CSS прячет её у .podbor-form.is-live #}
         <button type="submit" class="btn btn--sm" data-live-submit>Показать программы</button>
-        {# Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию #}
-        <span data-live="reset">{% if can_reset %}<button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text btn--sm">Сбросить фильтры</button>{% endif %}</span>
-        {# «Обновляем…» / «Найдено N программ» — пишет live-podbor.js #}
-        <p class="sentence-actions__status" role="status" aria-live="polite" data-live-status></p>
+        {% comment %}Сброс — POST: интересы снова как по тесту, город, места и цена по умолчанию. Кнопка в разметке всегда:
+          сбрасывать нечего — hidden, но место под неё в строке зарезервировано (data-reserve-show){% endcomment %}
+        <span data-live="reset"><button type="submit" formaction="{% url 'interests_reset' %}" formnovalidate class="btn btn--text btn--sm" data-reserve-show{% if not can_reset %} hidden{% endif %}>Сбросить фильтры</button></span>
+        {# «Найдено N программ» — сразу от сервера; после изменений «Обновляем…» и новое число пишет live-podbor.js #}
+        <p class="sentence-actions__status" role="status" aria-live="polite" data-live-status data-longest="Обновляем программы…|Найдено 1000 программ">Найдено {{ result.shown }} {{ result.shown|plural:"программа,программы,программ" }}</p>
       </div>
 
       <fieldset class="podbor-panel" id="panel-areas" data-sentence-panel>
