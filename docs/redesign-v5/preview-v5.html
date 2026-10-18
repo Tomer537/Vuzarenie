@@ -1,0 +1,570 @@
+<title>Вузорение на бумаге</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap">
+<style>
+/* Тёплая бумага, текст и есть композиция. Озарение: вспышка логотипа из шести лучей (лучи = типы), выбранное заливается цветом своего типа. */
+:root{
+  --paper:#F1EDE6; --paper-2:#E8E3DA; --ink:#1B1815; --ink-2:#6C655C; --ink-3:#ABA397; --rule:#D8D2C7; --stub:#CBC4B8;
+  --btn:#1B1815; --btn-fg:#F6F3EE; --field:#E9E4DB;
+  /* вспышка: в светлой теме луч целиком своего цвета (без чёрной сердцевины), в тёмной — свет из белого центра */
+  --core-under:var(--stub); --stub-core:var(--stub);
+  --rea-core:var(--rea); --inv-core:var(--inv); --art-core:var(--art); --soc-core:var(--soc); --ent-core:var(--ent); --con-core:var(--con);
+  --rea:#E2733F; --inv:#3E8EDB; --art:#8A6BE0; --soc:#DE5F95; --ent:#D9A11A; --con:#2E9E78;
+  --rea-t:#C05A27; --inv-t:#2C72BA; --art-t:#6C4FC6; --soc-t:#C0447A; --ent-t:#9C7206; --con-t:#217C5C;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#161412;--paper-2:#1E1B18;--ink:#EEE8DE;--ink-2:#A39B8F;--ink-3:#6A635A;--rule:#2D2925;--stub:#3D3832;--btn:#EEE8DE;--btn-fg:#161412;--field:#211E1A;--core-under:#F4EFE7;--stub-core:#F4EFE7;--rea-core:#F4EFE7;--inv-core:#F4EFE7;--art-core:#F4EFE7;--soc-core:#F4EFE7;--ent-core:#F4EFE7;--con-core:#F4EFE7;
+  --rea:#F0996F;--inv:#7DB6EE;--art:#AE97F2;--soc:#EE8FB6;--ent:#E8BE5A;--con:#62C49F;
+  --rea-t:#F0996F;--inv-t:#7DB6EE;--art-t:#AE97F2;--soc-t:#EE8FB6;--ent-t:#E8BE5A;--con-t:#62C49F;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.82  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#161412;--paper-2:#1E1B18;--ink:#EEE8DE;--ink-2:#A39B8F;--ink-3:#6A635A;--rule:#2D2925;--stub:#3D3832;--btn:#EEE8DE;--btn-fg:#161412;--field:#211E1A;--core-under:#F4EFE7;--stub-core:#F4EFE7;--rea-core:#F4EFE7;--inv-core:#F4EFE7;--art-core:#F4EFE7;--soc-core:#F4EFE7;--ent-core:#F4EFE7;--con-core:#F4EFE7;
+  --rea:#F0996F;--inv:#7DB6EE;--art:#AE97F2;--soc:#EE8FB6;--ent:#E8BE5A;--con:#62C49F;
+  --rea-t:#F0996F;--inv-t:#7DB6EE;--art-t:#AE97F2;--soc-t:#EE8FB6;--ent-t:#E8BE5A;--con-t:#62C49F;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.82  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:17px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.gut{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* панель превью */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper-2);border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-2)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:10px}
+.bar b{color:var(--ink);font-weight:600}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 14px}
+.bar nav a{text-decoration:none}.bar nav a:hover{color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:99px;padding:2px}
+.seg button{font-size:13px;border:0;background:none;color:var(--ink-2);padding:4px 12px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+/* заливка цветом типа: граница идёт по буквам слева направо */
+.fillw{background:linear-gradient(90deg,var(--t) 0 50%,var(--off,var(--ink-3)) 50% 100%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position .7s cubic-bezier(.3,.8,.3,1)}
+.fillw[aria-pressed="true"],.fillw.is-on{background-position:0 0}
+@media (prefers-reduced-motion:reduce){.fillw{transition:none}}
+
+/* шапка */
+.nav{display:flex;align-items:center;gap:24px;padding-block:20px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.025em;text-decoration:none;white-space:nowrap}
+.brand svg{width:24px;height:24px}
+.links{display:flex;gap:20px;font-size:15px;font-weight:500}
+.links a{text-decoration:none;color:var(--ink-2)}.links a:hover,.links a[aria-current]{color:var(--ink)}
+.search{flex:1;min-width:0;max-width:360px;margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;border-radius:99px;background:var(--field);padding:0 14px;color:var(--ink-3);font-size:15px}
+.search svg{width:16px;height:16px;flex:none}
+.nav .right{display:flex;gap:6px;align-items:center}
+@media (max-width:900px){.links{display:none}}
+@media (max-width:620px){.nav .search{display:none}.nav .right{margin-left:auto}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:99px;font:600 15px "Inter Tight",sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid var(--btn);background:var(--btn);color:var(--btn-fg);white-space:nowrap}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--sm{height:38px;padding:0 16px;font-size:14px}
+.btn--text{border:0;background:none;color:var(--ink-2);padding:0 8px}
+
+.label{font-size:13px;font-weight:500;color:var(--ink-2);margin:0;letter-spacing:.01em}
+.label::before{content:"[ "}.label::after{content:" ]"}
+.frame{border-top:1px solid var(--rule);padding-top:20px;margin:8px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.big{font-weight:800;font-size:clamp(44px,7vw,94px);line-height:.92;letter-spacing:-.05em;margin:18px 0 0;text-wrap:balance}
+.comp{font-weight:400;font-size:clamp(20px,2.2vw,28px);line-height:1.3;letter-spacing:-.015em;max-width:34ch;margin:24px 0 0;text-wrap:pretty}
+.comp .g{color:var(--ink-3)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.flashsvg{display:block;width:100%;height:auto;overflow:visible}
+
+/* огромный заголовок на всю ширину (Awwwards, Stillness) */
+.giant{font-weight:800;font-size:clamp(40px,12.2vw,158px);line-height:.86;letter-spacing:-.055em;margin:18px 0 0}
+.giant .and{color:var(--ink-3)}
+/* абзац проявляется по словам при прокрутке: серое загорается чернилами (Round, Stillness) */
+.wd{transition:color .45s ease}
+.wd.on{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.wd{transition:none}}
+/* ===== главная ===== */
+.hero{padding-block:64px 24px}
+.display{font-weight:800;font-size:clamp(50px,10vw,140px);line-height:.9;letter-spacing:-.055em;margin:22px 0 0;text-wrap:balance}
+.display .hf{display:inline-block;width:.66em;height:.66em;vertical-align:-.02em;margin-left:.04em}
+.hero .comp{font-size:clamp(22px,2.5vw,31px);line-height:1.28;max-width:32ch;margin-top:36px}
+
+.pick{padding-block:56px 72px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px 56px;align-items:end}
+@media (max-width:900px){.pick{grid-template-columns:1fr}}
+.pick__q{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.pick__q h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.cloud{font-size:clamp(25px,3.3vw,42px);line-height:1.26;letter-spacing:-.03em;font-weight:500;color:var(--ink-3);margin:0;text-wrap:pretty}
+.cloud [role=button]{cursor:pointer}
+.cloud [role=button]:hover{--off:var(--ink-2)}
+.item{white-space:nowrap}
+.sep{color:var(--ink-3)}
+@media (max-width:620px){.item{white-space:normal}.cloud{font-size:24px}}
+.pick__q,.pick__q>*{min-width:0}
+.go{display:flex;flex-direction:column;gap:10px}
+.go__n{font-size:15px;color:var(--ink-2);margin:0 0 6px}
+.go__n b{color:var(--ink);font-weight:600}
+.go .btn{width:100%}
+
+/* ===== тест ===== */
+.quiz{padding-block:48px 80px;max-width:900px}
+.qtop{display:flex;align-items:center;gap:14px}
+.qtop svg{width:52px;height:52px;flex:none}
+.qtop p{margin:0;font-size:15px;color:var(--ink-2)}
+.qtop b{color:var(--ink);font-weight:600}
+.quiz h2{font-weight:800;font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-.045em;margin:36px 0 0;text-wrap:balance}
+.opts{margin-top:36px;border-top:1.5px solid var(--ink)}
+.opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);padding:22px 0;cursor:pointer;font-size:clamp(22px,2.6vw,32px);font-weight:500;line-height:1.2;letter-spacing:-.025em;--off:var(--ink)}
+.opt:hover{--off:var(--ink-2)}
+.or{font-size:14px;color:var(--ink-3);padding:10px 0;border-bottom:1px solid var(--rule)}
+.none{margin-top:18px}
+
+/* ===== результат ===== */
+.result{padding-block:48px 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 64px;align-items:center}
+.result__head{grid-column:1/-1}
+@media (max-width:860px){.result{grid-template-columns:1fr}}
+.result .and{color:var(--ink-3)}
+.result .flashsvg{max-width:440px;margin-inline:auto}
+.types{list-style:none;margin:28px 0 0;padding:0;border-top:1.5px solid var(--ink);max-width:520px}
+.types li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:19px;font-weight:600;letter-spacing:-.02em}
+.types .pct{margin-left:auto;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.areas{padding-block:8px 72px}
+.alist{list-style:none;margin:14px 0 0;padding:0;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:56px}
+.alist a{display:flex;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule);font-size:22px;font-weight:600;letter-spacing:-.025em;text-decoration:none}
+.alist .n{margin-left:auto;font-size:15px;color:var(--ink-2);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ===== подбор ===== */
+.podbor{padding-block:48px 72px}
+.sentence{font-size:clamp(26px,3.4vw,44px);line-height:1.22;letter-spacing:-.03em;font-weight:500;color:var(--ink-3);margin:18px 0 0;max-width:26ch;text-wrap:pretty}
+.sentence button{display:inline;text-align:left;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.14em;text-decoration-color:var(--ink-3)}
+.sentence button:hover{text-decoration-color:var(--ink)}
+.tabs{display:flex;gap:28px;margin:44px 0 0;border-bottom:1px solid var(--rule);overflow-x:auto}
+.tab{border:0;background:none;padding:0 0 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab span{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--ink)}
+.tabnote{font-size:15px;color:var(--ink-2);margin:14px 0 4px}
+
+/* строка программы и вуза: имя крупно, пояснение мелко, число справа */
+.prog{padding:20px 0 22px;border-bottom:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 28px;align-items:start}
+.row--2{grid-template-columns:minmax(0,1fr) auto}
+.pname{font-size:24px;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.15}
+.pname a{text-decoration:none}.pname a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pname small{font-size:15px;font-weight:500;color:var(--ink-2);letter-spacing:-.01em;margin-left:8px}
+.pmeta{margin:6px 0 0;font-size:15px;color:var(--ink-2)}
+.pmeta b{color:var(--ink);font-weight:500}
+.pmeta .a{font-weight:600}
+.pscore{text-align:right}
+.pscore b{display:block;font-size:46px;line-height:.95;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.pscore span{display:block;font-size:13px;color:var(--ink-2);margin-top:6px;white-space:nowrap}
+.pscore em{font-style:normal;color:var(--ink);font-weight:600}
+.save{border:1px solid var(--rule);background:none;border-radius:99px;height:36px;padding:0 14px;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap;margin-top:4px}
+.save[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (max-width:700px){.row,.row--2{grid-template-columns:1fr}.pscore{text-align:left;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pscore b{font-size:36px!important}.pscore span{margin:0;white-space:normal}.save{justify-self:start}.pname small{display:block;margin:4px 0 0}}
+.more{margin-top:20px}
+
+/* вузы */
+.unis{padding-block:48px 72px}
+.unis .sentence{max-width:30ch}
+
+/* страница вуза */
+.uni{padding-block:48px 88px}
+.uni .comp{max-width:38ch}
+.fac{display:flex;align-items:baseline;gap:14px;border-top:1.5px solid var(--ink);padding-top:14px;margin-top:44px;flex-wrap:wrap}
+.fac h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.fac span{color:var(--ink-2);font-size:15px}
+.pbody{margin:24px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px}
+@media (max-width:700px){.pbody{grid-template-columns:1fr}}
+.h{font-size:13px;font-weight:500;color:var(--ink-2);margin:0 0 10px}
+.ex{list-style:none;margin:0;padding:0;font-size:17px}
+.ex li{padding:3px 0}.ex .m{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.choice{margin-top:12px;font-size:16px;color:var(--ink-2)}
+.choice div{color:var(--ink);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.hist{display:flex;gap:22px;align-items:flex-end;font-variant-numeric:tabular-nums;font-size:17px}
+.hist small{display:block;font-size:12px;color:var(--ink-3)}
+.hist svg{width:100px;height:38px;flex:none}
+.hist path{stroke:var(--ink);fill:none}
+.svc{grid-column:1/-1;margin:0;font-size:12px;color:var(--ink-3)}
+
+/* профиль */
+.prof{padding-block:48px 88px}
+.prof__top{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px 56px;align-items:center}
+@media (max-width:700px){.prof__top{grid-template-columns:1fr}.prof__top .flashsvg{max-width:180px}}
+.block{margin-top:56px}
+.block__h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1.5px solid var(--ink);padding-bottom:12px;flex-wrap:wrap}
+.block__h h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 24px}
+.nums div{padding:18px 0;border-bottom:1px solid var(--rule)}
+.nums b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.nums span{display:block;font-size:15px;color:var(--ink-2);margin-top:6px}
+.nums .sum b{color:var(--ink-3)}
+
+/* подвал: ссылки и огромное название с горящей вспышкой */
+.foot{border-top:1.5px solid var(--ink);margin-top:24px;padding-top:20px}
+.foot__row{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;color:var(--ink-2)}
+.foot__row a{text-decoration:none}.foot__row a:hover{color:var(--ink)}
+.foot__row .r{margin-left:auto}
+.wordmark{display:flex;align-items:center;gap:.06em;font-weight:800;font-size:clamp(48px,16.4vw,226px);line-height:1;letter-spacing:-.06em;margin:40px 0 0;white-space:nowrap}
+.wordmark svg{width:.7em;height:.7em;flex:none}
+@media (max-width:620px){.foot__row .r{margin-left:0}}
+.notes{padding-block:48px 72px;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;font-size:15px;color:var(--ink-2)}
+.notes h3{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--ink)}
+.notes ul{margin:0;padding-left:18px}.notes li{margin-bottom:6px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g transform="translate(0.000000,1254.000000) scale(0.100000,-0.100000)" stroke="none" id="mark">
+<path d="M6932 10478 c-287 -720 -433 -1088 -658 -1668 -304 -781 -463 -1179 -511 -1278 -54 -111 -132 -201 -207 -239 -68 -35 -181 -43 -257 -18 -68 22 -130 57 -194 109 -49 40 -234 201 -656 572 -186 164 -477 417 -919 799 -58 50 -236 203 -396 341 -160 137 -349 299 -419 359 -139 119 -178 147 -129 94 137 -151 1014 -1152 1329 -1518 248 -289 262 -306 504 -595 276 -330 296 -364 296 -496 0 -66 -5 -96 -22 -132 -43 -94 -143 -168 -293 -216 -36 -12 -182 -48 -325 -81 -396 -91 -1189 -270 -1575 -356 -190 -43 -543 -122 -785 -177 -242 -54 -487 -109 -545 -121 -58 -12 -98 -23 -88 -25 21 -4 421 35 1723 167 936 96 1627 161 1703 161 100 0 192 -19 260 -54 62 -31 127 -102 160 -174 34 -74 41 -196 18 -297 -20 -83 -35 -117 -431 -985 -146 -319 -468 -990 -744 -1550 -60 -123 -109 -225 -108 -227 2 -1 60 70 130 160 69 89 154 198 189 242 34 44 190 244 347 445 157 201 346 442 420 535 383 481 913 1094 1008 1166 163 124 346 142 526 53 29 -13 232 -156 452 -315 868 -630 1786 -1281 2720 -1927 285 -198 893 -636 1500 -1082 138 -101 324 -237 415 -303 91 -67 232 -170 313 -230 82 -60 151 -107 153 -104 4 4 -1000 998 -1366 1352 -471 455 -1752 1636 -2490 2295 -352 315 -456 407 -635 562 -99 85 -201 178 -227 205 -59 64 -88 122 -95 187 -4 41 -1 61 15 93 12 22 36 53 54 68 74 63 146 85 988 303 341 89 1142 301 1620 429 278 74 631 168 785 208 154 41 399 106 545 145 146 38 311 82 368 96 56 15 101 28 99 31 -4 4 -783 -99 -1602 -212 -220 -31 -616 -82 -880 -115 -744 -93 -1653 -213 -1977 -260 -146 -22 -297 -5 -401 43 -149 69 -236 227 -237 428 0 97 15 180 101 568 84 377 140 642 260 1216 119 568 159 758 214 1010 108 497 184 859 181 862 -2 2 -103 -245 -224 -549z" />
+</g></defs></svg>
+
+<div class="bar gut"><div class="wrap">
+  <b>Превью, версия 5</b>
+  <span class="seg" id="theme"><button data-v="light" aria-pressed="true">Светлая</button><button data-v="dark" aria-pressed="false">Тёмная</button></span>
+  <nav><a href="#s-home">Главная</a><a href="#s-quiz">Тест</a><a href="#s-result">Результат</a><a href="#s-podbor">Подбор</a><a href="#s-unis">Вузы</a><a href="#s-uni">Вуз</a><a href="#s-prof">Профиль</a></nav>
+</div></div>
+
+<div class="gut"><div class="wrap">
+
+  <header class="nav">
+    <a class="brand" href="#"><svg viewBox="0 0 1254 1254" fill="currentColor"><use href="#mark"/></svg>Вузорение</a>
+    <nav class="links"><a href="#" aria-current="page">Подбор</a><a href="#">Вузы</a><a href="#">Тест</a></nav>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Вуз или программа</div>
+    <div class="right"><a class="btn btn--text btn--sm" href="#">Войти</a></div>
+  </header>
+
+  <!-- ГЛАВНАЯ -->
+  <section class="hero" id="s-home">
+    <p class="label">Подбор вузов по баллам и интересам</p>
+    <h1 class="display">Поймите, кем хотите стать<svg class="hf flashsvg" id="heroFlash" role="img" aria-label="Вспышка: горят лучи типов выбранных областей"></svg></h1>
+    <p class="comp reveal">Отметьте, что вам интересно, и введите баллы ЕГЭ. <span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>
+  </section>
+
+  <section class="pick" aria-labelledby="pick-h">
+    <div class="pick__q"><h2 id="pick-h">Что вам интересно?</h2><p class="label">для примера отмечены три</p></div>
+    <p class="cloud" id="cloud"></p>
+    <div class="go">
+      <p class="go__n" id="go-n"></p>
+      <a class="btn" href="#s-podbor" id="go-btn">Показать программы</a>
+      <a class="btn btn--ghost" href="#s-quiz">Не знаю, пройти тест</a>
+    </div>
+  </section>
+
+  <!-- ТЕСТ -->
+  <p class="frame">Тест, вопрос</p>
+  <section class="quiz" id="s-quiz">
+    <div class="qtop"><svg class="flashsvg" id="quizFlash" aria-hidden="true"></svg><p id="qcount"></p></div>
+    <h2>Что бы вы выбрали, если решать вам?</h2>
+    <div class="opts">
+      <button class="opt fillw" id="optA" type="button"></button>
+      <div class="or">или</div>
+      <button class="opt fillw" id="optB" type="button"></button>
+    </div>
+    <button class="btn btn--text none" id="optN" type="button">Не могу выбрать</button>
+  </section>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <p class="frame">Результат теста</p>
+  <section class="result" id="s-result">
+    <div class="result__head">
+      <p class="label">Ваш результат</p>
+      <h2 class="giant"><span class="fillw rs" style="--t:var(--inv-t);--off:var(--ink)">Исследователь</span><br><span class="and">и</span> <span class="fillw rs" style="--t:var(--soc-t);--off:var(--ink)">Социальный</span></h2>
+    </div>
+    <div>
+      <p class="comp reveal" style="margin-top:8px">Вам интересно разбираться, как всё устроено, и помогать людям. <span class="g">Эти два луча вашей вспышки горят сильнее всего.</span></p>
+      <ul class="types" id="types"></ul>
+      <div class="cta"><a class="btn" href="#s-podbor">Смотреть программы</a><button class="btn btn--ghost" id="replay" type="button">Зажечь заново</button></div>
+    </div>
+    <svg class="flashsvg" id="resFlash" role="img" aria-label="Ваша вспышка: лучи Исследователя и Социального цветные, остальные серые"></svg>
+  </section>
+  <section class="areas">
+    <p class="label">Ваши области</p>
+    <ul class="alist">
+      <li><a href="#"><span class="fillw is-on" style="--t:var(--inv-t)">Медицина и здравоохранение</span><span class="n">34 программы</span></a></li>
+      <li><a href="#"><span class="fillw is-on" style="--t:var(--inv-t)">Биология и экология</span><span class="n">21 программа</span></a></li>
+      <li><a href="#"><span class="fillw is-on" style="--t:var(--soc-t)">Психология и педагогика</span><span class="n">18 программ</span></a></li>
+      <li><a href="#"><span class="fillw is-on" style="--t:var(--soc-t)">История и политология</span><span class="n">15 программ</span></a></li>
+    </ul>
+  </section>
+
+  <!-- ПОДБОР -->
+  <p class="frame">Подбор</p>
+  <section class="podbor" id="s-podbor">
+    <p class="label">Подбор</p>
+    <p class="sentence">Программы по <button>медицине, биологии и психологии</button> в <button>Москве</button> для суммы <button>286</button></p>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" aria-selected="true" data-n="Ваши баллы заметно выше проходного прошлого года.">Надёжно <span>12</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-n="Баллы около проходного: шанс хороший, но не гарантированный.">Реально <span>8</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-n="Немного не хватает. Стоит попробовать, если подтянете баллы.">Мечта <span>5</span></button>
+    </div>
+    <p class="tabnote" id="tabnote">Ваши баллы заметно выше проходного прошлого года.</p>
+    <div class="prog"><div class="row">
+      <div><p class="pname"><a href="#s-uni">Почвоведение</a></p><p class="pmeta"><b>МГУ</b> · бакалавриат · <span class="a fillw is-on" style="--t:var(--inv-t)">Биология</span></p></div>
+      <div class="pscore"><b>274</b><span>проходной 2025 · <em>запас +12</em></span></div>
+      <button class="save" aria-pressed="false">В список</button>
+    </div></div>
+    <div class="prog"><div class="row">
+      <div><p class="pname"><a href="#">Психология</a></p><p class="pmeta"><b>МГППУ</b> · бакалавриат · <span class="a fillw is-on" style="--t:var(--soc-t)">Психология</span></p></div>
+      <div class="pscore"><b>268</b><span>проходной 2025 · <em>запас +18</em></span></div>
+      <button class="save" aria-pressed="true">В списке</button>
+    </div></div>
+    <div class="prog"><div class="row">
+      <div><p class="pname"><a href="#">Медицинская биохимия</a></p><p class="pmeta"><b>РНИМУ им. Пирогова</b> · специалитет · <span class="a fillw is-on" style="--t:var(--inv-t)">Медицина</span></p></div>
+      <div class="pscore"><b>271</b><span>проходной 2025 · <em>запас +15</em></span></div>
+      <button class="save" aria-pressed="false">В список</button>
+    </div></div>
+    <div class="more"><a class="btn btn--ghost btn--sm" href="#">Показать ещё 9</a></div>
+  </section>
+
+  <!-- ВУЗЫ -->
+  <p class="frame">Вузы</p>
+  <section class="unis" id="s-unis">
+    <p class="label">Вузы</p>
+    <p class="sentence">Вузы в <button>Москве</button>, где есть программы по <button>вашим областям</button></p>
+    <div class="tabs" role="tablist" id="utabs">
+      <button class="tab" role="tab" aria-selected="true">По вашим баллам</button>
+      <button class="tab" role="tab" aria-selected="false">По алфавиту</button>
+    </div>
+    <div class="prog"><div class="row row--2">
+      <div><p class="pname"><a href="#s-uni">МГУ</a><small>им. М. В. Ломоносова</small></p><p class="pmeta">государственный · 40 программ, <b>2</b> в ваших областях</p></div>
+      <div class="pscore"><b>258</b><span>самый низкий проходной в ваших областях</span></div>
+    </div></div>
+    <div class="prog"><div class="row row--2">
+      <div><p class="pname"><a href="#">Сеченовский университет</a></p><p class="pmeta">государственный · 31 программа, <b>14</b> в ваших областях</p></div>
+      <div class="pscore"><b>262</b><span>самый низкий проходной в ваших областях</span></div>
+    </div></div>
+    <div class="prog"><div class="row row--2">
+      <div><p class="pname"><a href="#">РНИМУ</a><small>им. Н. И. Пирогова</small></p><p class="pmeta">государственный · 22 программы, <b>11</b> в ваших областях</p></div>
+      <div class="pscore"><b>255</b><span>самый низкий проходной в ваших областях</span></div>
+    </div></div>
+    <div class="prog"><div class="row row--2">
+      <div><p class="pname"><a href="#">МГППУ</a></p><p class="pmeta">государственный · 18 программ, <b>6</b> в ваших областях</p></div>
+      <div class="pscore"><b>248</b><span>самый низкий проходной в ваших областях</span></div>
+    </div></div>
+    <div class="more"><a class="btn btn--ghost btn--sm" href="#">Показать ещё 23</a></div>
+  </section>
+
+  <!-- ВУЗ -->
+  <p class="frame">Страница вуза</p>
+  <section class="uni" id="s-uni">
+    <p class="label">Москва · государственный</p>
+    <h2 class="giant">МГУ</h2>
+    <p class="comp reveal">40 программ. <span class="g">Две из них в ваших областях, по обеим ваших баллов хватает.</span></p>
+    <div class="fac"><h3>Факультет почвоведения</h3><span>2 программы</span></div>
+    <div class="prog">
+      <div class="row">
+        <div><p class="pname">Почвоведение</p><p class="pmeta">бакалавриат · 4 года · <span class="a fillw is-on" style="--t:var(--inv-t)">Биология</span></p></div>
+        <div class="pscore"><b>274</b><span>проходной 2025 · <em>запас +12</em></span></div>
+        <button class="save" aria-pressed="false">В список</button>
+      </div>
+      <div class="pbody">
+        <div>
+          <p class="h">Что сдавать</p>
+          <ul class="ex"><li>Русский язык <span class="m">от 40</span></li><li>Биология <span class="m">от 40</span></li><li>Экзамен вуза</li></ul>
+          <div class="choice">Один предмет на выбор<div><span>математика <span class="m">40</span></span><span>физика <span class="m">41</span></span><span>информатика <span class="m">46</span></span><span>химия <span class="m">40</span></span><span>география <span class="m">40</span></span></div></div>
+        </div>
+        <div>
+          <p class="h">Проходной по годам</p>
+          <div class="hist"><svg viewBox="0 0 100 38" aria-hidden="true"><path d="M4 8 L50 31 L96 9" stroke-width="1.5"/></svg><div><small>2023</small>276</div><div><small>2024</small>221</div><div><small>2025</small><b>274</b></div></div>
+        </div>
+        <p class="svc">06.03.02 · баллы с сайта вуза, проверено 05.10.2026</p>
+      </div>
+    </div>
+    <div class="prog"><div class="row">
+      <div><p class="pname">Агрохимия и агропочвоведение</p><p class="pmeta">бакалавриат · 4 года · химия, биология</p></div>
+      <div class="pscore"><b>258</b><span>проходной 2025 · <em>запас +28</em></span></div>
+      <button class="save" aria-pressed="false">В список</button>
+    </div></div>
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+  <p class="frame">Профиль</p>
+  <section class="prof" id="s-prof">
+    <div class="prof__top">
+      <div>
+        <p class="label">Профиль</p>
+        <h2 class="big">Аня</h2>
+        <p class="comp"><span class="fillw is-on" style="--t:var(--inv-t)">Исследователь</span> и <span class="fillw is-on" style="--t:var(--soc-t)">Социальный</span>. <span class="g">Тест пройден 12 октября.</span></p>
+      </div>
+      <svg class="flashsvg" id="profFlash" role="img" aria-label="Ваша вспышка"></svg>
+    </div>
+    <div class="block">
+      <div class="block__h"><h3>Мои баллы ЕГЭ</h3><a class="btn btn--text btn--sm" href="#">Изменить</a></div>
+      <div class="nums">
+        <div><b>96</b><span>русский язык</span></div>
+        <div><b>98</b><span>биология</span></div>
+        <div><b>92</b><span>химия</span></div>
+        <div><b>74</b><span>математика</span></div>
+        <div class="sum"><b>286</b><span>лучшая сумма трёх</span></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block__h"><h3>Мой список</h3><span class="label">7 программ</span></div>
+      <div class="nums">
+        <div><b>3</b><span>надёжно</span></div>
+        <div><b>2</b><span>реально</span></div>
+        <div><b>1</b><span>мечта</span></div>
+        <div><b>1</b><span>с ДВИ</span></div>
+      </div>
+      <div class="prog"><div class="row">
+        <div><p class="pname"><a href="#">Психология</a></p><p class="pmeta"><b>МГППУ</b> · надёжно · <span class="a fillw is-on" style="--t:var(--soc-t)">Психология</span></p></div>
+        <div class="pscore"><b>268</b><span>проходной 2025 · <em>запас +18</em></span></div>
+        <button class="save" aria-pressed="true">В списке</button>
+      </div></div>
+      <div class="prog"><div class="row">
+        <div><p class="pname"><a href="#">Лечебное дело</a></p><p class="pmeta"><b>Сеченовский университет</b> · мечта · <span class="a fillw is-on" style="--t:var(--inv-t)">Медицина</span></p></div>
+        <div class="pscore"><b>291</b><span>проходной 2025 · <em>не хватает 5</em></span></div>
+        <button class="save" aria-pressed="true">В списке</button>
+      </div></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot__row"><a href="#">Подбор</a><a href="#">Вузы</a><a href="#">Тест</a><a href="#">Как это работает</a><span class="r">Проходные баллы с сайтов вузов, приём 2025</span></div>
+    <p class="wordmark" aria-label="Вузорение">Вузорение<svg class="flashsvg" id="footFlash" aria-hidden="true"></svg></p>
+  </footer>
+
+  <section class="notes">
+    <div>
+      <h3>Что взял из твоих референсов</h3>
+      <ul>
+        <li>Awwwards и Stillness: огромный заголовок на всю ширину. На результате тип, на странице вуза название, в подвале «Вузорение».</li>
+        <li>Round, Stillness, Boxer: серое продолжение абзаца загорается чернилами по словам, пока прокручиваешь. Это то же озарение, только в тексте.</li>
+        <li>Подвал с огромным названием и вспышкой, где по очереди загораются все шесть лучей.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Вспышка в светлой теме</h3>
+      <ul>
+        <li>Без чёрной сердцевины: в покое серая, выбранный луч целиком своего цвета.</li>
+        <li>В тёмной теме без изменений: белый центр перетекает в цвет луча.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Остальное как в версии 3</h3>
+      <ul>
+        <li>Экраны, тексты, кнопки, заливка областей не менялись.</li>
+        <li>Данные примерные.</li>
+      </ul>
+    </div>
+  </section>
+</div></div>
+
+<script>
+/* Геометрия logo.svg (viewBox 0 0 1254 1254): центр ядра и шесть лучей по часовой = R-I-A-S-E-C */
+var C={x:576,y:612};
+var TYPES=[
+  {k:'rea',name:'Практик',a:-73,l:474},
+  {k:'inv',name:'Исследователь',a:-11,l:578},
+  {k:'art',name:'Творец',a:39,l:774},
+  {k:'soc',name:'Социальный',a:121,l:408},
+  {k:'ent',name:'Предприниматель',a:173,l:464},
+  {k:'con',name:'Организатор',a:225,l:446}
+];
+TYPES.forEach(function(t,i){var p=TYPES[(i+5)%6],n=TYPES[(i+1)%6];
+  var pa=p.a>t.a?p.a-360:p.a, na=n.a<t.a?n.a+360:n.a; t.from=(t.a+pa)/2; t.to=(t.a+na)/2});
+var NS='http://www.w3.org/2000/svg',uid=0,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag,a,parent){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e}
+function pt(a,r){a=a*Math.PI/180;return (C.x+Math.cos(a)*r).toFixed(1)+','+(C.y+Math.sin(a)*r).toFixed(1)}
+var LOGO_D=document.querySelector('#mark path').getAttribute('d'),LOGO_T='translate(0,1254) scale(0.1,-0.1)';
+function logoPath(parent,attrs){attrs.d=LOGO_D;attrs.transform=LOGO_T;return el('path',attrs,parent)}
+function easeSine(x){return -(Math.cos(Math.PI*x)-1)/2}
+function tween(dur,delay,ease,fn,token,obj){var t0=null;function step(ts){if(obj.token!==token)return;if(t0===null)t0=ts+delay;var x=Math.min(1,Math.max(0,(ts-t0)/dur));fn(ease(x));if(x<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+/* Вспышка = logo.svg, разрезанный на шесть секторов. Сектор: радиальный градиент от цвета ядра к цвету типа.
+   Серый слой снизу, цветной сверху; set(тип, 0..1) плавно меняет прозрачность цветного слоя. Форма не меняется. */
+function flash(svg){
+  svg.setAttribute('viewBox','-40 -40 1334 1334');
+  var id='f'+(uid++),defs=el('defs',{},svg),rays={};
+  var cc=el('clipPath',{id:id+'core'},defs);el('circle',{cx:C.x,cy:C.y,r:130},cc);
+  logoPath(el('g',{'clip-path':'url(#'+id+'core)'},svg),{style:'fill:var(--core-under)'});
+  function grad(gid,t,col,core){var g=el('radialGradient',{id:gid,gradientUnits:'userSpaceOnUse',cx:C.x*10,cy:(1254-C.y)*10,r:t.l*10},defs);
+    [[0,core],[70/t.l,core],[.58,col],[1,col]].forEach(function(s){var e=el('stop',{offset:s[0]},g);e.style.stopColor=s[1]});}
+  TYPES.forEach(function(t){
+    var cp=el('clipPath',{id:id+'c'+t.k},defs);
+    el('polygon',{points:C.x+','+C.y+' '+pt(t.from,2400)+' '+pt(t.a,2400)+' '+pt(t.to,2400)},cp);
+    grad(id+'s'+t.k,t,'var(--stub)','var(--stub-core)');grad(id+'g'+t.k,t,'var(--'+t.k+')','var(--'+t.k+'-core)');
+    var wrap=el('g',{'clip-path':'url(#'+id+'c'+t.k+')'},svg);
+    logoPath(wrap,{style:'fill:url(#'+id+'s'+t.k+')'});
+    var col=logoPath(wrap,{style:'fill:url(#'+id+'g'+t.k+')'});col.style.opacity=0;
+    rays[t.k]={col:col,v:0,token:0};
+  });
+  function set(k,to,delay,instant){var r=rays[k];to=to===true?1:to===false?0:to;r.token++;var tok=r.token,from=r.v;
+    if(instant||RM){r.v=to;r.col.style.opacity=to;return}
+    tween(to>=from?1100:700,delay||0,easeSine,function(e){r.v=from+(to-from)*e;r.col.style.opacity=r.v},tok,r);}
+  return set;
+}
+function plural(n,a,b,c){var m=n%10,h=n%100;return (m==1&&h!=11)?a:(m>=2&&m<=4&&(h<10||h>=20))?b:c}
+
+/* 1. главная: области заливаются цветом, вспышка в заголовке горит лучами их типов */
+var setHero=flash(document.getElementById('heroFlash'));
+var AREAS=[["Программирование и IT","rea",88],["Математика и анализ данных","con",41],["Физика и энергетика","inv",27],["Химия и материалы","inv",19],["Биология и экология","inv",21,1],["Медицина и здравоохранение","inv",34,1],["Машиностроение и робототехника","rea",52],["Архитектура и строительство","rea",23],["Экономика и финансы","con",64],["Менеджмент и предпринимательство","ent",47],["Юриспруденция","ent",30],["Журналистика и медиа","art",16],["Лингвистика и филология","art",25],["История и политология","soc",15],["Психология и педагогика","soc",18,1],["Дизайн и искусство","art",12]];
+var cl=document.getElementById('cloud'),gn=document.getElementById('go-n'),gb=document.getElementById('go-btn'),areaBtns=[];
+function upd(first){var k=0,n=0,lit={};
+  areaBtns.forEach(function(b,i){if(b.getAttribute('aria-pressed')==='true'){k++;n+=AREAS[i][2];lit[AREAS[i][1]]=1}});
+  gn.innerHTML=k?('Выбрано <b>'+k+'</b> '+plural(k,'область','области','областей')+' · <b>'+n+'</b> '+plural(n,'программа','программы','программ')):'Нажмите на то, что интересно';
+  gb.textContent=k?('Показать '+n+' '+plural(n,'программу','программы','программ')):'Показать все программы';
+  TYPES.forEach(function(t,i){setHero(t.k,!!lit[t.k],first?500+i*120:0)});}
+AREAS.forEach(function(a,i){var it=document.createElement('span');it.className='item';
+  var b=document.createElement('span');b.setAttribute('role','button');b.tabIndex=0;b.className='fillw';b.style.setProperty('--t','var(--'+a[1]+'-t)');b.setAttribute('aria-pressed',a[3]?'true':'false');b.textContent=a[0];
+  function tog(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');upd()}b.addEventListener('click',tog);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+  areaBtns.push(b);it.appendChild(b);if(i<AREAS.length-1){var s=document.createElement('span');s.className='sep';s.textContent=', ';it.appendChild(s)}
+  cl.appendChild(it);cl.appendChild(document.createTextNode(' '))});
+upd(true);
+
+/* 2. тест: ответ заливается цветом своего типа, вспышка у счётчика проявляется по ходу */
+var ACTS={rea:['Собрать новый шкаф по инструкции самому','Починить велосипед: заменить цепь и настроить тормоза','Поставить палатку и развести костёр в походе','Разобрать сломанные наушники и попробовать их починить'],
+  inv:['Понять, почему на лабораторной вышло не как в учебнике','Проверить опытом, работает ли лайфхак из интернета','Разобраться, как снят вирусный ролик, похожий на фейк','После научпоп-ролика проверить, так ли всё на самом деле'],
+  art:['Рисовать для себя в скетчбуке или на планшете','Свести на ноутбуке свой бит или трек','Сыграть роль в школьном спектакле','Писать свою историю или фанфик и выкладывать главы'],
+  soc:['Объяснить другу тему, которую он не понял на уроке','Помочь новенькому в классе освоиться и найти друзей','Выслушать друга, который поссорился с родителями','Навещать с волонтёрами пожилых людей и помогать им'],
+  ent:['Уговорить учителя перенести контрольную на другой день','Собрать команду на турнир и решить, кто за что отвечает','Договориться с кафе о скидке для всего класса','Раскрутить свой канал и набрать первую тысячу подписчиков'],
+  con:['Свести расходы класса на выпускной в аккуратную таблицу','Расписать подготовку к ЕГЭ по неделям и вести таблицу','Найти ошибку в чеке из магазина и понять, где обсчитали','Вести трекер привычек и не пропускать ни дня']};
+var setQuiz=flash(document.getElementById('quizFlash'));
+var Q={n:7,score:{rea:1,inv:3,art:0,soc:2,ent:0,con:0},a:null,b:null,busy:false,seed:3};
+var oA=document.getElementById('optA'),oB=document.getElementById('optB'),qc=document.getElementById('qcount');
+function pick(arr){Q.seed=(Q.seed*9301+49297)%233280;return arr[Math.floor(Q.seed/233280*arr.length)]}
+function lightQuiz(){TYPES.forEach(function(t){setQuiz(t.k,Math.min(1,Q.score[t.k]/6))})}
+function nextQ(){var ks=TYPES.map(function(t){return t.k});Q.a=pick(ks);do{Q.b=pick(ks)}while(Q.b===Q.a);
+  [[oA,Q.a],[oB,Q.b]].forEach(function(p){p[0].classList.remove('is-on');p[0].style.transition='none';p[0].style.setProperty('--t','var(--'+p[1]+'-t)');p[0].textContent=pick(ACTS[p[1]]);void p[0].offsetWidth;p[0].style.transition=''});
+  qc.innerHTML='<b>Вопрос '+Q.n+'</b> · осталось около '+Math.max(1,24-Q.n);Q.busy=false}
+function answer(k,btn){if(Q.busy)return;Q.busy=true;if(k){Q.score[k]++;btn.classList.add('is-on')}lightQuiz();
+  setTimeout(function(){Q.n++;if(Q.n>24){Q.n=1;TYPES.forEach(function(t){Q.score[t.k]=0});lightQuiz()}nextQ()},RM?200:900)}
+oA.addEventListener('click',function(){answer(Q.a,oA)});oB.addEventListener('click',function(){answer(Q.b,oB)});
+document.getElementById('optN').addEventListener('click',function(){answer(null)});
+nextQ();lightQuiz();
+
+/* 3. результат и профиль: ваша вспышка */
+var PCT={inv:70,soc:58,rea:40,art:37,con:32,ent:31},ON={inv:1,soc:1};
+var ORDER=TYPES.slice().sort(function(a,b){return PCT[b.k]-PCT[a.k]});
+var setRes=flash(document.getElementById('resFlash')),setProf=flash(document.getElementById('profFlash'));
+var tl=document.getElementById('types');
+ORDER.forEach(function(t){var li=document.createElement('li');
+  li.innerHTML='<span class="fillw'+(ON[t.k]?' rs':'')+'" style="--t:var(--'+t.k+'-t);--off:var(--ink-3)">'+t.name+'</span><span class="pct">'+PCT[t.k]+'%</span>';tl.appendChild(li)});
+TYPES.forEach(function(t){setProf(t.k,!!ON[t.k],0,true)});
+var played=false;
+function playRes(){var rs=document.querySelectorAll('.rs');rs.forEach(function(e){e.classList.remove('is-on')});
+  TYPES.forEach(function(t){setRes(t.k,false,0,true)});
+  var i=0;ORDER.forEach(function(t){if(ON[t.k]){setRes(t.k,true,300+i*350);i++}});
+  setTimeout(function(){rs.forEach(function(e){e.classList.add('is-on')})},RM?0:300);}
+document.getElementById('replay').addEventListener('click',playRes);
+var res=document.getElementById('s-result');
+if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting&&!played){played=true;playRes();o.disconnect()}},{threshold:.35}).observe(res)}else playRes();
+
+/* подвал: горят все шесть лучей, по очереди при появлении */
+var setFoot=flash(document.getElementById('footFlash')),footDone=false;
+function playFoot(){TYPES.forEach(function(t,i){setFoot(t.k,true,200+i*180)})}
+if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting&&!footDone){footDone=true;playFoot();o.disconnect()}},{threshold:.5}).observe(document.getElementById('footFlash'))}else playFoot();
+
+/* абзацы .reveal: серое продолжение загорается чернилами по словам при прокрутке */
+var REV=[];
+document.querySelectorAll('.reveal .g').forEach(function(g){
+  var words=g.textContent.split(/(\s+)/);g.textContent='';var list=[];
+  words.forEach(function(w){if(/^\s+$/.test(w)){g.appendChild(document.createTextNode(w));return}if(!w)return;var sp=document.createElement('span');sp.className='wd';sp.textContent=w;g.appendChild(sp);list.push(sp)});
+  REV.push({el:g,words:list});});
+function revealScroll(){var vh=innerHeight;REV.forEach(function(r){var top=r.el.getBoundingClientRect().top;
+  var p=Math.max(0,Math.min(1,(vh*.62-top)/(vh*.34)));var n=Math.round(p*r.words.length);
+  r.words.forEach(function(w,i){w.classList.toggle('on',i<n)})})}
+addEventListener('scroll',revealScroll,{passive:true});addEventListener('resize',revealScroll);revealScroll();
+
+/* мелочи */
+function tabs(id,note){var g=document.getElementById(id);g.addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;g.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===t)});if(note)document.getElementById(note).textContent=t.dataset.n})}
+tabs('tabs','tabnote');tabs('utabs');
+document.querySelectorAll('.save').forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'В списке':'В список'})});
+function seg(id,fn){var g=document.getElementById(id);g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});fn(b.dataset.v)})}
+seg('theme',function(v){document.documentElement.setAttribute('data-theme',v)});
+(function(){var dark=matchMedia('(prefers-color-scheme: dark)').matches;document.querySelectorAll('#theme button').forEach(function(x){x.setAttribute('aria-pressed',(x.dataset.v==='dark')===dark)})})();
+</script>

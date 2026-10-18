@@ -135,10 +135,13 @@ class SaveViewTests(ViewsTestCase):
         podbor = self.client.get(reverse("podbor"))
         self.assertEqual(podbor.context["selected_areas"], [])
         self.assertTrue(podbor.context["can_reset"])  # есть что вернуть к тесту
-        # Лента и главная — без «Моих интересов» и без подсветки
+        # Ведущих типов нет: в профиле вузы без «в ваших областях», лента — без фильтра «по вашим областям»,
+        # инструкция без подсветки
+        self.assertFalse(self.client.get(reverse("profile")).context["has_areas"])
         feed = self.client.get(reverse("feed"))
-        self.assertEqual(feed.context["lead_types"], [])
-        self.assertEqual([t for t in self.client.get(reverse("home")).context["type_tiles"] if t["marked"]], [])
+        self.assertFalse(feed.context["has_areas"])
+        self.assertNotContains(feed, "вашим областям")
+        self.assertEqual([t for t in self.client.get(reverse("guide")).context["type_tiles"] if t["marked"]], [])
 
         # «Сбросить фильтры» возвращает к тесту
         self.client.post(reverse("interests_reset"))
@@ -197,24 +200,26 @@ class QuizResultTests(ViewsTestCase):
         # Тест ничего не различает: явного типа нет
         response = self.take_quiz_types([], confidence="unclear")
         self.assertEqual(response.context["top"], [])
-        self.assertContains(response, "Явного типа нет")
+        self.assertContains(response, "Не удалось определить тип интересов")
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r'class="bar c--\w+"', html)), 6)  # все полосы цветные и яркие
-        self.assertNotIn("bar--dim", html)
+        self.assertEqual(len(re.findall(r'<li><span class="fill c--\w+">', html)), 6)  # все шесть типов строками
+        self.assertNotIn("is-on", html)  # сильных нет — ни один не залит
         self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], [])  # и чипов нет
 
     def test_headline_names_strong_types_like_chips(self):
-        for liked, headline in [
-            ({"artistic"}, "Творец</h1>"),
-            ({"realistic", "investigative"}, "Практик и исследователь</h1>"),
-            ({"realistic", "investigative", "artistic"}, "Практик, исследователь и творец</h1>"),
+        for liked, names in [
+            ({"artistic"}, ["Творец"]),
+            ({"realistic", "investigative"}, ["Практик", "Исследователь"]),
+            ({"realistic", "investigative", "artistic"}, ["Практик", "Исследователь", "Творец"]),
         ]:
             with self.subTest(liked=liked):
                 response = self.answer(liked)
-                self.assertContains(response, headline)
+                html = response.content.decode()
+                h1 = html[html.index('<h1 class="giant'):html.index("</h1>")]
+                self.assertEqual(re.findall(r'<span class="fill c--\w+">([^<]+)</span>', h1), names)
                 self.assertEqual(set(response.context["top_codes"]), liked)
-                colored = {t.code for t in response.context["types"] if f'class="bar c--{t.code}"' in response.content.decode()}
-                self.assertEqual(colored, liked)
+                filled = set(re.findall(r'<li><span class="fill c--(\w+) is-on">', html))  # в списке типов залиты сильные
+                self.assertEqual(filled, liked)
 
 
 class GuestTests(ViewsTestCase):
@@ -340,7 +345,8 @@ class GuestTests(ViewsTestCase):
         code = re.search(r"\d{6}", mail.outbox[-1].subject).group()
         self.client.post(reverse("register_confirm"), {"code": code})
         user = User.objects.get(email="new@a.ru")
-        self.assertEqual(set(self.interests(user)), {"physics", "chemistry", "biology", "medicine"})
+        # Первые четыре области Исследователя по названию; IT теперь тоже Исследователь (PROMPT 8)
+        self.assertEqual(set(self.interests(user)), {"biology", "medicine", "it", "physics"})
 
 
 class BackfillTests(ViewsTestCase):

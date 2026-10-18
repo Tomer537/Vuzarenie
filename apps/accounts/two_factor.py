@@ -14,8 +14,8 @@ from .verification import CODE_TTL, MAX_ATTEMPTS, RESEND_INTERVAL, EmailCode
 
 SESSION_KEY = "pending_two_factor"
 TITLES = {
-    "enable": "Подключение двухфакторной аутентификации",
-    "disable": "Отключение двухфакторной аутентификации",
+    "enable": "Подключение входа с кодом",
+    "disable": "Отключение входа с кодом",
     "login": "Подтверждение входа",
 }
 
@@ -114,14 +114,14 @@ def verify(request, purpose, code):
                 or not constant_time_compare(user.get_session_auth_hash(), challenge.auth_hash)):
             return None, "Код больше не действует. Начните заново."
         if timezone.now() >= challenge.expires_at:
-            return None, "Код устарел. Отправьте новый."
+            return None, "Срок действия кода истёк. Запросите новый код."
         if challenge.attempts >= MAX_ATTEMPTS:
-            return None, "Слишком много попыток. Отправьте новый код."
+            return None, "Слишком много попыток. Запросите новый код."
         if not constant_time_compare(challenge.code_hash, hash_code(challenge, code)):
             challenge.attempts += 1
             challenge.save(update_fields=["attempts"])
             left = MAX_ATTEMPTS - challenge.attempts
-            return None, f"Неверный код. Осталось попыток: {left}." if left else "Слишком много попыток. Отправьте новый код."
+            return None, f"Неверный код. Осталось попыток: {left}." if left else "Слишком много попыток. Запросите новый код."
         challenge.consumed = True
         challenge.save(update_fields=["consumed"])
         if purpose in ("enable", "disable"):

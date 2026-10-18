@@ -24,7 +24,7 @@ def add_comment(request, slug):
 
     hour_ago = timezone.now() - timedelta(hours=1)
     if request.user.comments.filter(created_at__gte=hour_ago).count() >= LIMIT_PER_HOUR:
-        messages.error(request, "Слишком много комментариев за час. Попробуйте позже.")
+        messages.error(request, "Вы отправили слишком много отзывов и ответов за час. Попробуйте позже.")
         return redirect(back)
 
     # Ответ: parent должен быть видимым комментарием этого же вуза
@@ -44,7 +44,7 @@ def add_comment(request, slug):
         comment.university = university
         comment.parent = parent
         comment.save()
-        messages.success(request, "Комментарий опубликован.")
+        messages.success(request, "Опубликовано.")
     else:
         messages.error(request, " ".join(form.errors["text"]))
     return redirect(back)
@@ -65,7 +65,7 @@ def edit_comment(request, pk):
         comment = form.save(commit=False)
         comment.edited_at = timezone.now()
         comment.save()
-        messages.success(request, "Комментарий изменён.")
+        messages.success(request, "Изменения сохранены.")
         return redirect(back)
 
     return render(request, "comments/edit.html", {"form": form, "comment": comment, "back": back})
@@ -84,5 +84,5 @@ def delete_comment(request, pk):
         comment.save(update_fields=["status", "text"])
     else:
         comment.delete()
-    messages.success(request, "Комментарий удалён.")
+    messages.success(request, "Удалено.")
     return redirect(back)

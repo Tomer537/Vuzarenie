@@ -1,0 +1,28 @@
+{% load labels_tags %}{% comment %}
+  Строка программы на бумаге (docs/redesign-v5/PROMPT.md, 6.5): подбор и «Мой список» в профиле.
+    [ Название — ссылка на строку программы на странице вуза ]   [ крупный проходной ]   [ В список ]
+    [ ВУЗ · бакалавриат · Область ]                               [ проходной 2025 · запас +12 ]
+  Нужны: item (docs/Подбор-контекст.md), saved_ids.
+  Необязательно: index — номер в группе подбора: с десятой ставим data-extra («Показать ещё», podbor-more.js);
+  show_group=True — группа шансов словом в пояснении («МГППУ · надёжно · Психология»), для «Моего списка».
+  Число и подпись у него — components/_pscore.html (та же, что в строке программы на странице вуза).
+  Область — короткое имя (labels.AREA_SHORT), всегда залита цветом своего типа; программы без области — без слова.
+{% endcomment %}
+<div class="prog"{% if index > 9 %} data-extra{% endif %}>
+  <div class="row">
+    <div>
+      <p class="pname"><a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}">{{ item.program.title }}</a></p>
+      <p class="pmeta"><b>{{ item.university.short_name|default:item.university.name|initials }}</b>{% if item.direction.level %} · {{ item.direction.level|lower }}{% endif %}{% if show_group %} · {% if item.group == "safe" %}надёжно{% elif item.group == "real" %}реально{% elif item.group == "dream" %}мечта{% elif item.group == "dvi" %}с ДВИ{% elif item.group == "low" %}не хватает баллов{% elif item.group == "unfit" %}не подходят предметы{% else %}без оценки{% endif %}{% endif %}{% if item.area %} · <span class="a fill is-on c--{{ item.type_code }}">{{ item.area.code|area_short:item.area.name }}</span>{% endif %}</p>
+    </div>
+    {% include "components/_pscore.html" %}
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'toggle_saved' item.program.id %}" class="save-form" data-keep-scroll data-like-form data-like-key="program-{{ item.program.id }}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="save" data-like-key="program-{{ item.program.id }}" data-on="В списке" data-off="В список" aria-pressed="{% if item.program.id in saved_ids %}true{% else %}false{% endif %}">{% if item.program.id in saved_ids %}В списке{% else %}В список{% endif %}</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="save" title="Войдите, чтобы сохранить">В список</a>
+    {% endif %}
+  </div>
+</div>

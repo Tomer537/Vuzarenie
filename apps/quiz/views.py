@@ -4,9 +4,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from . import figures
 from . import services
-from .models import InterestArea
+from .models import InterestArea, InterestType
 
 
 def see_other(name):
@@ -46,7 +45,7 @@ def answer(request):
     snapshot, question = services.submit_answer(request, request.POST.get("choice"), request.POST.get("step"))
     if wants_json(request):
         if question is None:
-            # lead_type — цвет финиша маршрута (план дизайна теста v2, 8.2); сильных типов нет — ""
+            # lead_type — луч типа-лидера мини-вспышки загорается полностью (план дизайна теста v2, 8.2); сильных типов нет — ""
             top_types = snapshot.result.top_types if snapshot.result else []
             return JsonResponse({"redirect": reverse("quiz_result"), "lead_type": top_types[0] if top_types else ""})
         return JsonResponse({"html": render_to_string("quiz/_question.html", {"question": question}, request)})
@@ -72,18 +71,19 @@ def result(request):
     store = get_store(request)  # «Мои области» сейчас — для текста при unclear
     interests_on = [code for code, r in store.get_all().items() if r["state"] == "on"]
     context = services.result_context(result, interests_on, store.get_prefs()["all_areas"])
-    context["figure_areas"] = services.result_area_codes(result)
     return render(request, "quiz/result.html", context)
 
 
-def dev_figures(request):
-    """Проверочная страница фигур (только при DEBUG, см. config/urls.py).
+def dev_flash(request):
+    """Проверочная страница основы редизайна (только при DEBUG, см. config/urls.py): вспышка, заливка слова,
+    проявление абзаца, кнопки и строки — в обеих темах (docs/redesign-v5/PROMPT.md, этап 1).
 
-    В шаблон templates/dev/figures.html приходит areas: список областей,
-    у каждой code, name, type_code (для класса c--<код>) и figures — [{"name", "path", "svg"}, …].
+    В шаблон templates/dev/flash.html приходят areas — [{code, name, type_code}, …] (все 16 областей)
+    и types — [InterestType] по порядку R-I-A-S-E-C.
     """
     areas = [
-        {"code": a.code, "name": a.name, "type_code": a.type_code, "figures": figures.area_figures(a.code)}
+        {"code": a.code, "name": a.name, "type_code": a.type_code}
         for a in InterestArea.objects.select_related("main_type").order_by("pk")
     ]
-    return render(request, "dev/figures.html", {"areas": areas})
+    themes = [("light", "Светлая"), ("dark", "Тёмная")]
+    return render(request, "dev/flash.html", {"areas": areas, "types": InterestType.objects.all(), "themes": themes})

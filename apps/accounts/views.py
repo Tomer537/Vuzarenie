@@ -5,13 +5,14 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.catalog import views as catalog_views
 from apps.catalog.models import University
 from apps.news import services as news_services
 from apps.podbor import services as podbor_services
@@ -65,7 +66,7 @@ def register(request):
             except Exception:  # почтовый сервер недоступен, неверный пароль от SMTP и т.п.
                 logger.exception("Не отправилось письмо с кодом регистрации")
                 verification.registration.finish(request)
-                form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+                form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
             else:
                 return redirect("register_confirm")
     else:
@@ -92,7 +93,7 @@ def register_confirm(request):
             data = verification.registration.finish(request)
             # Пока человек ждал письмо, почту мог занять кто-то другой
             if User.objects.filter(email__iexact=data["email"]).exists():
-                messages.error(request, "Этот email уже зарегистрирован. Войдите.")
+                messages.error(request, "Эта почта уже зарегистрирована. Войдите в аккаунт.")
                 return redirect("login")
             user = User(email=data["email"], name=data["name"])
             user.password = data["password_hash"]  # уже хеш, set_password не нужен
@@ -121,9 +122,9 @@ def register_resend(request):
         try:
             verification.registration.send_new_code(request)
         except Exception:
-            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         else:
-            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+            messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect("register_confirm")
 
 
@@ -141,7 +142,7 @@ def password_reset(request):
         except Exception:
             logger.exception("Не отправилось письмо для сброса пароля")
             verification.password_reset.finish(request)
-            form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+            form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
         else:
             return redirect("password_reset_confirm")
     return render(request, "accounts/password_reset.html", {"form": form})
@@ -186,58 +187,75 @@ def password_reset_resend(request):
         try:
             verification.password_reset.send_new_code(request)
         except Exception:
-            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         else:
-            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+            messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect("password_reset_confirm")
+
+
+# «Мой список» в профиле: числа по группам шансов (PROMPT 6.8). Первые четыре — всегда, остальные — если не ноль
+LIST_GROUPS = [("safe", "надёжно"), ("real", "реально"), ("dream", "мечта"), ("dvi", "с ДВИ")]
+LIST_GROUPS_EXTRA = [(("unknown",), "без оценки"), (("low", "unfit"), "не проходят")]
 
 
 @login_required
 def profile(request):
-    universities = (
-        University.objects
-        .filter(favorites__user=request.user)
-        .annotate(
-            programs_count=Count("programs", distinct=True),
-            comments_count=Count("comments", filter=Q(comments__status="published"), distinct=True),
-        )
-    )
     profile = get_profile(request)
-    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом: вузы и перспективное
-    # Избранные вузы по счёту; у каждого строка «В списке: N · подходящих: M» (план, 5)
-    universities = recs_scoring.rank_universities(list(universities), items, profile)
+    items = recs_scoring.evaluate_programs(profile)  # все программы со счётом: строки вузов и «Мой список»
+    has_areas = bool(profile.interests_on)
+    # Понравившиеся вузы — строками как в ленте (includes/_university_line.html), по счёту профиля;
+    # у каждого .recs_stats — сколько программ вуза в «Моём списке» (дописывается к строке)
+    universities = list(
+        University.objects.filter(favorites__user=request.user)
+        .annotate(programs_count=Count("programs", distinct=True))
+    )
+    universities = recs_scoring.rank_universities(universities, items, profile)
     for university in universities:
         university.recs_stats = recs_scoring.university_stats(university, items, profile)
-    universities = quiz_services.attach_areas(universities, areas=profile.all_areas, marked=profile.interests_on)  # метки областей: выбранные первыми и с подложкой
+    catalog_views.university_lines(universities, items, has_areas)
+
+    # Тест: сильные типы (лучший первым) — словами через «и» и лучами вспышки
     result = quiz_services.latest_result(request.user)  # последний результат нового теста или None
+    top = []
+    if result:
+        by_code = {t.code: t for t in quiz_services.ranked_types(result.scores)}
+        top = [by_code[code] for code in result.top_types if code in by_code]
+
     exams = profile.exams
     # «Мой список»: группа шанса, потом совпадение с интересами
     saved = recs_scoring.order_saved(podbor_services.saved_items(request.user, profile), profile)
     summary = podbor_services.list_summary(saved)
     if saved:
         summary["hints"] += recs_scoring.saved_hints(profile)
-    context = {
-        "universities": universities,
-        "liked_ids": {u.id for u in universities},
+    counts = summary["counts"]
+    groups = [{"code": code, "label": label, "count": counts[code]} for code, label in LIST_GROUPS]
+    for codes, label in LIST_GROUPS_EXTRA:
+        count = sum(counts[code] for code in codes)
+        if count:
+            groups.append({"code": codes[0], "label": label, "count": count})
+
+    return render(request, "accounts/profile.html", {
+        # Верх: результат теста (или None), сильные типы [InterestType с .score], коды для вспышки;
+        # есть только результат старого теста — «Тест обновился — пройдите заново» (план адаптивного теста, 7.3)
         "result": result,
-        # Баллы ЕГЭ: [{"code", "name", "score"}, …], сумма без достижений, достижения
+        "top": top,
+        "top_codes_str": " ".join(t.code for t in top),
+        "quiz_outdated": result is None and request.user.quiz_results.exists(),
+        # Баллы ЕГЭ: [{"code", "name", "score"}, …], достижения, сумма трёх лучших (как во фразе подбора)
         "exams": podbor_services.exams_list(exams),
-        "exams_total": sum(exams["scores"].values()),
         "bonus": exams["bonus"],
-        # «Мой список»: программы с шансами (как карточки подбора) и подсказки по балансу
+        "best_sum": podbor_services.best_three_sum(exams),
+        # «Мой список»: программы с шансами (строки как в подборе), числа по группам и подсказки по балансу
         "saved": saved,
         "saved_ids": {i["program"].id for i in saved},
         "saved_summary": summary,
-        # Новости лайкнутых вузов: [NewsItem(title, url, published_at, summary, university), …]
+        "list_groups": groups,
+        # Вкладка «Вузы»: понравившиеся вузы строками
+        "universities": universities,
+        "has_areas": has_areas,
+        # Новости понравившихся вузов строками: [NewsItem(title, url, published_at, university), …]
         "news": news_services.feed_for_user(request.user),
-        "lead_types": profile.lead_types,  # цвет полос «Результат теста»: все типы с отмеченными областями
-        # Есть только результат старого теста: «Тест обновился — пройдите заново» (план адаптивного теста, 7.3)
-        "quiz_outdated": result is None and request.user.quiz_results.exists(),
-        "figure_areas": recs_scoring.figure_areas(profile),
-    }
-    if result:
-        context["types"] = quiz_services.ranked_types(result.scores)  # полосы «Результат теста»
-    return render(request, "accounts/profile.html", context)
+    })
 
 
 @login_required
@@ -279,7 +297,7 @@ def profile_email(request):
         except Exception:
             logger.exception("Не отправилось письмо для смены почты")
             verification.email_change.finish(request)
-            form.add_error(None, "Не получилось отправить письмо. Попробуйте ещё раз чуть позже.")
+            form.add_error(None, "Не удалось отправить письмо. Попробуйте позже.")
         else:
             return redirect("profile_email_confirm")
     return render(request, "accounts/profile_email.html", {"form": form})
@@ -299,7 +317,7 @@ def profile_email_confirm(request):
             data = verification.email_change.finish(request)
             new_email = data["email"]
             if User.objects.filter(email__iexact=new_email).exclude(pk=request.user.pk).exists():
-                messages.error(request, "Пока вы ждали письмо, эту почту занял другой аккаунт.")
+                messages.error(request, "Эта почта уже используется. Укажите другую.")
                 return redirect("profile_email")
             old_email = request.user.email
             request.user.email = new_email
@@ -335,9 +353,9 @@ def profile_email_resend(request):
         try:
             verification.email_change.send_new_code(request)
         except Exception:
-            messages.error(request, "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.")
+            messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
         else:
-            messages.success(request, "Мы отправили новый код. Прежний больше не действует.")
+            messages.success(request, "Новый код отправлен. Предыдущий больше не действует.")
     return redirect("profile_email_confirm")
 
 
@@ -382,12 +400,9 @@ def consent(request):
 CONTACT_EMAIL = "575thomas575@gmail.com"
 
 TEAM = [
-    {"name": "Макаров Глеб Сергеевич", "initials": "ГМ", "role": "Fullstack-разработчик",
-     "email": "575thomas575@gmail.com", "color": "investigative"},
-    {"name": "Рулев Даниил Андреевич", "initials": "ДР", "role": "Fullstack-разработчик",
-     "email": "daada22030@gmail.com", "color": "artistic"},
-    {"name": "Щербаков Алексей Владимирович", "initials": "АЩ", "role": "Оператор баз данных",
-     "email": "algolg76@gmail.com", "color": "conventional"},
+    {"name": "Макаров Глеб Сергеевич", "role": "Fullstack-разработчик", "email": "575thomas575@gmail.com"},
+    {"name": "Рулев Даниил Андреевич", "role": "Fullstack-разработчик", "email": "daada22030@gmail.com"},
+    {"name": "Щербаков Алексей Владимирович", "role": "Оператор баз данных", "email": "algolg76@gmail.com"},
 ]
 
 

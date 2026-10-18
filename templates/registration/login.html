@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 {% comment %}
-  Вход (визуальный план v3, 13): одна стеклянная карточка до 420 px по центру,
-  поля, главная кнопка, текстовая ссылка на регистрацию. Ошибки по 12.6.
+  Вход (PROMPT 6.9): шапка как в профиле, форма колонкой до 440 px на полях 3.6, под ней ссылка на регистрацию.
+  Ошибка — тихой строкой под полем, у поля aria-invalid.
 {% endcomment %}
 
 {% block title %}Вход — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="auth" %}{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <h1>Вход</h1>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Аккаунт</p></div>
+    <h1 class="big" id="sheet-title">Вход</h1>
 
     {% for message in messages %}
-      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+      <p class="sheet__message{% if message.level_tag == 'error' %} sheet__message--error{% endif %}" role="status">{{ message }}</p>
     {% endfor %}
 
-    <form method="post" class="form" novalidate>
+    <form method="post" class="form sheet__form" novalidate>
       {% csrf_token %}
 
       {% for error in form.non_field_errors %}
@@ -42,9 +42,9 @@
       </div>
 
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn--primary btn--lg">Войти</button>
+      <button type="submit" class="btn">Войти</button>
     </form>
 
-    <p class="note">Нет аккаунта? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>
-  </div>
+    <p class="sheet__after">Нет аккаунта? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>
+  </section>
 {% endblock %}

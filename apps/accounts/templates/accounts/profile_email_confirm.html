@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% comment %}
-  Смена почты, шаг 2: код из письма. Черновик. Данные: form (code), email — новая почта,
+  Смена почты, шаг 2: код из письма. Страница на бумаге (.sheet, PROMPT 6.9). Данные: form (code), email — новая почта,
   resend_wait — секунд до повторной отправки (0 — можно), messages.
 {% endcomment %}
 
@@ -8,15 +8,16 @@
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <h1>Проверьте почту</h1>
-    <p class="note">Отправили 6-значный код на <strong>{{ email }}</strong>. Если письма нет, загляните в «Спам».</p>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Настройки</p></div>
+    <h1 class="big" id="sheet-title">Проверьте почту</h1>
+    <p class="sheet__note">Введите 6-значный код, отправленный на <strong>{{ email }}</strong>. Если письма нет, проверьте папку «Спам».</p>
 
     {% for message in messages %}
-      <p class="{% if message.level_tag == 'error' %}form__error{% else %}note{% endif %}" role="status">{{ message }}</p>
+      <p class="sheet__message{% if message.level_tag == 'error' %} sheet__message--error{% endif %}" role="status">{{ message }}</p>
     {% endfor %}
 
-    <form method="post" class="form" novalidate>
+    <form method="post" class="form sheet__form" novalidate>
       {% csrf_token %}
       <div class="field">
         <label for="id_code" class="field__label">Код из письма</label>
@@ -26,12 +27,12 @@
         {% for error in form.code.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
       </div>
       <div class="form__actions">
-        <button type="submit" class="btn btn--primary">Подтвердить</button>
-        <a href="{% url 'profile_edit' %}" class="btn">Отмена</a>
+        <button type="submit" class="btn">Подтвердить</button>
+        <a href="{% url 'profile_edit' %}" class="btn btn--ghost">Отмена</a>
       </div>
     </form>
 
-    <form method="post" action="{% url 'profile_email_resend' %}">
+    <form method="post" action="{% url 'profile_email_resend' %}" class="sheet__after">
       {% csrf_token %}
       {% if resend_wait %}
         <button type="submit" class="btn btn--text" disabled>Отправить код ещё раз через {{ resend_wait }} сек.</button>
@@ -39,5 +40,5 @@
         <button type="submit" class="btn btn--text">Отправить код ещё раз</button>
       {% endif %}
     </form>
-  </div>
+  </section>
 {% endblock %}

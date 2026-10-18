@@ -220,36 +220,86 @@ class ResultPageTests(TestCase):
         make_quiz_result(self.user, top_types, top_areas, confidence, reason=reason, **fields)
         return self.client.get(reverse("quiz_result"))
 
+    def headline(self, response):
+        """Имена в огромном заголовке: [(тип, имя)]."""
+        html = response.content.decode()
+        h1 = html[html.index('<h1 class="giant'):html.index("</h1>")]
+        return re.findall(r'<span class="fill c--(\w+)">([^<]+)</span>', h1)
+
     def test_clear(self):
         response = self.page(["artistic"], "clear")
-        self.assertContains(response, "Творец</h1>")
-        self.assertContains(response, "Ваш ведущий тип интересов")
+        self.assertEqual(self.headline(response), [("artistic", "Творец")])
+        self.assertContains(response, "Вам интересно придумывать и создавать своё. "
+                                      '<span class="g">Этот луч вашей вспышки горит сильнее всего.</span>')
+        self.assertNotContains(response, "Результат неоднозначный")
 
-    def test_mixed_with_three_types_is_broad(self):
+    def test_mixed_with_three_types_names_all_three(self):
         response = self.page(["artistic", "social", "realistic"], "mixed")
-        self.assertContains(response, "Широкие типы интересов</h1>")
-        self.assertContains(response, "Сильнее всего: творец, социальный и практик")
+        self.assertEqual(self.headline(response), [("artistic", "Творец"), ("social", "Социальный"), ("realistic", "Практик")])
+        self.assertContains(response, '<span class="result__and">,</span><br>')  # «Творец,» — перенос после первого
+        self.assertContains(response, "Вам интересно придумывать и создавать своё, помогать людям и делать руками "
+                                      "и видеть результат.")
+        self.assertContains(response, "Эти три луча вашей вспышки горят сильнее всего.")
+        self.assertContains(response, "Результат неоднозначный")
 
     def test_mixed_with_one_or_two_types_names_them_softly(self):
         response = self.page(["artistic"], "mixed")
-        self.assertContains(response, "Творец</h1>")
-        self.assertContains(response, "Похоже, это ваш ведущий тип, но ответы не во всём однозначны")
-        self.assertNotContains(response, "Широкие типы интересов")
+        self.assertEqual(self.headline(response), [("artistic", "Творец")])
+        self.assertContains(response, "Результат неоднозначный: это подсказка, с чего начать поиск.")
         response = self.page(["artistic", "social"], "mixed")
-        self.assertContains(response, "Творец и социальный</h1>")
-        self.assertContains(response, "Похоже, это ваши ведущие типы, но ответы не во всём однозначны")
+        self.assertEqual(self.headline(response), [("artistic", "Творец"), ("social", "Социальный")])
+        self.assertContains(response, '<br> <span class="result__and">и</span> ')
+        self.assertContains(response, "Эти два луча вашей вспышки горят сильнее всего.")
+        self.assertContains(response, "Результат неоднозначный: это подсказка, с чего начать поиск.")
+
+    def test_phrase_closes_clause_before_and(self):
+        from apps.catalog.labels import join_ru
+
+        self.assertEqual(join_ru(["разбираться, как всё устроено", "помогать людям"]),
+                         "разбираться, как всё устроено, и помогать людям")
+        self.assertEqual(join_ru(["помогать людям", "разбираться, как всё устроено"]),
+                         "помогать людям и разбираться, как всё устроено")
+        self.assertEqual(join_ru(["а", "б", "в"]), "а, б и в")
+        self.assertEqual(join_ru(["а"]), "а")
+
+    def test_areas_flash_and_links(self):
+        from apps.catalog.models import Direction, Program, University
+
+        uni = University.objects.create(name="У", slug="u", city="Москва")
+        design = Direction.objects.create(code="54.03.01", name="Дизайн")
+        for n in range(3):
+            Program.objects.create(university=uni, direction=design, name=f"Дизайн {n}")
+        response = self.page(["artistic", "social"], "clear")
+        areas = {a.code: a for a in response.context["areas"]}
+        self.assertEqual(areas["design"].programs_count, 3)  # сумма программ направлений области
+        self.assertEqual(areas["psychology"].programs_count, 0)
+        self.assertContains(response, '<span class="fill is-on c--artistic">Дизайн и искусство</span>'
+                                      '<span class="alist__n num">3 программы</span>')
+        self.assertContains(response, 'href="/podbor/?areas=design&amp;only_areas=on"')
+        self.assertEqual(response.context["podbor_url"],
+                         "/podbor/?areas=design&areas=media&areas=psychology&only_areas=on")
+        # Вспышка: горят сильные, по очереди при появлении, сильнейший первым
+        self.assertContains(response, 'data-lit="artistic social" data-play="view" data-order="artistic social" '
+                                      'data-start="300" data-step="350" role="img"')
+        self.assertEqual(response.context["giant_chars"], len("Социальный"))
+        self.assertContains(response, 'style="--chars: 10"')
+        response = self.page(["artistic", "social", "realistic"], "clear")
+        self.assertEqual(response.context["giant_chars"], len("Социальный"))  # «Творец,» с запятой короче
+        response = self.page(["social", "artistic", "realistic"], "clear")
+        self.assertEqual(response.context["giant_chars"], len("Социальный,"))  # запятая на строке первого имени
+        self.assertContains(response, "js/result.js")
 
     def test_unclear_texts_by_reason(self):
         response = self.page([], "unclear", reason="too_fast")
-        self.assertContains(response, "Явного типа нет</h1>")
-        self.assertContains(response, "Вы отвечали очень быстро")
-        self.assertNotContains(response, "Ответы получились противоречивыми")
-        self.assertNotContains(response, "Похоже на:")  # все типы 50% — сильных нет
+        self.assertContains(response, "Не удалось определить тип интересов</h1>")
+        self.assertContains(response, "Ответы были слишком быстрыми")
+        self.assertNotContains(response, "Ответы не дали однозначного результата")
+        self.assertNotContains(response, "Предварительный результат:")  # все типы 50% — сильных нет
         response = self.page([], "unclear", reason="inconsistent")
-        self.assertContains(response, "Ответы получились противоречивыми")
-        self.assertNotContains(response, "Вы отвечали очень быстро")
+        self.assertContains(response, "Ответы не дали однозначного результата")
+        self.assertNotContains(response, "Ответы были слишком быстрыми")
         response = self.page([], "unclear", reason="undecided")
-        self.assertContains(response, "Тест не может выбрать за вас")
+        self.assertContains(response, "Выберите интересующие области в подборе")
         self.assertEqual(response.context["areas"], [])
 
     # Случай #55: Практик 78, Предприниматель 74, Организатор 56 — по 5.3 два сильных типа
@@ -258,24 +308,24 @@ class ResultPageTests(TestCase):
 
     def test_too_fast_names_likely_types_without_marking(self):
         response = self.page([], "unclear", reason="too_fast", scores=self.SCORES_55)
-        self.assertContains(response, "Похоже на: Практик, Предприниматель</p>")
+        self.assertContains(response, "Предварительный результат: Практик, Предприниматель</p>")
         self.assertEqual(response.context["top"], [])
         self.assertEqual(response.context["areas"], [])
         self.assertNotContains(response, "result-desc")      # без описаний типов
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r'class="bar c--\w+"', html)), 6)  # все шесть полос цветные и яркие
-        self.assertNotIn("bar--dim", html)  # сильных типов нет — приглушать нечего
+        self.assertEqual(len(re.findall(r'<li><span class="fill c--\w+">', html)), 6)  # все шесть типов строками
+        self.assertNotIn("is-on", html)  # сильных типов нет — заливать нечего
 
     def test_likely_only_for_too_fast(self):
         response = self.page([], "unclear", reason="inconsistent", scores=self.SCORES_55)
-        self.assertNotContains(response, "Похоже на:")
+        self.assertNotContains(response, "Предварительный результат:")
         self.assertEqual(response.context["likely"], [])
 
     def test_too_fast_with_four_strong_types_names_none(self):
         scores = {"realistic": 70, "enterprising": 68, "conventional": 66, "investigative": 64,
                   "social": 30, "artistic": 20}
         response = self.page([], "unclear", reason="too_fast", scores=scores)
-        self.assertNotContains(response, "Похоже на:")
+        self.assertNotContains(response, "Предварительный результат:")
 
 
 class UnclearInterestsTextTests(TestCase):
@@ -290,7 +340,7 @@ class UnclearInterestsTextTests(TestCase):
 
     def test_no_interests_shows_all(self):
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "Тест не выделил областей — в подборе показываем все.")
+        self.assertContains(response, "По тесту подходящие области не определены. В подборе доступны все области.")
 
     def test_manual_interests_named(self):
         from apps.recs.store import UserStore
@@ -300,7 +350,7 @@ class UnclearInterestsTextTests(TestCase):
         store.set("math", "on", "manual")
         store.set("design", "off", "manual")  # «не моё» — не называем
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "Тест не выделил областей. В подборе отмечены ваши: "
+        self.assertContains(response, "По тесту подходящие области не определены. В подборе сохранён ваш выбор: "
                                       "Программирование и IT, Математика и анализ данных.")
         self.assertNotContains(response, "показываем все")
 
@@ -309,7 +359,7 @@ class UnclearInterestsTextTests(TestCase):
 
         UserStore(self.user).set_all_areas(True)
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "в подборе показываем все.")
+        self.assertContains(response, "В подборе доступны все области.")
 
     def test_guest_after_unclear_quiz_keeps_manual(self):
         from apps.quiz.testing import finish_quiz
@@ -322,4 +372,66 @@ class UnclearInterestsTextTests(TestCase):
         session.save()
         finish_quiz(self.client, [], [], "unclear")  # потом прошёл тест без явного типа
         response = self.client.get(reverse("quiz_result"))
-        self.assertContains(response, "В подборе отмечены ваши: Дизайн и искусство.")
+        self.assertContains(response, "В подборе сохранён ваш выбор: Дизайн и искусство.")
+
+
+class QuizPaperMarkupTests(QuizClientMixin, TestCase):
+    """Тест на бумаге (docs/redesign-v5/PROMPT.md, 6.3 и 8): мини-вспышка с долями ответов за тип,
+    занятия — строки .fill цвета своего типа, счётчик над сценой."""
+
+    def question(self):
+        return self.client.get(reverse("quiz")).context["question"]
+
+    def test_first_question_markup(self):
+        response = self.client.get(reverse("quiz"))
+        question = response.context["question"]
+        items = QuizItem.objects.select_related("interest_type", "area__main_type").in_bulk([question["pair"].a, question["pair"].b])
+        self.assertEqual(question["item_a_type"], items[question["pair"].a].type_code)
+        self.assertEqual(question["item_b_type"], items[question["pair"].b].type_code)
+        self.assertContains(response, f'class="opt fill c--{question["item_a_type"]}">')
+        self.assertContains(response, f'class="opt fill c--{question["item_b_type"]}">')
+        self.assertContains(response, '<p class="opts__or" aria-hidden="true">или</p>')
+        self.assertContains(response, 'class="flash qtop__flash" data-flash')
+        self.assertContains(response, ">Около 5 минут</p>")  # первый вопрос
+        self.assertContains(response, "data-quiz-restart hidden")  # «Начать заново» — со второго вопроса
+        self.assertEqual(set(services.json.loads(question["levels"]).values()), {0})  # ответов ещё нет
+
+    def test_levels_count_answers_per_type(self):
+        self.question()
+        chosen = []
+        for _ in range(4):
+            question = self.question()
+            chosen.append(question["item_a_type"])
+            self.answer("a")
+        self.answer("none")  # «Не могу выбрать» за тип не считается
+        levels = services.json.loads(self.question()["levels"])
+        for type_code in set(chosen):
+            self.assertAlmostEqual(levels[type_code], round(min(1, chosen.count(type_code) / 6), 3))
+        self.assertEqual(sum(1 for v in levels.values() if v), len(set(chosen)))
+
+    def test_counter_after_first_answer(self):
+        self.question()
+        self.answer("a")
+        response = self.client.get(reverse("quiz"))
+        question = response.context["question"]
+        self.assertContains(response, f'<b>Вопрос {question["number"]}</b> · осталось около {question["remaining"]}')
+        self.assertNotContains(response, "data-quiz-restart hidden")
+
+    def test_flash_changes_only_ray_brightness(self):
+        """Принцип вспышки (PROMPT 4.1): лучи строятся один раз, потом меняется только прозрачность цветного слоя —
+        ни длины, ни размера, ни трансформаций по ходу теста."""
+        import pathlib
+        js = pathlib.Path("static/js/flash.js").read_text()
+        self.assertEqual(set(re.findall(r"\.style\.(\w+)\s*=", js)), {"opacity", "stopColor"})
+        dynamic = js[js.index("function tween("):js.index("function build(")]
+        dynamic += js[js.index("return function set("):js.index("function levels(")]
+        self.assertNotIn("setAttribute", dynamic)
+        self.assertNotIn("transform", dynamic)
+        self.assertEqual(re.findall(r"\.style\.(\w+)\s*=", dynamic), ["opacity", "opacity"])
+
+    def test_json_block_carries_levels_and_count(self):
+        self.question()
+        response = self.answer("a", HTTP_ACCEPT="application/json")
+        html = response.json()["html"]
+        self.assertRegex(html, r'data-levels="\{&quot;realistic&quot;: [0-9.]+')
+        self.assertIn("<template data-quiz-count><b>Вопрос 2</b>", html)

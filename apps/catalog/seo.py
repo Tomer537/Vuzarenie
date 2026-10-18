@@ -45,6 +45,7 @@ class StaticPagesSitemap(Sitemap):
         "feed": 0.9,
         "podbor": 0.9,
         "quiz": 0.7,
+        "guide": 0.6,
         "about": 0.3,
         "privacy": 0.2,
         "terms": 0.2,

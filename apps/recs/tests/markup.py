@@ -13,21 +13,6 @@ def _rows(pattern, html, flags=0):
     return out
 
 
-def chips(html):
-    """Чипы областей на карточке вуза (первый блок .card__tags): цвет, выбран, скрытый текст, название."""
-    block = html[html.index('class="card__tags"'):]
-    block = block[:block.index("</div>")]
-    return _rows(r'<span class="tag([^"]*)"><span class="dot" aria-hidden="true"></span>([^<]*?)' + _HID + "</span>", block)
-
-
-def tile_rows(html):
-    """Строки плитки «Области» страницы вуза."""
-    block = html[html.index("uni-tile uni-areas"):]
-    block = block[:block.index("</article>")]
-    return _rows(r'<li class="list__row([^"]*)">\s*<span class="dot" aria-hidden="true"></span>\s*'
-                 r'<span class="list__name">([^<]*?)' + _HID + "</span>", block), block
-
-
 def program_rows(html):
-    """Строки вкладки «Программы»: цвет, выбрана, скрытый текст, название."""
-    return _rows(r'<li class="program([^"]*)">.*?<span class="program-row__name">([^<]*?)' + _HID + "</span>", html, re.S)
+    """Строки вкладки «Программы» (catalog/_program_row.html): цвет, выбрана, скрытый текст, название."""
+    return _rows(r'<div class="prog uprog([^"]*)">.*?<span class="pname">([^<]*?)' + _HID + "</span>", html, re.S)

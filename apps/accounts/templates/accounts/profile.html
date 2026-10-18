@@ -1,182 +1,131 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static recs_tags labels_tags %}
 {% comment %}
-  Профиль: личный кабинет без повторов с подбором и страницей результата.
-    имя, email, «Настройки» и «Выйти» (внутри страницы, не в шапке)
-    [ Результат теста M ][ Мои баллы ЕГЭ — сверху ][ Мой список: сводка — снизу ]   (две карточки стопкой, XL)
-    вкладки [ Программы | Вузы ] — карточки из «Моего списка» и избранные вузы
-    «Новости ваших вузов» — до 4 строк, если есть
-  «Перспективное направление» с профиля убрано: оно живёт в подборе.
-  Карточки программ и вузов стоят в сетке, а не внутри большой карточки: подложка всегда на ступень светлее (4.1).
-  Вкладки — js/tabs.js (без JS видны обе панели подряд).
-  Контекст: universities, result, quiz_outdated (только старый тест), types, lead_types, exams, bonus,
-  saved, saved_ids, saved_summary (counts, universities, hints), news, figure_areas.
-  У избранных вузов .recs_stats — строка «В списке: N · подходящих: M» в карточке.
-  «Результат теста»: под датой строка-итог (названия result.top_types или «Широкие типы интересов»/«Явного типа нет»);
-  главные полосы (lead_types) на полной яркости, остальные приглушены (.bar--dim); главных нет — все яркие.
+  Профиль (docs/redesign-v5/PROMPT.md, 6.8; эталон screens/7-profil-*).
+    [ Профиль ]                                                     Настройки  Выйти
+    Аня — .big                                                                [ вспышка ]
+    «Исследователь и Социальный. Тест пройден 12 октября.» — сильные типы залиты цветом, лучи горят сразу
+    Мои баллы ЕГЭ ............................................. Изменить
+      96 русский язык · 98 биология · … · +5 за достижения · 286 лучшая сумма трёх (серым)
+    Мой список ................................................ [ 7 программ ]
+      3 надёжно · 2 реально · 1 мечта · 1 с ДВИ (· без оценки, · не проходят — если не ноль)
+      вкладки Программы | Вузы (tabs.js): строки программ (components/_program_line.html, группа в мете)
+      и понравившиеся вузы (includes/_university_line.html, как в ленте)
+    Новости ваших вузов — строками, как во вкладке новостей вуза: сразу 9, дальше «Показать ещё» (podbor-more.js)
+  Контекст: result, top, top_codes_str, quiz_outdated, exams, bonus, best_sum, saved, saved_ids, saved_summary,
+  list_groups, universities (у каждого .recs_stats и числа строки), has_areas, news.
 {% endcomment %}
 
 {% block title %}Профиль — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="profile" %}{% endblock %}
 
 {% block content %}
-  <section class="section profile-head">
-    <h1>{{ user.display_name }}</h1>
-    <p class="lead">{{ user.email }}</p>
-    <div class="profile-head__actions">
-      <a href="{% url 'profile_edit' %}" class="btn">Настройки</a>
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn--text">Выйти</button>
-      </form>
-    </div>
-  </section>
-
-  {# ===== Тест, баллы ЕГЭ, сводка списка ===== #}
-  <section class="section" aria-label="Тест, баллы и список">
-    <div class="compose">
-      <article class="card span-m my-result">
-        <h2 class="card__title">Результат теста</h2>
-        {% if result %}
-          <p class="my-result__date">Пройден <time datetime="{{ result.created_at|date:'Y-m-d' }}">{{ result.created_at|date:"d.m.Y" }}</time></p>
-          <p class="my-result__summary">{% if result.confidence == "mixed" and result.top_types|length >= 3 %}Широкие типы интересов{% elif result.top_types %}{% for code in result.top_types %}{% for t in types %}{% if t.code == code %}{% if forloop.parentloop.first %}{{ t.name }}{% elif forloop.parentloop.last %} и {{ t.name|lower }}{% else %}, {{ t.name|lower }}{% endif %}{% endif %}{% endfor %}{% endfor %}{% else %}Явного типа нет{% endif %}</p>
-          <ul class="bars">
-            {% for t in types %}
-              <li class="bar c--{{ t.code }}{% if lead_types and t.code not in lead_types %} bar--dim{% endif %}">
-                <span class="bar__name">{{ t.name }}</span>
-                <span class="bar__value num">{{ t.score }}%</span>
-                <span class="bar__track" aria-hidden="true"><span class="bar__fill" style="--value: {{ t.score }}%"></span></span>
-              </li>
-            {% endfor %}
-          </ul>
-          <div class="card__footer">
-            <a href="{% url 'quiz_result' %}" class="btn btn--text">Весь результат</a>
-            <a href="{% url 'quiz' %}?again=1" class="btn">Пройти заново</a>
-          </div>
-        {% elif quiz_outdated %}
-          <p>Тест обновился — пройдите заново.</p>
-          <div class="card__footer"><span></span><a href="{% url 'quiz' %}?again=1" class="btn">Пройти тест</a></div>
-        {% else %}
-          <p>Тест подскажет области, а подбор поднимет подходящие программы выше.</p>
-          <div class="card__footer"><span></span><a href="{% url 'quiz' %}" class="btn">Пройти тест</a></div>
-        {% endif %}
-      </article>
-
-      <div class="span-xl my-top">
-        <article class="card my-exams">
-          <div class="my-exams__head">
-            <h2 class="card__title">Мои баллы ЕГЭ</h2>
-          </div>
-          {% if exams %}
-            <dl class="stats my-exams__stats">
-              {% for e in exams %}
-                <div class="stat"><dt>{{ e.name }}</dt><dd class="num">{{ e.score }}</dd></div>
-              {% endfor %}
-              {% if bonus %}<div class="stat"><dt>Достижения</dt><dd class="num">+{{ bonus }}</dd></div>{% endif %}
-            </dl>
-            <div class="card__footer"><span></span><a href="{% url 'exams' %}?next={% url 'profile' %}" class="btn btn--text">Изменить баллы</a></div>
-          {% else %}
-            <p>По баллам посчитаем шансы на каждую программу из списка.</p>
-            <div class="card__footer"><span></span><a href="{% url 'exams' %}?next={% url 'profile' %}" class="btn">Ввести баллы</a></div>
-          {% endif %}
-        </article>
-
-        <article class="card my-list">
-          <h2 class="card__title">Мой список</h2>
-          {% if saved %}
-            <ul class="list my-list__counts">
-              <li class="list__row"><span class="chance chance--safe" aria-hidden="true"></span><span class="list__name">Надёжно</span><span class="list__value">{{ saved_summary.counts.safe }}</span></li>
-              <li class="list__row"><span class="chance chance--real" aria-hidden="true"></span><span class="list__name">Реально</span><span class="list__value">{{ saved_summary.counts.real }}</span></li>
-              {% if saved_summary.counts.dvi %}
-                <li class="list__row"><span class="chance chance--dvi" aria-hidden="true"></span><span class="list__name">С ДВИ</span><span class="list__value">{{ saved_summary.counts.dvi }}</span></li>
-              {% endif %}
-              <li class="list__row"><span class="chance chance--dream" aria-hidden="true"></span><span class="list__name">Мечта</span><span class="list__value">{{ saved_summary.counts.dream }}</span></li>
-              {% if saved_summary.counts.unknown or saved_summary.counts.low or saved_summary.counts.unfit %}
-                <li class="list__row"><span class="chance chance--unknown" aria-hidden="true"></span><span class="list__name">Без оценки или не подходят</span><span class="list__value">{{ saved_summary.counts.unknown|add:saved_summary.counts.low|add:saved_summary.counts.unfit }}</span></li>
-              {% endif %}
-            </ul>
-            {% if saved_summary.hints %}
-              <ul class="my-list__hints">
-                {% for hint in saved_summary.hints %}<li>{{ hint }}</li>{% endfor %}
-              </ul>
-            {% endif %}
-            <div class="card__footer">
-              <span>Программ: <span class="num">{{ saved|length }}</span>, вузов: <span class="num">{{ saved_summary.universities }}</span></span>
-              <a href="{% url 'podbor' %}" class="btn">Добавить из подбора</a>
-            </div>
-          {% else %}
-            <p>Добавляйте программы из подбора: здесь будет видно, хватает ли надёжных вариантов.</p>
-            <div class="card__footer">
-              <span></span>
-              <a href="{% url 'podbor' %}" class="btn btn--primary">Подобрать программы</a>
-            </div>
-          {% endif %}
-        </article>
+  <section class="prof" aria-labelledby="prof-name">
+    <div class="prof__top">
+      <div class="page-bar">
+        <p class="label">Профиль</p>
+        <div class="page-links">
+          <a href="{% url 'profile_edit' %}">Настройки</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+          </form>
+        </div>
       </div>
-    </div>
-  </section>
-
-  {# ===== Программы и вузы: одна секция, две вкладки ===== #}
-  <section class="section uni-tabs my-tabs" aria-label="Программы и вузы">
-    <nav class="tabs" aria-label="Разделы профиля" data-tabs>
-      <a href="#my-programs">Программы{% if saved %} <span class="num tabs__count">{{ saved|length }}</span>{% endif %}</a>
-      <a href="#my-unis">Вузы{% if universities %} <span class="num tabs__count">{{ universities|length }}</span>{% endif %}</a>
-    </nav>
-
-    <div id="my-programs" class="my-panel">
-      {% if saved %}
-        <div class="compose" data-detail-panel>
-          {% for item in saved %}
-            {% include "components/_program_card.html" with card_class="span-m" show_group=True %}
-          {% endfor %}
-        </div>
+      <div class="prof__who">
+        <h1 class="big" id="prof-name">{{ user.display_name }}</h1>
+        {% if result %}
+          <p class="comp prof__types">{% if top %}{% for t in top %}{% if not forloop.first %}{% if forloop.last %} и {% else %}, {% endif %}{% endif %}<span class="fill is-on{{ t.code|type_class }}">{{ t.name }}</span>{% endfor %}.{% else %}Явного типа нет.{% endif %} <span class="g">Тест пройден {{ result.created_at|date:"j E" }}.</span></p>
+        {% elif quiz_outdated %}
+          <p class="comp prof__types">Тест обновился — пройдите заново. <a href="{% url 'quiz' %}?again=1">Пройти тест</a></p>
+        {% else %}
+          <p class="comp prof__types">Тест ещё не пройден. <a href="{% url 'quiz' %}">Пройти тест</a></p>
+        {% endif %}
+      </div>
+      {% if top %}
+        {% include "components/_flash.html" with lit=top_codes_str class="prof__flash" label="Ваша вспышка: горят лучи сильных типов" %}
       {% else %}
-        <div class="empty">
-          <p class="empty__title">Здесь будут программы из вашего списка</p>
-          <p>Отметьте программу в подборе, и она появится здесь с шансами.</p>
-        </div>
+        {% include "components/_flash.html" with class="prof__flash" %}
       {% endif %}
     </div>
 
-    <div id="my-unis" class="my-panel">
-      {% if universities %}
-        <div class="my-unis__grid">
-          {% for university in universities %}
-            {% include "includes/university_card.html" %}
-          {% endfor %}
+    {# ===== Мои баллы ЕГЭ: число и предмет, достижения, сумма трёх лучших (то же число, что во фразе подбора) ===== #}
+    <section class="block" aria-labelledby="exams-title">
+      <div class="block__h">
+        <h2 class="block__title" id="exams-title">Мои баллы ЕГЭ</h2>
+        <a href="{% url 'exams' %}?next={% url 'profile' %}" class="btn btn--text btn--sm">{% if exams %}Изменить{% else %}Ввести{% endif %}</a>
+      </div>
+      {% if exams %}
+        <div class="nums">
+          {% for e in exams %}<div><b>{{ e.score }}</b><span>{{ e.name|lower }}</span></div>{% endfor %}
+          {% if bonus %}<div><b>+{{ bonus }}</b><span>за достижения</span></div>{% endif %}
+          <div class="sum"><b>{{ best_sum }}</b><span>лучшая сумма трёх</span></div>
         </div>
       {% else %}
-        <div class="empty">
-          <p class="empty__title">Здесь будут вузы, которые вы отметили</p>
-          <p>Нажмите на сердечко в карточке вуза.</p>
-          <a href="{% url 'feed' %}" class="btn">Смотреть вузы</a>
-        </div>
+        <p class="prof__empty">Баллы ещё не введены. С ними подбор и «Мой список» покажут шансы.</p>
       {% endif %}
-    </div>
-  </section>
-
-  {# ===== Новости избранных вузов ===== #}
-  {% if news %}
-    <section class="section" aria-label="Новости ваших вузов">
-      <article class="card my-news">
-        <h2 class="card__title">Новости ваших вузов</h2>
-        <ul class="list">
-          {% for item in news|slice:":4" %}
-            <li class="list__row list__row--link">
-              <a href="{{ item.url }}" class="list__name" target="_blank" rel="noopener">{{ item.title }}</a>
-              <span class="list__value">{{ item.university.short_name|default:item.university.name }}{% if item.published_at %} · {{ item.published_at|date:"j E" }}{% endif %}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      </article>
     </section>
-  {% endif %}
+
+    {# ===== Мой список: числа по группам, ниже вкладки «Программы» и «Вузы» ===== #}
+    <section class="block" aria-labelledby="list-title">
+      <div class="block__h">
+        <h2 class="block__title" id="list-title">Мой список</h2>
+        <span class="label">{{ saved|length }} {{ saved|length|plural:"программа,программы,программ" }}</span>
+      </div>
+      {% if saved %}
+        <div class="nums">
+          {% for g in list_groups %}<div><b>{{ g.count }}</b><span>{{ g.label }}</span></div>{% endfor %}
+        </div>
+        {% if saved_summary.hints %}
+          <ul class="prof__hints">
+            {% for hint in saved_summary.hints %}<li>{{ hint }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      {% else %}
+        <p class="prof__empty">Пока пусто. Нажмите «В список» у программы в <a href="{% url 'podbor' %}">подборе</a>.</p>
+      {% endif %}
+
+      <nav class="tabs prof__tabs" aria-label="Мой список" data-tabs>
+        <a href="#my-programs">Программы{% if saved %} <span class="tabs__count">{{ saved|length }}</span>{% endif %}</a>
+        <a href="#my-unis">Вузы{% if universities %} <span class="tabs__count">{{ universities|length }}</span>{% endif %}</a>
+      </nav>
+
+      <div id="my-programs" class="prof__panel">
+        {# Пустой список уже назван над вкладками («Пока пусто…»): здесь без второй строки #}
+        {% for item in saved %}
+          {% include "components/_program_line.html" with show_group=True %}
+        {% endfor %}
+      </div>
+
+      <div id="my-unis" class="prof__panel">
+        {% for university in universities %}
+          {% include "includes/_university_line.html" with in_list=university.recs_stats.in_list %}
+        {% empty %}
+          <p class="prof__empty">Понравившихся вузов нет. Отметьте «Нравится» на странице вуза, например в <a href="{% url 'feed' %}">списке вузов</a>.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# ===== Новости понравившихся вузов строками ===== #}
+    {% if news %}
+      <section class="block" aria-labelledby="news-title">
+        <div class="block__h"><h2 class="block__title" id="news-title">Новости ваших вузов</h2></div>
+        <div class="uni-news prof__news" data-more>
+          {% for item in news %}
+            <article class="uni-news__row"{% if forloop.counter > 9 %} data-extra{% endif %}>
+              <h3 class="uni-news__title"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></h3>
+              <p class="uni-news__meta"><a href="{% url 'university_detail' item.university.slug %}#news">{{ item.university.short_name|default:item.university.name|initials }}</a>{% if item.published_at %} · <time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time>{% endif %}</p>
+            </article>
+          {% endfor %}
+          {% include "podbor/_more.html" with total=news|length %}
+        </div>
+      </section>
+    {% endif %}
+  </section>
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/disclosure.js' %}?v={{ asset_v }}" defer></script>
-  <script src="{% static 'js/podbor-detail.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/tabs.js' %}?v={{ asset_v }}" defer></script>
+  {% if news|length > 9 %}<script src="{% static 'js/podbor-more.js' %}?v={{ asset_v }}" defer></script>{% endif %}
 {% endblock %}

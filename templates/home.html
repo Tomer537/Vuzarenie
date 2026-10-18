@@ -1,263 +1,50 @@
 {% extends "base.html" %}
 {% load static recs_tags %}
 {% comment %}
-  Главная (визуальный план v3, 13): знакомство с сайтом. Не витрина других вкладок, а экскурсия: по мере прокрутки
-  сайт рассказывает, что в нём есть и что делать дальше. Ввода на главной нет: все действия — кнопки на нужные вкладки.
-    Заголовок --fs-display (колонки 3–10), фраза --fs-lead (кнопок нет: они в главах)
-    Маршрут на фоне (js/story.js, от 1024 px) + [ Глава 1 Баллы · 2 Интересы · 3 Подбор · 4 Вузы (+ бегущая лента новостей) · 5 Мой список ]
-    Три числа базы
-    «Дальше по кругу» — вернуться к баллам
-  Главы: текст слева, сцена справа (глава «Интересы» — текст сверху, сцена шире). Маршрут — декоративная кривая на фоне
-  с остановкой у каждой главы, дорисовывается при прокрутке (js/story.js); без JS его нет, страница читается сверху вниз.
-  Контекст: summary (None или counts + top), subject_cols, groups, samples, type_tiles, news, stats, has_exams, has_quiz,
-  questions_count, figure_areas.
+  Главная (docs/redesign-v5/PROMPT.md, 6.2; эталон screens/1-glavnaya-*).
+    [ Подбор вузов по баллам и интересам ]
+    «Поймите, кем хотите стать» + вспышка в конце строки: горят типы отмеченных областей
+    Крупный абзац: начало чернилами, продолжение проявляется при прокрутке (.lightup)
+    «Что вам интересно?» — все области абзацем; отмеченные залиты цветом своего типа (.fill)
+    Справа: «Выбрано N областей · M программ», «Показать M программ», «Не знаю, пройти тест» / «Мой результат»
+  Форма GET /podbor/: чекбоксы areas и only_areas=on; без отмеченных — все программы. Без JS работает обычной
+  отправкой, числа и кнопка — с сервера; home.js пересчитывает их и зажигает лучи при каждом клике.
+  Контекст: areas [{code, name, type_code, programs_count, marked}], marked_count, marked_programs, lit_types, has_quiz.
 {% endcomment %}
 
 {% block title %}Вузорение — куда поступить с вашими баллами{% endblock %}
-{% block description %}Введите баллы ЕГЭ и отметьте интересы: программы по областям и городу, от надёжных вариантов до мечты.{% endblock %}
+{% block description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и сохраните подходящие варианты.{% endblock %}
 {% block head_extra %}
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","name":"Вузорение","alternateName":"Vuzorenie","url":"{{ request.scheme }}://{{ request.get_host }}/","inLanguage":"ru"}
   </script>
 {% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="home" %}{% endblock %}
-
 {% block content %}
-  <section class="section home-head">
-    <div class="compose">
-      <div class="span-xl start-3">
-        <h1 class="display">Найдите вуз, где всё сходится</h1>
-        <p class="lead">Введите баллы ЕГЭ и отметьте интересы. Мы покажем программы по шансам: от «Надёжно» до «Мечта».</p>
-      </div>
-    </div>
+  <section class="home-hero" aria-labelledby="home-title">
+    <p class="label">Подбор вузов по баллам и интересам</p>
+    <h1 class="display" id="home-title">Поймите, кем хотите стать{% include "components/_flash.html" with lit=lit_types play="load" start="500" step="120" %}</h1>
+    <p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. <span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>
   </section>
 
-  <div class="section story" id="story" data-story>
-    <div class="story__chapters">
-      {# 1. Баллы #}
-      <section class="chapter" id="step-points" aria-labelledby="step-points-title" data-chapter>
-        <div class="chapter__text reveal">
-          <p class="chapter__step">Шаг <span class="num">1</span></p>
-          <h2 id="step-points-title">Начните с баллов</h2>
-          <p class="lead">Подойдут и примерные: их можно поправить позже. Баллы сохранятся в этом браузере, а после регистрации останутся в профиле.</p>
-          <div class="chapter__actions">
-            {% if has_exams %}
-              <a href="{% url 'exams' %}" class="btn btn--lg">Изменить баллы</a>
-            {% else %}
-              <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">Ввести баллы</a>
-            {% endif %}
-          </div>
-        </div>
-        <div class="chapter__scene reveal">
-          {# Предметы ЕГЭ крутятся тремя лентами в разные стороны. Читаемая копия — первая, остальные скрыты от чтения #}
-          <div class="reel" role="group" aria-label="Предметы ЕГЭ">
-            {% for col in subject_cols %}
-              <div class="reel__col reel__col--{{ forloop.counter }}">
-                <div class="reel__track">
-                  {% for copy in "1234" %}
-                    <ul class="reel__group"{% if not forloop.first %} aria-hidden="true"{% endif %}>
-                      {% for name in col %}<li class="reel__chip">{{ name }}</li>{% endfor %}
-                    </ul>
-                  {% endfor %}
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-          <p class="chapter__note">От 0 до 100 за предмет и до 10 за достижения. Предмет, который вы не сдаёте, оставьте пустым: достаточно и одного.</p>
-        </div>
-      </section>
-
-      {# 2. Интересы: сцена шире, текст сверху #}
-      <section class="chapter chapter--wide" id="step-interests" aria-labelledby="step-interests-title" data-chapter>
-        <div class="chapter__text reveal">
-          <p class="chapter__step">Шаг <span class="num">2</span></p>
-          <h2 id="step-interests-title">Что вам по душе</h2>
-          <p class="lead">Шесть типов интересов, у каждого свой цвет. Выберите близкий, и подбор покажет его программы. Не уверены? Тест примерно из <span class="num">{{ questions_count }}</span> вопросов поможет определиться.</p>
-          <div class="chapter__actions">
-            {% if has_quiz %}
-              <a href="{% url 'quiz' %}?again=1" class="btn btn--lg">Пройти тест заново</a>
-            {% else %}
-              <a href="{% url 'quiz' %}" class="btn btn--lg">Пройти тест</a>
-            {% endif %}
-          </div>
-        </div>
-        {% if type_tiles %}
-          <div class="chapter__scene type-grid">
-            {% for t in type_tiles %}
-              <a href="{{ t.url }}" class="card type-tile reveal c--{{ t.code }}{% if t.marked %} is-chosen{% endif %}">
-                <span class="type-tile__figure" aria-hidden="true">{{ t.svg }}</span>
-                <h3 class="card__title"><span class="dot" aria-hidden="true"></span>{{ t.name }}{% if t.marked %} <span class="visually-hidden">выбран вами</span>{% endif %}</h3>
-                <p class="type-tile__areas">{% for a in t.areas %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-                <p class="type-tile__count"><span class="num">{{ t.programs_count }}</span> {{ t.programs_count|plural:"программа,программы,программ" }}</p>
-              </a>
-            {% endfor %}
-          </div>
-        {% endif %}
-      </section>
-
-      {# 3. Подбор #}
-      <section class="chapter" id="step-list" aria-labelledby="step-list-title" data-chapter>
-        <div class="chapter__text reveal">
-          <p class="chapter__step">Шаг <span class="num">3</span></p>
-          <h2 id="step-list-title">Список по шансам</h2>
-          <p class="lead">Программы делятся на надёжные, реальные и мечту: рядом проходной балл, места, цена и причина оценки. Всё считается по вашим баллам и данным вузов.</p>
-          <div class="chapter__actions">
-            {% if has_exams %}
-              <a href="{% url 'podbor' %}" class="btn btn--primary btn--lg">Подобрать программы</a>
-            {% else %}
-              <a href="{% url 'exams' %}" class="btn btn--lg">Сначала введите баллы</a>
-            {% endif %}
-          </div>
-        </div>
-        <div class="chapter__scene reveal">
-          {% if summary and summary.counts.total %}
-            <div class="card card--primary home-result">
-              <h3 class="card__title">Ваш результат</h3>
-              <dl class="home-result__counts">
-                <div class="home-result__count"><dt><span class="chance-label"><span class="chance chance--safe" aria-hidden="true"></span><span>Надёжно</span></span></dt><dd class="num">{{ summary.counts.safe }}</dd></div>
-                <div class="home-result__count"><dt><span class="chance-label"><span class="chance chance--real" aria-hidden="true"></span><span>Реально</span></span></dt><dd class="num">{{ summary.counts.real }}</dd></div>
-                <div class="home-result__count"><dt><span class="chance-label"><span class="chance chance--dream" aria-hidden="true"></span><span>Мечта</span></span></dt><dd class="num">{{ summary.counts.dream }}</dd></div>
-              </dl>
-              <ul class="list home-result__top">
-                {% for item in summary.top %}
-                  <li class="list__row list__row--link">
-                    <a href="{% url 'university_detail' item.university.slug %}#program-{{ item.program.id }}" class="list__name">
-                      <span class="home-result__program">{{ item.program.title }}</span>
-                      <span class="home-result__uni">{{ item.university.short_name|default:item.university.name }}</span>
-                    </a>
-                    <span class="list__value">{% include "components/_chance.html" with item=item compact=True %}</span>
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
-          {% else %}
-            {# Строки зон подсвечиваются по очереди (чистый CSS) #}
-            <div class="scale">
-              <h3 class="scale__title">{% if summary %}С этими баллами пока нет вариантов{% else %}Как устроены группы{% endif %}</h3>
-              <ul class="scale__zones">
-                {% for code, title, hint in groups reversed %}
-                  <li class="scale__zone scale__zone--{{ forloop.counter }}">
-                    <span class="chance-label"><span class="chance chance--{{ code }}" aria-hidden="true"></span><span>{{ title }}</span></span>
-                    <span class="scale__hint">{{ hint }}</span>
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
-          {% endif %}
-        </div>
-      </section>
-
-      {# 4. Вузы #}
-      <section class="chapter" id="step-unis" aria-labelledby="step-unis-title" data-chapter>
-        <div class="chapter__text reveal">
-          <p class="chapter__step">Шаг <span class="num">4</span></p>
-          <h2 id="step-unis-title">Вуз — не только название</h2>
-          <p class="lead">У каждого вуза своя страница: программы, проходные баллы с датой проверки, новости и отзывы студентов. Подходящие вам вузы идут в ленте первыми.</p>
-          <div class="chapter__actions">
-            <a href="{% url 'feed' %}" class="btn btn--lg">Смотреть вузы</a>
-          </div>
-        </div>
-        <div class="chapter__scene reveal">
-          {% if samples %}
-            {# Колода карточек: у каждой видна шапка, при наведении поднимается #}
-            <ul class="deck">
-              {% for u in samples %}
-                <li class="deck__item" style="--i: {{ forloop.counter0 }}">
-                  <a href="{% url 'university_detail' u.slug %}" class="deck__card">
-                    <span class="deck__name">{{ u.short_name|default:u.name }}</span>
-                    <span class="deck__meta">{{ u.city }}, <span class="num">{{ u.programs_count }}</span> {{ u.programs_count|plural:"программа,программы,программ" }}</span>
-                  </a>
-                </li>
-              {% endfor %}
-            </ul>
-          {% endif %}
-        </div>
-        {% if news %}
-          <div class="chapter__extra home-news reveal" role="group" aria-labelledby="home-news-title">
-        <h3 class="home-news__title" id="home-news-title">Новости вузов</h3>
-        <div class="ticker">
-          <ul class="ticker__track" style="--n: {{ news|length }}">
-            {% for item in news %}
-              <li class="ticker__item">
-                <a href="{% url 'university_detail' item.university.slug %}#news" class="ticker__link">
-                  <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
-                  <span class="ticker__text">{{ item.title }}</span>
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-          {# Вторая копия для бесшовной петли: скрыта от чтения и клавиатуры, при «уменьшить движение» не показывается #}
-          <ul class="ticker__track ticker__track--copy" style="--n: {{ news|length }}" aria-hidden="true">
-            {% for item in news %}
-              <li class="ticker__item">
-                <a href="{% url 'university_detail' item.university.slug %}#news" class="ticker__link" tabindex="-1">
-                  <span class="ticker__uni">{{ item.university.short_name|default:item.university.name }}</span>
-                  <span class="ticker__text">{{ item.title }}</span>
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-          </div>
-        {% endif %}
-      </section>
-
-      {# 5. Мой список #}
-      <section class="chapter" id="step-saved" aria-labelledby="step-saved-title" data-chapter>
-        <div class="chapter__text reveal">
-          <p class="chapter__step">Шаг <span class="num">5</span></p>
-          <h2 id="step-saved-title">Соберите свой список</h2>
-          <p class="lead">Закладка у программы и сердечко у вуза сохраняют ваш выбор в профиле: список с шансами, сводку и новости избранных вузов.</p>
-          <div class="chapter__actions">
-            {% if user.is_authenticated %}
-              <a href="{% url 'profile' %}" class="btn btn--lg">Открыть профиль</a>
-            {% else %}
-              <a href="{% url 'register' %}" class="btn btn--lg">Создать профиль</a>
-            {% endif %}
-          </div>
-        </div>
-        <div class="chapter__scene reveal">
-          <div class="keep">
-            <div class="keep__item keep__item--mark">
-              <svg class="keep__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></svg>
-              <p class="keep__title">Закладка</p>
-              <p class="keep__text">Программа попадает в «Мой список» с шансом и причиной.</p>
-            </div>
-            <div class="keep__item keep__item--heart">
-              <svg class="keep__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 12.9a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z"/></svg>
-              <p class="keep__title">Сердечко</p>
-              <p class="keep__text">Новости вуза появятся в профиле, а лента подберёт похожие.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+  <form class="pick" method="get" action="{% url 'podbor' %}" aria-labelledby="pick-title" autocomplete="off" data-home-pick>
+    <div class="pick__q"><h2 id="pick-title">Что вам интересно?</h2></div>
+    <p class="cloud">
+      {% for a in areas %}<span class="item"><label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden" name="areas" value="{{ a.code }}" data-type="{{ a.type_code }}" data-count="{{ a.programs_count }}"{% if a.marked %} checked{% endif %}>{{ a.name }}</label>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
+    </p>
+    <input type="hidden" name="only_areas" value="on">
+    <div class="go">
+      <p class="go__n" aria-live="polite" data-go-count>{% if marked_count %}Выбрано <b>{{ marked_count }}</b> {{ marked_count|plural:"область,области,областей" }} · <b>{{ marked_programs }}</b> {{ marked_programs|plural:"программа,программы,программ" }}{% else %}Нажмите на то, что интересно{% endif %}</p>
+      <button type="submit" class="btn" data-go-button>{% if marked_count %}Показать {{ marked_programs }} {{ marked_programs|plural:"программу,программы,программ" }}{% else %}Показать все программы{% endif %}</button>
+      {% if has_quiz %}
+        <a href="{% url 'quiz_result' %}" class="btn btn--ghost">Мой результат</a>
+      {% else %}
+        <a href="{% url 'quiz' %}" class="btn btn--ghost">Не знаю, пройти тест</a>
+      {% endif %}
     </div>
-  </div>
-
-  <section class="section" aria-label="Что в базе">
-    <div class="compose">
-      <dl class="stats span-xl start-3 home-stats">
-        <div class="stat"><dt>{{ stats.programs|plural:"программа,программы,программ" }} в базе</dt><dd class="num">{{ stats.programs }}</dd></div>
-        <div class="stat"><dt>{{ stats.universities|plural:"вуз,вуза,вузов" }}, у каждого источник и дата проверки</dt><dd class="num">{{ stats.universities }}</dd></div>
-        <div class="stat"><dt>{{ stats.areas|plural:"область,области,областей" }} интересов, от физики до дизайна</dt><dd class="num">{{ stats.areas }}</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="section" aria-label="Дальше по кругу">
-    <div class="compose">
-      <article class="card card--primary span-xl start-3 home-loop">
-        <h2 class="card__title">Дальше по кругу</h2>
-        <p>Баллы изменились или появился новый вуз? Обновите баллы, и подбор пересчитается: маршрут можно пройти снова.</p>
-        <div class="card__footer">
-          <span></span>
-          <a href="{% url 'exams' %}" class="btn btn--primary btn--lg">{% if has_exams %}Обновить баллы{% else %}Ввести баллы{% endif %}</a>
-        </div>
-      </article>
-    </div>
-  </section>
+  </form>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/story.js' %}?v={{ asset_v }}" defer></script>
-<script src="{% static 'js/pick-light.js' %}?v={{ asset_v }}" defer></script>{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/home.js' %}?v={{ asset_v }}" defer></script>
+{% endblock %}

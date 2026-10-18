@@ -1,47 +1,36 @@
 {% extends "base.html" %}
 {% comment %}
-  Тест (план дизайна теста v2, 2–4; визуальный план v3, 12.12 и 13). Колонка до 640 px.
-  Сверху вниз: строка заголовка («Начать заново» справа, со 2-го вопроса), абзац, компактный маршрут
-  (до 1024 px), блок вопроса со слоем фигур пары, широкий маршрут (от 1024 px).
+  Тест (docs/redesign-v5/PROMPT.md, 6.3; эталон screens/2-test-*). Колонка до 900 px, слева.
+  Строка сверху: мини-вспышка 52 px (доли ответов за каждый тип), счётчик и справа «Начать заново» (со 2-го вопроса).
+  Ниже блок вопроса [data-quiz-slot]: сцена крупно и два занятия строками через «или», «Не могу выбрать».
   Клавиши ← и → работают (quiz.js), подсказки о них на странице нет.
-  Без JS каждая кнопка отправляет форму; с JS (quiz.js) меняется только содержимое [data-quiz-slot].
-  Всё, что живёт между вопросами (заголовок, «Начать заново», маршруты, слой фигур), — вне слота.
+  Без JS каждая кнопка отправляет форму; с JS (quiz.js) меняется только содержимое слота, а вспышка и счётчик —
+  вне слота: их обновляет quiz.js из нового блока (data-levels и <template data-quiz-count>).
   Контекст: question — см. quiz/_question.html.
 {% endcomment %}
 {% load static %}
 
 {% block title %}Тест на интересы: какие направления вам подходят — Вузорение{% endblock %}
-{% block description %}Короткий тест на интересы подскажет, какие области и направления обучения вам ближе, и поможет подобрать программы в вузах.{% endblock %}
+{% block description %}Выберите занятия, которые вам интереснее. Тест предложит области и направления для подбора программ.{% endblock %}
 {% block og_title %}Тест на интересы: какие направления вам подходят — Вузорение{% endblock %}
-{% block og_description %}Короткий тест на интересы подскажет, какие области и направления обучения вам ближе, и поможет подобрать программы в вузах.{% endblock %}
-
-{# Общий слой фигур на тесте не выводится: его место заняли фигуры пары и маршрут (план v2, 4.1) #}
-{% block figures %}{% endblock %}
+{% block og_description %}Выберите занятия, которые вам интереснее. Тест предложит области и направления для подбора программ.{% endblock %}
 
 {% block content %}
-  <div class="center-col quiz-page">
-    <div class="quiz-head">
-      <h1 class="quiz-head__title">Тест по интересам</h1>
-      <form method="post" action="{% url 'quiz_restart' %}" class="quiz-head__restart" data-quiz-restart{% if question.number == 1 %} hidden{% endif %}>
+  <div class="quiz-page">
+    <h1 class="visually-hidden">Тест по интересам</h1>
+    <div class="qtop">
+      {% include "components/_flash.html" with levels=question.levels class="qtop__flash" %}
+      <p class="qtop__count" aria-hidden="true" data-quiz-count>{% include "quiz/_count.html" %}</p>
+      <form method="post" action="{% url 'quiz_restart' %}" class="qtop__restart" data-quiz-restart{% if question.number == 1 %} hidden{% endif %}>
         {% csrf_token %}
-        <button type="submit" class="btn btn--text">Начать заново</button>
+        <button type="submit" class="btn btn--text btn--sm">Начать заново</button>
       </form>
-      <p class="lead quiz-head__lead">Выбирайте то, за что взялись бы охотнее. Правильных ответов нет.</p>
     </div>
 
-    {% include "quiz/_route.html" with route="compact" progress=question.progress %}
-
-    {# Прогресс для программ чтения с экрана (план v2, 2.3): вне слота, quiz.js меняет только текст #}
+    {# Прогресс для программ чтения с экрана: вне слота, quiz.js меняет только текст #}
     <p class="visually-hidden" aria-live="polite" data-quiz-status>Вопрос {{ question.number }}, осталось примерно {{ question.remaining }}</p>
 
-    <div class="quiz-stage">
-      <div class="qfigs qfigs--l{{ question.figures.layout }}" aria-hidden="true" data-quiz-figs-layer>
-        {% include "quiz/_pair_figures.html" with figures=question.figures %}
-      </div>
-      <div data-quiz-slot>{% include "quiz/_question.html" %}</div>
-    </div>
-
-    {% include "quiz/_route.html" with route="wide" progress=question.progress %}
+    <div data-quiz-slot>{% include "quiz/_question.html" %}</div>
   </div>
 {% endblock %}
 

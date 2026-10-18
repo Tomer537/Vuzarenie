@@ -256,7 +256,7 @@ class UniversityPhotosViewTests(TestCase):
         response = self.client.get(reverse("university_detail", args=[uni.slug]))
         self.assertEqual(list(response.context["photos"]), [shown])
         self.assertContains(response, 'data-photo-count>1<')
-        self.assertContains(response, 'width="1280" height="960"', count=2)  # плитка и вкладка
+        self.assertContains(response, 'width="1280" height="960"', count=1)  # вкладка «Фото» (плитки в шапке нет)
         self.assertNotContains(response, "https://x/b")
 
 
@@ -291,8 +291,12 @@ class FacultyProgramsTests(TestCase):
         self.assertEqual([g["faculty"] for g in groups], [iu, mt, None])  # по position, «Другие» в конце
         self.assertContains(response, 'class="faculty"', count=3)
         self.assertContains(response, "Другие программы")
-        # В строке код кафедры, полное название с длинным тире — в подсказке (строка без подробностей)
-        self.assertContains(response, 'title="ИУ7 — Программное обеспечение ЭВМ и ИТ">ИУ7<')
+        # Полное название кафедры с длинным тире видно в заголовке программы.
+        self.assertContains(response, '<span class="pname">ИУ7 — Программное обеспечение ЭВМ и ИТ</span>')
+        # Заголовок папки — .fac: код факультета и название, без точек типов
+        self.assertRegex(response.content.decode(),
+                         r'<summary class="fac">\s*<span class="fac__text"><h3><span class="fac__code">ИУ</span> Информатика и системы управления</h3>')
+        self.assertNotContains(response, 'class="dot')
         self.assertNotContains(response, "ИУ7 - ")
         # Без баллов и областей папки закрыты (открывает только клик или #program-<id>)
         self.assertNotContains(response, 'class="faculty" open')
@@ -438,6 +442,8 @@ class FeedSearchTests(TestCase):
         University.objects.create(name="Московский государственный университет", short_name="МГУ", slug="msu", city="Москва")
         University.objects.create(name="Второй университет", slug="second", city="Казань")
         response = self.client.get(reverse("feed"))
-        self.assertContains(response, "data-feed-search")
+        self.assertContains(response, "data-site-search")  # поле поиска в шапке, на ленте фильтрует на лету
+        self.assertContains(response, 'name="q"')
+        self.assertContains(response, "data-search-count")
         self.assertContains(response, 'data-search="МГУ Московский государственный университет Москва"')
         self.assertContains(response, 'data-search=" Второй университет Казань"')

@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% comment %}
-  Регистрация (визуальный план v3, 13): одна стеклянная карточка до 420 px по центру,
-  поля, чекбокс согласия, главная кнопка, текстовая ссылка на вход. Ошибки по 12.6:
+  Регистрация (PROMPT 6.9): шапка как в профиле, форма колонкой до 440 px на полях 3.6, чекбокс согласия,
+  под формой ссылка на вход. Ошибки — тихой строкой под полем:
   у поля с ошибкой aria-invalid, а aria-describedby указывает и на подсказку, и на ошибку.
 {% endcomment %}
 
 {% block title %}Регистрация — Вузорение{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block figures %}{% include "components/_figures.html" with page="auth" %}{% endblock %}
 
 {% block content %}
-  <div class="auth">
-    <h1>Регистрация</h1>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">Аккаунт</p></div>
+    <h1 class="big" id="sheet-title">Регистрация</h1>
 
-    <form method="post" class="form" novalidate>
+    <form method="post" class="form sheet__form" novalidate>
       {% csrf_token %}
 
       {% for error in form.non_field_errors %}
@@ -35,7 +35,7 @@
                autocomplete="nickname" required value="{{ form.name.value|default:'' }}"
                aria-describedby="name-hint{% if form.name.errors %} id_name_error{% endif %}"
                {% if form.name.errors %}aria-invalid="true"{% endif %}>
-        <p id="name-hint" class="field__hint">Это имя увидят под вашими отзывами. Подойдёт и никнейм: email мы не показываем.</p>
+        <p id="name-hint" class="field__hint">Имя видно рядом с отзывами. Можно указать псевдоним. Почта скрыта от других пользователей.</p>
         {% for error in form.name.errors %}<p class="field__error" id="id_name_error">{{ error }}</p>{% endfor %}
       </div>
 
@@ -45,7 +45,7 @@
                autocomplete="new-password" required
                aria-describedby="password-hint{% if form.password1.errors %} id_password1_error{% endif %}"
                {% if form.password1.errors %}aria-invalid="true"{% endif %}>
-        <p id="password-hint" class="field__hint">Не короче 8 символов, не только цифры.</p>
+        <p id="password-hint" class="field__hint">Минимум 8 символов. Используйте не только цифры.</p>
         {% for error in form.password1.errors %}<p class="field__error" id="id_password1_error">{{ error }}</p>{% endfor %}
       </div>
 
@@ -67,9 +67,9 @@
       </div>
 
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn--primary btn--lg">Зарегистрироваться</button>
+      <button type="submit" class="btn">Зарегистрироваться</button>
     </form>
 
-    <p class="note">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
-  </div>
+    <p class="sheet__after">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
+  </section>
 {% endblock %}

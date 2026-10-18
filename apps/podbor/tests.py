@@ -294,7 +294,7 @@ class PodborTests(PodborTestCase):
         items = [{"group": "dream", "university": self.uni}, {"group": "real", "university": self.uni}]
         summary = services.list_summary(items)
         self.assertEqual(summary["counts"]["dream"], 1)
-        self.assertTrue(any("надёжного" in h for h in summary["hints"]))
+        self.assertIn("Нет программ в группе «Надёжно». Добавьте вариант с запасом баллов относительно проходного прошлого года.", summary["hints"])
 
 
 class ViewTests(PodborTestCase):
@@ -313,23 +313,30 @@ class ViewTests(PodborTestCase):
         user.refresh_from_db()
         self.assertEqual(user.bonus_points, 3)
 
-    def test_home_summary_after_exams(self):
-        self.assertIsNone(self.client.get(reverse("home")).context["summary"])
+    def test_guide_summary_after_exams(self):
+        self.assertIsNone(self.client.get(reverse("guide")).context["summary"])
         self.post_exams()
-        response = self.client.get(reverse("home"))
+        response = self.client.get(reverse("guide"))
         summary = response.context["summary"]
         self.assertGreaterEqual(summary["counts"]["total"], 1)
-        self.assertContains(response, "Ваш результат")
         self.assertContains(response, "Ваш результат")  # в главе «Подбор» вместо описания групп
-        self.assertNotContains(response, "<input")  # баллы на главной не вводятся
+        main = response.content.decode().split('<main', 1)[1].split('</main>', 1)[0]
+        self.assertNotIn("<input", main)  # баллы в инструкции не вводятся (поле поиска — в шапке, вне main)
 
-    def test_card_shows_sum_line(self):
+    def test_sentence_shows_best_three_and_exams_line(self):
+        """Фраза подбора: «для суммы 255» — три лучших результата без достижений (не сумма всех предметов);
+        в панели баллов — предметы строкой. «Как посчитали» в подборе не показываем (PROMPT 6.5)."""
         self.post_exams()  # русский 90, математика 80, информатика 85, достижения 3
-        html = self.client.get(reverse("podbor") + "?all=1").content.decode()
-        for row in ['<dt>русский язык</dt><dd class="num">90</dd>', '<dt>математика (профильная)</dt><dd class="num">80</dd>',
-                    '<dt>информатика</dt><dd class="num">85</dd>', '<dt>достижения</dt><dd class="num">+3</dd>',
-                    '<dt>сумма</dt><dd class="num">258</dd>']:
-            self.assertIn(row, html)
+        response = self.client.get(reverse("podbor") + "?all=1")
+        self.assertEqual(response.context["best_sum"], 255)
+        html = response.content.decode()
+        self.assertIn('для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>'
+                      '<span class="num">255</span></button>', html)
+        for part in ['Русский язык <span class="num">90</span>', 'Информатика <span class="num">85</span>',
+                     'достижения <span class="num">+3</span>']:
+            self.assertIn(part, html)
+        self.assertNotIn("Как посчитали", html)
+        self.assertNotIn("program-card__sum", html)
 
     def test_exams_form_wrong_score_has_only_field_error(self):
         response = self.client.post(reverse("exams"), {"subject_math": 120, "bonus": 0})
@@ -360,7 +367,10 @@ class ViewTests(PodborTestCase):
         response = self.client.get(reverse("profile"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["saved"]), 1)
-        self.assertEqual(response.context["exams_total"], 255)
+        self.assertEqual(response.context["best_sum"], 255)  # сумма трёх лучших, как во фразе подбора
+        self.assertEqual(response.context["bonus"], 3)
+        self.assertContains(response, '<div class="sum"><b>255</b><span>лучшая сумма трёх</span></div>')
+        self.assertContains(response, '<div><b>+3</b><span>за достижения</span></div>')
 
         self.client.post(reverse("toggle_saved", args=[self.prog.pk]))
         self.assertFalse(SavedProgram.objects.exists())

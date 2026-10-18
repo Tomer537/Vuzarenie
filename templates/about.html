@@ -1,46 +1,37 @@
 {% extends "base.html" %}
 {% comment %}
-  О проекте: создатели Вузорения. Роли не выдуманы: подписан только владелец.
-  Почты участников не публикуем (нужно их согласие), контакт проекта — почта владельца.
+  О проекте (PROMPT 6.9): шапка как в профиле, абзац .comp, создатели строками (имя, роль, почта справа),
+  блок «Связаться с нами» и ссылки на документы. Данные: team, contact_email.
 {% endcomment %}
 
 {% block title %}Создатели — Вузорение{% endblock %}
 
 {% block content %}
-  <section class="section about-head">
-    <div class="compose">
-      <div class="span-xl start-3">
-        <h1 class="display">Над Вузорением работают трое</h1>
-        <p class="lead">Мы сделали сайт, чтобы выбор вуза опирался на данные, а не на слухи. Нашли ошибку или есть предложение — напишите нам.</p>
-      </div>
-    </div>
-  </section>
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="page-bar"><p class="label">О проекте</p></div>
+    <h1 class="big" id="sheet-title">Команда Вузорения</h1>
+    <p class="comp sheet__lead">Мы помогаем выбрать вуз по баллам ЕГЭ и интересам. Сообщите нам об ошибке или предложите улучшение.</p>
 
-  <section class="section" aria-label="Создатели">
-    <ul class="compose about-team">
+    {# Создатели строками: имя, роль, почта справа #}
+    <section class="block" aria-labelledby="team-title">
+      <div class="block__h"><h2 class="block__title" id="team-title">Создатели</h2></div>
       {% for person in team %}
-        <li class="card card--glass span-m c--{{ person.color }} about-person">
-          <span class="about-person__mark" aria-hidden="true">{{ person.initials }}</span>
-          <h2 class="card__title">{{ person.name }}</h2>
-          <p class="about-person__role">{{ person.role }}</p>
-          <a class="about-person__mail" href="mailto:{{ person.email }}">{{ person.email }}</a>
-        </li>
-      {% endfor %}
-    </ul>
-  </section>
-
-  <section class="section" aria-label="Связаться">
-    <div class="compose">
-      <article class="card card--primary span-xl start-3">
-        <h2 class="card__title">Связаться с нами</h2>
-        <p>По вопросам работы сайта, ошибкам в данных, удалению информации и персональным данным: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
-        <div class="card__footer">
-          <div class="card__actions">
-            <a href="{% url 'terms' %}" class="btn btn--text">Соглашение</a>
-            <a href="{% url 'privacy' %}" class="btn btn--text">Политика данных</a>
+        <div class="prog about-person">
+          <div class="row row--2">
+            <div>
+              <p class="pname">{{ person.name }}</p>
+              <p class="pmeta">{{ person.role }}</p>
+            </div>
+            <a class="about-person__mail" href="mailto:{{ person.email }}">{{ person.email }}</a>
           </div>
         </div>
-      </article>
-    </div>
+      {% endfor %}
+    </section>
+
+    <section class="block" aria-labelledby="contact-title">
+      <div class="block__h"><h2 class="block__title" id="contact-title">Связаться с нами</h2></div>
+      <p class="sheet__text">Вопросы о сайте, исправлении или удалении данных: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+      <p class="page-links about-docs"><a href="{% url 'terms' %}">Соглашение</a> <a href="{% url 'privacy' %}">Политика данных</a></p>
+    </section>
   </section>
 {% endblock %}

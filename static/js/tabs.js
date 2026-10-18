@@ -1,17 +1,76 @@
-// Вкладки страницы вуза (визуальный план v3, 12.7).
+// Вкладки страницы вуза (PROMPT 6.7: «Программы» первая и открыта по умолчанию) и профиля.
 // Без JS вкладки — обычные ссылки-якоря, все разделы видны подряд.
 // С JS: role="tablist" / "tab" / "tabpanel", aria-selected, видна одна панель,
 // стрелки ←/→ и Home/End переключают, активная вкладка — в адресе (#programs).
 // Клик по вкладке пишет адрес через replaceState (без записи в истории) и страницу не прокручивает.
-// Ссылки-плитки [data-tab-link] (верх страницы вуза) открывают вкладку через pushState и плавно
+// Ссылки [data-tab-link] открывают вкладку через pushState и плавно
 // прокручивают к ряду вкладок; «назад» возвращает прежнюю вкладку (popstate / hashchange).
 //
-// Строка программы (#program-<id>: ссылки из подбора, «Моего списка», плитки «Проходной»): открывается вкладка «Программы», папка факультета и сама строка,
+// Строка программы (#program-<id>: ссылки из подбора и «Моего списка»): открывается вкладка «Программы», папка факультета и сама строка,
 // строка встаёт под шапку (scroll-margin-top в pages.css) и на 2 с подсвечивается (.is-target).
 // Адрес остаётся #program-<id>. Такой программы на странице нет — просто вкладка «Программы».
 // Старый #scores (вкладки «Баллы» больше нет) открывает «Программы».
+// Вкладки без адреса — [data-tabs="local"] (подбор: группы шансов, docs/redesign-v5/PROMPT.md 6.5).
+// Без JS — ссылки-якоря на группы, группы идут подряд. С JS: tablist / tab / tabpanel, видна одна группа,
+// ←/→ и Home/End переключают; адрес не меняется. Живой подбор подменяет результаты целиком и вызывает
+// window.navTabs(новый узел, hash выбранной вкладки) — выбранная группа сохраняется, если она ещё есть.
+// Ряд вкладок, который не помещается (телефон), прокручивается вбок внутри себя (components.css); выбранная
+// вкладка подкручивается в видимую часть ряда целиком. Страница вбок не прокручивается.
+{
+const keepVisible = (tab) => {
+  const list = tab.parentElement;
+  if (list.scrollWidth <= list.clientWidth) return;
+  const box = list.getBoundingClientRect();
+  const rect = tab.getBoundingClientRect();
+  if (rect.left < box.left) list.scrollLeft -= box.left - rect.left;
+  else if (rect.right > box.right) list.scrollLeft += rect.right - box.right;
+};
+
 (() => {
-  const list = document.querySelector('[data-tabs]');
+  function init(root = document, keep = '') {
+    const lists = root.matches?.('[data-tabs="local"]') ? [root] : [...root.querySelectorAll('[data-tabs="local"]')];
+    lists.forEach((list) => {
+      const tabs = [...list.querySelectorAll('a[href^="#"]')];
+      const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1)));
+      if (!tabs.length || panels.some((panel) => !panel)) return;
+      list.setAttribute('role', 'tablist');
+      const select = (index, focus = false) => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+        keepVisible(tabs[index]);
+    if (focus) tabs[index].focus();
+      };
+      tabs.forEach((tab, i) => {
+        tab.id = tab.id || `tab-${panels[i].id}`;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panels[i].id);
+        panels[i].setAttribute('role', 'tabpanel');
+        panels[i].setAttribute('aria-labelledby', tab.id);
+        tab.addEventListener('click', (event) => { event.preventDefault(); select(i); });
+      });
+      list.addEventListener('keydown', (event) => {
+        const current = tabs.indexOf(document.activeElement);
+        if (current === -1) return;
+        const last = tabs.length - 1;
+        const next = { ArrowRight: current === last ? 0 : current + 1, ArrowLeft: current === 0 ? last : current - 1, Home: 0, End: last }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(next, true);
+      });
+      const kept = tabs.findIndex((tab) => tab.hash === keep);
+      select(kept === -1 ? 0 : kept);
+    });
+  }
+  window.navTabs = init;
+  init();
+})();
+
+// Вкладки страницы вуза и профиля — с адресом (ниже).
+(() => {
+  const list = document.querySelector('[data-tabs]:not([data-tabs="local"])');
   if (!list) return;
 
   const tabs = [...list.querySelectorAll('a[href^="#"]')];
@@ -45,6 +104,7 @@
     });
     if (mode === 'push' && location.hash !== hash) history.pushState(null, '', hash);
     else if (mode) history.replaceState(null, '', hash);
+    keepVisible(tabs[index]);
     if (focus) tabs[index].focus();
   }
 
@@ -75,7 +135,7 @@
       else d.open = true;
     }
     target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
-    const row = target.matches('.program-row') ? target.closest('.program') : null;
+    const row = target.matches('.prow') ? target.closest('.prog') : null;
     if (!row) return;
     clearTimeout(flashTimer);
     flashed?.classList.remove('is-target');
@@ -132,16 +192,28 @@
   window.addEventListener('popstate', syncWithUrl);
   window.addEventListener('hashchange', syncWithUrl);
 
-  // График в подробностях строки программы рисуется, когда строку раскрыли: длину линии motion.js
-  // меряет по экрану, а в закрытой строке линии не видно — меряем заново (без движения — ничего не делает).
-  // toggle не всплывает — ловим на погружении
-  document.addEventListener('toggle', (event) => {
-    const row = event.target;
-    if (row.open && row.matches?.('.program-row')) window.navMotion?.refresh(row);
-  }, true);
-
   // Начальная вкладка — из адреса
   const initial = resolve(location.hash);
   select(initial.index, { history: initial.alias ? 'replace' : false });
-  if (initial.target) reveal(initial.target);
+  if (initial.target) {
+    reveal(initial.target);
+    // При первом открытии адреса браузер может прокрутить к якорю ещё раз после
+    // раскрытия деталей и загрузки страницы. Выравниваем по итоговой вёрстке;
+    // ручная прокрутка или другое действие пользователя отменяют повтор.
+    const initialHash = location.hash;
+    let interrupted = false;
+    const stop = () => { interrupted = true; };
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    inputs.forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+    const settleInitial = () => {
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      fontsReady.then(() => requestAnimationFrame(() => {
+        inputs.forEach((type) => window.removeEventListener(type, stop));
+        if (!interrupted && location.hash === initialHash && initial.target.isConnected) reveal(initial.target);
+      }));
+    };
+    if (document.readyState === 'complete') settleInitial();
+    else window.addEventListener('load', settleInitial, { once: true });
+  }
 })();
+}

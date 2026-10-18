@@ -1,10 +1,8 @@
 {% comment %}
-  Шапка и текст одного комментария (визуальный план v3, 12.14). Нужны: comment, user.
-  Аватар — первая буква имени на --surface-3, имя 600 --fs-small, дата --fs-caption в <time>.
-  Метаданные через запятую, без средних точек (1.5).
+  Шапка и текст одного отзыва строкой (docs/redesign-v5/PROMPT.md, 6.7). Нужны: comment, user.
+  Имя 600 15 px, рядом дата 13 px --text-2 в <time>, ниже текст 17 px. Без аватара.
 {% endcomment %}
 <div class="comment__head">
-  <span class="avatar" aria-hidden="true">{{ comment.author_name|first|upper }}</span>
   <div class="comment__who">
     <p class="comment__author">{{ comment.author_name }}</p>
     <p class="comment__date">

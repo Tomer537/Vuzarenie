@@ -12,7 +12,7 @@ from apps.quiz.testing import quiz_result_data
 from apps.recs import weights
 from apps.recs.profile import UserContext, build_profile
 from apps.recs.scoring import (
-    chance_factor, diversify, evaluate_programs, featured, passing_per_exam, perspective, rank_universities, reasons_for,
+    chance_factor, diversify, evaluate_programs, passing_per_exam, perspective, rank_universities, reasons_for,
     university_stats,
 )
 from apps.recs.store import SessionStore
@@ -34,6 +34,10 @@ class ScoringTestCase(TestCase):
 
     @classmethod
     def setUpTestData(cls):
+        # Год проходных в подвале кэшируется на час; прогреваем кэш, чтобы счёт запросов страниц не зависел
+        # от того, какой тест первым отрисовал подвал
+        from apps.scores.services import latest_year
+        latest_year()
         cls.subjects = {s.code: s for s in Subject.objects.all()}
         cls.a = University.objects.create(name="А университет", slug="a", city="Долгопрудный")
         cls.b = University.objects.create(name="Б университет", slug="b", city="Москва")
@@ -187,13 +191,6 @@ class ProgramScoreTests(ScoringTestCase):
         item = next(i for i in self.items(p) if i["program"].name == "Информатика Б")
         # Не больше двух: «Вуз в избранном» не влезает
         self.assertEqual(reasons_for(item, p), ["Отмечено вами", "Похоже на сохранённое: 09.03.01 в А университет"])
-
-    def test_featured_only_with_passing(self):
-        self.program(self.a, self.phys, "Физика без данных")
-        self.assertIsNone(featured(self.items(self.profile(interests={"physics": ("on", "manual")}))))
-        self.program(self.b, self.econ, "Экономика с проходным", SAFE)
-        best = featured(self.items(self.profile(interests={"physics": ("on", "manual")})))
-        self.assertEqual(best["program"].name, "Экономика с проходным")
 
 
 class StrengthOrderTests(ScoringTestCase):

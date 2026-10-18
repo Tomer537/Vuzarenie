@@ -4,14 +4,14 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="95" %}
+{% with asset_v="117" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}Вузорение{% endblock %}</title>
-  <meta name="description" content="{% block description %}Вузорение помогает выбрать вуз и программу: баллы ЕГЭ, интересы и шансы на поступление в одном месте.{% endblock %}">
+  <meta name="description" content="{% block description %}Подберите программы вузов по баллам ЕГЭ и интересам. Сравните проходные баллы и оценку шансов.{% endblock %}">
   {% block robots %}{% endblock %}
   {% comment %}Поисковики: canonical без параметров (подбор с фильтрами — это та же страница), превью для соцсетей и мессенджеров, иконки.
     og_title и og_description страницы переопределяют, если у них своя подпись; иначе — общая.{% endcomment %}
@@ -24,7 +24,7 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:title" content="{% block og_title %}Вузорение — куда поступить с вашими баллами{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Введите баллы ЕГЭ и отметьте интересы: программы по областям и городу, от надёжных вариантов до мечты.{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -35,51 +35,53 @@
   {% if yandex_verification %}<meta name="yandex-verification" content="{{ yandex_verification }}">{% endif %}
   {% block head_extra %}{% endblock %}
   <script>document.documentElement.classList.add('js')</script>
-  <script>{# Слабое устройство (мало памяти и ядер, экономия трафика, «уменьшить прозрачность» или уверенный замер кадров в perf.js, он запоминается на сутки): html.lite облегчает сайт, остальным ничего не меняется. #}
-    (function () {
-      var n = navigator, c = n.connection || {}, h = document.documentElement, saved = 0;
-      try { saved = Date.now() < Number(localStorage.getItem('vuzorenie:lite-until')); } catch (e) { /* без хранилища — просто без памяти */ }
-      if (saved || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
-          c.saveData || matchMedia('(prefers-reduced-transparency: reduce)').matches) h.classList.add('lite');
-    })();
-  </script>
-  <link rel="preload" href="{% static 'fonts/golos-text-600.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/inter-tight-cyrillic-800.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/inter-tight-cyrillic-400.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ asset_v }}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/layers.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}?v={{ asset_v }}">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}?v={{ asset_v }}">
-  {% if diag_enabled %}{# TODO: удалить после проверки шапки в Safari #}
-  <link rel="stylesheet" href="{% static 'css/diag.css' %}?v={{ asset_v }}">
-  {% include "includes/_diag.html" %}
-  {% endif %}
   <script src="{% static 'js/theme.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/nav.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/header.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/keep-scroll.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/like.js' %}?v={{ asset_v }}" defer></script>
-  <script src="{% static 'js/motion.js' %}?v={{ asset_v }}" defer></script>
   <script src="{% static 'js/select.js' %}?v={{ asset_v }}" defer></script>
-  <script src="{% static 'js/mobile.js' %}?v={{ asset_v }}" defer></script>
-  <script src="{% static 'js/perf.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/flash.js' %}?v={{ asset_v }}" defer></script>
+  <script src="{% static 'js/lightup.js' %}?v={{ asset_v }}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-  <div class="page">
-    {% block figures %}{% include "components/_figures.html" %}{% endblock %}
-    {% include "components/_header.html" %}
+  {# Шапка и панель — вне обрезающей .page: прокрутка Safari не меняет их слой. #}
+  {% include "components/_header.html" %}
 
+  <div class="page">
     <main id="main" class="container main">
       {% block content %}{% endblock %}
     </main>
 
-    <footer class="footer">
-      <div class="container footer__inner">
-        <a href="{% url 'privacy' %}">Политика обработки данных</a>
-        <a href="{% url 'terms' %}">Пользовательское соглашение</a>
-        <a href="{% url 'about' %}">Создатели</a>
-        <span>Данные о вузах: источник и дата проверки указаны на каждой странице</span>
+    {% comment %}
+      Подвал (docs/redesign-v5/PROMPT.md, 6.1): над ним линия 1.5 px чернилами, строка ссылок и справа источник
+      проходных с годом (footer_year — последний год в базе, кэш на час), ниже огромное «Вузорение» и вспышка:
+      все шесть лучей загораются по очереди, когда подвал появляется на экране.
+    {% endcomment %}
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__row">
+          <nav class="site-footer__links" aria-label="Разделы и документы">
+            <a href="{% url 'podbor' %}">Подбор</a>
+            <a href="{% url 'feed' %}">Вузы</a>
+            <a href="{% url 'quiz' %}">Тест</a>
+            <a href="{% url 'guide' %}"{% if request.resolver_match.url_name == 'guide' %} aria-current="page"{% endif %}>Как это работает</a>
+            <a href="{% url 'about' %}">О проекте</a>
+            <a href="{% url 'privacy' %}">Конфиденциальность</a>
+            <a href="{% url 'terms' %}">Условия</a>
+          </nav>
+          <p class="site-footer__source">Проходные баллы с сайтов вузов, приём {{ footer_year }}</p>
+        </div>
+        <p class="wordmark site-footer__mark">Вузорение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>
       </div>
     </footer>
   </div>
