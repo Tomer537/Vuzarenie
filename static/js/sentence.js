@@ -4,7 +4,8 @@
 // Без JS панели открыты все (CSS прячет закрытые только при html.js), форма работает обычной отправкой.
 // Форма с data-autosubmit (вузы, GET) уходит сама при любом изменении; её кнопка [data-autosubmit-button] не нужна.
 //
-// Высота без скачков ([data-reserve], фраза подбора и строка под ней): невидимая копия блока той же ширины, в ней слова
+// Высота без скачков ([data-reserve], строка «Ещё условия · Сбросить фильтры · Найдено N» под фразой подбора; строки самой
+// фразы задаёт разметка): невидимая копия блока той же ширины, в ней слова
 // [data-longest] по очереди заменяются вариантами (через «|»), [data-reserve-show] показываются; блоку ставится
 // min-height по самому высокому сочетанию. Пересчёт — когда загрузились шрифты и когда меняется ширина окна.
 // Без JS ничего не резервируется.
@@ -74,54 +75,74 @@
       const open = toggle.getAttribute('aria-expanded') !== 'true';
       toggles.forEach((other) => { if (other !== toggle) set(other, false); });
       set(toggle, open);
+      // Панель со списком вариантов — фокус сразу на отмеченный вариант, как у выпадающего списка: в разметке панели
+      // стоят ниже всех слов фразы, и Tab до списка шёл бы через всю форму
+      const list = open && panelOf(toggle)?.querySelector('[data-choices]');
+      (list?.querySelector('input:checked') || list?.querySelector('input'))?.focus({ preventScroll: true });
     });
   });
 
-  // Список вариантов в панели ([data-choices], радиокнопки): клик, Enter или Пробел выбирают, панель закрывается,
-  // фокус возвращается на слово фразы. Стрелки только двигают выбор: их change придерживаем и отдаём форме, когда выбор
-  // подтвердили или фокус ушёл из списка — иначе вузы (data-autosubmit) перезагружались бы на первой же стрелке.
-  // Подбор применяет выбор через live-podbor.js, вузы — отправкой формы.
+  // Список вариантов в панели ([data-choices], радиокнопки). Видимая отметка всегда = применённый выбор:
+  //   стрелки двигают отметку, ничего не применяя (их change до формы не доходит);
+  //   панель открылась — фокус на отмеченном варианте (выше, у кнопок фразы);
+  //   Enter, Пробел или клик применяют: форма получает change, панель закрывается, фокус — на слово фразы;
+  //   Esc и уход фокуса из списка (Tab, клик мимо) не применяют — отметка возвращается к применённому варианту.
+  // Подбор применяет выбор через live-podbor.js, вузы — отправкой формы (data-autosubmit). Перед такой перезагрузкой
+  // запоминаем, какое слово фразы вернуть в фокус (sessionStorage): только когда перезагрузка пришла из панели.
+  const FOCUS_KEY = 'sentence-focus';
   document.querySelectorAll('[data-choices]').forEach((list) => {
     const panel = list.closest('[data-sentence-panel]');
     const toggle = toggles.find((t) => panelOf(t) === panel);
+    const form = list.closest('form');
+    let applied = list.querySelector('input:checked');
     let byArrow = false;
-    let held = null; // радиокнопка, выбранная стрелками: change ещё не отдан форме
-    const release = () => {
-      const input = held;
-      held = null;
-      if (input?.checked) input.dispatchEvent(new Event('change', { bubbles: true }));
-    };
-    const done = () => {
-      release();
+
+    const revert = () => { if (applied && !applied.checked) applied.checked = true; };
+    const apply = () => {
+      const chosen = list.querySelector('input:checked');
+      if (chosen && chosen !== applied) {
+        applied = chosen;
+        if (toggle && form?.hasAttribute('data-autosubmit')) {
+          try { sessionStorage.setItem(FOCUS_KEY, toggle.getAttribute('aria-controls')); } catch (e) { /* без памяти — без фокуса */ }
+        }
+        chosen.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       if (!toggle) return;
       set(toggle, false);
       toggle.focus();
     };
+
     list.addEventListener('keydown', (event) => {
       if (event.key.startsWith('Arrow')) {
-        byArrow = true; // click и change от стрелки придут сразу, в этом же нажатии
+        byArrow = true; // click от стрелки (если браузер его шлёт) придёт в этом же нажатии — это не подтверждение
         setTimeout(() => { byArrow = false; });
       } else if (event.key === 'Enter') {
         event.preventDefault(); // без неявной отправки формы: применяем сами
-        done();
+        apply();
+      } else if (event.key === 'Escape') {
+        revert(); // панель закроет общий обработчик Esc ниже
       }
     });
-    list.addEventListener('change', (event) => {
-      if (!byArrow || !event.isTrusted) return;
-      event.stopPropagation(); // форма узнает о выборе при подтверждении
-      held = event.target;
-    });
-    // Клик мышью и Пробел (он тоже даёт click) — выбор подтверждён; change, если выбор новый, придёт следом сам
+    // Настоящий change (клик, стрелка, Пробел) форме не отдаём: применяет только apply() своим change
+    list.addEventListener('change', (event) => { if (event.isTrusted) event.stopPropagation(); });
+    // Клик мышью и Пробел (он тоже даёт click) — подтверждение; отметка уже стоит на выбранном варианте
     list.addEventListener('click', (event) => {
       if (byArrow || !event.target.matches('input')) return;
-      if (held === event.target) release();
-      held = null;
-      setTimeout(done);
+      apply();
     });
     list.addEventListener('focusout', (event) => {
-      if (!list.contains(event.relatedTarget)) release();
+      if (!list.contains(event.relatedTarget)) revert();
     });
   });
+
+  // Вузы перезагрузились после выбора в панели — фокус на слово фразы, с которого начали
+  try {
+    const id = sessionStorage.getItem(FOCUS_KEY);
+    if (id) {
+      sessionStorage.removeItem(FOCUS_KEY);
+      toggles.find((t) => t.getAttribute('aria-controls') === id)?.focus();
+    }
+  } catch (e) { /* хранилище недоступно — фокус как обычно */ }
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;

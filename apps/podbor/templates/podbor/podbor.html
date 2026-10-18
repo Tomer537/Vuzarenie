@@ -15,7 +15,7 @@
   тексты кнопок фразы (s-areas, s-city), reset, fee-errors, results (у results data-total); после подмены
   вкладки переинициализируются и остаются на выбранной группе. data-total — сумма программ во вкладках (result.shown):
   её пишет статус «Найдено N».
-  Контекст: form, area_choices, selected_areas, sentence_areas, sentence_city, sentence_longest, best_sum, exams, bonus, has_exams,
+  Контекст: form, area_choices, selected_areas, sentence_areas, sentence_areas_narrow, sentence_city, best_sum, exams, bonus, has_exams,
   uni_options, selected_unis, result, saved_ids, can_reset.
 {% endcomment %}
 {% load static recs_tags labels_tags %}
@@ -31,9 +31,11 @@
 
     <form method="post" action="{% url 'interests_save' %}" class="podbor-form" data-keep-scroll data-live-form>
       {% csrf_token %}
-      {% comment %}data-reserve: sentence.js заранее держит высоту под самые длинные варианты слов (data-longest, через «|»),
-        чтобы смена областей, города или суммы не сдвигала страницу{% endcomment %}
-      <p class="sentence" data-reserve>Программы по <button type="button" aria-expanded="false" aria-controls="panel-areas" data-sentence-toggle><span data-live="s-areas" data-longest="{{ sentence_longest.areas|join:'|' }}">{{ sentence_areas }}</span></button> в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city" data-longest="{{ sentence_longest.city|join:'|' }}">{{ sentence_city }}</span></button> для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle data-longest="{{ sentence_longest.sum|join:'|' }}">{% if best_sum %}<span class="num">{{ best_sum }}</span>{% else %}введите баллы{% endif %}</button></p>
+      {% comment %}Строки фразы задаёт разметка, а не ширина: на десктопе две — «Программы по [областям]» и «в [городе] для суммы
+        [N]», на телефоне (≤ 700 px) четыре — «Программы» / «по …» / «в …» / «для суммы …» (.sentence__row и .sentence__seg).
+        Пробелы между частями остаются в тексте — экранный диктор читает одно предложение. Области — две формы: на десктопе
+        словами до двух, на телефоне одна (.sentence__wide / .sentence__narrow, вторая скрыта display: none){% endcomment %}
+      <p class="sentence sentence--rows"><span class="sentence__row"><span class="sentence__seg">Программы</span> <span class="sentence__seg">по <button type="button" aria-expanded="false" aria-controls="panel-areas" data-sentence-toggle><span data-live="s-areas">{% if sentence_areas == sentence_areas_narrow %}{{ sentence_areas }}{% else %}<span class="sentence__wide">{{ sentence_areas }}</span><span class="sentence__narrow">{{ sentence_areas_narrow }}</span>{% endif %}</span></button></span></span> <span class="sentence__row"><span class="sentence__seg">в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city">{{ sentence_city }}</span></button></span> <span class="sentence__seg">для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>{% if best_sum %}<span class="num">{{ best_sum }}</span>{% else %}введите баллы{% endif %}</button></span></span></p>
 
       <div class="sentence-actions" data-reserve>
         <button type="button" class="btn btn--text btn--sm" aria-expanded="false" aria-controls="panel-more" data-sentence-toggle>Ещё условия</button>

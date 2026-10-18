@@ -220,9 +220,19 @@
 
 /* ===== Подбор (PROMPT 6.5, эталон screens/4-podbor-*): подпись, фраза-фильтр с панелями, вкладки групп, строки ===== */
 .podbor { padding-bottom: 72px; }
-/* Шире общей фразы (26ch): на 1280 любой реальный вариант — две длинные области, самый длинный город, «введите баллы» —
-   помещается в 2 строки (замер: худший вариант в 2 строки от ~42ch). Высоту под худший вариант держит sentence.js */
-.podbor .sentence { margin-top: 18px; max-width: 44ch; }
+/* Фраза подбора строками — разметкой, а не шириной (.sentence__row / .sentence__seg в podbor.html), высоту не резервируем.
+   Десктоп: две строки, «Программы по [областям]» и «в [городе] для суммы [N]». Длинные области удлиняют только первую:
+   самая длинная, «Программы по программированию и машиностроению», — 24.2em, отсюда max-width 25em (замер: в одну строку
+   на 1024, 1280, 1440, 1920). Телефон (≤ 700 px): четыре строки при 26 px — «Программы» / «по …» / «в …» / «для суммы …»,
+   области — короткой формой (одна словами, от двух числом). Самая длинная, «для суммы введите баллы», — 299 px из 308 на 360 */
+.podbor .sentence { margin-top: 18px; max-width: 25em; }
+.sentence--rows .sentence__row { display: block; }
+.sentence__narrow { display: none; }
+@media (max-width: 700px) {
+  .sentence--rows .sentence__seg { display: block; }
+  .sentence__wide { display: none; }
+  .sentence__narrow { display: inline; }
+}
 .sentence button[aria-expanded="true"] { text-decoration-color: var(--text); }
 /* Строка под фразой: высоту держит sentence.js (data-reserve) — лишнее место остаётся снизу, строки не растягиваются */
 .sentence-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 12px; margin-top: 16px; }
