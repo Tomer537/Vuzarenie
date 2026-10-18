@@ -343,7 +343,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(fit_names(response), ["Физика"])
         # Шансов нет — в абзаце просьба ввести баллы ссылкой на /exams/ с возвратом сюда
         self.assertContains(response, '<p class="label">Долгопрудный · 2 программы</p>')
-        self.assertContains(response, '<p class="comp uni-sum">Одна в вашей области. '
+        self.assertContains(response, '<p class="comp uni-sum">Одна из них в вашей области. '
                                       '<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</p>')
         self.assertTrue(phys.id)
 
@@ -654,13 +654,13 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), [])
-        self.assertContains(response, "<p class=\"comp uni-sum\">В ваших областях программ нет.</p>")
+        self.assertContains(response, "<p class=\"comp uni-sum\">В ваших областях нет ни одной.</p>")
         self.assertNotContains(response, "не хватает баллов")
         # без баллов — то же
         self.client.logout()
         User.objects.all().delete()
         self.login({"physics": ("on", "manual")})
-        self.assertContains(self.page(), "В ваших областях программ нет.")
+        self.assertContains(self.page(), "В ваших областях нет ни одной.")
 
     def test_about_tab_without_description(self):
         """Вкладка «О вузе» есть всегда; без описания в ней короткая справка, плиток шапки нет."""
@@ -764,11 +764,11 @@ class ProgramsTabPhrasesTests(ProfilePagesTestCase):
     def test_2_interests_without_such_areas(self):
         self.program(self.a, self.econ, "Экономика", LOW)  # и с баллами не проходит, но область не та
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertEqual(self.summary(self.page()), "В ваших областях программ нет.")
+        self.assertEqual(self.summary(self.page()), "В ваших областях нет ни одной.")
         self.client.logout()
         User.objects.all().delete()
         self.login({"physics": ("on", "manual")})  # без баллов — то же
-        self.assertEqual(self.summary(self.page()), "В ваших областях программ нет.")
+        self.assertEqual(self.summary(self.page()), "В ваших областях нет ни одной.")
 
     def test_3_interest_area_present_but_scores_too_low(self):
         self.program(self.a, self.phys, "Физика", LOW)
