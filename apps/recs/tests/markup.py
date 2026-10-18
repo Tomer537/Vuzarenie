@@ -19,11 +19,15 @@ def program_rows(html):
 
 
 def exams_inline(html):
-    """Встроенный блок баллов (components/_exams_inline.html): {"main": [(название, значение)], "extra": [...]} —
-    пары, видные в строке (заполненные предметы и «Достижения» последними), и предметы за «+ предмет» (.is-extra)."""
+    """Встроенный блок баллов (components/_exams_inline.html, оба варианта — абзац и сетка):
+    {"main": [(название, значение)], "extra": [...], "variant": "para" | "grid"} — пары, видные в строке
+    (заполненные предметы, «Достижения» только если > 0), и пары за «ещё предметы» (.is-extra)."""
     start = html.index('<form method="post" action="/exams/" class="exams-inline')
     block = html[start:html.index("</form>", start)]
-    item = (r'<span class="exams-inline__item( is-extra)?"[^>]*><label for="[^"]+">([^<]+)</label>'
-            r'<span class="exams-inline__cell"><input type="number" name="[^"]+"[^>]*? value="([^"]*)"')
-    rows = re.findall(item, block)
-    return {"main": [(n, v) for extra, n, v in rows if not extra], "extra": [(n, v) for extra, n, v in rows if extra]}
+    variant = re.search(r'class="exams-inline exams-inline--(\w+)', block).group(1)
+    main, extra = [], []
+    for part in block.split('class="exams-inline__item')[1:]:
+        name = re.search(r'<label for="[^"]+">([^<]+)</label>', part).group(1)
+        value = re.search(r'<input type="number"[^>]*? value="([^"]*)"', part).group(1)
+        (extra if part.startswith(" is-extra") else main).append((name, value))
+    return {"main": main, "extra": extra, "variant": variant}

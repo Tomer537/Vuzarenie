@@ -1064,31 +1064,52 @@ class ExamsInlineTests(PagesTestCase):
         self.assertIn("exams-inline__submit is-done\">Подобрать программы</button>", exams)
 
     def test_filled_subjects_in_line_rest_behind_more(self):
-        from apps.podbor.services import save_exams  # noqa: F401 — гость сохраняет через POST
+        """Абзац (подбор): «Русский язык 90, Физика 80, Достижения 2, ещё предметы» — заполненные первыми, пустые за
+        «ещё предметы», «Достижения» всегда последними и в строке только если > 0."""
         self.client.post(reverse("exams"), {"subject_russian": 90, "subject_physics": 80, "bonus": 2})
         html = self.client.get(reverse("podbor")).content.decode()
         block = markup.exams_inline(html)
+        self.assertEqual(block["variant"], "para")
         self.assertEqual(block["main"], [("Русский язык", "90"), ("Физика", "80"), ("Достижения", "2")])
         self.assertIn(("Химия", ""), block["extra"])
-        self.assertIn('<button type="button" class="exams-inline__more" data-exams-more aria-expanded="false" '
-                      'aria-controls="exams-line">+ предмет</button>', html)
+        self.assertIn('<p class="cloud exams-inline__line" id="exams-line">', html)  # размер абзаца областей
+        self.assertIn('<button type="button" class="exams-inline__more" data-exams-more data-more="ещё предметы" '
+                      'data-less="скрыть" aria-expanded="false" aria-controls="exams-line">ещё предметы</button></p>', html)
+        self.assertRegex(html, r'value="90"[^>]*></span><span class="exams-inline__comma">,</span></span>')  # «90,»
         line = html[html.index('id="exams-line"'):html.index("</p>", html.index('id="exams-line"'))]
         self.assertLess(line.index(">Химия<"), line.index(">Достижения<"))  # «Достижения» — после всех предметов
-        self.assertNotIn("exams-inline__sep", html)  # между парами отступ, без «·»
-        self.assertIn('class="exams-inline" data-exams-inline', html)  # не is-all: остальные за «+ предмет»
-        # Сумма во фразе — область live-podbor.js: после сохранения она обновляется вместе с выдачей
+        self.assertIn('class="exams-inline__hint" id="exams-bonus-hint"', html)  # достижения видны — подсказка тоже
         self.assertIn('<span data-live="s-sum"><span class="num">170</span></span>', html)
+
+    def test_zero_bonus_goes_last_into_more(self):
+        self.client.post(reverse("exams"), {"subject_russian": 90, "bonus": 0})
+        block = markup.exams_inline(self.client.get(reverse("podbor")).content.decode())
+        self.assertEqual(block["main"], [("Русский язык", "90")])
+        self.assertEqual(block["extra"][-1], ("Достижения", ""))  # 0 — пусто, «—», последним пунктом раскрытия
+        html = self.client.get(reverse("podbor")).content.decode()
+        self.assertIn('class="exams-inline__hint is-extra" id="exams-bonus-hint"', html)  # подсказка спрятана вместе с ними
 
     def test_without_scores_everything_open(self):
         html = self.client.get(reverse("podbor")).content.decode()
         block = markup.exams_inline(html)
         self.assertEqual(block["main"][0], ("Русский язык", ""))
-        self.assertEqual(block["main"][-1], ("Достижения", "0"))
+        self.assertEqual(block["main"][-1], ("Достижения", ""))
         self.assertEqual(block["extra"], [])
-        self.assertIn('class="exams-inline is-all" data-exams-inline', html)
-        self.assertNotIn("+ предмет", html)  # раскрыто всё — кнопка «Скрыть» (JS прячет её, пока нет ни одного балла)
-        self.assertIn('aria-expanded="true" aria-controls="exams-line">Скрыть</button>', html)
+        self.assertIn('class="exams-inline exams-inline--para is-all" data-exams-inline', html)
+        self.assertIn('aria-expanded="true" aria-controls="exams-line">скрыть</button>', html)  # JS прячет её без баллов
         self.assertIn('<span data-live="s-sum">введите баллы</span>', html)
+
+    def test_variant_per_page(self):
+        """Абзац — подбор, страница вуза, гайд; сетка как «Мой список» — профиль, настройки, /exams/."""
+        self.login({"physics": ("on", "manual")})
+        pages = {"para": [reverse("podbor"), reverse("university_detail", args=["a"]), reverse("guide")],
+                 "grid": [reverse("profile"), reverse("profile_edit"), reverse("exams")]}
+        for variant, urls in pages.items():
+            for url in urls:
+                self.assertEqual(markup.exams_inline(self.client.get(url).content.decode())["variant"], variant, url)
+        grid = self.client.get(reverse("profile")).content.decode()
+        self.assertIn('<div class="exams-inline__grid" id="exams-line">', grid)
+        self.assertIn('data-more="+ предмет" data-less="Скрыть"', grid)
 
     def test_fetch_save_and_errors(self):
         fetch = {"HTTP_X_REQUESTED_WITH": "fetch"}

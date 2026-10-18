@@ -514,7 +514,7 @@ class ProfilePaperTests(ProfilePagesTestCase):
         self.assertNotIn("data-lit", flash)  # без теста вспышка серая
         self.assertIn('<form method="post" action="/logout/">', html)  # «Выйти» — форма POST
         self.assertIn("Баллы ещё не введены.", html)
-        self.assertIn('class="exams-inline is-all" data-exams-inline', html)  # баллов нет — все предметы сразу
+        self.assertIn('class="exams-inline exams-inline--grid is-all" data-exams-inline', html)  # баллов нет — все предметы сразу
         self.assertNotIn('href="/exams/?next=/profile/"', html)  # вместо ссылки «Ввести» — блок на месте
         self.assertIn('<span class="label">0 программ</span>', html)
         self.assertIn("Пока пусто.", html)
