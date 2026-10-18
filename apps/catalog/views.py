@@ -308,7 +308,8 @@ def feed(request):
     return render(request, "catalog/feed.html", {
         "universities": universities,  # у каждого .programs_count, .in_areas, .fit, .min_score
         "cities": cities,
-        "city_options": [("", "Любой город")] + [(c, c) for c in cities],  # список вариантов в панели «Город»
+        "city_options": [("", "Любой город")] + [(c, c) for c in cities],  # абзац вариантов в панели «Город»
+        "mine_options": [("1", "Только с программами по моим областям"), ("0", "все вузы")],  # «Какие вузы показать»
         "city": city,
         "sentence_city": labels.city_in(city),
         "has_areas": has_areas,

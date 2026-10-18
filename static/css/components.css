@@ -182,33 +182,11 @@
   transform: translateY(-10%) rotate(45deg);
 }
 
-/* Список вариантов в панели фразы (components/_choices.html, sentence.js): одно значение из многих — город.
-   Текст основного размера колонками (1280 — 4, телефон — одна), между строками тонкие линии, как в списках вузов.
-   Без коробок, скруглений, плашек и галочек: невыбранные серые, наведение — чернила, выбранный — чернила и полужирный */
-.choices { columns: 4 13rem; column-gap: var(--sp-6); }
-.choices__item {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-block: 8px;
-  border-top: 1px solid var(--line);
-  break-inside: avoid;
-  font-size: var(--fs-body);
-  line-height: 1.35;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease);
-}
-.choices__item:hover { color: var(--text); }
-.choices__item:has(input:checked) { color: var(--text); font-weight: var(--fw-semibold); }
-.choices__item:has(input:focus-visible) { outline: var(--border-strong) solid var(--focus); outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) { .choices__item { transition: none; } }
-
 /* Выпадающий список (только настройки профиля — это форма, а не фраза): то же поле 12.6, своя стрелка.
    Без JS — обычный <select>. С JS (select.js) родной <select> скрыт, вместо него кнопка-поле .select__button и
    список .select__list на бумаге: фон страницы, сверху линия 1.5 px чернилами, строки через --line, без скруглений,
    теней и плашек. Выбранный — чернила и полужирный (смысл не только цветом); наведение и активный с клавиатуры —
-   чернила и линия слева 2 px. Список проявляется и сдвигается на 4 px; вверх — .select--up */
+   чернила и линия слева 2 px. Список появляется сразу, без анимации; вверх — .select--up */
 .select { position: relative; display: block; }
 .select select {
   appearance: none;
@@ -226,7 +204,7 @@
   color: var(--text-2);
   transform: translateY(-50%);
   pointer-events: none;
-  transition: transform var(--dur-base) var(--ease), color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease);
 }
 .select__button {
   display: flex;
@@ -257,18 +235,10 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
   list-style: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-4px);
-  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), visibility 0s linear var(--dur-fast);
+  display: none;
 }
-.select--up .select__list { top: auto; bottom: calc(100% + var(--sp-1)); transform: translateY(4px); }
-.select.is-open .select__list {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-}
+.select--up .select__list { top: auto; bottom: calc(100% + var(--sp-1)); }
+.select.is-open .select__list { display: block; }   /* раскрытие мгновенное (v4, раздел 10) */
 .select__option {
   display: flex;
   align-items: center;
@@ -284,7 +254,7 @@
 .select__option[aria-selected="true"] { color: var(--text); font-weight: var(--fw-semibold); }
 .select__option[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
-  .select__list, .select__chevron { transition: none; }
+  .select__chevron { transition: none; }
 }
 
 /* Панель «Как посчитали» под рядом карточек (podbor-detail.js): вставляется в сетку на всю ширину после последней
@@ -388,7 +358,7 @@
   transition: color var(--dur-fast) var(--ease);
 }
 .comment__reply summary:hover { color: var(--text); }
-.comment__reply form { padding-top: var(--sp-3); }   /* отступ внутри: форма раскрывается по высоте (disclosure.js) */
+.comment__reply form { margin-top: var(--sp-3); }
 
 /* ===== Шапка (PROMPT 6.1): одна строка на бумаге, снизу тонкая линия =====
    Вне .page: с JS fixed, без JS sticky у корня. Фон — бумага с тем же зерном, что у страницы (плитка от окна,

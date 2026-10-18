@@ -297,6 +297,11 @@ class PodborTests(PodborTestCase):
         self.assertIn("Нет программ в группе «Надёжно». Добавьте вариант с запасом баллов относительно проходного прошлого года.", summary["hints"])
 
 
+def markup_exams(html):
+    from apps.recs.tests import markup
+    return markup.exams_inline(html)
+
+
 class ViewTests(PodborTestCase):
     def post_exams(self):
         return self.client.post(reverse("exams"), {
@@ -331,10 +336,13 @@ class ViewTests(PodborTestCase):
         self.assertEqual(response.context["best_sum"], 255)
         html = response.content.decode()
         self.assertIn('для суммы <button type="button" aria-expanded="false" aria-controls="panel-sum" data-sentence-toggle>'
-                      '<span class="num">255</span></button>', html)
-        for part in ['Русский язык <span class="num">90</span>', 'Информатика <span class="num">85</span>',
-                     'достижения <span class="num">+3</span>']:
-            self.assertIn(part, html)
+                      '<span data-live="s-sum"><span class="num">255</span></span></button>', html)
+        # Панель «Баллы ЕГЭ» — встроенный блок: заполненные предметы и достижения строкой, без кнопок «Изменить»
+        from apps.recs.tests import markup
+        self.assertEqual(markup.exams_inline(html)["main"],
+                         [("Русский язык", "90"), ("Математика (профильная)", "80"), ("Информатика", "85"), ("Достижения", "3")])
+        self.assertNotIn('class="podbor-exams', html)
+        self.assertNotIn(">Изменить</a>", html)
         self.assertNotIn("Как посчитали", html)
         self.assertNotIn("program-card__sum", html)
 
@@ -369,8 +377,8 @@ class ViewTests(PodborTestCase):
         self.assertEqual(len(response.context["saved"]), 1)
         self.assertEqual(response.context["best_sum"], 255)  # сумма трёх лучших, как во фразе подбора
         self.assertEqual(response.context["bonus"], 3)
-        self.assertContains(response, '<div class="sum"><b>255</b><span>лучшая сумма трёх</span></div>')
-        self.assertContains(response, '<div><b>+3</b><span>за достижения</span></div>')
+        self.assertContains(response, 'Лучшая сумма трёх — <span class="num">255</span>.')
+        self.assertIn(("Достижения", "3"), markup_exams(response.content.decode())["main"])
 
         self.client.post(reverse("toggle_saved", args=[self.prog.pk]))
         self.assertFalse(SavedProgram.objects.exists())
