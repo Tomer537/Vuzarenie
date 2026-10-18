@@ -76,6 +76,21 @@ def normalize(name):
     return re.sub(r"\s+", " ", (name or "").strip().lower().replace("ё", "е"))
 
 
+def group_subjects(rows):
+    """[(«Математика, физика/информатика, русский язык», None)] или [(«математика», 75), («физика/информатика», 70)]
+    → [(код, мин. балл, группа выбора)]. Предметы через «/» в одной строке — один на выбор."""
+    subjects, choice = [], 0
+    for text, min_score in rows:
+        found = exams.parse_cell(text)
+        local = {}
+        for code, score, group in found:
+            if group:
+                group = local.setdefault(group, choice + len(local) + 1)
+            subjects.append((code, score if score is not None else min_score, group))
+        choice += len(local)
+    return exams._unique(subjects)
+
+
 def program_key(name):
     """Название программы для сравнения: «Биофизика и биоинформатика (ФБМФ)» и «… (БИТ)» — без школы в скобках."""
     return groups.key(split_faculty(name)[0])
@@ -337,6 +352,10 @@ class Command(BaseCommand):
                 parsed.append((table, self.source_url(t["source"])))
         if not parsed:
             return
+        if any(p.department for p in self.programs):
+            # Вуз с кафедрами (Бауманка): конкурс — кафедра, такие таблицы читает общий разбор
+            self.group_files = set()
+            return
         self.groups_found = True
         years = [table["year"] for table, _ in parsed if table["year"] and any(r["values"] for r in table["rows"])]
         latest = max(years) if years else scoretables.last_campaign_year(self.scanned)
@@ -350,24 +369,28 @@ class Command(BaseCommand):
             for r in table["rows"]:
                 if r["direction"][3:5] not in ("03", "05"):
                     continue
-                group_key = (r["direction"], groups.key(r["group"]))
+                group_key = (r["direction"], groups.key(r["group"]), r["form"] or "очная")
                 if table["year"] is None and group_key not in info:
                     continue
                 item = info.setdefault(group_key, {
-                    "group": r["group"], "faculty": "", "faculty_name": "", "programs": [], "exams": ""})
+                    "group": r["group"], "faculty": "", "faculty_name": "", "programs": [], "exams": [],
+                    "exams_source": ""})
                 item["faculty"] = item["faculty"] or r["faculty"]
                 item["faculty_name"] = item["faculty_name"] or r["faculty_name"]
                 if r["program"]:
                     item["programs"].append(r["program"])
-                if r["exams"] and not item["exams"]:
-                    item["exams"], item["exams_source"] = r["exams"], url
+                # Испытания — из первой таблицы, где они есть: у МФТИ строкой на группу («Математика,
+                # физика/информатика, русский язык»), у ВШЭ строкой на предмет с минимальным баллом
+                if r["exams"] and item["exams_source"] in ("", url):
+                    item["exams"].append((r["exams"], r["min_score"]))
+                    item["exams_source"] = url
         self.current = set()
-        for (direction, group_key), item in info.items():
+        for (direction, group_key, form), item in info.items():
             same = [p for p in self.by_direction.get(direction, [])
-                    if not p.department and groups.key(p.name) == group_key]
+                    if not p.department and groups.key(p.name) == group_key and p.study_form == STUDY_FORMS[form]]
             program = same[0] if same else None
             if program is None and self.create:
-                program = self.create_program(direction, "", name=item["group"])
+                program = self.create_program(direction, "", name=item["group"], form=form)
             if program is None:
                 self.note("Конкурсные группы: конкурса нет в базе", f"{direction} {item['group']}")
                 continue
@@ -378,8 +401,8 @@ class Command(BaseCommand):
             self.current.add(program.pk)
             for name in item["programs"]:
                 self.group_of[(direction, program_key(name))] = program
-            if item["exams"]:
-                subjects = exams.parse_cell(item["exams"])
+            subjects = group_subjects(item["exams"])
+            if subjects:
                 if len(subjects) >= 2:
                     self.group_exams.append({"direction": direction, "department": "", "programs": [program],
                                              "subjects": subjects, "source": item["exams_source"]})
@@ -394,8 +417,10 @@ class Command(BaseCommand):
             for r in table["rows"]:
                 if not r["values"] or r["direction"][3:5] not in ("03", "05"):
                     continue
+                form = STUDY_FORMS[r["form"] or "очная"]
                 same = [p for p in self.by_direction.get(r["direction"], [])
-                        if p.pk in self.current and groups.key(p.name) == groups.key(r["group"])]
+                        if p.pk in self.current and groups.key(p.name) == groups.key(r["group"])
+                        and p.study_form == form]
                 if not same:
                     missing.add((table["year"], r["direction"], r["group"]))
                     continue
@@ -655,6 +680,14 @@ class Command(BaseCommand):
             table = pdfresults.admission_table(pages) if name.startswith("doc") else None
             if table is None:
                 continue
+            # ВШЭ выкладывает по документу на кампус, первая строка — город: чужие кампусы не наши
+            first_line = pages[0][1].strip().split("\n", 1)[0].strip()
+            if (re.fullmatch(r"[А-ЯЁ][а-яё]+(?:[- ][А-ЯЁ][а-яё]+)*", first_line)
+                    and first_line.lower() != (self.university.city or "").lower()):
+                self.note("Результаты приёма в PDF: другой город (филиал, кампус) — пропущены", f"{name}: {first_line}")
+                continue
+            if not any(r["direction"][3:5] in ("03", "05") for r in table["rows"]):
+                continue  # аспирантура, магистратура
             year, note = table["year"], ""
             if not year:  # МФТИ: «Результаты приёма от 14.10.2026» — года в заголовке нет
                 year = self.options["admission_year"] or scoretables.last_campaign_year(self.scanned)

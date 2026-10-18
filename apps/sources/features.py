@@ -145,8 +145,12 @@ def document_pages(content, name=""):
     if content[:5] == b"%PDF-" or name.lower().endswith(".pdf"):
         from io import BytesIO
 
+        import logging
+
         from pypdf import PdfReader
         from pypdf.errors import PyPdfError
+
+        logging.getLogger("pypdf").setLevel(logging.ERROR)  # «Ignoring wrong pointing object» на каждый PDF
 
         try:
             reader = PdfReader(BytesIO(content))

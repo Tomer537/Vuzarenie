@@ -1003,3 +1003,40 @@ class ExamMatrixTests(SimpleTestCase):
             {"direction": "38.03.01", "department": "", "subjects": [
                 ("russian", 46, None), ("math", 46, None), ("social", 46, 1), ("foreign", 46, 1)]},
         ])
+
+
+class HseTablesTests(SimpleTestCase):
+    """ВШЭ: конкурс — образовательная программа; направление — строка-раздел; испытания строкой на предмет."""
+
+    def test_scores_by_program(self):
+        rows = [
+            ["Направление подготовки (специальность) / образовательная программа",
+             "Проходной балл на бюджетные места", "Проходной балл на платные места"],
+            ["01.00.00 Математика и механика"] * 3,
+            ["НАПРАВЛЕНИЕ ПОДГОТОВКИ 01.03.02 ПРИКЛАДНАЯ МАТЕМАТИКА И ИНФОРМАТИКА"] * 3,
+            ["Прикладная математика и информатика", "-*", "260"],
+            ["Прикладной анализ данных (полностью платная программа)", "-", "220"],
+        ]
+        table = groups.parse(rows, "НИУ ВШЭ (г. Москва)", "https://ba.hse.ru/result2025")
+        self.assertEqual(table["year"], 2025)
+        self.assertEqual([(r["direction"], r["group"], r["values"]) for r in table["rows"]], [
+            ("01.03.02", "Прикладная математика и информатика", {("score", "paid"): 260}),
+            ("01.03.02", "Прикладной анализ данных", {("score", "paid"): 220}),
+        ])
+
+    def test_exams_one_row_per_subject(self):
+        from apps.sources.management.commands.import_scan import group_subjects
+
+        rows = [
+            ["№ п/п", "Образовательная программа бакалавриата", "Состав вступительных испытаний",
+             "Приоритетность", "Минимальные баллы"],
+            ["ОЧНАЯ ФОРМА ОБУЧЕНИЯ"] * 5,
+            ["Направление подготовки 01.03.01 Математика"] * 5,
+            ["1", "Математика", "математика", "1", "75"],
+            ["1", "Математика", "физика/информатика", "2", "70"],
+            ["1", "Математика", "русский язык", "3", "65"],
+        ]
+        table = groups.parse(rows, "Бакалавриат:", "https://ba.hse.ru/minkrit")
+        self.assertEqual({r["form"] for r in table["rows"]}, {"очная"})
+        self.assertEqual(group_subjects([(r["exams"], r["min_score"]) for r in table["rows"]]), [
+            ("math", 75, None), ("physics", 70, 1), ("informatics", 70, 1), ("russian", 65, None)])

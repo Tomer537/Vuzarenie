@@ -19,16 +19,24 @@ from .scoretables import DIRECTION
 YEAR = re.compile(r"(?<!\d)(20[1-3]\d)(?!\d)")  # и в адресах: …/2025_statistics/…
 
 GROUP = re.compile(r"конкурсн\w*\s+групп", re.IGNORECASE)
+PROGRAM = re.compile(r"образовательн\w*\s+программ", re.IGNORECASE)
+# Шапка таблицы: у МФТИ «Конкурсная группа», у ВШЭ «Образовательная программа» или
+# «Направление подготовки (специальность) / образовательная программа» — там конкурс и есть программа
+HEADER = re.compile(rf"{GROUP.pattern}|{PROGRAM.pattern}", re.IGNORECASE)
+FORM = re.compile(r"^(очно-заочная|заочная|очная)\s+форма", re.IGNORECASE)
 ROLES = [  # порядок важен: первая подошедшая роль
     ("group", GROUP),
-    ("program", re.compile(r"образовательн\w*\s+программ", re.IGNORECASE)),
-    ("exams", re.compile(r"^вступительн\w*\s+испытани", re.IGNORECASE)),
+    ("program", PROGRAM),
+    ("exams", re.compile(r"^(?:состав\s+)?вступительн\w*\s+испытани", re.IGNORECASE)),
+    ("priority", re.compile(r"^приоритет", re.IGNORECASE)),
+    ("min_score", re.compile(r"^минимальн\w*\s+балл", re.IGNORECASE)),
     ("kind", re.compile(r"вид\s+(?:конкурса|мест)", re.IGNORECASE)),
     ("faculty", re.compile(r"физтех-школ|подразделени|факультет|институт|^школа", re.IGNORECASE)),
     ("score", re.compile(r"проходн", re.IGNORECASE)),
     # «Средний балл по 300-балльной шкале» — сумма; «на 1 предмет» и «ИД» — не то
     ("avg", re.compile(r"(?:средн\w*|ср\.)\s+балл\w*\s+по\s+\d{3}", re.IGNORECASE)),
-    ("places", re.compile(r"контрольн\w*\s+цифр|^платные\s+места$", re.IGNORECASE)),
+    ("places", re.compile(r"контрольн\w*\s+цифр|^платные\s+места$|^бюджетные\s+места|"
+                          r"^места\s+для\s+поступающих\s+по\s+договор", re.IGNORECASE)),
 ]
 PAID = re.compile(r"контракт|платн|договор", re.IGNORECASE)
 # Строки «Вид конкурса», по которым считаем проходной: общий конкурс, а не квоты
@@ -40,7 +48,10 @@ def clean_group(name):
     """«Computer Science for foreign citizens (для иностранных граждан)» → без пометки в скобках на конце:
     в разных таблицах одну группу подписывают то с ней, то без."""
     name = re.sub(r"\s+", " ", name or "").replace(" ,", ",")
-    return re.sub(r"\s*\(\s*(?:для|только)[^)]*\)\s*$", "", name).strip()
+    # ВШЭ: «… (полностью платная программа)», «… (реализуется на английском языке)» — пометки, не название
+    for _ in range(2):
+        name = re.sub(r"\s*\(\s*(?:для|только|полностью|реализуется)[^)]*\)\s*$", "", name).strip()
+    return name
 
 
 def key(name):
@@ -53,13 +64,13 @@ def parse(rows, title="", url=""):
     Строка результата: {"direction", "faculty", "faculty_name", "group", "program", "exams",
                         "values": {(kind, place_type): число}}.
     Год — из заголовка, шапки или адреса страницы (…/2025_statistics/…). Нет нигде — year=None."""
-    if not any(GROUP.search(cell) for row in rows[:8] for cell in row):
+    if not any(HEADER.search(cell) for row in rows[:8] for cell in row):
         return None
     width = max((len(r) for r in rows), default=0)
     labels, header_block, roles = [""] * width, [], {}
     table_paid = bool(PAID.search(title))
     years = set(YEAR.findall(title))
-    direction = faculty = faculty_name = ""
+    direction = faculty = faculty_name = form = ""
     found, problems = [], []
 
     in_header = False
@@ -68,7 +79,8 @@ def parse(rows, title="", url=""):
         filled = [c for c in cells if c]
         if not filled:
             continue
-        if any(GROUP.search(c) for c in cells):  # строка шапки (шапка бывает в 2–3 строки)
+        if any(HEADER.search(c) for c in cells) and not DIRECTION.search(" ".join(filled)):
+            # строка шапки (шапка бывает в 2–3 строки)
             if not in_header:
                 header_block = []
             in_header = True
@@ -85,6 +97,8 @@ def parse(rows, title="", url=""):
             code = DIRECTION.search(text)
             if code:
                 direction = code.group(1)
+            elif FORM.search(text):
+                form = FORM.search(text).group(1).lower()
             elif FACULTY_SHORT.search(text) and re.search(r"школ|факультет|институт", text, re.IGNORECASE):
                 faculty = FACULTY_SHORT.search(text).group(1).strip()
                 faculty_name = re.sub(r"\s*\([^)]*\).*$", "", text).strip()
@@ -111,6 +125,8 @@ def parse(rows, title="", url=""):
             "group": clean_group(group),
             "program": cells[roles["program"]] if "program" in roles else "",
             "exams": cells[roles["exams"]] if "exams" in roles else "",
+            "min_score": _number(cells[roles["min_score"]], "score") if "min_score" in roles else None,
+            "form": form,
             "values": values,
         })
     if not years:
@@ -131,6 +147,8 @@ def _roles(labels):
                 else:
                     roles.setdefault(role, index)
                 break
+    if "group" not in roles and "program" in roles:  # ВШЭ: конкурс — сама образовательная программа
+        roles["group"] = roles["program"]
     return roles
 
 
