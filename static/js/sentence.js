@@ -114,7 +114,11 @@
       }
     });
     // Настоящий change (клик, стрелка, Пробел) форме не отдаём: применяет только apply() своим change
-    list.addEventListener('change', (event) => { if (event.isTrusted) event.stopPropagation(); });
+    // Программный change (apply() выше или ссылка-выбор live-filter.js) — это и есть применённый выбор
+    list.addEventListener('change', (event) => {
+      if (event.isTrusted) event.stopPropagation();
+      else applied = list.querySelector('input:checked');
+    });
     // Клик мышью и Пробел (он тоже даёт click) — подтверждение; отметка уже стоит на выбранном варианте
     list.addEventListener('click', (event) => {
       if (byArrow || !event.target.matches('input')) return;

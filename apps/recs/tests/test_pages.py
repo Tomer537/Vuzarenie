@@ -374,11 +374,13 @@ class GuideTests(PagesTestCase):
         self.assertIn("only_areas=on", tiles["conventional"]["url"])
         self.assertNotIn("svg", tiles["conventional"])  # фигур у типов больше нет
 
-    def test_stats(self):
+    def test_no_database_numbers_strip(self):
+        """Полосы «N программ в базе · N вузов · N областей» больше нет (этап 2 design/anti-template)."""
         self.program(self.a, self.phys, "Физика")
-        self.program(self.b, self.econ, "Экономика")
-        stats = self.client.get(reverse("guide")).context["stats"]
-        self.assertEqual((stats["programs"], stats["universities"], stats["areas"]), (2, University.objects.count(), 2))
+        response = self.client.get(reverse("guide"))
+        self.assertNotIn("stats", response.context)
+        self.assertNotContains(response, "в базе")
+        self.assertNotContains(response, 'aria-label="Что в базе"')
 
 
 class LeadTypesTests(PagesTestCase):

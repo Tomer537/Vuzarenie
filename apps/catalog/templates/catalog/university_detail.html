@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% comment %}
   Страница вуза (docs/redesign-v5/PROMPT.md, 6.7; эталон screens/6-vuz-*).
-    [ Москва ]                                                     (Нравится) (Сайт вуза ↗)
+    [ Москва · 40 программ ] — подпись: город и число программ          (Нравится) (Сайт вуза ↗)
     МГУ — короткое имя крупно (.giant), под ним полное имя, если отличается
-    «40 программ. Две из них в ваших областях, по обеим ваших баллов хватает.» — .comp.lightup (labels.uni_summary)
+    «Две из них в ваших областях, по обеим ваших баллов хватает.» — .comp одним цветом (labels.uni_summary, rest)
     Вкладки (tabs.js, вид как в подборе): Программы (открыта по умолчанию) | О вузе | Новости | Фото (если есть) | Отзывы.
       Без JS все разделы идут подряд. Старый #scores открывает «Программы».
     Программы — факультеты <details class="faculty"> с заголовком .fac («N из M подходят»), строки
@@ -30,7 +30,8 @@
 {% block content %}
   <section class="uni" aria-labelledby="uni-title">
     <div class="uni-bar">
-      <p class="label">{{ university.city }}</p>
+      {# Подпись — место и один факт (v4, раздел 8): город и число программ #}
+      <p class="label">{{ university.city }}{% if programs %} · {{ programs|length }} {{ programs|length|plural:"программа,программы,программ" }}{% endif %}</p>
       <div class="uni-bar__acts">
         {# «Нравится» — лайк вуза (like.js: data-like-key, текст из data-on / data-off), без JS — форма #}
         {% if user.is_authenticated %}
@@ -48,7 +49,8 @@
     {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" id="uni-title">{{ title|initials }}</h1>{% endwith %}
     {% if university.short_name and university.short_name != university.name %}<p class="uni-fullname">{{ university.name|initials }}</p>{% endif %}
     {# «Введите баллы» без JS ведёт на /exams/, с JS показывает блок баллов на месте, над программами (data-exams-open) #}
-    <div data-exams-refresh="uni-sum"><p class="comp lightup uni-sum">{{ summary.lead }}{% if summary.rest or summary.ask_exams %} <span class="g">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.{% endif %}</span>{% endif %}</p></div>
+    {# Абзац одним цветом: число программ — в подписи, здесь только про области и шансы (labels.uni_summary rest) #}
+    <div data-exams-refresh="uni-sum">{% if not programs %}<p class="comp uni-sum">{{ summary.lead }}</p>{% elif summary.rest or summary.ask_exams %}<p class="comp uni-sum">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.{% endif %}</p>{% endif %}</div>
 
     <nav class="tabs uni-tabs" aria-label="Разделы страницы" data-tabs>
       <a href="#programs">Программы{% if programs %} <span class="tabs__count">{{ programs|length }}</span>{% endif %}</a>

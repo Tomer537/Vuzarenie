@@ -35,7 +35,8 @@ GROUPS = [
     ("dream", "Мечта", "Ваши баллы немного ниже проходного прошлого года."),
 ]
 GROUP_RANK = {"safe": 0, "real": 1, "dream": 2, "low": 3}
-BUDGET_FIRST_GROUPS = ("safe", "real", "dream")  # при «любых местах» бюджет берём, если у него одна из этих групп
+# «Бюджет и платное»: группу определяет бюджет, если у него есть проходной; шанс на платное — отдельным фактом в строке
+PAID_CHANCE_WORDS = {"safe": "надёжно", "real": "реально", "dream": "мечта"}
 PLACE_LABELS = {"budget": "бюджет", "paid": "платное"}
 
 MAX_BONUS = 10
@@ -296,8 +297,10 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
 
     Только шансы и факты о программе. Совпадение с человеком (interest_match, причины
     «Отмечено вами» и т. п., порядок) дописывает apps.recs.scoring по профилю интересов.
-    place — "budget", "paid" или "any". При "any" бюджет берём первым, если его группа safe / real / dream, даже когда
-    у платного лучше; иначе (бюджета нет или он недостижим) — тип мест с лучшей группой, при равных — бюджет.
+    place — "budget", "paid" или "any". При "any" группу определяет бюджет, если у него есть проходной, — всегда, даже
+    когда бюджет недостижим (группа low), а платное проходит; шанс на платное тогда — отдельный факт paid_chance
+    («платное: надёжно / реально / мечта»). Бюджетных мест нет совсем — группа по платному (only_paid, «только платное»);
+    у бюджета нет проходного — тоже по платному. Одно правило для подбора, страницы вуза, «Моего списка» и гайда.
     max_fee — потолок цены в год для платного (None — без ограничения).
     """
     scores = list(program.scores.all())
@@ -322,18 +325,23 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         allowed.remove("paid")
     candidates = [places[k] for k in allowed if k in places]
 
+    paid_chance = None  # «Бюджет и платное», строка по бюджету: группа платного (safe / real / dream), иначе None
     if exam["status"] == "unfit":
         group, chosen = "unfit", (candidates[0] if candidates else None)
     else:
         known = [c for c in candidates if c["diff"] is not None]
         if known:
-            chosen = min(known, key=lambda c: (GROUP_RANK[c["group"]], c["place_type"] != "budget"))
-            # «Любые места»: бюджет первым, если он достижим (надёжно / реально / мечта), даже когда у платного
-            # группа лучше: платное не должно подменять бюджетный проходной в строке
             budget = places.get("budget")
-            if place == "any" and budget in known and budget["group"] in BUDGET_FIRST_GROUPS:
+            if place == "any" and budget in known:
+                # «Бюджет и платное»: есть бюджетный проходной — группу определяет он, всегда. Платное не подменяет
+                # бюджет ни в группе, ни в строке; его шанс — отдельным фактом (paid_chance ниже)
                 chosen = budget
+            else:
+                chosen = min(known, key=lambda c: (GROUP_RANK[c["group"]], c["place_type"] != "budget"))
             group = chosen["group"]
+            paid = places.get("paid")
+            if chosen is budget and place == "any" and paid in known and paid["group"] in PAID_CHANCE_WORDS:
+                paid_chance = paid["group"]
         else:
             chosen, group = (candidates[0] if candidates else None), "unknown"
             if exam["status"] == "ok":
@@ -381,6 +389,9 @@ def evaluate(program, exams, all_areas=(), place="any", max_fee=None):
         "dvi": dvi,  # None или dvi_need() + names — сколько нужно за ДВИ (шаблон: item.dvi.need)
         "group": group,
         "place": chosen,               # по какому типу мест считали группу
+        "paid_chance": paid_chance,    # «платное: надёжно» в строке (при «Бюджет и платное» и строке по бюджету)
+        "paid_chance_word": PAID_CHANCE_WORDS.get(paid_chance),
+        "only_paid": "budget" not in places and bool(chosen) and chosen["place_type"] == "paid",  # «только платное»
         "budget": places.get("budget"),
         "paid": places.get("paid"),
         "diff": chosen["diff"] if chosen else None,
@@ -486,6 +497,7 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
       unknown_count — сколько их всего
       unfit    — [{"item"…}] не подходят по предметам (до 10, для блока «Почему нет X»)
       unfit_count, low_count — сколько не подошло по предметам и сколько «не хватает много»
+      paid_only_count — из low: бюджет недостижим, а платное проходит (только при place="any")
       total    — сколько программ прошло фильтры города, цены и областей
       shown    — сколько из них во вкладках подбора: группы и «Без оценки» (без «не хватает много» и «не подходят
                  предметы») — это число пишет «Найдено N»
@@ -529,6 +541,9 @@ def podbor(profile, area_codes=(), city="", place="any", max_fee=None, only_area
         "unfit": unfit[:10],
         "unfit_count": len(unfit),
         "low_count": sum(1 for i in items if i["group"] == "low"),
+        # «Бюджет и платное»: бюджет недостижим (ниже «Мечты»), а платное проходит — в группы не попадают, их число
+        # пишет тихая строка под вкладками «Ещё N программ доступны только на платной основе»
+        "paid_only_count": sum(1 for i in items if i["group"] == "low" and i["paid_chance"]),
         "total": len(items),
         "shown": sum(len(g["items"]) for g in groups) + len(unknown),
         "has_exams": bool(exams["scores"]),

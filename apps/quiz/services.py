@@ -6,10 +6,12 @@
 import json
 import secrets
 import time
+from datetime import datetime
 from urllib.parse import urlencode
 
 from django.db.models import Count
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.catalog.labels import TYPE_PHRASES, join_ru
 from apps.catalog.models import Direction
@@ -22,6 +24,7 @@ SESSION_KEY = "quiz_scores"  # старый тест (версия 1): проц�
 
 RUN_KEY = "quiz_run"        # незаконченное прохождение (план, 5.1)
 RESULT_KEY = "quiz_result"  # результат гостя: те же поля, что у QuizResult
+RESULT_DATE_KEY = "quiz_result_date"  # когда гость прошёл тест (ISO): подпись результата
 RESULT_FIELDS = (
     "version", "scores", "area_scores", "top_types", "top_areas", "consistency",
     "confidence", "reason", "questions_count", "seed", "answers",
@@ -34,6 +37,31 @@ def ranked_types(scores):
     for t in types:
         t.score = scores.get(t.code, 0)
     return sorted(types, key=lambda t: (-t.score, t.order))
+
+
+TYPE_GROUPS = (("strong", "Сильнее всего"), ("noticeable", "Тоже заметно"), ("less", "Меньше"))
+
+
+def type_groups(types, top):
+    """Соотношение типов словами — вместо процентов на странице результата (тест не мерит так точно).
+
+    types — все шесть с .score (ranked_types, по убыванию), top — сильные типы результата (те же, что в заголовке).
+    «Сильнее всего» — ровно top; «Тоже заметно» — остальные типы, чей счёт ближе к самому слабому из сильных, чем к самому
+    слабому из всех: score > (min(top) + min(all)) / 2; «Меньше» — остальные. Счёт — те же сохранённые величины, что
+    давали проценты (result.scores); расчёт теста и выбор сильных типов не меняются (engine.strong_of).
+    Возвращает [{"code", "title", "types"}, …] без пустых групп; сильных нет (тип не определён) — [].
+    """
+    if not top:
+        return []
+    strong = {t.code for t in top}
+    rest = [t for t in types if t.code not in strong]
+    border = (min(t.score for t in top) + min(t.score for t in types)) / 2
+    members = {
+        "strong": list(top),
+        "noticeable": [t for t in rest if t.score > border],
+        "less": [t for t in rest if t.score <= border],
+    }
+    return [{"code": code, "title": title, "types": members[code]} for code, title in TYPE_GROUPS if members[code]]
 
 
 def areas_for(result):
@@ -159,6 +187,8 @@ def finish(request, run, snapshot):
         result = QuizResult.objects.create(user=request.user, **data)
     else:
         request.session[RESULT_KEY] = data
+        # Дата прохождения — для подписи «[ Результат теста · 18 октября ]» (у гостя записи в базе нет)
+        request.session[RESULT_DATE_KEY] = timezone.now().isoformat()
         result = QuizResult(**data)
     request.session.pop(RUN_KEY, None)
     take_quiz(get_store(request), result)  # подходящие области — в «Мои области»
@@ -183,6 +213,18 @@ def current_result(request):
     if data and data.get("version") == 2:
         return QuizResult(**{k: data[k] for k in RESULT_FIELDS if k in data})
     return None
+
+
+def result_date(request, result):
+    """Когда пройден тест: у вошедшего — дата записи в базе, у гостя — из сессии (RESULT_DATE_KEY). Нет — None
+    (результат гостя, сохранённый до появления поля)."""
+    if result.pk:
+        return result.created_at
+    finished = request.session.get(RESULT_DATE_KEY)
+    try:
+        return datetime.fromisoformat(finished) if finished else None
+    except ValueError:
+        return None
 
 
 def has_old_result(request):
@@ -223,7 +265,8 @@ def likely_types(result, types):
 def result_context(result, interests_on=(), all_areas_mode=False):
     """Всё для показа результата (план адаптивного теста, 6.1, 6.3).
 
-    types — все шесть типов с .score (процент), по убыванию; top — сильные типы (result.top_types,
+    types — все шесть типов с .score (процент; на странице не показывается), по убыванию; type_groups — они же
+    группами словами (type_groups); top — сильные типы (result.top_types,
     0–3, лучший первым) — те же, по которым тест отмечает чипы; areas — подходящие области
     (result.top_areas). confidence: clear / mixed / unclear, reason — причина unclear.
     При unclear top и areas пустые: страница пишет «Явного типа нет», чипы не отмечаются.
@@ -245,6 +288,7 @@ def result_context(result, interests_on=(), all_areas_mode=False):
         "types": types,
         "top": top,
         "top_codes": [t.code for t in top],
+        "type_groups": type_groups(types, top),  # «Сильнее всего / Тоже заметно / Меньше» вместо процентов
         "top_codes_str": " ".join(t.code for t in top),  # вспышка результата: горят сильные, сильнейший первым
         # «Вам интересно разбираться, как всё устроено, и помогать людям» (PROMPT 6.4)
         "top_phrase": join_ru([TYPE_PHRASES.get(t.code, "") for t in top]),

@@ -87,7 +87,9 @@ class PodborForm(forms.Form):
         data = self.cleaned_data
         return {
             "area_codes": data.get("areas") or [],
-            "only_areas": data.get("only_areas", False),
+            # Отмеченные области всегда сужают список — и в ссылках без only_areas (/podbor/?areas=it): фраза и выдача
+            # совпадают. Поле only_areas остаётся, чтобы старые ссылки с only_areas=on работали
+            "only_areas": True,
             "city": data.get("city") or "",
             "uni_slugs": data.get("unis") or [],
             "place": data.get("place") or "any",
