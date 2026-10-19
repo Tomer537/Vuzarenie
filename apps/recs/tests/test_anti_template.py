@@ -139,40 +139,22 @@ class GreyContinuationTests(AntiTemplateTestCase):
 
 
 class GuideTests(AntiTemplateTestCase):
-    """«Как это работает»: один крупный заголовок, главы — разделы как в профиле, тексты прежние."""
+    """«Как это работает» — как на main (решение 19.10.2026): главы h2.big с абзацем .comp, отступы прежние; из правок
+    остались подписи «[ Шаг N из 5 ]» и нет полосы с числами базы."""
 
-    def test_one_big_heading_and_profile_sections(self):
+    def test_as_on_main_without_strip(self):
+        import pathlib
         html = self.get("guide")
-        self.assertEqual(html.count("<h1"), 1)
-        self.assertIn('<h1 class="display guide__title" id="guide-title">Подберите вуз по баллам ЕГЭ</h1>', html)
-        main = html[html.index('id="guide-title"'):html.index("</main>")]
-        self.assertNotIn('class="big"', main)  # заголовки шагов — не крупные
-        self.assertNotIn('class="display', main[20:])
-        steps = re.findall(r'<section class="chap block" id="(step-[a-z]+)"[^>]*>\s*<p class="label">Шаг \d из 5</p>\s*'
-                           r'<div class="block__h"><h2 class="block__title" id="\1-title">([^<]+)</h2></div>\s*'
-                           r'<p class="sheet__text">', html)
-        self.assertEqual([title for _, title in steps], [
-            "Начните с баллов", "Выберите интересующие направления", "Программы по шансам",
-            "Программы и проходные баллы", "Соберите свой список"])
-        # Тексты шагов не менялись
-        self.assertIn('<p class="sheet__text">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом '
+        self.assertEqual(html.count('<section class="chap" id="step-'), 5)
+        self.assertEqual(html.count('<h2 class="big" id="step-'), 5)
+        self.assertNotIn("chap__sub", html)
+        self.assertIn('<h3 class="block__title" id="groups-title">Как устроены группы</h3>', html)
+        self.assertIn('<p class="comp">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом '
                       'браузере, а после регистрации — в профиле.</p>', html)
-
-    def test_inner_headings_one_step_smaller(self):
-        """Заголовки внутри шага — .chap__sub (17 px жирным, без линии), не заголовок раздела с линией."""
-        import pathlib
-        html = self.get("guide")
-        self.assertIn('<h3 class="chap__sub" id="groups-title">Как устроены группы</h3>', html)  # гость без баллов
-        self.assertNotIn('<h3 class="block__title"', html)
+        self.assertNotIn("в базе", html)
         css = pathlib.Path("static/css/pages.css").read_text()
-        self.assertIn(".chap__sub { font-size: 17px; font-weight: var(--fw-bold);", css)
-
-    def test_rhythm_like_profile(self):
-        import pathlib
-        css = pathlib.Path("static/css/pages.css").read_text()
-        self.assertIn(".sheet .chap.block { margin-top: 56px; }", css)  # как .block в профиле
-        self.assertNotIn(".chap { margin-top: 120px;", css)
-        self.assertIn(".block { margin-top: 56px; }", pathlib.Path("static/css/components.css").read_text())
+        self.assertIn(".chap { margin-top: 120px;", css)
+        self.assertNotIn(".chap__sub", css)
 
 
 class ResultGroupsTests(AntiTemplateTestCase):

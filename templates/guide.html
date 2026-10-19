@@ -4,13 +4,11 @@
   «Как пользоваться» (PROMPT 6.9): пять глав — что в сервисе есть и что делать дальше. Ввод один — баллы ЕГЭ в шаге 1
   встроенным блоком (components/_exams_inline.html); остальные действия — кнопки и ссылки.
     [ Как пользоваться ] · заголовок .display · абзац .comp
-    Один крупный заголовок — h1 страницы. Главы — разделы как в профиле (.block, отступ 56 px): [ Шаг N из 5 ] ·
-    заголовок раздела .block__title (22 px, линия снизу) · абзац 17 px · кнопка · ниже содержимое главы строками:
+    глава: [ Шаг N из 5 ] · h2.big · абзац .comp · кнопка · ниже содержимое главы строками на бумаге:
       1 — подсказка про баллы; 2 — шесть типов строками (название .fill.is-on своего цвета, фраза из 6.4, области, число
       программ); 3 — с баллами числа по группам и три лучших программы (components/_program_line.html), без баллов —
       группы строками; 4 — вузы строками как в ленте и новости; 5 — «В список» и «Нравится» пилюлями с пояснением.
-    Заголовки внутри шага («Ваш результат», «Новости вузов») — на ступень меньше заголовка шага: .chap__sub, 17 px жирным,
-    без линии. «Обновить подбор». Тексты глав — прежние (без правок).
+    «Обновить подбор». Тексты глав — прежние (без правок).
   Контекст: summary (None или counts + top), groups, samples (с числами строки вуза), has_areas, saved_ids, type_tiles,
   news, has_exams, has_quiz, questions_count.
 {% endcomment %}
@@ -26,20 +24,20 @@
     <p class="comp sheet__lead">Укажите баллы ЕГЭ и интересующие области. Сравните программы по проходным баллам и оценке шансов.</p>
 
     {# 1. Баллы #}
-    <section class="chap block" id="step-points" aria-labelledby="step-points-title">
+    <section class="chap" id="step-points" aria-labelledby="step-points-title">
       <p class="label">Шаг 1 из 5</p>
-      <div class="block__h"><h2 class="block__title" id="step-points-title">Начните с баллов</h2></div>
-      <p class="sheet__text">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом браузере, а после регистрации — в профиле.</p>
+      <h2 class="big" id="step-points-title">Начните с баллов</h2>
+      <p class="comp">Подойдут и примерные баллы: их можно изменить позже. Они сохранятся в этом браузере, а после регистрации — в профиле.</p>
       <p class="chap__note">Укажите от 0 до 100 баллов за предмет и до 10 за достижения. Можно начать с одного предмета.</p>
       {# Баллы вводятся здесь же — встроенным блоком (components/_exams_inline.html); после сохранения шаг 3 обновляется #}
       <div class="guide-exams">{% exams_inline %}</div>
     </section>
 
     {# 2. Интересы: шесть типов строками #}
-    <section class="chap block" id="step-interests" aria-labelledby="step-interests-title">
+    <section class="chap" id="step-interests" aria-labelledby="step-interests-title">
       <p class="label">Шаг 2 из 5</p>
-      <div class="block__h"><h2 class="block__title" id="step-interests-title">Выберите интересующие направления</h2></div>
-      <p class="sheet__text">Выберите тип интересов, чтобы посмотреть его программы. Тест примерно из <span class="num">{{ questions_count }}</span> вопросов поможет определить подходящие области.</p>
+      <h2 class="big" id="step-interests-title">Выберите интересующие направления</h2>
+      <p class="comp">Выберите тип интересов, чтобы посмотреть его программы. Тест примерно из <span class="num">{{ questions_count }}</span> вопросов поможет определить подходящие области.</p>
       <div class="sheet__actions">
         <a href="{% url 'quiz' %}{% if has_quiz %}?again=1{% endif %}" class="btn btn--ghost">{% if has_quiz %}Пройти тест заново{% else %}Пройти тест{% endif %}</a>
       </div>
@@ -61,10 +59,10 @@
     </section>
 
     {# 3. Подбор: с баллами — числа по группам и три лучших программы; без баллов — группы строками #}
-    <section class="chap block" id="step-list" aria-labelledby="step-list-title">
+    <section class="chap" id="step-list" aria-labelledby="step-list-title">
       <p class="label">Шаг 3 из 5</p>
-      <div class="block__h"><h2 class="block__title" id="step-list-title">Программы по шансам</h2></div>
-      <p class="sheet__text">Сравните проходные баллы, места и стоимость программ. Группы «Надёжно», «Реально», «Мечта» — оценка по вашим баллам и данным вузов.</p>
+      <h2 class="big" id="step-list-title">Программы по шансам</h2>
+      <p class="comp">Сравните проходные баллы, места и стоимость программ. Группы «Надёжно», «Реально», «Мечта» — оценка по вашим баллам и данным вузов.</p>
       <div data-exams-refresh="guide-list">
       <div class="sheet__actions">
         {% if has_exams %}
@@ -76,7 +74,7 @@
       </div>
       {% if summary and summary.counts.total %}
         <section class="block guide-result" aria-labelledby="result-title">
-          <h3 class="chap__sub" id="result-title">Ваш результат</h3>
+          <div class="block__h"><h3 class="block__title" id="result-title">Ваш результат</h3></div>
           <div class="nums">
             <div><b>{{ summary.counts.safe }}</b><span>надёжно</span></div>
             <div><b>{{ summary.counts.real }}</b><span>реально</span></div>
@@ -88,7 +86,7 @@
         </section>
       {% else %}
         <section class="block" aria-labelledby="groups-title">
-          <h3 class="chap__sub" id="groups-title">{% if summary %}С этими баллами пока нет вариантов{% else %}Как устроены группы{% endif %}</h3>
+          <div class="block__h"><h3 class="block__title" id="groups-title">{% if summary %}С этими баллами пока нет вариантов{% else %}Как устроены группы{% endif %}</h3></div>
           {% for code, title, hint in groups reversed %}
             <div class="prog guide-group">
               <p class="pname">{{ title }}</p>
@@ -101,10 +99,10 @@
     </section>
 
     {# 4. Вузы: строки как в ленте, ниже новости #}
-    <section class="chap block" id="step-unis" aria-labelledby="step-unis-title">
+    <section class="chap" id="step-unis" aria-labelledby="step-unis-title">
       <p class="label">Шаг 4 из 5</p>
-      <div class="block__h"><h2 class="block__title" id="step-unis-title">Программы и проходные баллы</h2></div>
-      <p class="sheet__text">У каждого вуза своя страница: программы, проходные баллы с датой проверки, новости и отзывы студентов. Подходящие вам вузы идут в ленте первыми.</p>
+      <h2 class="big" id="step-unis-title">Программы и проходные баллы</h2>
+      <p class="comp">У каждого вуза своя страница: программы, проходные баллы с датой проверки, новости и отзывы студентов. Подходящие вам вузы идут в ленте первыми.</p>
       <div class="sheet__actions">
         <a href="{% url 'feed' %}" class="btn btn--ghost">Смотреть вузы</a>
       </div>
@@ -115,7 +113,7 @@
       {% endif %}
       {% if news %}
         <section class="block guide-news" aria-labelledby="guide-news-title">
-          <h3 class="chap__sub" id="guide-news-title">Новости вузов</h3>
+          <div class="block__h"><h3 class="block__title" id="guide-news-title">Новости вузов</h3></div>
           <div class="uni-news prof__news">
             {% for item in news %}
               <article class="uni-news__row">
@@ -129,10 +127,10 @@
     </section>
 
     {# 5. Мой список: две кнопки сохранения — как они выглядят на сайте #}
-    <section class="chap block" id="step-saved" aria-labelledby="step-saved-title">
+    <section class="chap" id="step-saved" aria-labelledby="step-saved-title">
       <p class="label">Шаг 5 из 5</p>
-      <div class="block__h"><h2 class="block__title" id="step-saved-title">Соберите свой список</h2></div>
-      <p class="sheet__text">Сохраняйте программы кнопкой «В список», а вузы — кнопкой «Нравится». В профиле будут ваш список, оценки шансов и новости избранных вузов.</p>
+      <h2 class="big" id="step-saved-title">Соберите свой список</h2>
+      <p class="comp">Сохраняйте программы кнопкой «В список», а вузы — кнопкой «Нравится». В профиле будут ваш список, оценки шансов и новости избранных вузов.</p>
       <div class="sheet__actions">
         {% if user.is_authenticated %}
           <a href="{% url 'profile' %}" class="btn btn--ghost">Открыть профиль</a>
