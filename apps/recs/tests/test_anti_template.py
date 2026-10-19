@@ -280,6 +280,20 @@ class BudgetAndPaidTests(AntiTemplateTestCase):
         self.assertContains(paid_only, "<span>проходной 2025, платное · <em>запас +20</em></span>")
         self.assertNotContains(paid_only, 'class="results__paid"')  # в «Только платное» строки нет
 
+    def test_unreachable_budget_stays_on_university_page_and_in_list(self):
+        """Из групп подбора такая программа уходит, но в «Моём списке» и на странице вуза не пропадает никогда:
+        оценка по бюджету как есть и факт «платное: …» в строке."""
+        from .test_scoring import LOW
+        program = self.paid(self.program(self.a, self.phys, "Физика", LOW), SAFE)
+        self.user_with_exams(saved=[program])
+        line = '<span>проходной 2025 · <em>не хватает 30</em> · платное: надёжно</span>'
+        uni = self.client.get(reverse("university_detail", args=["a"]))
+        self.assertContains(uni, f'id="program-{program.id}"')
+        self.assertContains(uni, line, count=1)
+        profile = self.client.get(reverse("profile"))
+        self.assertContains(profile, f'#program-{program.id}"')
+        self.assertContains(profile, line, count=1)
+
     def test_no_quiet_line_when_zero(self):
         from .test_scoring import REAL
         self.paid(self.program(self.a, self.phys, "Физика", REAL), SAFE)
