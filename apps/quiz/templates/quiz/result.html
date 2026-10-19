@@ -2,15 +2,16 @@
 {% load static recs_tags %}
 {% comment %}
   Результат теста (docs/redesign-v5/PROMPT.md, 6.4; эталон screens/3-rezultat-*).
-    [ Ваш результат ]
+    [ Результат теста · 18 октября ] — подпись: место и дата прохождения (taken; у старой сессии гостя даты нет)
     Огромный заголовок на всю ширину: названия сильных типов, «и» серым, перенос после первого имени.
       Имена заливаются цветом типа через 300 мс после того, как зажглась вспышка (result.js, событие flash:play).
-    Слева: крупный абзац «Вам интересно …» (проявляется при прокрутке), все шесть типов по убыванию с процентом
-      (сильные залиты), кнопки «Смотреть программы» и «Пройти заново».
+    Слева: крупный абзац «Вам интересно …» (проявляется при прокрутке), типы группами словами без процентов —
+      «Сильнее всего» (залиты, те же, что в заголовке), «Тоже заметно», «Меньше»; кнопки «Смотреть программы» и «Пройти заново».
     Справа: вспышка до 440 px, сильные лучи загораются по очереди при появлении (сильнейший первым).
     Ниже: [ Ваши области ] — двумя колонками, область залита цветом своего типа, справа число программ.
-  Контекст (apps.quiz.services.result_context): types, top, top_codes, top_codes_str, top_phrase, giant_chars,
-  podbor_url, likely, areas (у области .programs_count), confidence, reason, my_areas; outdated — только старый результат.
+  Контекст (apps.quiz.services.result_context): types, type_groups, top, top_codes, top_codes_str, top_phrase, giant_chars,
+  podbor_url, likely, areas (у области .programs_count), confidence, reason, my_areas, taken (дата для подписи);
+  outdated — только старый результат.
   Сильных типов нет (unclear) — заголовок «Не удалось определить тип интересов» тем же стилем без заливки,
   абзац по reason; так же «Тест обновился» при outdated.
 {% endcomment %}
@@ -21,7 +22,7 @@
 {% block content %}
   <section class="result" aria-labelledby="result-title">
     <div class="result__head">
-      <p class="label">Ваш результат</p>
+      <p class="label">Результат теста{% if taken %} · {{ taken|date:"j E" }}{% endif %}</p>
       {% if outdated %}
         <h1 class="giant" id="result-title">Тест обновился</h1>
       {% elif top %}
@@ -47,12 +48,14 @@
         <p class="comp">Выберите интересующие области в подборе <span class="g">или пройдите тест ещё раз.</span></p>
       {% endif %}
 
-      {% if not outdated %}
-        <ul class="types" aria-label="Все типы интересов">
-          {% for t in types %}
-            <li><span class="fill c--{{ t.code }}{% if t.code in top_codes %} is-on{% endif %}">{{ t.name }}</span><span class="types__pct num">{{ t.score }}%</span></li>
+      {% comment %}Соотношение типов словами, без процентов (apps.quiz.services.type_groups): «Сильнее всего» — те же,
+        что в заголовке; «Тоже заметно»; «Меньше». Пустой группы нет; тип не определён — групп нет{% endcomment %}
+      {% if type_groups and not outdated %}
+        <dl class="type-groups" aria-label="Все типы интересов">
+          {% for group in type_groups %}
+            <div class="type-groups__row type-groups__row--{{ group.code }}"><dt>{{ group.title }}</dt><dd>{% for t in group.types %}<span class="fill c--{{ t.code }}{% if t.code in top_codes %} is-on{% endif %}">{{ t.name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
           {% endfor %}
-        </ul>
+        </dl>
       {% endif %}
 
       <div class="result__cta">
@@ -72,10 +75,9 @@
     </div>
 
     {% if not outdated %}
+      {# Вспышка — только когда горит: сильные типы. Тип не определён — серой копии нет (v4, раздел 7.1) #}
       {% if top %}
         {% include "components/_flash.html" with lit=top_codes_str order=top_codes_str play="view" start="300" step="350" class="result__flash" label="Ваша вспышка: горят лучи сильных типов" %}
-      {% else %}
-        {% include "components/_flash.html" with class="result__flash" %}
       {% endif %}
     {% endif %}
   </section>

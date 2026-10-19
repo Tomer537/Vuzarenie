@@ -27,7 +27,8 @@
 
 {% block content %}
   <section class="podbor" aria-labelledby="podbor-title">
-    <h1 class="label" id="podbor-title">Подбор</h1>
+    {# Подпись — место и один факт (v4, раздел 8): год приёма, тот же, что в подвале (footer_year) #}
+    <h1 class="label" id="podbor-title">Подбор{% if footer_year %} · приём {{ footer_year }}{% endif %}</h1>
 
     <form method="post" action="{% url 'interests_save' %}" class="podbor-form" data-keep-scroll data-live-form>
       {% csrf_token %}
@@ -129,6 +130,7 @@
         <div class="results__empty">
           <p class="results__empty-title">Программы не найдены</p>
           <p>Измените город, области или другие фильтры.</p>
+          {% if result.paid_only_count %}<p class="results__paid">Ещё {{ result.paid_only_count }} {{ result.paid_only_count|plural:"программа,программы,программ" }} {{ result.paid_only_count|plural:"доступна,доступны,доступны" }} только <a href="{{ paid_url }}" data-live-choose="place:paid" data-live-focus="[aria-controls=&quot;panel-more&quot;]">на платной основе</a></p>{% endif %}
           <form method="post" action="{% url 'interests_reset' %}" data-keep-scroll>
             {% csrf_token %}
             <button type="submit" class="btn btn--ghost btn--sm">Сбросить фильтры</button>
@@ -139,6 +141,10 @@
           {% for group in result.groups %}{% if group.items %}<a href="#{{ group.code }}">{{ group.title }} <span>{{ group.items|length }}</span></a>{% endif %}{% endfor %}
           {% if result.unknown %}<a href="#unknown">Без оценки <span>{{ result.unknown_count }}</span></a>{% endif %}
         </nav>
+        {% comment %}«Бюджет и платное»: бюджет недостижим, а платное проходит — таких программ в группах нет, их число — тихой строкой.
+  «на платной основе» включает «Только платное»: без JS — ссылка с теми же фильтрами (GET), с JS — тот же выбор в панели
+  «Ещё условия» через live-filter.js (data-live-choose){% endcomment %}
+        {% if result.paid_only_count %}<p class="results__paid">Ещё {{ result.paid_only_count }} {{ result.paid_only_count|plural:"программа,программы,программ" }} {{ result.paid_only_count|plural:"доступна,доступны,доступны" }} только <a href="{{ paid_url }}" data-live-choose="place:paid" data-live-focus="[aria-controls=&quot;panel-more&quot;]">на платной основе</a></p>{% endif %}
 
         {% for group in result.groups %}
           {% if group.items %}

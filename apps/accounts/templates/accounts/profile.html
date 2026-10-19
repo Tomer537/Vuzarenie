@@ -2,9 +2,9 @@
 {% load static recs_tags labels_tags exams_tags %}
 {% comment %}
   Профиль (docs/redesign-v5/PROMPT.md, 6.8; эталон screens/7-profil-*).
-    [ Профиль ]                                                     Настройки  Выйти
-    Аня — .big                                                                [ вспышка ]
-    «Исследователь и Социальный. Тест пройден 12 октября.» — сильные типы залиты цветом, лучи горят сразу
+    [ Профиль · тест пройден 12 октября ]                            Настройки  Выйти   (без теста — [ Профиль ])
+    Аня — .big                                                                [ вспышка — только с типами ]
+    «Исследователь и Социальный.» — сильные типы залиты цветом, лучи горят сразу
     Мои баллы ЕГЭ ............................................. Изменить
       96 русский язык · 98 биология · … · +5 за достижения · 286 лучшая сумма трёх (серым)
     Мой список ................................................ [ 7 программ ]
@@ -24,7 +24,8 @@
   <section class="prof" aria-labelledby="prof-name">
     <div class="prof__top">
       <div class="page-bar">
-        <p class="label">Профиль</p>
+        {# Подпись — место и один факт (v4, раздел 8): дата теста; без теста — только место #}
+        <p class="label">Профиль{% if result %} · тест пройден {{ result.created_at|date:"j E" }}{% endif %}</p>
         <div class="page-links">
           <a href="{% url 'profile_edit' %}">Настройки</a>
           <form method="post" action="{% url 'logout' %}">
@@ -36,17 +37,16 @@
       <div class="prof__who">
         <h1 class="big" id="prof-name">{{ user.display_name }}</h1>
         {% if result %}
-          <p class="comp prof__types">{% if top %}{% for t in top %}{% if not forloop.first %}{% if forloop.last %} и {% else %}, {% endif %}{% endif %}<span class="fill is-on{{ t.code|type_class }}">{{ t.name }}</span>{% endfor %}.{% else %}Явного типа нет.{% endif %} <span class="g">Тест пройден {{ result.created_at|date:"j E" }}.</span></p>
+          <p class="comp prof__types">{% if top %}{% for t in top %}{% if not forloop.first %}{% if forloop.last %} и {% else %}, {% endif %}{% endif %}<span class="fill is-on{{ t.code|type_class }}">{{ t.name }}</span>{% endfor %}.{% else %}Явного типа нет.{% endif %}</p>
         {% elif quiz_outdated %}
           <p class="comp prof__types">Тест обновился — пройдите заново. <a href="{% url 'quiz' %}?again=1">Пройти тест</a></p>
         {% else %}
           <p class="comp prof__types">Тест ещё не пройден. <a href="{% url 'quiz' %}">Пройти тест</a></p>
         {% endif %}
       </div>
+      {# Вспышка — только когда горит: сильные типы. Без них серой копии нет (v4, раздел 7.1) #}
       {% if top %}
         {% include "components/_flash.html" with lit=top_codes_str class="prof__flash" label="Ваша вспышка: горят лучи сильных типов" %}
-      {% else %}
-        {% include "components/_flash.html" with class="prof__flash" %}
       {% endif %}
     </div>
 

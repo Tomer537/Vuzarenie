@@ -72,8 +72,9 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertContains(response, "Что сдавать")
         self.assertNotContains(response, "запас")
         self.assertNotContains(response, "Как посчитали")
-        # Гость без областей: абзац под названием — только число программ, без просьбы ввести баллы (PROMPT 6.7)
-        self.assertContains(response, '<p class="comp lightup uni-sum">Одна программа.</p>')
+        # Гость без областей: число программ — в подписи, абзаца под названием нет, просьбы ввести баллы тоже
+        self.assertContains(response, '<p class="label">Долгопрудный · 1 программа</p>')
+        self.assertNotContains(response, 'class="comp uni-sum"')
         self.assertNotContains(response, "Введите баллы")
 
     def test_with_scores_chance_instead_of_subjects(self):
@@ -94,7 +95,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertNotContains(response, "Введите баллы")
 
     def test_paid_chance_says_paid(self):
-        """Шанс посчитан по платным местам — у числа «проходной 2025, платное» (строка), то же в «Моём списке» профиля."""
+        """Бюджетных мест нет — шанс по платным, у числа «проходной 2025, только платное», то же в «Моём списке» профиля."""
         paid = self.program(self.a, self.phys, "Физика платно")
         for code in ("russian", "math"):
             ProgramSubject.objects.create(program=paid, subject=self.subjects[code])
@@ -102,12 +103,12 @@ class ProgramsTabTests(ProfilePagesTestCase):
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         self.login(exams=EXAMS, saved=[paid])
         response = self.page()
-        self.assertContains(response, '<span>проходной 2025, платное · <em>запас +20</em></span>', count=1)
+        self.assertContains(response, '<span>проходной 2025, только платное · <em>запас +20</em></span>', count=1)
         self.assertNotContains(response, "Надёжно на платное")
         # «Мой список» в профиле — та же строка программы: группа словом в мете, у числа «платное»
         profile = self.client.get(reverse("profile"))
         self.assertContains(profile, " · надёжно · ")
-        self.assertContains(profile, "<span>проходной 2025, платное · <em>запас +20</em></span>", count=1)
+        self.assertContains(profile, "<span>проходной 2025, только платное · <em>запас +20</em></span>", count=1)
 
     def faculty_with(self, programs):
         faculty = Faculty.objects.create(university=self.a, short_name="ФА", name="Факультет")
@@ -299,7 +300,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         response = self.page()
         self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2025</span></span>', count=1)
-        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2024, платное</span></span>', count=1)
+        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2024, только платное</span></span>', count=1)
         # Бюджета нет — «Проходной по годам» по платному, с пометкой
         self.assertContains(response, '<p class="pbody__h">Проходной по годам, платное</p>', count=1)
 
@@ -332,7 +333,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(fit_names(response), [])
         self.assertContains(response, "<em>не хватает 30</em>")  # 160 против 190 — подписью у числа
-        self.assertContains(response, '<p class="comp lightup uni-sum">Одна программа.</p>')  # областей нет
+        self.assertNotContains(response, 'class="comp uni-sum"')  # областей нет — абзаца нет, число в подписи
 
     def test_interests_without_scores(self):
         phys = self.program(self.a, self.phys, "Физика")
@@ -341,8 +342,9 @@ class ProgramsTabTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(fit_names(response), ["Физика"])
         # Шансов нет — в абзаце просьба ввести баллы ссылкой на /exams/ с возвратом сюда
-        self.assertContains(response, 'Две программы. <span class="g">Одна из них в вашей области. '
-                                      '<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</span>')
+        self.assertContains(response, '<p class="label">Долгопрудный · 2 программы</p>')
+        self.assertContains(response, '<p class="comp uni-sum">Одна из них в вашей области. '
+                                      '<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</p>')
         self.assertTrue(phys.id)
 
     def test_faculties_closed_by_default(self):
@@ -510,8 +512,8 @@ class ProfilePaperTests(ProfilePagesTestCase):
         self.login()
         html = self.page()
         self.assertIn('<p class="comp prof__types">Тест ещё не пройден. <a href="/test/">Пройти тест</a></p>', html)
-        flash = re.search(r'<svg class="flash prof__flash"[^>]*>', html).group(0)
-        self.assertNotIn("data-lit", flash)  # без теста вспышка серая
+        self.assertIn('<p class="label">Профиль</p>', html)  # без теста подпись — только место
+        self.assertNotIn("prof__flash", html)  # без типов вспышка не горит — её нет совсем
         self.assertIn('<form method="post" action="/logout/">', html)  # «Выйти» — форма POST
         self.assertIn("Баллы ещё не введены.", html)
         self.assertIn('class="exams-inline exams-inline--grid is-all" data-exams-inline', html)  # баллов нет — все предметы сразу
@@ -541,7 +543,9 @@ class ProfilePaperTests(ProfilePagesTestCase):
         self.assertIn('<span class="fill is-on c--investigative">Исследователь</span>, '
                       '<span class="fill is-on c--social">Социальный</span> и '
                       '<span class="fill is-on c--artistic">Творец</span>.', html)
-        self.assertIn(f'<span class="g">Тест пройден {result.created_at.day} ', html)
+        # Дата теста — в подписи (место + факт), серой фразы под именем нет
+        self.assertIn(f'<p class="label">Профиль · тест пройден {result.created_at.day} ', html)
+        self.assertNotIn("Тест пройден", html)
         self.assertIn('data-lit="investigative social artistic"', html)  # горят сразу: без data-play
 
     def test_scores_bonus_and_best_three(self):
@@ -626,7 +630,8 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         response = self.page()
         self.assertEqual(response.context["program_groups"][0]["fit_count"], 2)
         self.assertContains(response, '<span class="num">2</span> из <span class="num">3</span> подходят')
-        self.assertContains(response, '<p class="comp lightup uni-sum">Три программы.</p>')  # областей нет — только число
+        self.assertContains(response, '<p class="label">Долгопрудный · 3 программы</p>')  # областей нет — только число
+        self.assertNotContains(response, 'class="comp uni-sum"')
 
     def test_one_saved_program_is_not_an_interest(self):
         saved = self.program(self.b, self.phys, "Физика Б", SAFE)
@@ -649,7 +654,7 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), [])
-        self.assertContains(response, "Одна программа. <span class=\"g\">В ваших областях нет ни одной.</span>")
+        self.assertContains(response, "<p class=\"comp uni-sum\">В ваших областях нет ни одной.</p>")
         self.assertNotContains(response, "не хватает баллов")
         # без баллов — то же
         self.client.logout()
@@ -738,41 +743,44 @@ class ProgramsTabFitTests(ProfilePagesTestCase):
 
 class ProgramsTabPhrasesTests(ProfilePagesTestCase):
     """Абзац под названием вуза (PROMPT 6.7, labels.uni_summary) в каждом случае один и не путается:
-    областей нет — только число программ; области есть — сколько в них и хватает ли баллов."""
+    Число программ — в подписи; абзац одним цветом: областей нет — абзаца нет; области есть — сколько в них
+    и хватает ли баллов."""
 
     def page(self):
         return self.client.get(reverse("university_detail", args=["a"]))
 
     def summary(self, response):
         html = response.content.decode()
-        start = html.index('<p class="comp lightup uni-sum">')
+        if '<p class="comp uni-sum">' not in html:
+            return ""
+        start = html.index('<p class="comp uni-sum">')
         return re.sub(r"<[^>]+>", "", html[start:html.index("</p>", start)])
 
     def test_1_scores_no_interests_no_fit(self):
         self.program(self.a, self.phys, "Физика", LOW)
         self.login(exams=EXAMS)
-        self.assertEqual(self.summary(self.page()), "Одна программа.")
+        self.assertEqual(self.summary(self.page()), "")  # областей нет — абзаца нет
 
     def test_2_interests_without_such_areas(self):
         self.program(self.a, self.econ, "Экономика", LOW)  # и с баллами не проходит, но область не та
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertEqual(self.summary(self.page()), "Одна программа. В ваших областях нет ни одной.")
+        self.assertEqual(self.summary(self.page()), "В ваших областях нет ни одной.")
         self.client.logout()
         User.objects.all().delete()
         self.login({"physics": ("on", "manual")})  # без баллов — то же
-        self.assertEqual(self.summary(self.page()), "Одна программа. В ваших областях нет ни одной.")
+        self.assertEqual(self.summary(self.page()), "В ваших областях нет ни одной.")
 
     def test_3_interest_area_present_but_scores_too_low(self):
         self.program(self.a, self.phys, "Физика", LOW)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
-        self.assertEqual(self.summary(self.page()), "Одна программа. Она в вашей области, по ней пока не хватает баллов.")
+        self.assertEqual(self.summary(self.page()), "Она в вашей области, по ней пока не хватает баллов.")
 
     def test_4_scores_and_interests_match(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.login({"physics": ("on", "manual")}, exams=EXAMS)
         response = self.page()
         self.assertEqual(fit_names(response), ["Физика"])
-        self.assertEqual(self.summary(response), "Одна программа. Она в вашей области, по ней ваших баллов хватает.")
+        self.assertEqual(self.summary(response), "Она в вашей области, по ней ваших баллов хватает.")
 
 
 class ChosenStylesTests(TestCase):

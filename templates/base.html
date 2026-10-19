@@ -4,7 +4,7 @@
   браузер увидит новый адрес (?v=11) и не возьмёт старый файл из кэша.
   Дочерние шаблоны в {% block scripts %} пишут так же: {% static 'js/tabs.js' %}?v={{ asset_v }}.
 {% endcomment %}
-{% with asset_v="127" %}
+{% with asset_v="132" %}
 <!DOCTYPE html>
 <html lang="ru" data-theme="{{ theme|default:'dark' }}">
 <head>
@@ -64,8 +64,8 @@
 
     {% comment %}
       Подвал (docs/redesign-v5/PROMPT.md, 6.1): над ним линия 1.5 px чернилами, строка ссылок и справа источник
-      проходных с годом (footer_year — последний год в базе, кэш на час), ниже огромное «Вузорение» и вспышка:
-      все шесть лучей загораются по очереди, когда подвал появляется на экране.
+      проходных с годом (footer_year — последний год в базе, кэш на час). Огромное «Вузорение» со вспышкой — только
+      на главной: home.html переопределяет блок footer_mark (docs/Визуальный-план-v4.md, раздел 9).
     {% endcomment %}
     <footer class="site-footer">
       <div class="container">
@@ -81,7 +81,7 @@
           </nav>
           <p class="site-footer__source">Проходные баллы с сайтов вузов, приём {{ footer_year }}</p>
         </div>
-        <p class="wordmark site-footer__mark">Вузорение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>
+        {% block footer_mark %}{% endblock %}
       </div>
     </footer>
   </div>

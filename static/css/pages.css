@@ -140,18 +140,12 @@
 .result__main .comp { margin-top: 8px; }
 .result__flash { width: 100%; max-width: 440px; margin-inline: auto; }
 
-.types { max-width: 520px; margin-top: 28px; border-top: 1.5px solid var(--text); list-style: none; }
-.types li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 19px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: -.02em;
-}
-.types__pct { margin-left: auto; font-size: 15px; font-weight: var(--fw-medium); color: var(--text-2); }
+/* Типы группами словами (без процентов): строка — подпись группы слева, типы через запятую; линии как у списка */
+.type-groups { max-width: 520px; margin-top: 28px; border-top: 1.5px solid var(--text); }
+.type-groups__row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.type-groups dt { font-size: 15px; color: var(--text-2); }
+.type-groups dd { margin: 0; font-size: 19px; font-weight: var(--fw-semibold); letter-spacing: -.02em; color: var(--text-3); }
+@media (max-width: 499.98px) { .type-groups__row { grid-template-columns: minmax(0, 1fr); } }
 .result__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .result__cta form { margin: 0; }
 .result__note { margin-top: var(--sp-4); font-size: 15px; color: var(--text-2); }
@@ -256,6 +250,9 @@ form.is-live [data-live-submit] { display: none; }
 
 /* Результаты: вкладки групп, под ними подсказка группы и строки программ */
 .results__tabs { margin-top: 44px; }
+/* «Ещё N программ доступны только на платной основе» — тихая строка под вкладками, ссылка включает «Только платное» */
+.results__paid { margin-top: 14px; font-size: 15px; color: var(--text-2); }
+.results__paid a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .results__group { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .results__group[hidden] { display: none; }
 .results__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
