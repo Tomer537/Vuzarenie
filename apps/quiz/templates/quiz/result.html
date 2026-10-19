@@ -5,11 +5,11 @@
     [ Результат теста · 18 октября ] — подпись: место и дата прохождения (taken; у старой сессии гостя даты нет)
     Огромный заголовок на всю ширину: названия сильных типов, «и» серым, перенос после первого имени.
       Имена заливаются цветом типа через 300 мс после того, как зажглась вспышка (result.js, событие flash:play).
-    Слева: крупный абзац «Вам интересно …» (проявляется при прокрутке), все шесть типов по убыванию с процентом
-      (сильные залиты), кнопки «Смотреть программы» и «Пройти заново».
+    Слева: крупный абзац «Вам интересно …» (проявляется при прокрутке), типы группами словами без процентов —
+      «Сильнее всего» (залиты, те же, что в заголовке), «Тоже заметно», «Меньше»; кнопки «Смотреть программы» и «Пройти заново».
     Справа: вспышка до 440 px, сильные лучи загораются по очереди при появлении (сильнейший первым).
     Ниже: [ Ваши области ] — двумя колонками, область залита цветом своего типа, справа число программ.
-  Контекст (apps.quiz.services.result_context): types, top, top_codes, top_codes_str, top_phrase, giant_chars,
+  Контекст (apps.quiz.services.result_context): types, type_groups, top, top_codes, top_codes_str, top_phrase, giant_chars,
   podbor_url, likely, areas (у области .programs_count), confidence, reason, my_areas, taken (дата для подписи);
   outdated — только старый результат.
   Сильных типов нет (unclear) — заголовок «Не удалось определить тип интересов» тем же стилем без заливки,
@@ -48,12 +48,14 @@
         <p class="comp">Выберите интересующие области в подборе <span class="g">или пройдите тест ещё раз.</span></p>
       {% endif %}
 
-      {% if not outdated %}
-        <ul class="types" aria-label="Все типы интересов">
-          {% for t in types %}
-            <li><span class="fill c--{{ t.code }}{% if t.code in top_codes %} is-on{% endif %}">{{ t.name }}</span><span class="types__pct num">{{ t.score }}%</span></li>
+      {% comment %}Соотношение типов словами, без процентов (apps.quiz.services.type_groups): «Сильнее всего» — те же,
+        что в заголовке; «Тоже заметно»; «Меньше». Пустой группы нет; тип не определён — групп нет{% endcomment %}
+      {% if type_groups and not outdated %}
+        <dl class="type-groups" aria-label="Все типы интересов">
+          {% for group in type_groups %}
+            <div class="type-groups__row type-groups__row--{{ group.code }}"><dt>{{ group.title }}</dt><dd>{% for t in group.types %}<span class="fill c--{{ t.code }}{% if t.code in top_codes %} is-on{% endif %}">{{ t.name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
           {% endfor %}
-        </ul>
+        </dl>
       {% endif %}
 
       <div class="result__cta">
