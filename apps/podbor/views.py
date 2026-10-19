@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -128,9 +130,19 @@ def podbor(request):
         "has_quiz": quiz_result is not None,
         "result": result,
         "saved_ids": _saved_ids(request),
+        # «Ещё N программ доступны только на платной основе»: ссылка — те же фильтры с «Только платное» (GET без JS)
+        "paid_url": _filters_url({**filters, "place": "paid"}),
         # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
         "can_reset": bool(request.GET) or differs_from_quiz(get_store(request), quiz_result),
     })
+
+
+def _filters_url(filters):
+    """Адрес подбора с этими фильтрами — временный выбор, как ссылки с результата теста и гайда (only_areas=on)."""
+    params = [("areas", code) for code in filters["area_codes"]] + [("only_areas", "on")]
+    params += [(key, filters[key]) for key in ("city", "place", "max_fee") if filters.get(key) not in (None, "")]
+    params += [("unis", slug) for slug in filters["uni_slugs"]]
+    return f"{reverse('podbor')}?{urlencode(params)}"
 
 
 @login_required

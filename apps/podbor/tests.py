@@ -154,15 +154,19 @@ class GroupTests(PodborTestCase):
         self.assertEqual((item["group"], item["place"]["place_type"], item["diff"]), ("dream", "budget", -7))
         self.assertEqual(item["place"]["score"], 262)
 
-    def test_any_place_paid_when_budget_unreachable(self):
+    def test_any_place_budget_decides_even_unreachable(self):
+        """«Бюджет и платное»: есть бюджетный проходной — группа по бюджету, даже недостижимому; платное — фактом."""
         PassingScore.objects.filter(program=self.prog, place_type="budget").update(score=300)  # 255 − 300: low
         item = services.evaluate(self.program(self.prog), exams(**self.EXAM))
-        self.assertEqual((item["group"], item["place"]["place_type"]), ("safe", "paid"))
+        self.assertEqual((item["group"], item["place"]["place_type"]), ("low", "budget"))
+        self.assertEqual((item["paid_chance"], item["paid_chance_word"], item["only_paid"]), ("safe", "надёжно", False))
 
     def test_any_place_paid_without_budget(self):
         PassingScore.objects.filter(program=self.prog, place_type="budget").delete()
         item = services.evaluate(self.program(self.prog), exams(**self.EXAM))
         self.assertEqual((item["group"], item["place"]["place_type"]), ("safe", "paid"))
+        self.assertTrue(item["only_paid"])  # бюджетных мест нет совсем — «только платное»
+        self.assertIsNone(item["paid_chance"])
 
     def test_paid_place_is_paid(self):
         item = services.evaluate(self.program(self.prog), exams(**self.EXAM), place="paid")

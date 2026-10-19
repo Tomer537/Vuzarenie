@@ -1,15 +1,17 @@
 {% comment %}
   Крупный проходной справа в строке программы и подпись под ним (PROMPT 3.5, 6.5, 6.7): подбор, «Мой список»,
-  страница вуза. Нужен item (docs/Подбор-контекст.md). Подпись: «проходной 2025» (платные места — «, платное»),
+  страница вуза. Нужен item (docs/Подбор-контекст.md). Подпись: «проходной 2025» (платные места — «, платное»; у программы
+  без бюджетных мест — «, только платное»),
   с баллами — «запас +12» / «не хватает 5»; с ДВИ — «нужно за ДВИ от 75» / «за ДВИ хватит минимума» /
   «не хватит даже с ДВИ»; надёжно, но с ДВИ — «запас +12 · и ДВИ»; не те предметы — короткая причина
-  («нужен ЕГЭ: Физика»). Проходного нет — «нет данных» без числа. Шанс — только подписью, без плашек.
+  («нужен ЕГЭ: Физика»). При «Бюджет и платное» строка по бюджету, шанс на платное — последним фактом: «· платное: надёжно /
+  реально / мечта» (item.paid_chance_word). Проходного нет — «нет данных» без числа. Шанс — только подписью, без плашек.
   Всё строчное (span): блок стоит и внутри <summary> строки программы на странице вуза.
 {% endcomment %}
 <span class="pscore">
   {% if item.place.score %}
     <b>{{ item.place.score }}</b>
-    <span>проходной {{ item.place.year }}{% if item.place.place_type == "paid" %}, платное{% endif %}{% if item.dvi and not item.dvi.possible %} · <em>не хватит даже с ДВИ</em>{% elif item.group == "dvi" %} · <em>{% if item.dvi.enough %}за ДВИ хватит минимума{% else %}нужно за ДВИ от {{ item.dvi.need }}{% endif %}</em>{% elif item.diff is not None %} · <em>{% if item.diff < 0 %}не хватает {{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}запас +{{ item.diff }}{% endif %}{% if item.dvi %} · и ДВИ{% endif %}</em>{% elif item.group == "unfit" and item.short %} · <em>{{ item.short|slice:":1"|lower }}{{ item.short|slice:"1:" }}</em>{% endif %}</span>
+    <span>проходной {{ item.place.year }}{% if item.place.place_type == "paid" %}, {% if item.only_paid %}только платное{% else %}платное{% endif %}{% endif %}{% if item.dvi and not item.dvi.possible %} · <em>не хватит даже с ДВИ</em>{% elif item.group == "dvi" %} · <em>{% if item.dvi.enough %}за ДВИ хватит минимума{% else %}нужно за ДВИ от {{ item.dvi.need }}{% endif %}</em>{% elif item.diff is not None %} · <em>{% if item.diff < 0 %}не хватает {{ item.diff|stringformat:"d"|slice:"1:" }}{% else %}запас +{{ item.diff }}{% endif %}{% if item.dvi %} · и ДВИ{% endif %}</em>{% elif item.group == "unfit" and item.short %} · <em>{{ item.short|slice:":1"|lower }}{{ item.short|slice:"1:" }}</em>{% endif %}{% if item.paid_chance_word %} · платное: {{ item.paid_chance_word }}{% endif %}</span>
   {% else %}
     <span>нет данных</span>
   {% endif %}
