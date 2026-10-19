@@ -733,7 +733,7 @@ class PaperPagesTests(PagesTestCase):
         self.assertIn('<div class="prog guide-type c--investigative">', html)
         self.assertIn('<span class="fill is-on">Исследователь</span>', html)
         self.assertIn('<p class="pmeta">Разбираться, как всё устроено · Физика и энергетика</p>', html)
-        self.assertEqual(html.count('<div class="block__h"><h2 class="block__title" id="step-'), 5)  # пять глав
+        self.assertEqual(html.count('<h2 class="big"'), 5)  # пять глав
         # Глава 5 называет кнопки сайта, а не прежние значки
         self.assertIn("Сохраняйте программы кнопкой «В список», а вузы — кнопкой «Нравится».", html)
         self.assertNotIn("закладкой", html)
