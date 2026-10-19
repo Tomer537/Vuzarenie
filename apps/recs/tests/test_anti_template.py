@@ -173,3 +173,63 @@ class GuideTests(AntiTemplateTestCase):
         self.assertIn(".sheet .chap.block { margin-top: 56px; }", css)  # как .block в профиле
         self.assertNotIn(".chap { margin-top: 120px;", css)
         self.assertIn(".block { margin-top: 56px; }", pathlib.Path("static/css/components.css").read_text())
+
+
+class ResultGroupsTests(AntiTemplateTestCase):
+    """Результат теста без процентов: «Сильнее всего / Тоже заметно / Меньше» (apps.quiz.services.type_groups)."""
+
+    SCORES = {"investigative": 75, "realistic": 73, "conventional": 54, "enterprising": 45, "social": 30, "artistic": 22}
+
+    def groups(self, scores, top):
+        from types import SimpleNamespace
+        types = sorted((SimpleNamespace(code=c, score=s) for c, s in scores.items()), key=lambda t: -t.score)
+        by = {t.code: t for t in types}
+        return {g["code"]: [t.code for t in g["types"]] for g in quiz_services.type_groups(types, [by[c] for c in top])}
+
+    def test_clear_result_groups(self):
+        # Граница «Тоже заметно»: посередине между слабейшим сильным (73) и слабейшим из всех (22) — 47.5
+        self.assertEqual(self.groups(self.SCORES, ["investigative", "realistic"]), {
+            "strong": ["investigative", "realistic"],
+            "noticeable": ["conventional"],
+            "less": ["enterprising", "social", "artistic"],
+        })
+
+    def test_on_the_border_is_less(self):
+        scores = {**self.SCORES, "enterprising": 47.5}
+        self.assertEqual(self.groups(scores, ["investigative", "realistic"])["less"][0], "enterprising")
+
+    def test_empty_group_not_shown(self):
+        flat = dict.fromkeys(self.SCORES, 50) | {"investigative": 80}
+        self.assertEqual(list(self.groups(flat, ["investigative"])), ["strong", "less"])  # «Тоже заметно» пустая
+        self.assertEqual(self.groups(flat, []), {})  # сильных нет — групп нет
+
+    def test_page_without_percents(self):
+        user = self.login()
+        make_quiz_result(user, ["investigative", "realistic"], [], confidence="mixed", scores=self.SCORES)
+        html = self.get("quiz_result")
+        main = html[html.index('class="result__main"'):html.index('class="result-areas"')]
+        self.assertNotRegex(main, r"\d\s*%")  # ни в тексте, ни в aria
+        self.assertNotIn("types__pct", html)
+        self.assertIn('<dl class="type-groups" aria-label="Все типы интересов">', main)
+        self.assertIn('<dt>Сильнее всего</dt><dd><span class="fill c--investigative is-on">Исследователь</span>, '
+                      '<span class="fill c--realistic is-on">Практик</span></dd>', main)
+        self.assertIn('<dt>Тоже заметно</dt><dd><span class="fill c--conventional">Организатор</span></dd>', main)
+        self.assertIn('<dt>Меньше</dt><dd><span class="fill c--enterprising">Предприниматель</span>, '
+                      '<span class="fill c--social">Социальный</span>, <span class="fill c--artistic">Творец</span></dd>', main)
+        self.assertIn("Результат неоднозначный: это подсказка, с чего начать поиск.", main)  # по старому условию (mixed)
+        self.assertNotIn("почти поровну", html)
+
+    def test_unclear_result_has_no_groups(self):
+        user = self.login()
+        make_quiz_result(user, [], [], confidence="unclear", scores=self.SCORES)
+        html = self.get("quiz_result")
+        self.assertIn("Не удалось определить тип интересов", html)
+        self.assertNotIn("type-groups", html)
+        self.assertNotRegex(html[html.index('class="result__main"'):html.index('class="result-areas"')], r"\d\s*%")
+
+    def test_profile_shows_no_percents(self):
+        user = self.login()
+        make_quiz_result(user, ["investigative", "realistic"], [], scores=self.SCORES)
+        main = self.get("profile")
+        main = main[main.index('<main'):main.index('</main>')]
+        self.assertNotRegex(main, r"\b\d{1,3}\s*%")

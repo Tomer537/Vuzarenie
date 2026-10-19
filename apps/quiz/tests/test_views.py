@@ -313,7 +313,7 @@ class ResultPageTests(TestCase):
         self.assertEqual(response.context["areas"], [])
         self.assertNotContains(response, "result-desc")      # без описаний типов
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r'<li><span class="fill c--\w+">', html)), 6)  # все шесть типов строками
+        self.assertNotIn("type-groups", html)  # тип не определён — групп типов нет (решение 18.10.2026)
         self.assertNotIn("is-on", html)  # сильных типов нет — заливать нечего
 
     def test_likely_only_for_too_fast(self):

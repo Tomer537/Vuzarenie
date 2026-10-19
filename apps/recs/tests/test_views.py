@@ -204,7 +204,7 @@ class QuizResultTests(ViewsTestCase):
         self.assertEqual(response.context["top"], [])
         self.assertContains(response, "Не удалось определить тип интересов")
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r'<li><span class="fill c--\w+">', html)), 6)  # все шесть типов строками
+        self.assertNotIn("type-groups", html)  # тип не определён — групп типов нет
         self.assertNotIn("is-on", html)  # сильных нет — ни один не залит
         self.assertEqual(self.client.get(reverse("podbor")).context["selected_areas"], [])  # и чипов нет
 
@@ -220,8 +220,11 @@ class QuizResultTests(ViewsTestCase):
                 h1 = html[html.index('<h1 class="giant'):html.index("</h1>")]
                 self.assertEqual(re.findall(r'<span class="fill c--\w+">([^<]+)</span>', h1), names)
                 self.assertEqual(set(response.context["top_codes"]), liked)
-                filled = set(re.findall(r'<li><span class="fill c--(\w+) is-on">', html))  # в списке типов залиты сильные
-                self.assertEqual(filled, liked)
+                # «Сильнее всего» в группах типов — ровно те, что в заголовке, и только они залиты
+                strong = re.search(r'<dt>Сильнее всего</dt><dd>(.*?)</dd>', html).group(1)
+                self.assertEqual(set(re.findall(r'<span class="fill c--(\w+) is-on">', strong)), liked)
+                groups = html[html.index('class="type-groups"'):html.index("</dl>")]
+                self.assertEqual(set(re.findall(r'<span class="fill c--(\w+) is-on">', groups)), liked)
 
 
 class GuestTests(ViewsTestCase):
