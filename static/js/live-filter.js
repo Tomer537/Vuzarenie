@@ -11,7 +11,8 @@
 // пустых параметров), иначе — адрес ответа после redirect (подбор).
 //   переключатели (области, город, места, «Какие вузы показать») — через 400 мс после последнего изменения;
 //   цена — через 900 мс после ввода, по Enter или при уходе из поля; только пусто или целое число;
-//   ссылки [data-live-link] (вкладки сортировки Вузов) — сразу, тем же GET, что и переход по ним.
+//   ссылки [data-live-link] (вкладки сортировки Вузов) — сразу, тем же GET, что и переход по ним;
+//   ссылка [data-live-choose] отмечает вариант в форме и применяет его, как выбор в панели.
 // Статус [data-live-status]: пока идёт запрос — его data-busy, потом текст статуса из ответа («Найдено N …»).
 // Новый запрос отменяет предыдущий. Ошибка сети — обычная отправка формы или переход по ссылке.
 // После подмены и смены адреса на документе событие live:updated (поиск в ленте пересобирает свой список).
@@ -133,6 +134,22 @@
       apply();
     });
   }
+
+  // Ссылка-выбор [data-live-choose="имя:значение"] («на платной основе» в подборе): отмечает этот вариант в форме и
+  // применяет, как выбор в панели. Строка с ссылкой после этого исчезает — с клавиатуры фокус уходит на слово, которое
+  // открывает этот выбор ([data-live-focus]). Без JS ссылка ведёт на те же фильтры обычным GET
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-live-choose]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const [name, value] = link.dataset.liveChoose.split(':');
+    const input = [...form.elements].find((el) => el.name === name && el.value === value);
+    if (!input) return;
+    event.preventDefault();
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true })); // sentence.js запомнит выбор, форма применится сама
+    const target = link.dataset.liveFocus && document.querySelector(link.dataset.liveFocus);
+    if (target && window.navKeyboard?.()) target.focus();
+  });
 
   // Ссылки-переключатели (вкладки сортировки Вузов): тот же GET в фоне. Новая вкладка, Ctrl/Cmd/Shift — как обычно
   document.addEventListener('click', (event) => {

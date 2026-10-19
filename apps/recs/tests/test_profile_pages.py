@@ -95,7 +95,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertNotContains(response, "Введите баллы")
 
     def test_paid_chance_says_paid(self):
-        """Шанс посчитан по платным местам — у числа «проходной 2025, платное» (строка), то же в «Моём списке» профиля."""
+        """Бюджетных мест нет — шанс по платным, у числа «проходной 2025, только платное», то же в «Моём списке» профиля."""
         paid = self.program(self.a, self.phys, "Физика платно")
         for code in ("russian", "math"):
             ProgramSubject.objects.create(program=paid, subject=self.subjects[code])
@@ -103,12 +103,12 @@ class ProgramsTabTests(ProfilePagesTestCase):
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         self.login(exams=EXAMS, saved=[paid])
         response = self.page()
-        self.assertContains(response, '<span>проходной 2025, платное · <em>запас +20</em></span>', count=1)
+        self.assertContains(response, '<span>проходной 2025, только платное · <em>запас +20</em></span>', count=1)
         self.assertNotContains(response, "Надёжно на платное")
         # «Мой список» в профиле — та же строка программы: группа словом в мете, у числа «платное»
         profile = self.client.get(reverse("profile"))
         self.assertContains(profile, " · надёжно · ")
-        self.assertContains(profile, "<span>проходной 2025, платное · <em>запас +20</em></span>", count=1)
+        self.assertContains(profile, "<span>проходной 2025, только платное · <em>запас +20</em></span>", count=1)
 
     def faculty_with(self, programs):
         faculty = Faculty.objects.create(university=self.a, short_name="ФА", name="Факультет")
@@ -300,7 +300,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
                                     source_url="https://example.com", checked_at=date(2026, 9, 30))
         response = self.page()
         self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2025</span></span>', count=1)
-        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2024, платное</span></span>', count=1)
+        self.assertContains(response, '<span class="pscore"><b>140</b><span>проходной 2024, только платное</span></span>', count=1)
         # Бюджета нет — «Проходной по годам» по платному, с пометкой
         self.assertContains(response, '<p class="pbody__h">Проходной по годам, платное</p>', count=1)
 

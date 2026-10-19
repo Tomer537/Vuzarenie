@@ -215,3 +215,112 @@ class ResultGroupsTests(AntiTemplateTestCase):
         main = self.get("profile")
         main = main[main.index('<main'):main.index('</main>')]
         self.assertNotRegex(main, r"\b\d{1,3}\s*%")
+
+
+class BudgetAndPaidTests(AntiTemplateTestCase):
+    """«Бюджет и платное» (этап 4.1): группу определяет бюджет, шанс на платное — фактом в строке; недостижимый бюджет
+    при достижимом платном — в группы не попадает, его число — тихой строкой. Одно правило: podbor.services.evaluate."""
+
+    def setUp(self):
+        cache.clear()
+
+    def paid(self, program, score, year=2025):
+        from datetime import date
+
+        from apps.scores.models import PassingScore
+        PassingScore.objects.create(program=program, year=year, place_type="paid", score=score,
+                                    source_url="https://example.com", checked_at=date(2026, 9, 30))
+        return program
+
+    def user_with_exams(self, saved=()):
+        from apps.podbor.models import SavedProgram
+        from apps.podbor.services import save_user_exams
+
+        from .test_scoring import EXAMS
+        user = self.login()
+        save_user_exams(user, EXAMS["scores"], 0)  # сумма 160
+        for program in saved:
+            SavedProgram.objects.create(user=user, program=program)
+        return user
+
+    def test_group_by_budget_paid_as_fact(self):
+        from .test_scoring import REAL
+        both = self.paid(self.program(self.a, self.phys, "Физика", REAL), SAFE)  # бюджет +5 (реально), платное +20
+        self.user_with_exams(saved=[both])
+        podbor = self.client.get(reverse("podbor"))
+        groups = {g["code"]: [i["program"].name for i in g["items"]] for g in podbor.context["result"]["groups"]}
+        self.assertEqual((groups["safe"], groups["real"]), ([], ["Физика"]))  # раньше было бы «Надёжно» по платному
+        line = '<span>проходной 2025 · <em>запас +5</em> · платное: надёжно</span>'
+        self.assertContains(podbor, line, count=1)
+        # Та же группа и та же строка — на странице вуза, в «Моём списке» и в шаге 3 гайда
+        self.assertContains(self.client.get(reverse("university_detail", args=["a"])), line, count=1)
+        profile = self.client.get(reverse("profile"))
+        self.assertContains(profile, " · реально · ")
+        self.assertContains(profile, line, count=1)
+        guide = self.client.get(reverse("guide")).context["summary"]["counts"]
+        self.assertEqual((guide["safe"], guide["real"]), (0, 1))
+
+    def test_unreachable_budget_reachable_paid_counted_not_grouped(self):
+        from .test_scoring import LOW
+        self.paid(self.program(self.a, self.phys, "Физика", LOW), SAFE)  # бюджет −30 (ниже «Мечты»), платное +20
+        self.user_with_exams()
+        response = self.client.get(reverse("podbor"))
+        result = response.context["result"]
+        self.assertEqual(sum(len(g["items"]) for g in result["groups"]), 0)
+        self.assertEqual(result["paid_only_count"], 1)
+        html = response.content.decode()
+        self.assertIn('<p class="results__paid">Ещё 1 программа доступна только <a href="', html)
+        link = re.search(r'<p class="results__paid">.*?<a href="([^"]+)" data-live-choose="place:paid"', html).group(1)
+        self.assertIn("place=paid", link)
+        self.assertIn("only_areas=on", link)
+        # Ссылка без JS — те же фильтры с «Только платное»: программа в «Надёжно», у числа «платное»
+        paid_only = self.client.get(link.replace("&amp;", "&"))
+        safe = next(g for g in paid_only.context["result"]["groups"] if g["code"] == "safe")
+        self.assertEqual([i["program"].name for i in safe["items"]], ["Физика"])
+        self.assertContains(paid_only, "<span>проходной 2025, платное · <em>запас +20</em></span>")
+        self.assertNotContains(paid_only, 'class="results__paid"')  # в «Только платное» строки нет
+
+    def test_no_quiet_line_when_zero(self):
+        from .test_scoring import REAL
+        self.paid(self.program(self.a, self.phys, "Физика", REAL), SAFE)
+        self.user_with_exams()
+        response = self.client.get(reverse("podbor"))
+        self.assertEqual(response.context["result"]["paid_only_count"], 0)
+        self.assertNotContains(response, 'class="results__paid"')
+
+    def test_only_paid_program(self):
+        from apps.scores.models import ProgramSubject
+        program = self.paid(self.program(self.a, self.phys, "Физика"), SAFE)  # бюджетных мест нет совсем
+        for code in ("russian", "math"):
+            ProgramSubject.objects.create(program=program, subject=self.subjects[code])
+        self.user_with_exams()
+        response = self.client.get(reverse("podbor"))
+        safe = next(g for g in response.context["result"]["groups"] if g["code"] == "safe")
+        self.assertEqual([i["program"].id for i in safe["items"]], [program.id])
+        self.assertContains(response, "<span>проходной 2025, только платное · <em>запас +20</em></span>")
+
+    def test_budget_only_and_paid_only_unchanged(self):
+        from apps.podbor import services
+        from apps.quiz import services as qs
+
+        from .test_scoring import EXAMS, LOW
+        program = self.paid(self.program(self.a, self.phys, "Физика", LOW), SAFE)
+        program = services.programs_queryset().get(pk=program.pk)
+        budget = services.evaluate(program, EXAMS, qs.all_areas(), "budget")
+        paid = services.evaluate(program, EXAMS, qs.all_areas(), "paid")
+        self.assertEqual((budget["group"], budget["paid_chance"]), ("low", None))
+        self.assertEqual((paid["group"], paid["place"]["place_type"], paid["only_paid"]), ("safe", "paid", False))
+
+
+class AreasFromAddressTests(AntiTemplateTestCase):
+    """?areas= в адресе всегда сужает выдачу (этап 4.2): фраза и список совпадают; старые ссылки с only_areas — тоже."""
+
+    def test_areas_without_only_areas_narrow(self):
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        for query in ("?areas=physics", "?areas=physics&only_areas=on"):
+            with self.subTest(query):
+                response = self.client.get(reverse("podbor") + query)
+                names = {i["program"].name for g in response.context["result"]["groups"] for i in g["items"]}
+                names |= {i["program"].name for i in response.context["result"]["unknown"]}
+                self.assertEqual(names, {"Физика"})
+                self.assertEqual(response.context["sentence_areas"], "физике")  # фраза: «по физике»
