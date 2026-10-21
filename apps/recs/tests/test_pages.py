@@ -231,7 +231,11 @@ class FeedTests(PagesTestCase):
             response = self.feed(f"?mine=0&sort={sort}")
             self.assertEqual(self.slugs(response.context["universities"])[-1], "empty", sort)
         html = response.content.decode()
-        self.assertIn('<p class="pmeta">Владивосток · 0 программ</p>', html)  # без «, 0 в ваших областях»
+        self.assertIn('<p class="pmeta">Владивосток · программ пока нет</p>', html)  # та же фраза, что у вуза; без «, 0 в ваших областях»
+        uni = self.client.get(reverse("university_detail", args=["empty"])).content.decode()
+        self.assertIn('<p class="comp uni-sum">Программ пока нет.</p>', uni)
+        self.assertIn('<p class="uni-empty">Программ пока нет.</p>', uni)
+        self.assertNotIn("не внесены", uni)
         self.assertIn('<p class="pmeta">Москва · 1 программа</p>', html)  # программы есть, но не в ваших областях
         self.assertIn('<p class="pmeta">Долгопрудный · 1 программа, <b>1</b> в ваших областях</p>', html)
 
