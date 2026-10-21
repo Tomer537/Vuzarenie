@@ -1100,3 +1100,38 @@ class NameTablesTests(SimpleTestCase):
         self.assertEqual(nametables.find_code("Механико-математический факультет", "Математика", index, directions), "01.05.01")
         self.assertEqual(nametables.find_code("Исторический факультет", "История (группа образовательных программ)",
                                               index, directions), "46.03.01")
+
+
+class KcpTablesTests(SimpleTestCase):
+    """МГУ: перечень испытаний (kcp_bak.pdf) и минимальные баллы (minimum.pdf)."""
+
+    def test_exam_blocks(self):
+        from . import kcptables
+
+        text = ("математика (ДВИ, письменно) (1) математика (ЕГЭ) (2) физика (ЕГЭ) или информатика (ЕГЭ) "
+                "(один по выбору поступающего) (3) русский язык (ЕГЭ) (4) обществознание (ЕГЭ) (2) русский язык (ЕГЭ) (3)")
+        blocks = kcptables.split_blocks(text)
+        self.assertEqual(len(blocks), 2)
+        self.assertEqual(kcptables.parse_exam_block(blocks[0]), [
+            ("dvi", None, "math", "ДВИ"), ("math", None, "math", "ЕГЭ"), ("physics", 1, "physics", "ЕГЭ"),
+            ("informatics", 1, "informatics", "ЕГЭ"), ("russian", None, "russian", "ЕГЭ")])
+        self.assertEqual([s[0] for s in kcptables.parse_exam_block(blocks[1])], ["social", "russian"])
+        self.assertIsNone(kcptables.parse_exam_block([("математика (ЕГЭ)", 1), ("слово", 2)]))
+
+    def test_minimum_scores(self):
+        from . import kcptables
+
+        text = ("1.3. Для поступающих на механико-математический факультет следующее минимальное количество баллов "
+                "в форме ЕГЭ:\nдля поступающих на обучение по специальности «Фундаментальная математика и механика»:\n"
+                "математика – 70 баллов;\nфизика – 55 баллов;\n"
+                "1.4. Для поступающих на механико-математический факультет на обучение по специальности "
+                "«Фундаментальная математика и механика» минимальное количество баллов дополнительного вступительного "
+                "испытания по математике, – 50 баллов.\n"
+                "1.6. Для поступающих на филологический факультет по направлению «Лингвистика» ЕГЭ по математике, – 60 баллов.\n")
+        rules = kcptables.parse_minimum(text)
+        self.assertEqual(kcptables.minimum_for(rules, "Механико-математический факультет", "Фундаментальные математика и механика"),
+                         ({"math": 70, "physics": 55}, 50))
+        self.assertEqual(kcptables.minimum_for(rules, "Химический факультет", "Фундаментальная и прикладная химия"), ({}, None))
+        self.assertEqual(kcptables.minimum_for(rules, "Исторический факультет", "Лингвистика"), ({}, None))
+        self.assertEqual(kcptables.row_names('Специальность "Физика" (образовательная программа "Теория") (очная форма)'),
+                         ("Физика", ["Теория"]))

@@ -42,7 +42,7 @@ from django.db import models, transaction
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import AdmissionResult, PassingScore, ProgramSubject, Subject
-from apps.sources import exams, features, groups, jsonscores, nametables, pdfresults, scoretables, sveden, tables
+from apps.sources import exams, features, groups, jsonscores, kcptables, nametables, pdfresults, scoretables, sveden, tables
 from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 PENDING = ProgramFeature.Status.PENDING
@@ -680,6 +680,7 @@ class Command(BaseCommand):
             # перечень испытаний по программам (СПбГУ) или таблица минимальных баллов по предметам (Бауманка)
             listed = exams.parse_list(pages) or exams.parse_matrix(pages)
             found += [{**r, "source": url} for r in listed or exams.parse_text(pages, names)]
+        found += self.kcp_exams()
         if not found:
             return
         found.sort(key=lambda r: not r.get("text"))  # строки про одну программу точнее строк про направление
@@ -723,6 +724,55 @@ class Command(BaseCommand):
                         choice_group=groups.setdefault(group, len(groups) + 1) if group else None,
                     )
         self.count("Конкурсов с предметами ЕГЭ", len(done))
+
+    def kcp_exams(self):
+        """Перечень испытаний по программам (МГУ, kcp_bak.pdf) с минимальными баллами из minimum.pdf → строки как у
+        import_exams, уже с конкурсами. Программу ищем по факультету, названию направления и программы; не нашли
+        однозначно — не записываем и пишем в отчёт."""
+        rules, listings = [], []
+        for name, url, pages in self.documents:
+            text = "\n".join(t for _, t in pages)
+            if "Минимальное количество баллов, подтверждающее успешное" in text and "1.1." in text:
+                rules = kcptables.parse_minimum(text)
+            elif name.startswith("doc") and "приоритетности при ранжировании" in text and "Вступительные испытания" in text:
+                try:
+                    listings.append((url, kcptables.parse_kcp((self.folder / name).read_bytes())))
+                except (OSError, ValueError) as e:
+                    self.note("Предметы МГУ: перечень не прочитан", f"{url}: {e}")
+        by_name = {}
+        for code, names in self.direction_names.items():
+            if code[3:5] in ("03", "05"):
+                for n in names:
+                    by_name.setdefault(nametables.key(n), set()).add(code)
+        found = []
+        for url, listing in listings:
+            for problem in listing["problems"]:
+                self.note("Предметы МГУ: страница перечня не разобрана", problem[:200])
+            for row in listing["rows"]:
+                if re.match(r"филиал", row["faculty"], re.IGNORECASE):
+                    continue
+                direction_name, program_names = kcptables.row_names(row["text"])
+                label = f"{row['faculty']} — {direction_name} {program_names}"[:200]
+                faculty = kcptables.stem(row["faculty"])
+                candidates = [p for c in by_name.get(nametables.key(direction_name), ())
+                              for p in self.by_direction.get(c, []) if p.faculty and kcptables.stem(p.faculty.name) == faculty]
+                if program_names:
+                    wanted = {kcptables.stem(n) for n in program_names}
+                    exact = [p for p in candidates if kcptables.stem(p.name) in wanted]
+                    candidates = exact if len(exact) == 1 else [p for p in candidates if any(
+                        w in kcptables.stem(p.name) for w in wanted)] if not exact else exact
+                else:
+                    same = [p for p in candidates if kcptables.stem(p.name) == kcptables.stem(direction_name)]
+                    candidates = same or (candidates if len(candidates) == 1 else [])
+                if len(candidates) != 1:
+                    self.note("Предметы МГУ: не нашёл единственный конкурс — не записаны", label)
+                    continue
+                ege, dvi = kcptables.minimum_for(rules, row["faculty"], direction_name)
+                subjects = [(code, dvi if kind == "ДВИ" else ege.get(subject), group)
+                            for code, group, subject, kind in row["exams"]]
+                found.append({"direction": candidates[0].direction.code, "department": "", "subjects": subjects,
+                              "programs": candidates, "source": url})
+        return found
 
     # ---------- admission.csv → результаты приёма ----------
 

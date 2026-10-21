@@ -169,3 +169,89 @@ def parse_kcp(content):
             faculty = carried
             rows.append({"faculty": faculty, "text": text, "exams": exams})
     return {"rows": rows, "problems": problems}
+
+
+# ---------- minimum.pdf ----------
+
+POINT = re.compile(r"(?m)^\s*(\d+\.\d+)\.\s")
+SCORE_AFTER = re.compile(r"([^;:\n]*?)\s*[–—]\s*(\d{2,3})\s+балл", re.IGNORECASE)
+SUB_BLOCK = re.compile(r"для поступающих на обучение по([^:]*):", re.IGNORECASE)
+
+
+def parse_minimum(text):
+    """Текст minimum.pdf → [{"head": текст пункта до первого балла, "names": {названия направлений в кавычках},
+    "ege": {предмет: балл}, "dvi": балл или None, "blocks": [({названия}, {предмет: балл})]}].
+    Пункт «на уровне, установленном Рособрнадзором» баллов не содержит и в результат не попадает."""
+    parts = POINT.split(text)
+    rules = []
+    for number, body in zip(parts[1::2], parts[2::2]):
+        if not number.startswith("1.") or not SCORE_AFTER.search(body):
+            continue
+        body = re.sub(r"\s+", " ", body)
+        head = body[:SCORE_AFTER.search(body).end(1)]
+        rule = {"head": head, "names": {stem(n) for n in QUOTED.findall(head)}, "ege": {}, "dvi": None, "blocks": []}
+        if re.search(r"дополнительн\w*\s+вступительн|творческой\s+направленности", body, re.IGNORECASE):
+            rule["dvi"] = int(SCORE_AFTER.search(body).group(2))
+        else:
+            pieces = SUB_BLOCK.split(body)
+            if len(pieces) > 1:  # «для поступающих на обучение по специальности «X»: математика – 70 баллов; …»
+                for names, chunk in zip(pieces[1::2], pieces[2::2]):
+                    rule["blocks"].append(({stem(n) for n in QUOTED.findall(names)}, _scores(chunk)))
+            else:
+                rule["ege"] = _scores(body)
+        for names, _ in rule["blocks"]:
+            rule["names"] |= names
+        rules.append(rule)
+    return rules
+
+
+def _scores(text):
+    found = {}
+    for m in SCORE_AFTER.finditer(text):
+        subject = None
+        for s in SUBJECT.finditer(m.group(1)):
+            subject = s.lastgroup
+        if subject:
+            found.setdefault(subject, int(m.group(2)))
+    return found
+
+
+def stem(text):
+    """Слова обрезаны до 4 букв: «Фундаментальные» и «Фундаментальная», «высшую школу» и «Высшая школа» совпадают."""
+    return " ".join(w[:4] for w in key(text).split())
+
+
+def _has_faculty(head, faculty):
+    words = [w[:4] for w in key(faculty).split() if len(w) > 3 and w != "факультет"]
+    heads = {w[:4] for w in key(head).split()}
+    return bool(words) and all(w in heads for w in words)
+
+
+def minimum_for(rules, faculty, direction):
+    """Минимальные баллы строки перечня: ({предмет: балл}, балл ДВИ или None). Пункт относится к строке, если в нём назван
+    её факультет и — когда пункт называет направления — её направление."""
+    direction_stem = stem(direction)
+    ege, dvi = {}, None
+    for rule in rules:
+        if not _has_faculty(rule["head"], faculty):
+            continue
+        if rule["names"] and direction_stem not in rule["names"]:
+            continue
+        if rule["dvi"] is not None:
+            dvi = rule["dvi"]
+        ege.update(rule["ege"])
+        for names, scores in rule["blocks"]:
+            if direction_stem in names:
+                ege.update(scores)
+    return ege, dvi
+
+
+def row_names(text):
+    """Строка программы → (название направления, [названия программ]): «Специальность "Фундаментальные математика и механика"
+    (образовательная программа "Математика") (очная форма…)» → ("Фундаментальные математика и механика", ["Математика"])."""
+    quoted = QUOTED.findall(text)
+    if not quoted:
+        return "", []
+    program_part = re.search(r"\((?:образовательн\w*\s+)?(?:программ\w*|профил\w*)[^)]*", text)
+    programs = QUOTED.findall(program_part.group(0)) if program_part else []
+    return quoted[0].strip(), [p.strip() for p in programs]
