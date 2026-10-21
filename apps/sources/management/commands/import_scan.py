@@ -42,7 +42,7 @@ from django.db import models, transaction
 
 from apps.catalog.models import Direction, Faculty, Program, Track, University
 from apps.scores.models import AdmissionResult, PassingScore, ProgramSubject, Subject
-from apps.sources import exams, features, groups, jsonscores, pdfresults, scoretables, sveden, tables
+from apps.sources import exams, features, groups, jsonscores, nametables, pdfresults, scoretables, sveden, tables
 from apps.sources.models import Feature, Partner, Partnership, ProgramFeature, UniversityFeature
 
 PENDING = ProgramFeature.Status.PENDING
@@ -89,6 +89,11 @@ def group_subjects(rows):
             subjects.append((code, score if score is not None else min_score, group))
         choice += len(local)
     return exams._unique(subjects)
+
+
+def faculty_key(row):
+    """МГУ: программы с одним названием на разных факультетах — разные конкурсы."""
+    return groups.key(row["faculty"]) if row.get("by_faculty") else ""
 
 
 def program_key(name):
@@ -336,6 +341,39 @@ class Command(BaseCommand):
                     return table["title"]
         return ""
 
+    def name_tables(self):
+        """Таблицы баллов без кодов направлений (МГУ) → таблицы как у import_groups. Код направления —
+        из других таблиц вуза, где программа стоит рядом с кодом, или из справочника по названию."""
+        available = [(t, self.table_rows(t)) for t in read_csv(self.folder / "tables.csv")
+                     if (self.folder / t["file"]).exists()]
+        index = nametables.code_index([(t["title"], rows) for t, rows in available])
+        names = dict(Direction.objects.values_list("code", "name"))
+        result = []
+        for t, rows in available:
+            table = nametables.score_table(rows, self.table_title(t, rows), t["source"])
+            if table is None or not table["rows"] or not self.source_url(t["source"]):
+                continue
+            self.group_files.add(t["file"])
+            converted = []
+            for r in table["rows"]:
+                name, form = r["name"], "очная"
+                part_time = re.search(r"\s*\(\s*(очно-заочн|заочн)\w*\s*\)", name, re.IGNORECASE)
+                if part_time:
+                    name, form = name.replace(part_time.group(0), "").strip(), (
+                        "очно-заочная" if part_time.group(1).lower().startswith("очно") else "заочная")
+                code = nametables.find_code(r["faculty"], name, index, names, form)
+                if code is None:
+                    self.note("Баллы без кода направления: не нашёл направление — не записаны",
+                              f"{table['year']}: {r['faculty']} — {name[:80]}")
+                    continue
+                converted.append({
+                    "direction": code, "faculty": r["faculty"], "faculty_name": "", "group": name, "program": "",
+                    "exams": "", "min_score": None, "form": form, "values": {("score", "budget"): r["score"]},
+                    "by_faculty": True,
+                })
+            result.append(({"year": table["year"], "rows": converted, "problems": []}, self.source_url(t["source"])))
+        return result
+
     def import_groups(self):
         parsed = []
         for t in read_csv(self.folder / "tables.csv"):
@@ -352,6 +390,7 @@ class Command(BaseCommand):
                 self.note("Конкурсные группы: не всё понятно", f"{t['file']} ({t['source']}): {problem}")
             if self.source_url(t["source"]):
                 parsed.append((table, self.source_url(t["source"])))
+        parsed += self.name_tables()
         # Баллы в JSON страницы (ИТМО: abit.itmo.ru/bachelor — по направлениям за все годы)
         for name, url in self.sources.items():
             if name.startswith("page") and self.source_url(url) and (self.folder / name).exists():
@@ -378,7 +417,7 @@ class Command(BaseCommand):
             for r in table["rows"]:
                 if r["direction"][3:5] not in ("03", "05"):
                     continue
-                group_key = (r["direction"], groups.key(r["group"]), r["form"] or "очная")
+                group_key = (r["direction"], groups.key(r["group"]), r["form"] or "очная", faculty_key(r))
                 if table["year"] is None and group_key not in info:
                     continue
                 item = info.setdefault(group_key, {
@@ -396,9 +435,10 @@ class Command(BaseCommand):
                 if r.get("subjects") and not item.get("subjects"):
                     item["subjects"], item["exams_source"] = r["subjects"], url
         self.current = set()
-        for (direction, group_key, form), item in info.items():
+        for (direction, group_key, form, by_faculty), item in info.items():
             same = [p for p in self.by_direction.get(direction, [])
-                    if not p.department and groups.key(p.name) == group_key and p.study_form == STUDY_FORMS[form]]
+                    if not p.department and groups.key(p.name) == group_key and p.study_form == STUDY_FORMS[form]
+                    and (not by_faculty or (p.faculty and groups.key(p.faculty.name) == by_faculty))]
             program = same[0] if same else None
             if program is None and self.create:
                 program = self.create_program(direction, "", name=item["group"], form=form)
@@ -431,7 +471,8 @@ class Command(BaseCommand):
                 form = STUDY_FORMS[r["form"] or "очная"]
                 same = [p for p in self.by_direction.get(r["direction"], [])
                         if p.pk in self.current and groups.key(p.name) == groups.key(r["group"])
-                        and p.study_form == form]
+                        and p.study_form == form
+                        and (not faculty_key(r) or (p.faculty and groups.key(p.faculty.name) == faculty_key(r)))]
                 if not same:
                     missing.add((table["year"], r["direction"], r["group"]))
                     continue
