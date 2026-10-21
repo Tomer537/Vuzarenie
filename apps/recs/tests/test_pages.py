@@ -902,6 +902,20 @@ class PodborPaperTests(PagesTestCase):
         part = re.sub(r'<span class="sentence__narrow">[^<]*</span>', "", html[start:html.index("</p>", start)])
         return re.sub(r"<[^>]+>", "", part)
 
+    def test_bad_param_drops_only_itself(self):
+        """Неверный параметр в адресе (город без программ, «abc» в цене, неизвестная область) отбрасывает только себя:
+        «Мои области» и остальные фильтры остаются (раньше — «по всем областям в любом городе»)."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.phys, "Физика в Москве", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        self.login({"physics": ("on", "manual")})
+        self.assertIn("по физике в любом городе", self.sentence(self.page("?city=Томск").content.decode()))
+        page = self.page("?city=Москва&max_fee=abc").content.decode()
+        self.assertIn("по физике в Москве", self.sentence(page))
+        self.assertIn("по физике в Москве", self.sentence(self.page("?areas=nope&city=Москва").content.decode()))
+        self.assertIn("по экономике в Москве", self.sentence(self.page("?areas=economics&areas=nope&city=Москва").content.decode()))
+        self.assertIn("по физике в любом городе", self.sentence(self.page("?place=nope").content.decode()))
+
     def test_sentence_states(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика", SAFE)
