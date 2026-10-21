@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from apps.catalog import labels
+from apps.comments import views as comments
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.news import services as news_services
@@ -37,6 +38,23 @@ def _with_counts(queryset):
         likes_count=Count("favorites", distinct=True),
         comments_count=Count("comments", filter=Q(comments__status="published"), distinct=True),
     )
+
+
+def _comment_forms(request, university):
+    """Форма отзыва и ответы: неотправленный текст (короткий, лимит) возвращается в ту же форму — в отзыв
+    (comment_form) или в «Ответить» исходного отзыва (reply_draft); лимит за час исчерпан — comment_limit: поля
+    только для чтения, кнопки неактивны, над формой LIMIT_MESSAGE."""
+    draft = comments.pop_draft(request, university)
+    limit = request.user.is_authenticated and comments.over_limit(request.user)
+    form = CommentForm(initial={"text": draft["text"]} if draft and not draft["parent"] else None)
+    if limit:
+        form.fields["text"].widget.attrs["readonly"] = True
+    return {
+        "comment_form": form,
+        "reply_draft": draft if draft and draft["parent"] else None,
+        "comment_limit": limit,
+        "comment_limit_message": comments.LIMIT_MESSAGE,
+    }
 
 
 def _comments_for(university):
@@ -211,7 +229,7 @@ def university_detail(request, slug):
         "saved_ids": profile.saved_program_ids,  # «В список» / «В списке» (для гостя пусто)
         "liked_ids": profile.liked_university_ids,
         "comments": _comments_for(university),
-        "comment_form": CommentForm(),
+        **_comment_forms(request, university),
         # Вкладка «Новости»: опубликованные новости вуза строками, новые сверху. Сразу 9, дальше
         # «Показать ещё» по 12 (podbor-more.js). [NewsItem(id, title, url, published_at, summary)]
         "news": news_services.for_university(university, limit=49),
