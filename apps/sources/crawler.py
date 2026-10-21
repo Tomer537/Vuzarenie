@@ -61,7 +61,8 @@ DOC_WORDS = re.compile(r"правила|pravila|при[её]м|priem|переч�
 # Документы не про бакалавриат и специалитет и служебные — в конец очереди
 OTHER_LEVEL_DOC = re.compile(r"магистр|_mag|аспирант|_asp|ординатур|_ord|_spo\b|среднего\s+профессиональн|"
                              r"расписани|raspisanie|инструкци|instrukc|сроки\s+внесени|deadline|ташкент|tashkent", re.I)
-EXAM_DOC = re.compile(r"вступительн\w*\s+испытани|_vi_", re.IGNORECASE)
+EXAM_DOC = re.compile(r"вступительн\w*\s+испытани|_vi_|минимальн\w*\s+(?:количеств\w*\s+)?балл|minimum|"
+                      r"контрольн\w*\s+цифр|kcp|exams", re.IGNORECASE)
 RESULTS_DOC = re.compile(r"результат\w*\s+при[её]ма", re.IGNORECASE)
 
 

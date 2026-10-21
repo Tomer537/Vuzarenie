@@ -26,6 +26,11 @@ START = {
     "mgu": ["https://cpk.msu.ru/", "https://msu.ru/entrance/pr-b-2025.php"],
 }
 
+# Документы, которые нужны всегда (испытания, минимальные баллы): скачиваются, даже если обход до них не дошёл
+DOCS = {
+    "mgu": ["https://cpk.msu.ru/files/2026/minimum.pdf", "https://cpk.msu.ru/files/2026/kcp_bak.pdf"],
+}
+
 
 class Command(BaseCommand):
     help = "Собрать данные вуза с его сайта и загрузить в базу: vuz_scan + import_scan одной командой"
@@ -57,6 +62,8 @@ class Command(BaseCommand):
             scan = ["vuz_scan", domain, "--limit", str(options["limit"]), "--delay", str(options["delay"])]
             for url in start:
                 scan += ["--start", url]
+            for url in DOCS.get(university.slug, []):
+                scan += ["--doc", url]
             call_command(*scan, stdout=self.stdout, stderr=self.stderr)
 
         folders = sorted(p for p in (Path("data/parsed") / domain).glob("*") if p.is_dir())
