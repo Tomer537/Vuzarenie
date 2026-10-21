@@ -185,6 +185,7 @@
         <p class="uni-reviews__message" role="status">{{ message }}</p>
       {% endfor %}
 
+      {% if comment_limit %}<p class="uni-reviews__message" role="status">{{ comment_limit_message }}</p>{% endif %}
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'add_comment' university.slug %}" class="form uni-review-form">
           {% csrf_token %}
@@ -192,7 +193,7 @@
             <label for="{{ comment_form.text.id_for_label }}" class="field__label">{{ comment_form.text.label }}</label>
             {{ comment_form.text }}
           </div>
-          <button type="submit" class="btn btn--sm">Отправить</button>
+          <button type="submit" class="btn btn--sm"{% if comment_limit %} disabled{% endif %}>Отправить</button>
         </form>
       {% else %}
         <p class="uni-reviews__login"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить отзыв.</p>
@@ -216,13 +217,13 @@
 
             {% if user.is_authenticated %}
               {# <details> раскрывает форму без JavaScript #}
-              <details class="comment__reply">
+              <details class="comment__reply"{% if reply_draft.parent == comment.pk %} open{% endif %}>
                 <summary>Ответить</summary>
                 <form method="post" action="{% url 'add_comment' university.slug %}" class="form uni-review-form">
                   {% csrf_token %}
                   <input type="hidden" name="parent" value="{{ comment.pk }}">
-                  <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"></textarea>
-                  <button type="submit" class="btn btn--ghost btn--sm">Ответить</button>
+                  <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"{% if comment_limit %} readonly{% endif %}>{% if reply_draft.parent == comment.pk %}{{ reply_draft.text }}{% endif %}</textarea>
+                  <button type="submit" class="btn btn--ghost btn--sm"{% if comment_limit %} disabled{% endif %}>Ответить</button>
                 </form>
               </details>
             {% endif %}
