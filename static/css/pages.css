@@ -362,7 +362,7 @@ html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
 .uni-bar__acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .uni-bar__acts .like-form .save,
 .uni-bar__acts > .save { margin-top: 0; }
-.uni-name { margin-top: 22px; overflow-wrap: anywhere; }
+.uni-name { margin-top: 22px; overflow-wrap: break-word; hyphens: auto; } /* длинное слово — переносом по слогам, а не в любом месте */
 /* Имя длиннее 10 знаков («МГТУ им. Н. Э. Баумана», вуз без сокращения): кегль как у имени в профиле (.big) —
    в .giant такое имя ломается на две строки и наезжает на полное имя */
 .uni-name--long { font-size: clamp(44px, 7vw, 94px); line-height: .92; letter-spacing: -.05em; text-wrap: balance; }
