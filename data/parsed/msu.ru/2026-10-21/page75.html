@@ -1,1190 +1,590 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-    <meta charset="utf-8" />
-    <title>Новости | Приемная комиссия Химического факультета МГУ имени М.В. Ломоносова</title>
-    <meta name="generator" content="GravCMS" />
-<meta name="description" content="My Grav Site" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <link rel="icon" type="image/png" href="/user/themes/antimatter/images/favicon.png" />
-    <link rel="canonical" href="https://pk.chem.msu.ru/" />
 
-                                                    
-                        <link href="/user/themes/antimatter/css/pure-0.5.0/grids-min.css" type="text/css" rel="stylesheet">
-<link href="/user/themes/antimatter/css-compiled/nucleus.css" type="text/css" rel="stylesheet">
-<link href="/user/themes/antimatter/css-compiled/template.css" type="text/css" rel="stylesheet">
-<link href="/user/themes/antimatter/css/custom.css" type="text/css" rel="stylesheet">
-<link href="/user/themes/antimatter/css/font-awesome.min.css" type="text/css" rel="stylesheet">
-<link href="/user/plugins/unitegallery/vendor/unitegallery/css/unite-gallery.css" type="text/css" rel="stylesheet">
-<link href="/user/plugins/markdown-notices/assets/notices.css" type="text/css" rel="stylesheet">
-<link href="/user/plugins/form/assets/form-styles.css" type="text/css" rel="stylesheet">
-<link href="/user/plugins/simplesearch/css/simplesearch.css" type="text/css" rel="stylesheet">
-<link href="/user/plugins/pagination/css/pagination.css" type="text/css" rel="stylesheet">
-<link href="/user/plugins/login/css/login.css" type="text/css" rel="stylesheet">
-<link href="/user/themes/antimatter/css/slidebars.min.css" type="text/css" rel="stylesheet">
-<style>
-#header #logo h3 {
-      font-size: 1.5rem;
-      line-height: 1.5rem;
-      margin: 0;
-      text-transform: none;
-}
+    <!-- google free fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,100..900;1,100..900&family=Roboto+Slab:wght@100..900&display=swap"
+        rel="stylesheet" />
 
-#header.scrolled {
-    height: 9rem;
-}
+    <!-- bootstrap 5 main css -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 
-body, header {
-      margin-right: auto; 
-      margin-left: auto; 
-      max-width: 960px;
-}
+    <!-- owl carousel -->
+    <link href="/bitrix/templates/t7/css/owl.carousel.min.css" rel="stylesheet">
+    <link href="/bitrix/templates/t7/css/owl.theme.default.min.css" rel="stylesheet">
 
-.padding-horiz, .fullwidth #header, .fullwidth #breadcrumbs, .fullwidth .blog-header, .fullwidth .blog-content-item, .fullwidth .content-wrapper, .fullwidth ul.pagination, .fullwidth #body > .modular-row, #body, #header, #footer {
-    padding-left: 2rem;
-    padding-right: 2rem;
-}
+    <link href="/bitrix/templates/t7/font-awesome/css/all.min.css" rel="stylesheet">
+    <script src="/bitrix/templates/t7/font-awesome/js/all.min.js"></script>
 
-.padding-horiz, .fullwidth #header, .fullwidth #breadcrumbs, .fullwidth .blog-header, .fullwidth .blog-content-item, .fullwidth .content-wrapper, .fullwidth ul.pagination, .fullwidth #body > .modular-row, #header {
-    padding-left: 0rem;
-    padding-right: 0rem;
-}
-
-#body {
-    padding-top: 10rem;
-    padding-bottom: 10rem;
-}
-
-  #header #navbar {
-      z-index: 100000;
-      float: left; }
-
-#header {
-    height: 9rem;
-}
-
-#header > .grid, #header #logo, #header #navbar {
-    height: 50%;
-}
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="robots" content="index, follow" />
+<meta name="keywords" content="физика факультет МГУ" />
+<meta name="description" content="Физический факультет МГУ" />
+<link href="/bitrix/templates/t7/styles.css?177616490622395" type="text/css"  data-template-style="true"  rel="stylesheet" />
+<script type="text/javascript">var _ba = _ba || []; _ba.push(["aid", "5329336bad93f94e30a43f939da018f1"]); _ba.push(["host", "phys.msu.ru"]); (function() {var ba = document.createElement("script"); ba.type = "text/javascript"; ba.async = true;ba.src = (document.location.protocol == "https:" ? "https://" : "http://") + "bitrix.info/ba.js";var s = document.getElementsByTagName("script")[0];s.parentNode.insertBefore(ba, s);})();</script>
 
 
-#header #navbar ul.navigation li a {
-    pointer-events: none;
-}
+    <title>Приемная комиссия</title>
+    
+    <!-- <script src="https://kit.fontawesome.com/0bdf7d30ea.js" crossorigin="anonymous"></script> -->
+    <!-- <script src="https://kit.fontawesome.com/33a13e7c4d.js" crossorigin="anonymous"></script> -->
 
-#header #navbar ul.navigation li ul li a:last-child {
-    pointer-events: auto;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-#panel .navigation li a {
-    pointer-events: none;
-}
+    <meta name="yandex-verification" content="5a7fe28d62359484" />
 
-#panel .navigation li a:last-child {
-    pointer-events: auto;
-}
-
-
-#footer p {
-    text-align: center;
-}
-
-ol.tree {
-    -webkit-padding-start: 0px;
-}
-
-
-#header #navbar ul.navigation {
-    margin-top: 0.1rem;
-}
-
-#header #navbar ul.navigation li a {
-    padding: 0.3rem 0.5rem;
-}
-
-#header #navbar ul.navigation {
-    float: left;
-}
-
-#sidebar .sidebar-content {
-    margin-bottom: 0rem;
-}
-
-table.large {
-    width: 90%;
-    font-size: 8pt;
-}
-
-#listing > div > div.list-blog-padding > div>table{
-    display: none;
-}
-
-
-img.abba {
-    float: left;
-    margin: 0 15px 0 0;
-}
-
-#navbar > p {
-    margin: 0;
-}
-
-#sidebar > p > a > img {
-    margin-left: 24px;
-    margin-right: 24px;
-}
-
-#sidebar > p {
-    margin: 1.0rem 0;
-}
-
-@media (max-width: 59.938em)  {
-    #navbar > p > a > img {
-    opacity: 0;
-    }
-}
-
-#body > div.container {
-    position: relative;
-    width: 100%;
-    height: 0;
-    padding-bottom: 56.25%;
-}
-#body > div > iframe.video {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-}
-</style>
-
-
-                                            <script src="/system/assets/jquery/jquery-2.x.min.js"></script>
-<script src="/user/themes/antimatter/js/modernizr.custom.71422.js"></script>
-<script src="/user/plugins/unitegallery/vendor/unitegallery/js/unitegallery.min.js"></script>
-<script src="/user/plugins/unitegallery/vendor/unitegallery/themes/compact/ug-theme-compact.js"></script>
-<script src="/user/themes/antimatter/js/antimatter.js"></script>
-<script src="/user/themes/antimatter/js/slidebars.min.js"></script>
-<script>
-(function (d, w, c) {
-                  (w[c] = w[c] || []).push(function() {
-                      try {
-                          w.yaCounter45003007 = new Ya.Metrika({
-                              id:45003007,
-                              clickmap:true,
-                              trackLinks:true,
-                              accurateTrackBounce:true,
-                              webvisor:true,
-                              trackHash:true
-                          });
-                      } catch(e) { }
-                  });
-
-                  var n = d.getElementsByTagName("script")[0],
-                      s = d.createElement("script"),
-                      f = function () { n.parentNode.insertBefore(s, n); };
-                  s.type = "text/javascript";
-                  s.async = true;
-                  s.src = "https://mc.yandex.ru/metrika/watch.js";
-
-                  if (w.opera == "[object Opera]") {
-                      d.addEventListener("DOMContentLoaded", f, false);
-                  } else { f(); }
-              })(document, window, "yandex_metrika_callbacks");
-</script>
-
-
+    <script>
+        window.afterJquery = [];
+    </script>
 </head>
-<body id="top" class="">
-    <div id="sb-site">
-                <header id="header">
 
-            <div id="navbar">
-                                                                <p><a href="/"><img alt="" src="/user/pages/images/logo.jpg" /></a></p>
-
-<ul class="navigation">
-                                            <li class="has-children ">
-                <a href="/postuplenie">
-                                        Поступление
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/postuplenie/kontrolnye-cifry-priema">
-                                        Образовательные программы и конкурсы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/daty-provedeniya-ekzamenov">
-                                        Даты проведения экзаменов
-                </a>
-            </li>
-                                        <li class="has-children ">
-                <a href="/postuplenie/specialitet">
-                                        Специалитет
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/postuplenie/specialitet/spiski-abiturientov-bak-spec">
-                                        Списки абитуриентов
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/sroki">
-                                        Сроки и способы подачи документов
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/dokumenty">
-                                        Документы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/bvi">
-                                        Поступление без испытаний
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/vstupitelnye-ispytaniya">
-                                        Вступительные испытания
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/lgoty-po-olimpiadam">
-                                        Льготы по олимпиадам
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/medosmotr">
-                                        Медосмотр
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/kontrakt">
-                                        Платное обучение
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/postuplenie/magistratura">
-                                        Магистратура
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/postuplenie/magistratura/spiski-abiturientov-mag">
-                                        Списки абитуриентов
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/o-magistrature">
-                                        О магистратуре
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/sroki">
-                                        Сроки
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/dokumenty">
-                                        Документы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/vstupitelnye-ispytaniya">
-                                        Вступительные испытания
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/poryadok-uchastiya-v-distancionnom-ekzamene-v-magistraturu">
-                                        Регламент экзамена в магистратуру
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/lgoty-dlya-postupayushikh-v-magistraturu">
-                                        Льготы для поступающих в магистратуру
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="">
-                <a href="http://www.chem.msu.ru/rus/aspirantura/entrance.html">
-                                        Аспирантура
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/inostrannye-abiturienty">
-                                        Иностранные абитуриенты
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/perevod-i-vosstanovlenie">
-                                        Перевод и восстановление
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/obshezhitie">
-                                        Предоставление общежития
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/normativnye-dokumenty">
-                                        Нормативные документы
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/spiski">
-                                        Списки
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/spiski/specialitet">
-                                        Специалитет
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/spiski/magistratura">
-                                        Магистратура
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/podgotovka">
-                                        Подготовка
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/podgotovka/obrazcy-zadanii">
-                                        Образцы заданий
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/podgotovka/podgotovitelnye-kursy">
-                                        Подготовительные курсы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/podgotovka/literatura">
-                                        Литература
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/podgotovka/programmavstupitelnogo-ispytaniya-dlya-perevoda-iz-drugogo-vuza">
-                                        Собеседование при переводе из другого ВУЗа
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/o-priemnoi-komissii">
-                                        О нас
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/o-priemnoi-komissii/sotrudniki">
-                                        Состав приёмной комиссии
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-priemnoi-komissii/kak-do-nas-dobratsya">
-                                        Как до нас добраться
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-priemnoi-komissii/kontakty">
-                                        Контакты
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-priemnoi-komissii/grafik-raboty">
-                                        График работы
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/o-fakultete">
-                                        О факультете
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/o-fakultete/obshie-svedeniya">
-                                        Общие сведения
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/dni-otkrytykh-dverei">
-                                        Дни открытых дверей
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/obrazovatelnye-programmy">
-                                        Образовательные программы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/specializacii">
-                                        Специализации
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/specgruppy">
-                                        Учебные группы и траектории подготовки
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/obshezhitie">
-                                        Общежитие
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/studecheskii-sovet">
-                                        Студенческий совет
-                </a>
-            </li>
-                                        <li class="">
-                <a href="https://www.youtube.com/channel/UCrOC8Ltm7i-YsM68-Q9Jrxw">
-                                        YouTube-канал факультета
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/olimpiada-lomonosov">
-                                        Олимпиада "Ломоносов"
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/olimpiada-lomonosov/ob-olimpiade-po-khimii">
-                                        Об олимпиаде по химии
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/olimpiada-lomonosov/podgotovka-k-olimpiade">
-                                        Подготовка к олимпиаде
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/olimpiada-lomonosov/lgoty-pri-postuplenii">
-                                        Льготы при поступлении
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/olimpiada-lomonosov/orgkomitet-i-kontakty">
-                                        Оргкомитет и контакты
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/admission">
-                                        Admission
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/admission/how-to-apply">
-                                        How to apply
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/programs">
-                                        Programs
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/ask-us">
-                                        Ask us
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/entrance-exams">
-                                        Entry exams
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/masters-in-radiochemistry">
-                                        Masters in radiochemistry
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-            
-            </ul>
-
-                                <span class="panel-activation sb-toggle-left navbar-left menu-btn fa fa-bars"></span>
+<body>
+    
+    <div class="top-menu-container d-none d-lg-block">
+    <div class="top-menu">
+        <a href="/" class="logo">
+            <img src="/bitrix/templates/t7/logo.png" />
+        </a>
+        <div>
+            <div class="row">
+                <div class="col">
+                    <div class="primary-title">Физический факультет</div>
+                    <div class="secondary-title">Московский государственный университет имени М.В. Ломоносова</div>
+                </div>
+                <div class="v-links-container col-12 col-md-6">
+                    <div class="v-links">
+                        <div>
+                            <a href="/en/international-relations.php">EN</a>
+                        </div>
+                        <div>
+                            <a class="visually-impaired" href="#"><i class="fa-solid fa-glasses"></i> <span class="d-none d-xl-inline">Версия для слабовидящих</span></a>
+                        </div>
+                        <form action="/search/" method="get" class="input-wrapper d-none d-lg-block">
+                            <input type="hidden" name="tags" value="">
+                            <input type="hidden" name="how" value="d">
+                            <input type="search" name="q" placeholder="Поиск по сайту" />
+                            <button type="submit" class="btn icon">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
-        </header>
-        
-        
-                <section id="body" class="">
-            		
-				<div class="blog-header">
-					
-		</div>
+            <hr />
+            <div class="row"></div>
 
-			
-		<div class="content-wrapper blog-content-list grid pure-g">
-			<div id="listing" class="block pure-u-2-3 h-feed">
-							        <div class="list-item h-entry">
-
-                
-    <div class="list-blog-header">
-        <span class="list-blog-date">
-            <time class="dt-published" datetime="2026-08-17T12:20:00+03:00">
-                <span>17</span>
-                <em>август</em>
-            </time>
-        </span>
-                    <h4 class="p-name"><a href="/novosti/konkursnye-spiski-magistratury" class="u-url">Конкурсные списки магистратуры</a></h4>
-        
-                                                                    
-        
-    </div>
-
-    <div class="list-blog-padding">
-
-            <div class="p-summary e-content">
-            <p>Опубликованы ранжированные списки поступающих в <a href="/postuplenie/magistratura/spiski-abiturientov-mag">магистратуру</a> Химического факультета.</p>
-<p>Найти себя в них можно по ЕПГУ ID абитуриента и уникальному коду поступающего, указанному в личном кабинете на портале Вебанкета МГУ.</p>
-            <p><a href="/novosti/konkursnye-spiski-magistratury">Читать далее...</a></p>
+            <div class="bottom d-none d-lg-flex">
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Факультет</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/rukovodstvo.php">Руководство</a></li>
+                                                            <li><a class="dropdown-item" href="/o-faculty.php">О факультете</a></li>
+                                                            <li><a class="dropdown-item" href="/kafedry.php">Кафедры</a></li>
+                                                            <li><a class="dropdown-item" href="/istoriya-fakulteta.php">История факультета</a></li>
+                                                            <li><a class="dropdown-item" href="/izdaniya-fizicheskogo-fakulteta.php">Издания физического факультета</a></li>
+                                                            <li><a class="dropdown-item" href="/mezhdunarodnye-svyazi.php">Международные связи</a></li>
+                                                            <li><a class="dropdown-item" href="/laureaty-premiy.php">Лауреаты премий</a></li>
+                                                            <li><a class="dropdown-item" href="/press-sluzhba-i-mediatsentr.php">Пресс-служба и медиацентр</a></li>
+                                                            <li><a class="dropdown-item" href="/biblioteka.php">Библиотека</a></li>
+                                                            <li><a class="dropdown-item" href="/dopolnitelnoe-obrazovanie.php">Дополнительное образование</a></li>
+                                                            <li><a class="dropdown-item" href="/wi-fi.php">Wi-fi на факультете</a></li>
+                                                    </ul>
+                    </div>
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Абитуриентам</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/priemnaya-komissiya.php">Приемная комиссия</a></li>
+                                                            <li><a class="dropdown-item" href="/podgotovitelnye-kursy.php">Подготовительные курсы</a></li>
+                                                            <li><a class="dropdown-item" href="/proektnaya-rabota.php">Проектная работа</a></li>
+                                                            <li><a class="dropdown-item" href="/olimpiady.php">Олимпиады и конкурсы</a></li>
+                                                            <li><a class="dropdown-item" href="/meropriyatia-dlya-shkol.php">Мероприятия для школ</a></li>
+                                                            <li><a class="dropdown-item" href="/postuplenie-inostrannykh-abiturientov.php">Поступление иностранных абитуриентов</a></li>
+                                                            <li><a class="dropdown-item" href="/zadachi-i-posobiya-dlya-abit.php">Задачи и учебные пособия</a></li>
+                                                    </ul>
+                    </div>
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Студентам</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/informatsiya-uchebnogo-otdela.php">Информация учебного отдела</a></li>
+                                                            <li><a class="dropdown-item" href="/informatsiya-dlya-studentov-2-kursa.php">Информация для студентов 2 курса</a></li>
+                                                            <li><a class="dropdown-item" href="/raspisanie-zanyatiy.php">Расписание занятий</a></li>
+                                                            <li><a class="dropdown-item" href="/raspisanie-ekzamenov-i-peresdach.php">Расписание экзаменов и пересдач</a></li>
+                                                            <li><a class="dropdown-item" href="/komissiya-po-studencheskim-delam.php">Комиссия по студенческим делам</a></li>
+                                                            <li><a class="dropdown-item" href="/letniy-semestr.php">Летний семестр</a></li>
+                                                            <li><a class="dropdown-item" href="/zimniy-semestr.php">Зимний семестр</a></li>
+                                                            <li><a class="dropdown-item" href="/inostrannym-studentam.php">Иностранным студентам</a></li>
+                                                            <li><a class="dropdown-item" href="/rabochie-plany.php">Рабочие планы</a></li>
+                                                            <li><a class="dropdown-item" href="/stipendii.php">Стипендии</a></li>
+                                                            <li><a class="dropdown-item" href="/vypusk.php">Выпуск</a></li>
+                                                            <li><a class="dropdown-item" href="/uchebnye-plany.php">Учебные планы</a></li>
+                                                            <li><a class="dropdown-item" href="/sotsialnaya-karta.php">Социальная карта</a></li>
+                                                            <li><a class="dropdown-item" href="https://teach-in.ru/">Teach-in</a></li>
+                                                            <li><a class="dropdown-item" href="/lektoriy.php">Лекторий</a></li>
+                                                            <li><a class="dropdown-item" href="/mezhfakultetskie-kursy.php">МФК</a></li>
+                                                            <li><a class="dropdown-item" href="/prava-i-obyazanosti-studentov.php">Права и обязанности студентов</a></li>
+                                                            <li><a class="dropdown-item" href="/obuchenie-po-kontraktu-studentam.php">Обучение по контракту</a></li>
+                                                            <li><a class="dropdown-item" href="http://www.dubinushka.ru/">Дубинушка</a></li>
+                                                            <li><a class="dropdown-item" href="/studencheskie-organizatsii.php">Студенческие организации</a></li>
+                                                    </ul>
+                    </div>
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Аспирантам</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/novosti-aspirantam.php">Новости</a></li>
+                                                            <li><a class="dropdown-item" href="/raspisanie-aspiranty.php">Расписание занятий</a></li>
+                                                            <li><a class="dropdown-item" href="/kandidatskie-ekzameny.php">Кандидатские экзамены</a></li>
+                                                            <li><a class="dropdown-item" href="/dlya-postupayushchikh-v-aspiranturu.php">Поступающим</a></li>
+                                                            <li><a class="dropdown-item" href="/spetskursy-aspirantov.php">Спецкурсы</a></li>
+                                                            <li><a class="dropdown-item" href="/vypusknikam-aspirantury.php">Выпускникам</a></li>
+                                                            <li><a class="dropdown-item" href="https://dissovet.msu.ru/">Диссоветы</a></li>
+                                                            <li><a class="dropdown-item" href="/soiskateli-i-eksterny.php">Соискатели и экстерны</a></li>
+                                                            <li><a class="dropdown-item" href="/doktornatura.php">Докторантура</a></li>
+                                                            <li><a class="dropdown-item" href="/dokumenty-aspirantam.php">Документы</a></li>
+                                                            <li><a class="dropdown-item" href="/obrazovatelnye-programmy.php">Образовательные программы</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-aspirantury.php">Контакты</a></li>
+                                                    </ul>
+                    </div>
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Выпускникам</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/soyuz-vypusknikov.php">Союз выпускников</a></li>
+                                                            <li><a class="dropdown-item" href="/karera.php">Карьера</a></li>
+                                                    </ul>
+                    </div>
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Ученым</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="https://istina.msu.ru/home/">Истина</a></li>
+                                                            <li><a class="dropdown-item" href="/akademiki-ran.php">Академики и член-корреспонденты РАН</a></li>
+                                                            <li><a class="dropdown-item" href="/konferentsii.php">Конференции</a></li>
+                                                            <li><a class="dropdown-item" href="/nauchnye-tsentry.php">Научные центры</a></li>
+                                                            <li><a class="dropdown-item" href="/sovet-molodykh-uchenykh.php">Совет молодых ученых</a></li>
+                                                            <li><a class="dropdown-item" href="/uchenyy-sovet.php">Ученый совет</a></li>
+                                                    </ul>
+                    </div>
+                                    <div class="dropdown">
+                        <a role="button" class="dropdown-toggle" type="button" aria-expanded="false">Сотрудникам</a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/dokumenty-dlya-oznakomleniya.php">Документы для ознакомления</a></li>
+                                                            <li><a class="dropdown-item" href="/oformlenie-propuska.php">Оформление пропуска</a></li>
+                                                            <li><a class="dropdown-item" href="/bukhgalteriya.php">Бухгалтерия</a></li>
+                                                            <li><a class="dropdown-item" href="/inzhenernye-sluzhby-fakulteta.php">Инженерные службы</a></li>
+                                                            <li><a class="dropdown-item" href="/inostrannyy-otdel.php">Иностранный отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/nauchnyy-otdel.php">Научный отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-kadrov.php">Отдел кадров</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-zashchity-informatsii.php">Отдел защиты информации</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-kompyuternykh-tekhnologiy.php">Отдел компьютерных технологий</a></li>
+                                                            <li><a class="dropdown-item" href="/omts.php">Отдел материально-технического снабжения</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-operativnoy-pechati.php">Отдел оперативной печати</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-okhrany-truda-i-tekhniki-bezopasnosti.php">Отдел охраны труда и техники безопасности</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-khozyaystvenno-tekhnicheskoy-ekspluatatsii.php">Отдел хозяйственно-технической эксплуатации</a></li>
+                                                            <li><a class="dropdown-item" href="/dopolnitelnoe-obrazovanie-dlya-sotrudnikov.php">Отделение дополнительного образования</a></li>
+                                                            <li><a class="dropdown-item" href="/planovo-finansovyy-otdel.php">Планово-финансовый отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/profkom-sotrudnikov.php">Профком сотрудников</a></li>
+                                                            <li><a class="dropdown-item" href="/uchebnyy-otdel.php">Учебный отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/cmit.php">Центр информационных средств и технологий</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-po-yuridicheskomu-soprovozhdeniyu-dokumentatsii.php">Юридическая служба</a></li>
+                                                    </ul>
+                    </div>
+                            </div>
         </div>
-    
-    
     </div>
 </div>
-			    			        <div class="list-item h-entry">
 
-                
-    <div class="list-blog-header">
-        <span class="list-blog-date">
-            <time class="dt-published" datetime="2026-08-15T23:00:00+03:00">
-                <span>15</span>
-                <em>август</em>
-            </time>
-        </span>
-                    <h4 class="p-name"><a href="/novosti/rezultaty-vstupitelnogo-ispytaniya-v-magistraturu-12-08-osnovnoi-potok-i-14-08-rezervnyi-potok" class="u-url">Результаты вступительного испытания в магистратуру 12.08 (основной поток) и 14.08 (резервный поток)</a></h4>
-        
-                <span class="tags">
-                        <a href="/tag:магистратура" class="p-category">магистратура</a>
-                        <a href="/tag:результаты" class="p-category">результаты</a>
-                    </span>
-                                                                    
-        
-    </div>
+<nav class="navbar navbar-expand-lg bg-body-tertiary d-block d-lg-none navbar-nav-scroll" data-bs-theme="dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <img src="/bitrix/templates/t7/logo.png" alt="Logo" width="55" height="55" class="d-inline-block align-text-center">
+        </a>
 
-    <div class="list-blog-padding">
+        <a href="/en/international-relations.php">EN</a>
+        <a class="visually-impaired" href="#"><i class="fa-solid fa-glasses"></i></a>
+        <a class="d-inline d-sm-none" href="/search/"><i class="fa-solid fa-magnifying-glass"></i></a>
 
-            <div class="p-summary e-content">
-            <p>Известны результаты письменного вступительного испытания в магистратуру химического факультета, которое прошло 12 августа (основной поток) и 14 августа (резервный поток).</p>
-<p>С оценками можно ознакомиться по <a href="/novosti/rezultaty-vstupitelnogo-ispytaniya-v-magistraturu-12-08-osnovnoi-potok-i-14-08-rezervnyi-potok/mag-results-12and14aug2026.pdf">ссылке</a>.</p>
-<p>Показ работ пройдёт в онлайн-формате 16 августа с 11 до 12 часов (МСК, UTC+3).
-Ссы...</p>
-            <p><a href="/novosti/rezultaty-vstupitelnogo-ispytaniya-v-magistraturu-12-08-osnovnoi-potok-i-14-08-rezervnyi-potok">Читать далее...</a></p>
+        <form action="/search/" method="get" class="d-none d-sm-flex input-group w-auto" role="search">
+            <input name="q" class="form-control" type="search" placeholder="Поиск по сайту" aria-label="Поиск по сайту">
+            <input type="hidden" name="tags" value="">
+            <input type="hidden" name="how" value="d">
+            <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Факультет                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/rukovodstvo.php">Руководство</a></li>
+                                                            <li><a class="dropdown-item" href="/o-faculty.php">О факультете</a></li>
+                                                            <li><a class="dropdown-item" href="/kafedry.php">Кафедры</a></li>
+                                                            <li><a class="dropdown-item" href="/istoriya-fakulteta.php">История факультета</a></li>
+                                                            <li><a class="dropdown-item" href="/izdaniya-fizicheskogo-fakulteta.php">Издания физического факультета</a></li>
+                                                            <li><a class="dropdown-item" href="/mezhdunarodnye-svyazi.php">Международные связи</a></li>
+                                                            <li><a class="dropdown-item" href="/laureaty-premiy.php">Лауреаты премий</a></li>
+                                                            <li><a class="dropdown-item" href="/press-sluzhba-i-mediatsentr.php">Пресс-служба и медиацентр</a></li>
+                                                            <li><a class="dropdown-item" href="/biblioteka.php">Библиотека</a></li>
+                                                            <li><a class="dropdown-item" href="/dopolnitelnoe-obrazovanie.php">Дополнительное образование</a></li>
+                                                            <li><a class="dropdown-item" href="/wi-fi.php">Wi-fi на факультете</a></li>
+                                                    </ul>
+                    </li>
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Абитуриентам                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/priemnaya-komissiya.php">Приемная комиссия</a></li>
+                                                            <li><a class="dropdown-item" href="/podgotovitelnye-kursy.php">Подготовительные курсы</a></li>
+                                                            <li><a class="dropdown-item" href="/proektnaya-rabota.php">Проектная работа</a></li>
+                                                            <li><a class="dropdown-item" href="/olimpiady.php">Олимпиады и конкурсы</a></li>
+                                                            <li><a class="dropdown-item" href="/meropriyatia-dlya-shkol.php">Мероприятия для школ</a></li>
+                                                            <li><a class="dropdown-item" href="/postuplenie-inostrannykh-abiturientov.php">Поступление иностранных абитуриентов</a></li>
+                                                            <li><a class="dropdown-item" href="/zadachi-i-posobiya-dlya-abit.php">Задачи и учебные пособия</a></li>
+                                                    </ul>
+                    </li>
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Студентам                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/informatsiya-uchebnogo-otdela.php">Информация учебного отдела</a></li>
+                                                            <li><a class="dropdown-item" href="/informatsiya-dlya-studentov-2-kursa.php">Информация для студентов 2 курса</a></li>
+                                                            <li><a class="dropdown-item" href="/raspisanie-zanyatiy.php">Расписание занятий</a></li>
+                                                            <li><a class="dropdown-item" href="/raspisanie-ekzamenov-i-peresdach.php">Расписание экзаменов и пересдач</a></li>
+                                                            <li><a class="dropdown-item" href="/komissiya-po-studencheskim-delam.php">Комиссия по студенческим делам</a></li>
+                                                            <li><a class="dropdown-item" href="/letniy-semestr.php">Летний семестр</a></li>
+                                                            <li><a class="dropdown-item" href="/zimniy-semestr.php">Зимний семестр</a></li>
+                                                            <li><a class="dropdown-item" href="/inostrannym-studentam.php">Иностранным студентам</a></li>
+                                                            <li><a class="dropdown-item" href="/rabochie-plany.php">Рабочие планы</a></li>
+                                                            <li><a class="dropdown-item" href="/stipendii.php">Стипендии</a></li>
+                                                            <li><a class="dropdown-item" href="/vypusk.php">Выпуск</a></li>
+                                                            <li><a class="dropdown-item" href="/uchebnye-plany.php">Учебные планы</a></li>
+                                                            <li><a class="dropdown-item" href="/sotsialnaya-karta.php">Социальная карта</a></li>
+                                                            <li><a class="dropdown-item" href="https://teach-in.ru/">Teach-in</a></li>
+                                                            <li><a class="dropdown-item" href="/lektoriy.php">Лекторий</a></li>
+                                                            <li><a class="dropdown-item" href="/mezhfakultetskie-kursy.php">МФК</a></li>
+                                                            <li><a class="dropdown-item" href="/prava-i-obyazanosti-studentov.php">Права и обязанности студентов</a></li>
+                                                            <li><a class="dropdown-item" href="/obuchenie-po-kontraktu-studentam.php">Обучение по контракту</a></li>
+                                                            <li><a class="dropdown-item" href="http://www.dubinushka.ru/">Дубинушка</a></li>
+                                                            <li><a class="dropdown-item" href="/studencheskie-organizatsii.php">Студенческие организации</a></li>
+                                                    </ul>
+                    </li>
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Аспирантам                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/novosti-aspirantam.php">Новости</a></li>
+                                                            <li><a class="dropdown-item" href="/raspisanie-aspiranty.php">Расписание занятий</a></li>
+                                                            <li><a class="dropdown-item" href="/kandidatskie-ekzameny.php">Кандидатские экзамены</a></li>
+                                                            <li><a class="dropdown-item" href="/dlya-postupayushchikh-v-aspiranturu.php">Поступающим</a></li>
+                                                            <li><a class="dropdown-item" href="/spetskursy-aspirantov.php">Спецкурсы</a></li>
+                                                            <li><a class="dropdown-item" href="/vypusknikam-aspirantury.php">Выпускникам</a></li>
+                                                            <li><a class="dropdown-item" href="https://dissovet.msu.ru/">Диссоветы</a></li>
+                                                            <li><a class="dropdown-item" href="/soiskateli-i-eksterny.php">Соискатели и экстерны</a></li>
+                                                            <li><a class="dropdown-item" href="/doktornatura.php">Докторантура</a></li>
+                                                            <li><a class="dropdown-item" href="/dokumenty-aspirantam.php">Документы</a></li>
+                                                            <li><a class="dropdown-item" href="/obrazovatelnye-programmy.php">Образовательные программы</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-aspirantury.php">Контакты</a></li>
+                                                    </ul>
+                    </li>
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Выпускникам                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/soyuz-vypusknikov.php">Союз выпускников</a></li>
+                                                            <li><a class="dropdown-item" href="/karera.php">Карьера</a></li>
+                                                    </ul>
+                    </li>
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Ученым                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="https://istina.msu.ru/home/">Истина</a></li>
+                                                            <li><a class="dropdown-item" href="/akademiki-ran.php">Академики и член-корреспонденты РАН</a></li>
+                                                            <li><a class="dropdown-item" href="/konferentsii.php">Конференции</a></li>
+                                                            <li><a class="dropdown-item" href="/nauchnye-tsentry.php">Научные центры</a></li>
+                                                            <li><a class="dropdown-item" href="/sovet-molodykh-uchenykh.php">Совет молодых ученых</a></li>
+                                                            <li><a class="dropdown-item" href="/uchenyy-sovet.php">Ученый совет</a></li>
+                                                    </ul>
+                    </li>
+                                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Сотрудникам                        </a>
+                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/dokumenty-dlya-oznakomleniya.php">Документы для ознакомления</a></li>
+                                                            <li><a class="dropdown-item" href="/oformlenie-propuska.php">Оформление пропуска</a></li>
+                                                            <li><a class="dropdown-item" href="/bukhgalteriya.php">Бухгалтерия</a></li>
+                                                            <li><a class="dropdown-item" href="/inzhenernye-sluzhby-fakulteta.php">Инженерные службы</a></li>
+                                                            <li><a class="dropdown-item" href="/inostrannyy-otdel.php">Иностранный отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/nauchnyy-otdel.php">Научный отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-kadrov.php">Отдел кадров</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-zashchity-informatsii.php">Отдел защиты информации</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-kompyuternykh-tekhnologiy.php">Отдел компьютерных технологий</a></li>
+                                                            <li><a class="dropdown-item" href="/omts.php">Отдел материально-технического снабжения</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-operativnoy-pechati.php">Отдел оперативной печати</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-okhrany-truda-i-tekhniki-bezopasnosti.php">Отдел охраны труда и техники безопасности</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-khozyaystvenno-tekhnicheskoy-ekspluatatsii.php">Отдел хозяйственно-технической эксплуатации</a></li>
+                                                            <li><a class="dropdown-item" href="/dopolnitelnoe-obrazovanie-dlya-sotrudnikov.php">Отделение дополнительного образования</a></li>
+                                                            <li><a class="dropdown-item" href="/planovo-finansovyy-otdel.php">Планово-финансовый отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/profkom-sotrudnikov.php">Профком сотрудников</a></li>
+                                                            <li><a class="dropdown-item" href="/uchebnyy-otdel.php">Учебный отдел</a></li>
+                                                            <li><a class="dropdown-item" href="/cmit.php">Центр информационных средств и технологий</a></li>
+                                                            <li><a class="dropdown-item" href="/otdel-po-yuridicheskomu-soprovozhdeniyu-dokumentatsii.php">Юридическая служба</a></li>
+                                                    </ul>
+                    </li>
+                            </ul>
         </div>
-    
-    
     </div>
+</nav>
+
+    <!-- main container - begin -->
+    <div class="main-container">
+<div class="row">
+	 
+<div class="d-flex flex-column gap-3 side-submenu mb-3 mb-md-0">
+                                            <a class="btn btn-t7 py-3 px-3" href="https://www.phys.msu.ru/abiturienty-spetsialitet.php">Специалитет</a>
+                                                    <a class="btn btn-t7 py-3 px-3" href="https://www.phys.msu.ru/abiturienty-magistratura.php">Магистратура</a>
+                                                    <a class="btn btn-t7 py-3 px-3" href="https://www.phys.msu.ru/vosstanovlenie-i-perevod.php">Восстановление и перевод</a>
+                                                    <a class="btn btn-t7 py-3 px-3" href="https://www.phys.msu.ru/obshchezhitie-p-k.php">Общежитие</a>
+                                                    <a class="btn btn-t7 py-3 px-3" href="https://www.phys.msu.ru/obuchenie-po-kontraktu.php">Обучение по договору</a>
+            </div>
+<br>
+ <br>
+	<div class="col">
+		<h1>Приемная комиссия</h1>
+		<h2><a href="https://cpk.msu.ru/rating/master/dep_03">Конкурсные списки лиц, прошедших вступительные испытания в МГУ имени М.В.Ломоносова в 2026 году (магистратура)</a>*&nbsp;</h2>
+ <b>*Число бюджетных мест по направлению 03.04.02 Физика - 10. После завершения приема согласий о зачислении, незаполненные места в рамках целевой квоты (2 места) перераспределяются в общий конкурс согласно п.124(2) Порядка приема.<br>
+		</b><br>
+		<h3>Результаты вступительных испытаний</h3>
+ <a href="/abiturientam/priemnaya-komissiya/Результаты%20маг%20экзамена%20130826.pdf">Результаты экзамена в магистратуру&nbsp;13.08.26</a><br>
+ <a href="/abiturientam/priemnaya-komissiya/Результаты%20ДВИ%20по%20физике%202026%20резерв.pdf">Результаты ДВИ по физике 24.07.26 (резерв)</a><br>
+ <a href="/abiturientam/priemnaya-komissiya/Результаты%20ВместоЕГЭ%20по%20физике%202026%20резерв.pdf">Результаты ВместоЕГЭ по физике 23.07.26</a><a href="/abiturientam/priemnaya-komissiya/Результаты%20ВместоЕГЭ%20по%20физике%202026%20резерв.pdf">&nbsp;(резерв)</a>&nbsp;<br>
+ <a href="/abiturientam/priemnaya-komissiya/Результаты%20ДВИ%202026.pdf">Результаты ДВИ по физике 12.07.26 и 20.07.26</a><br>
+ <a href="/abiturientam/priemnaya-komissiya/Результаты%20вместоЕГЭ%20по%20физике%202026.pdf">Результаты ВместоЕГЭ по физике&nbsp;16.07.26</a><br>
+ <a href="/abiturientam/priemnaya-komissiya/Результаты%20собеседование%20160726.pdf">Результаты собеседования по физике&nbsp;16.07.26</a><br>
+ <a href="https://phys.msu.ru/abiturientam/priemnaya-komissiya/%D0%A0%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%D1%8B%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%D0%B0%20%D0%B2%20%D0%BC%D0%B0%D0%B3%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D1%83%D1%80%D1%83%20%D0%B4%D0%BB%D1%8F%20%D0%B8%D0%BD%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%20020726.pdf">Результаты экзамена в магистратуру для иностранных граждан 02.07.26</a><br>
+ <a href="https://phys.msu.ru/abiturientam/priemnaya-komissiya/%D0%A0%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%D1%8B%20%D1%81%D0%BE%D0%B1%D0%B5%D1%81%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B8%D0%BD%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D0%B5%20290626%20.pdf">Результаты собеседование по физике иностранные граждане 29.06.26</a>
+	</div>
+	<hr>
+	<h3>Вступительные испытания МГУ<br>
+	 (ДВИ и экзамены «Вместо ЕГЭ»)</h3>
+	<p>
+		 На вступительные испытания распределяются абитуриенты, успешно подавшие документы в МГУ.<br>
+		 Регистрация или дополнительная запись на ДВИ не требуется.
+	</p>
+	<p>
+		 Распределение поступающих по дням и потокам для сдачи вступительных испытаний осуществляется исключительно Центральной приемной комиссией МГУ. Списки абитуриентов, сдающих вступительные испытания по дням и потокам, публикуются на сайте Центральной приемной комиссии МГУ – <a href="https://cpk.msu.ru/exams" target="_blank">cpk.msu.ru</a> не позднее чем за сутки до вступительного испытания.
+	</p>
+	<p>
+		 Вступительные испытания проводятся на портале <a href="https://exam.msu.ru/" target="_blank">exam.msu.ru</a>.
+	</p>
+	<p>
+	</p>
+	<ul>
+		<li>
+		<p>
+ <a href="https://cpk.msu.ru/files/2026/bak_exams.pdf">Расписание</a>
+		</p>
+ </li>
+		<li>
+		<p>
+ <a href="https://cpk.msu.ru/exams">Списки распределения по потокам</a>
+		</p>
+ </li>
+		<li>
+		<p>
+ <a href="https://cpk.msu.ru/files/2026/dvi_rules.pdf">Регламент</a>
+		</p>
+ </li>
+		<li>
+		<p>
+ <a href="https://cpk.msu.ru/bak_exam_registration">Запись на экзамены "Вместо ЕГЭ"</a>
+		</p>
+ </li>
+	</ul>
+	<div>
+ <br>
+	</div>
+	<p>
+ <br>
+	</p>
+	<hr>
+	<p>
+ <br>
+	</p>
+	<p>
+		 На физическом факультете проводится обучение по программе <a href="https://www.phys.msu.ru/abiturienty-spetsialitet.php">специалитета</a> (6 лет) и <a href="https://www.phys.msu.ru/abiturienty-magistratura.php">магистратуры</a> (2 года).
+	</p>
+	<p>
+ <strong><a href="http://cpk.msu.ru/files/2026/schedule.pdf" target="_blank">График работы приемной комиссии.</a>&nbsp;</strong>
+	</p>
+	<p>
+ <br>
+	</p>
+	 На официальном сайте <a href="http://cpk.msu.ru/">Центральной приемной комиссии МГУ</a> вы найдете официальные документы, касающиеся приема, включая:
+	<ul>
+		<li><a href="https://cpk.msu.ru/files/2026/rules.pdf">Правила приема в МГУ на 2026 год</a></li>
+		<li><a href="https://cpk.msu.ru/files/2026/rules_peculiarities.pdf">Особенности приёма в МГУ имени М.В.Ломоносова в 2026 году</a></li>
+		<li>Перечень направлений подготовки (специальностей), контрольные цифры приема, перечень вступительных испытаний в 2026 году:&nbsp;</li>
+		<ul>
+			<li><a href="https://cpk.msu.ru/files/2026/kcp_bak.pdf">Специалитет</a></li>
+			<li><a href="https://cpk.msu.ru/files/2026/kcp_mag.pdf">Магистратура</a></li>
+			<li><a href="https://cpk.msu.ru/files/2026/kcp_bak_in.pdf">Специалитет (иностранные граждане)</a></li>
+			<li><a href="https://cpk.msu.ru/files/2026/kcp_mag_in.pdf">Магистратура (иностранные граждане)</a></li>
+		</ul>
+		<li>Программы вступительных испытаний <a href="http://www.msu.ru/entrance/program/">в специалитет</a> и <a href="https://cpk.msu.ru/magister_exams">в магистратуру</a></li>
+		<li><a href="https://cpk.msu.ru/files/2026/dvi_rules.pdf" target="_blank">Регламент проведения ДВИ в 2026 году</a></li>
+		<li><a href="https://cpk.msu.ru/files/2026/olymp_benefits.pdf">Особые права, предоставляемые победителям и призерам олимпиад школьников, включенных в Перечень олимпиад школьников на 2025/26 учебный год, поступающим в МГУ имени М.В.Ломоносова в 2026 году</a></li>
+		<li><a href="https://cpk.msu.ru/files/2026/olymp_disciplines.pdf">Соотнесение профилей Всероссийской олимпиады школьников и международных олимпиад к профилям направлений подготовки (специальностей) МГУ в 2026 году</a></li>
+		<li>проходные баллы прошлых лет</li>
+		<li><a href="https://cpk.msu.ru/files/pages/1/compliance_spo_2026.pdf">Соответствие направлений подготовки (специальностей) высшего образования специальностям (профилям) среднего профессионального образования при приеме в МГУ имени М.В.Ломоносова в 2026 году</a></li>
+		<li>варианты вступительных испытаний за прошлые годы</li>
+		<li><a href="https://cpk.msu.ru/legal">лицензии и аккредитации</a></li>
+		<ul>
+		</ul>
+		<li>Расписание вступительных испытаний: <a href="https://cpk.msu.ru/files/2026/bak_exams.pdf">специалитет</a>, <a href="https://cpk.msu.ru/files/2026/mag_exams.pdf">магистратура</a></li>
+	</ul>
+	<hr>
+	<p>
+	</p>
+	<p>
+ <b>Контакты приемной комиссии:</b>
+	</p>
+	<ul>
+		<li>График работы: с 20 июня по 29 августа</li>
+		<li>Адрес: 119991, ГСП-1, Москва, Ленинские горы, МГУ, дом 1, строение 2, физический факультет,&nbsp;приемная комиссия (вход со стороны ул. Академика Хохлова).</li>
+		<li>Тел.: <a href="tel:+74959391241">+7 495 939-12-41</a></li>
+		<li>Тел.: <a href="tel:+74951981241">+7 495 198-12-41</a></li>
+		<li>Тел: +7 816 410-87-19</li>
+		<li>Тел.: <a href="tel:+79175831649">+7 917 583-16-49</a> (по вопросам магистратуры)&nbsp;</li>
+		<li>E-mail:&nbsp;<a href="mailto:priem.ff@org.msu.ru">priem.ff@org.msu.ru</a>&nbsp;</li>
+	</ul>
+ <b>Контакты отдела работы со школьниками:</b><b><br>
+ </b>
+	<ul>
+		<li>Ц-69</li>
+		<li>Тел.: <a href="tel:+74959391241">+7 495 939-12-41</a></li>
+		<li>Тел.: <a href="tel:+74951981241">+7 495 198-12-41</a></li>
+		<li>E-mail: <a href="mailto:welcome.ff@org.msu.ru" target="_blank">welcome.ff@org.msu.ru</a></li>
+	</ul>
+	<p>
+	</p>
+	<hr>
+ <b>Следите за новостями в наших группах:</b>
+	<p>
+	</p>
+	<p>
+ <a href="https://vk.com/open.phys" target="_blank">Абитуриенты Физического факультета МГУ</a>
+	</p>
+	<p>
+ <a href="https://vk.com/studcomff" target="_blank">Студенческий комитет физического факультета МГУ</a>
+	</p>
+	<p>
+ <a href="https://vk.com/ff_mgu" target="_blank">Физический факультет МГУ имени М.В.Ломоносова</a>
+	</p>
+ <br>
+ <br>
+ <br>
+ <br>
 </div>
-			    			        <div class="list-item h-entry">
+ <br></div>
+<!-- main container - end -->
 
-                
-    <div class="list-blog-header">
-        <span class="list-blog-date">
-            <time class="dt-published" datetime="2026-08-11T14:00:00+03:00">
-                <span>11</span>
-                <em>август</em>
-            </time>
-        </span>
-                    <h4 class="p-name"><a href="/novosti/informaciya-dlya-zachislennykh-v-specialitet" class="u-url">Информация для зачисленных в специалитет</a></h4>
-        
-                <span class="tags">
-                        <a href="/tag:специалитет" class="p-category">специалитет</a>
-                        <a href="/tag:после зачисления" class="p-category">после зачисления</a>
-                    </span>
-                                                                    <img alt="" src="/images/6/9/b/7/9/69b79a3f0daa8ce44fe4a169af2b45efaa2c9b47-meet.jpg" />
-        
-    </div>
-
-    <div class="list-blog-padding">
-
-            <div class="p-summary e-content">
-            <p>Уважаемые первокурсники!</p>
-<p>Поздравляем вас с поступлением на Химический факультет МГУ!</p>
-<div class="notices green">
-<p><strong>Первое общее собрание первокурсников и вручение студенческих билетов состоится в понедельник 31 августа в 09:30 в Большой Химической аудитории (БХА).</strong>
-На собрании выступят представители факультета и студенческ...</p></div>
-            <p><a href="/novosti/informaciya-dlya-zachislennykh-v-specialitet">Читать далее...</a></p>
-        </div>
-    
-    
-    </div>
-</div>
-			    			        <div class="list-item h-entry">
-
-                
-    <div class="list-blog-header">
-        <span class="list-blog-date">
-            <time class="dt-published" datetime="2026-08-11T13:59:00+03:00">
-                <span>11</span>
-                <em>август</em>
-            </time>
-        </span>
-                    <h4 class="p-name"><a href="/novosti/poselenie-v-obshezhitie" class="u-url">Поселение в общежитие</a></h4>
-        
-                <span class="tags">
-                        <a href="/tag:специалитет" class="p-category">специалитет</a>
-                        <a href="/tag:магистратура" class="p-category">магистратура</a>
-                        <a href="/tag:после зачисления" class="p-category">после зачисления</a>
-                        <a href="/tag:общежитие" class="p-category">общежитие</a>
-                    </span>
-                                                                    <img alt="" src="/images/4/e/5/4/1/4e541293d1a23d47a3eec68a18b7d1f94117d4a9-obsh.jpg" />
-        
-    </div>
-
-    <div class="list-blog-padding">
-
-            <div class="p-summary e-content">
-            <p>Поселение студентов первого курса химического факультета (зачисленных на бюджетные места с предоставлением общежития согласно п. 14 Правил приёма в МГУ и приказу о зачислении) начнётся <strong>26 августа</strong>.</p>
-<p>Списки поселяющихся будут сформированы отделом расселения ХФ и переданы в управление общежитиями заранее. Никаких дополнительных направлений брать в Приёмной комиссии не требуется. <strong>Можно сразу направляться в общежитие</strong>, заселение происходит в любой день недели и время суток (24/7). В вечернее, ночное время и выходные дни вас поселит дежурный администратор.
-При себе нужно иметь паспорт и его ксерокопию (развороты с фото и регистрацией, просьба разместить на одной стороне листа А4), также требуется одна фотография 3х4 (её можно взять в Приёмной комиссии из вашего личного дела, если уже приносили их нам).</p>
-<p>Основная часть поступивших проживает в Доме студента на Ломоносовском (ДСЛ МГУ, Ломоносовский проспект, 27к11). Небольшая часть будет размещена в Доме студента МГУ (Главное здание, корпус Б, Управление общежитиями, вход со стороны ул. Лебедева).
-Чтобы узнать свою комнату и будущих соседей, необходимо написать свои ФИО и курс (1 курс) в сообщения <a href="https://vk.ru/chem_studkom">группы ВК</a> Студенческого комитета Химического факультета (после 20 августа). </p>
-<p>Заселение поступающих на договорной основе производится в отдельном порядке. Места для них выделяет Управление общежитиями по заявке факультета — сообщайте о необходимости общежития при заключении договора.</p>
-
-            <p><a href="/novosti/poselenie-v-obshezhitie">Читать далее...</a></p>
-        </div>
-    
-    
-    </div>
-</div>
-			    			        <div class="list-item h-entry">
-
-                
-    <div class="list-blog-header">
-        <span class="list-blog-date">
-            <time class="dt-published" datetime="2026-08-11T13:58:00+03:00">
-                <span>11</span>
-                <em>август</em>
-            </time>
-        </span>
-                    <h4 class="p-name"><a href="/novosti/medicinskii-osmotr-zachislennykh" class="u-url">Медицинский осмотр зачисленных</a></h4>
-        
-                <span class="tags">
-                        <a href="/tag:специалитет" class="p-category">специалитет</a>
-                        <a href="/tag:после зачисления" class="p-category">после зачисления</a>
-                        <a href="/tag:медосмотр" class="p-category">медосмотр</a>
-                    </span>
-                                                                    <img alt="" src="/images/1/e/4/e/1/1e4e1f24f03f32bad30cf7df68ef150c0d0faab3-med.jpg" />
-        
-    </div>
-
-    <div class="list-blog-padding">
-
-            <div class="p-summary e-content">
-            <p>Перед началом семестра каждый из зачисленных должен пройти <strong>общий медицинский осмотр</strong> для определения ограничений к учёбе на химическом факультете и для распределения в группы здоровья на занятиях по физкультуре. </p>
-<div class="notices red">
-<p><strong>Приёмная комиссия ОЧЕНЬ советует пройти медицинский осмотр ПО МЕСТУ ЖИТЕЛЬСТВА до приезда в университет.</strong></p>
-</div>
-<div class="notices yellow">
-<p>С 01 сентября 2025 г. вступил в силу приказ Минздрава России от 13 мая 2025 г. № 274н «Об утверждении унифицированных форм медицинской документации, используемых в медицинских организациях, оказывающих медицинскую помощь в амбулаторных условиях, и порядков их ведения», отменяющий действие приказа от 15 декабря 2014 г. N 834н. Форма № 086/у в нём не предусмотрена. В связи с этим, а также согласно <a href="/novosti/medicinskii-osmotr-zachislennykh/Матюнин_А.Е._МН-19_1090.pdf">письму Минобрнауки России от 29.08.2025 № МН-19/1090</a> с 01.09.2025 г. вузам рекомендовано принимать структурированный электронный медицинский документ СЭМД (196) «Медицинская справка (врачебное профессионально-консультативное заключение)» (CDA). </p>
-</div>
-
-            <p><a href="/novosti/medicinskii-osmotr-zachislennykh">Читать далее...</a></p>
-        </div>
-    
-    
-    </div>
-</div>
-			    
-                                    
-
-<ul class="pagination">
-            <li><span>&laquo;</span></li>
-    
-    
-                    <li><span class="active">1</span></li>
-        
-    
-                                <li><a href="/page:2">2</a></li>
-        
-    
-                                <li><a href="/page:3">3</a></li>
-        
-    
-                                <li><a href="/page:4">4</a></li>
-        
-    
-                                <li><a href="/page:5">5</a></li>
-        
-                        <li><a rel="next" href="/page:2">&raquo;</a></li>
-    </ul>
-
-                			</div>
-			<div id="sidebar" class="block size-1-3 pure-u-1-3">
-				
-<p><a href="https://www.chem.msu.ru/" target="_blank"><img alt="" src="/user/pages/images/logo_hf.png" /></a> <a href="https://cpk.msu.ru" target="_blank"><img alt="" src="/user/pages/images/logo_mgu.png" /></a></p>
-<p><a href="https://pk.chem.msu.ru/admission/masters-in-radiochemistry"><img alt="" src="/user/pages/images/logo_MPR_Fin.jpeg" /></a></p>
-<div class="sidebar-content">
-    <h4>Поиск</h4>
-    <div class="search-wrapper">
-    <form name="search" data-simplesearch-form>
-        <input
-            name="searchfield"
-            class="search-input"
-            aria-label="search"
-            type="text"
-             data-min="3"             required
-            placeholder="Найти …"
-            value=""
-            data-search-invalid="Добавьте не менее 3 символов"
-            data-search-separator=":"
-            data-search-input="/search/query"
-            autofocus
-        />
-                    <button type="submit" class="search-submit">
-                <img src="/user/plugins/simplesearch/assets/search.svg" />
-            </button>
-            </form>
-</div>
-</div>
-
-<div class="sidebar-content">
-    <h4>Популярные теги</h4>
-    
-<span class="tags">
-                    <a class="" href="/tag:специалитет">специалитет</a>
-                    <a class="" href="/tag:результаты">результаты</a>
-                    <a class="" href="/tag:магистратура">магистратура</a>
-                    <a class="" href="/tag:после зачисления">после зачисления</a>
-                    <a class="" href="/tag:иностранные граждане">иностранные граждане</a>
-                    <a class="" href="/tag:бакалавриат">бакалавриат</a>
-                    <a class="" href="/tag:воинский учет">воинский учет</a>
-                    <a class="" href="/tag:подача документов">подача документов</a>
-                    <a class="" href="/tag:медосмотр">медосмотр</a>
-                    <a class="" href="/tag:общежитие">общежитие</a>
-                    <a class="" href="/tag:перевод из другого ВУЗа">перевод из другого ВУЗа</a>
-                    <a class="" href="/tag:восстановление">восстановление</a>
-    </span>
-</div>
-
-<p class="dates"><b>20 июня 2025 года</b><br>Начало приёма документов</p>
-
-<p class="dates"><b>15 июля 23:59 мск</b><br>Окончание приёма документов в специалитет и бакалавриат</p>
-
-<p class="dates"><b>25 июля 17:00 мск</b><br>Окончание приёма документов в специалитет от поступающих БВИ и БПВИ</p>
-
-<p class="dates"><b>10–25 июля</b><br>Вступительные испытания в специалитет и бакалавриат</p>
-
-<p class="dates"><b>10 августа 23:59 мск</b><br>Окончание приёма документов в магистратуру</p>
-
-<p class="dates"><b>по 20 августа </b><br>Вступительные испытания в магистратуру</p>
-
-<p class="dates"><b>27 июля</b><br>Публикация ранжированных списков в специалитет и бакалавриат</p>
-
-<p class="dates"><b>01 августа 12:00 мск</b><br>Окончание приёма согласий на зачисление в специалитет и бакалавриат БВИ, по особой, целевой и отдельной квоте</p>
-
-<p class="dates"><b>05 августа 12:00 мск</b><br>Окончание приёма согласий на зачисление в специалитет и бакалавриат в общем конкурсе (основной этап)</p>
-
-<p class="dates"><b>09 августа 12:00 мск</b><br>Окончание приёма согласий на зачисление в специалитет и бакалавриат в общем конкурсе (дополнительный этап)</p>
-
-<p class="dates"><b>ХХ августа 18:00 мск</b><br>Окончание заключения договоров и приёма информирований о необходимости зачисления в соответствии с договором об образовании в спецалитет</p>
-
-<p class="dates"><b>24 августа 12:00 мск</b><br>Окончание приёма согласий на зачисление для поступающих на бюджетные места в магистратуру (основной этап)</p>
-
-<p class="dates"><b>26 августа 12:00 мск</b><br>Окончание приёма согласий на зачисление для поступающих на бюджетные места в магистратуру (дополнительный этап)</p>
-
-<p class="dates"><b>ХХ августа 18:00 мск</b><br>Окончание заключения договоров и приёма информирований о необходимости зачисления в соответствии с договором об образовании в магистратуру</p>
-
- <style>
-p.dates {
-    margin-bottom: 1em;
-	line-height: 1.2em;
-	font-size: 11pt;
-}
- </style>
-
+<div class="footer-container">
+	<div class="footer">
+		<div class="top">
+ <a href="/"> <img src="/bitrix/templates/t7/logo.png" class="logo"> </a>
+			<div class="text">
+				<div>
+					© Физический факультет, 2026
+				</div>
+				<div>
+					Московский государственный университет имени М.В. Ломоносова
+				</div>
+ <small>
+				119991, ГСП-1, Москва, Ленинские горы, МГУ имени М.В. Ломоносова, дом 1, строение 2, физический факультет. </small>
+			</div>
+			<div class="right">
+				<div class="socials">
+ <a href="https://t.me/physics_msu_official"> <i class="fa-brands fa-telegram fa-2x"></i> </a> <a href="https://vk.com/ff_mgu"> <i class="fa-brands fa-vk fa-2x"></i> </a>
+				</div>
+				<div class="right-text">
+ <a href="mailto:info.ff@org.msu.ru">Приемная декана</a>
+				</div>
 			</div>
 		</div>
-	        </section>
-        
-                <footer id="footer">
-            <div class="totop">
-                <span><a href="#" id="toTop"><i class="fa fa-arrow-up"></i></a></span>
-            </div>
-            <p><a href="https://t.me/priem_chemmsu" target="_blank"><i class="fa fa-telegram"></i> Telegram-канал</a> &nbsp;<a href="https://vk.com/priem_chemmsu" target="_blank"><i class="fa fa-vk"></i> Группа ВК</a> &nbsp; <a href="tel:+74959391879"><i class="fa fa-phone"></i> +7(495)939-18-79</a> &nbsp; <a href="tel:+79933391879"><i class="fa fa-mobile"></i> +7(993)339-18-79</a> &nbsp; <a href="mailto:pk.chem@org.msu.ru"><i class="fa fa-envelope"></i> pk.chem@org.msu.ru</a> &nbsp; <a href="/o-priemnoi-komissii/kak-do-nas-dobratsya"><i class="fa fa-map-marker"></i> Как добраться</a></p>
-        </footer>
-            </div>
-    <div class="sb-slidebar sb-left sb-width-thin">
-        <div id="panel">
-        <p><a href="/"><img alt="" src="/user/pages/images/logo.jpg" /></a></p>
-
-<ul class="navigation">
-                                            <li class="has-children ">
-                <a href="/postuplenie">
-                                        Поступление
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/postuplenie/kontrolnye-cifry-priema">
-                                        Образовательные программы и конкурсы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/daty-provedeniya-ekzamenov">
-                                        Даты проведения экзаменов
-                </a>
-            </li>
-                                        <li class="has-children ">
-                <a href="/postuplenie/specialitet">
-                                        Специалитет
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/postuplenie/specialitet/spiski-abiturientov-bak-spec">
-                                        Списки абитуриентов
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/sroki">
-                                        Сроки и способы подачи документов
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/dokumenty">
-                                        Документы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/bvi">
-                                        Поступление без испытаний
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/vstupitelnye-ispytaniya">
-                                        Вступительные испытания
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/lgoty-po-olimpiadam">
-                                        Льготы по олимпиадам
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/medosmotr">
-                                        Медосмотр
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/specialitet/kontrakt">
-                                        Платное обучение
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/postuplenie/magistratura">
-                                        Магистратура
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/postuplenie/magistratura/spiski-abiturientov-mag">
-                                        Списки абитуриентов
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/o-magistrature">
-                                        О магистратуре
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/sroki">
-                                        Сроки
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/dokumenty">
-                                        Документы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/vstupitelnye-ispytaniya">
-                                        Вступительные испытания
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/poryadok-uchastiya-v-distancionnom-ekzamene-v-magistraturu">
-                                        Регламент экзамена в магистратуру
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/magistratura/lgoty-dlya-postupayushikh-v-magistraturu">
-                                        Льготы для поступающих в магистратуру
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="">
-                <a href="http://www.chem.msu.ru/rus/aspirantura/entrance.html">
-                                        Аспирантура
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/inostrannye-abiturienty">
-                                        Иностранные абитуриенты
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/perevod-i-vosstanovlenie">
-                                        Перевод и восстановление
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/obshezhitie">
-                                        Предоставление общежития
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/postuplenie/normativnye-dokumenty">
-                                        Нормативные документы
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/spiski">
-                                        Списки
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/spiski/specialitet">
-                                        Специалитет
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/spiski/magistratura">
-                                        Магистратура
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/podgotovka">
-                                        Подготовка
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/podgotovka/obrazcy-zadanii">
-                                        Образцы заданий
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/podgotovka/podgotovitelnye-kursy">
-                                        Подготовительные курсы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/podgotovka/literatura">
-                                        Литература
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/podgotovka/programmavstupitelnogo-ispytaniya-dlya-perevoda-iz-drugogo-vuza">
-                                        Собеседование при переводе из другого ВУЗа
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/o-priemnoi-komissii">
-                                        О нас
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/o-priemnoi-komissii/sotrudniki">
-                                        Состав приёмной комиссии
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-priemnoi-komissii/kak-do-nas-dobratsya">
-                                        Как до нас добраться
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-priemnoi-komissii/kontakty">
-                                        Контакты
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-priemnoi-komissii/grafik-raboty">
-                                        График работы
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/o-fakultete">
-                                        О факультете
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/o-fakultete/obshie-svedeniya">
-                                        Общие сведения
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/dni-otkrytykh-dverei">
-                                        Дни открытых дверей
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/obrazovatelnye-programmy">
-                                        Образовательные программы
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/specializacii">
-                                        Специализации
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/specgruppy">
-                                        Учебные группы и траектории подготовки
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/obshezhitie">
-                                        Общежитие
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/o-fakultete/studecheskii-sovet">
-                                        Студенческий совет
-                </a>
-            </li>
-                                        <li class="">
-                <a href="https://www.youtube.com/channel/UCrOC8Ltm7i-YsM68-Q9Jrxw">
-                                        YouTube-канал факультета
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/olimpiada-lomonosov">
-                                        Олимпиада "Ломоносов"
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/olimpiada-lomonosov/ob-olimpiade-po-khimii">
-                                        Об олимпиаде по химии
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/olimpiada-lomonosov/podgotovka-k-olimpiade">
-                                        Подготовка к олимпиаде
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/olimpiada-lomonosov/lgoty-pri-postuplenii">
-                                        Льготы при поступлении
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/olimpiada-lomonosov/orgkomitet-i-kontakty">
-                                        Оргкомитет и контакты
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-                                        <li class="has-children ">
-                <a href="/admission">
-                                        Admission
-                    <span></span>
-                </a>
-                <ul>
-                                                    <li class="">
-                <a href="/admission/how-to-apply">
-                                        How to apply
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/programs">
-                                        Programs
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/ask-us">
-                                        Ask us
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/entrance-exams">
-                                        Entry exams
-                </a>
-            </li>
-                                        <li class="">
-                <a href="/admission/masters-in-radiochemistry">
-                                        Masters in radiochemistry
-                </a>
-            </li>
-            
-                </ul>
-            </li>
-            
-            </ul>
-
-        </div>
-    </div>
-            <script src="/user/plugins/simplesearch/js/simplesearch.js"></script>
-
-        <script>
-        $(function () {
-            $(document).ready(function() {
-              $.slidebars({
-                hideControlClasses: true,
-                scrollLock: true
-              });
-            });
+		<hr>
+		<div class="bottom">
+ <a href="http://www.msu.ru/">Официальный сайт МГУ имени М.В. Ломоносова</a> <a href="https://www.minobrnauki.gov.ru/">
+			Сайт Министерства образования и науки РФ </a>
+		</div>
+	</div>
+</div>
+<br>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(d, w, c) {
+        (w[c] = w[c] || []).push(function() {
+            try {
+                w.yaCounter49041689 = new Ya.Metrika({
+                    id: 49041689,
+                    clickmap: true,
+                    trackLinks: true,
+                    accurateTrackBounce: true
+                });
+            } catch (e) {}
         });
-        </script>
-    </body>
+
+        var n = d.getElementsByTagName("script")[0],
+            s = d.createElement("script"),
+            f = function() {
+                n.parentNode.insertBefore(s, n);
+            };
+        s.type = "text/javascript";
+        s.async = true;
+        s.src = "https://mc.yandex.ru/metrika/watch.js";
+
+        if (w.opera == "[object Opera]") {
+            d.addEventListener("DOMContentLoaded", f, false);
+        } else {
+            f();
+        }
+    })(document, window, "yandex_metrika_callbacks");
+</script>
+<noscript>
+    <div><img src="https://mc.yandex.ru/watch/49041689" style="position:absolute; left:-9999px;" alt="" /></div>
+</noscript>
+<!-- /Yandex.Metrika counter -->
+
+<!-- bootstrap 5 main js file -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Clamp.js/0.5.1/clamp.min.js" crossorigin="anonymous"></script>
+<script src="/bitrix/templates/t7/js/visually-impaired.js"></script>
+<script src="/bitrix/templates/t7/js/owl.carousel.min.js"></script>
+<script src="/bitrix/templates/t7/js/calendar.js?v=21042025"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            console.log('window.afterJquery', window.afterJquery)
+            window.afterJquery.map((v, i) => {
+                console.log('running ' + i);
+                v();
+            });
+        }, 10);
+    });
+</script>
+
+</body>
+
 </html>
-
-
