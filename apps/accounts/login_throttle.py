@@ -77,7 +77,7 @@ def client_key(request):
             ip = ip.ipv4_mapped
     except ValueError:
         return None
-    digest = salted_hmac("login-ip", str(ip)).hexdigest()
+    digest = salted_hmac("login-ip", str(ip), algorithm="sha256").hexdigest()
     return f"login-throttle:{{{digest}}}"
 
 
