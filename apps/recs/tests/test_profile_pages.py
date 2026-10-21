@@ -453,7 +453,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         with self.assertNumQueries(12):  # без запроса фигур (слоя фигур больше нет)
             self.page()
         self.login(exams=EXAMS, saved=[saved])
-        with self.assertNumQueries(20):
+        with self.assertNumQueries(21):  # +1 — лимит отзывов за час (comments.over_limit), виден до набора
             self.page()
 
 
