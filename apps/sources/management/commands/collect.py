@@ -32,6 +32,10 @@ DOCS = {
 }
 
 
+# В базе МГУ может называться и mgu (data/universities.csv), и msu (фикстура): настройки одни
+ALIASES = {"msu": "mgu"}
+
+
 class Command(BaseCommand):
     help = "Собрать данные вуза с его сайта и загрузить в базу: vuz_scan + import_scan одной командой"
 
@@ -54,7 +58,8 @@ class Command(BaseCommand):
         if not site:
             raise CommandError("У вуза в базе не указан сайт — передайте --site домен")
         domain = urlsplit(site if "://" in site else f"https://{site}").netloc.removeprefix("www.")
-        start = options["start"] or START.get(university.slug, [])
+        key = ALIASES.get(university.slug, university.slug)
+        start = options["start"] or START.get(key, [])
 
         if not options["no_scan"]:
             self.stdout.write(self.style.MIGRATE_HEADING(f"1. Обхожу сайт {domain}"
@@ -62,7 +67,7 @@ class Command(BaseCommand):
             scan = ["vuz_scan", domain, "--limit", str(options["limit"]), "--delay", str(options["delay"])]
             for url in start:
                 scan += ["--start", url]
-            for url in DOCS.get(university.slug, []):
+            for url in DOCS.get(key, []):
                 scan += ["--doc", url]
             call_command(*scan, stdout=self.stdout, stderr=self.stderr)
 
