@@ -190,7 +190,7 @@
     });
     results.hidden = ranked.length === 0;
     counter.hidden = false;
-    counter.textContent = ranked.length ? `Найдено: ${ranked.length} ${plural(ranked.length)}` : '';
+    counter.textContent = ranked.length ? `Найдено ${ranked.length} ${plural(ranked.length)}` : '';
     counter.hidden = ranked.length === 0;
     if (empty) empty.hidden = ranked.length > 0;
   };
