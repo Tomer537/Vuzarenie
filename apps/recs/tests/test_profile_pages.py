@@ -344,7 +344,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         # Шансов нет — в абзаце просьба ввести баллы ссылкой на /exams/ с возвратом сюда
         self.assertContains(response, '<p class="label">Долгопрудный · 2 программы</p>')
         self.assertContains(response, '<p class="comp uni-sum">Одна из них в вашей области. '
-                                      '<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</p>')
+                                      '<a href="/exams/?next=/university/a/%23programs" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</p>')
         self.assertTrue(phys.id)
 
     def test_faculties_closed_by_default(self):
