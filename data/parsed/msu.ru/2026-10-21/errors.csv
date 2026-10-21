@@ -1,2 +1,5 @@
 ﻿url,error
-https://pk.chem.msu.ru/admission/traectories,404 Client Error: Not Found for url: https://pk.chem.msu.ru/admission/traectories
+http://www.geogr.msu.ru/abiturient/pk/,404 Client Error: Not Found for url: https://www.geogr.msu.ru/abiturient/pk/
+http://www.fpo.msu.ru/index.php/priemnaya-komissiya/novyj-priem,404 Client Error: Not Found for url: http://www.fpo.msu.ru/index.php/priemnaya-komissiya/novyj-priem
+https://msu.ru/info/struct/departments/umo.html,404 Client Error: Not Found for url: https://msu.ru/divisions/rektorat/umo/
+https://cpk.msu.ru/files/2026/apeal.pdf,404 Client Error: Not Found for url: https://cpk.msu.ru/files/2026/apeal.pdf

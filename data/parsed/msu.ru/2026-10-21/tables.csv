@@ -1,196 +1,136 @@
 ﻿file,source,title,rows,rows_with_direction_code
-page1_table1.csv,https://cpk.msu.ru/,Уважаемые абитуриенты!,4,0
-page36_table1.csv,https://cpk.msu.ru/legal/prices/2025,Механико-математический факультет,13,12
-page36_table2.csv,https://cpk.msu.ru/legal/prices/2025,Факультет вычислительной математики и кибернетики,8,7
-page36_table3.csv,https://cpk.msu.ru/legal/prices/2025,Физический факультет,7,6
-page36_table4.csv,https://cpk.msu.ru/legal/prices/2025,Химический факультет,8,7
-page36_table5.csv,https://cpk.msu.ru/legal/prices/2025,Биологический факультет,12,11
-page36_table6.csv,https://cpk.msu.ru/legal/prices/2025,Факультет почвоведения,8,7
-page36_table7.csv,https://cpk.msu.ru/legal/prices/2025,Геологический факультет,4,3
-page36_table8.csv,https://cpk.msu.ru/legal/prices/2025,Географический факультет,8,7
-page36_table9.csv,https://cpk.msu.ru/legal/prices/2025,Факультет наук о материалах,4,3
-page36_table10.csv,https://cpk.msu.ru/legal/prices/2025,Факультет фундаментальной медицины,8,7
-page36_table11.csv,https://cpk.msu.ru/legal/prices/2025,Исторический факультет,13,12
-page36_table12.csv,https://cpk.msu.ru/legal/prices/2025,Филологический факультет,9,8
-page36_table13.csv,https://cpk.msu.ru/legal/prices/2025,Философский факультет,17,16
-page36_table14.csv,https://cpk.msu.ru/legal/prices/2025,Экономический факультет,28,27
-page36_table15.csv,https://cpk.msu.ru/legal/prices/2025,Юридический факультет,8,7
-page36_table16.csv,https://cpk.msu.ru/legal/prices/2025,Факультет журналистики,9,8
-page36_table17.csv,https://cpk.msu.ru/legal/prices/2025,Факультет психологии,10,9
-page36_table18.csv,https://cpk.msu.ru/legal/prices/2025,Институт стран Азии и Африки,6,5
-page36_table19.csv,https://cpk.msu.ru/legal/prices/2025,Социологический факультет,7,6
-page36_table20.csv,https://cpk.msu.ru/legal/prices/2025,Факультет иностранных языков и регионоведения,15,14
-page36_table21.csv,https://cpk.msu.ru/legal/prices/2025,Факультет биоинженерии и биоинформатики,5,4
-page36_table22.csv,https://cpk.msu.ru/legal/prices/2025,Факультет фундаментальной физико-химической инженерии,6,5
-page36_table23.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа государственного администрирования,7,6
-page36_table24.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа государственного аудита,9,8
-page36_table25.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа телевидения,7,6
-page36_table26.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа современных социальных наук,8,7
-page36_table27.csv,https://cpk.msu.ru/legal/prices/2025,Факультет политологии,20,19
-page36_table28.csv,https://cpk.msu.ru/legal/prices/2025,Факультет искусств,5,4
-page36_table29.csv,https://cpk.msu.ru/legal/prices/2025,Факультет государственного управления,18,17
-page36_table30.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа бизнеса,5,4
-page36_table31.csv,https://cpk.msu.ru/legal/prices/2025,Факультет мировой политики,5,4
-page36_table32.csv,https://cpk.msu.ru/legal/prices/2025,Московская школа экономики,10,9
-page36_table33.csv,https://cpk.msu.ru/legal/prices/2025,Факультет глобальных процессов,8,7
-page36_table34.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа перевода,6,5
-page36_table35.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа управления и инноваций,12,11
-page36_table36.csv,https://cpk.msu.ru/legal/prices/2025,Биотехнологический факультет,6,5
-page36_table37.csv,https://cpk.msu.ru/legal/prices/2025,Факультет космических исследований,4,3
-page36_table38.csv,https://cpk.msu.ru/legal/prices/2025,Факультет педагогического образования,5,4
-page36_table39.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа инновационного бизнеса,2,1
-page37_table1.csv,https://cpk.msu.ru/legal/prices/2024,Механико-математический факультет,6,5
-page37_table2.csv,https://cpk.msu.ru/legal/prices/2024,Факультет вычислительной математики и кибернетики,6,5
-page37_table3.csv,https://cpk.msu.ru/legal/prices/2024,Физический факультет,4,3
-page37_table4.csv,https://cpk.msu.ru/legal/prices/2024,Химический факультет,4,3
-page37_table5.csv,https://cpk.msu.ru/legal/prices/2024,Биологический факультет,6,5
-page37_table6.csv,https://cpk.msu.ru/legal/prices/2024,Факультет почвоведения,4,3
-page37_table7.csv,https://cpk.msu.ru/legal/prices/2024,Геологический факультет,2,1
-page37_table8.csv,https://cpk.msu.ru/legal/prices/2024,Географический факультет,4,3
-page37_table9.csv,https://cpk.msu.ru/legal/prices/2024,Факультет наук о материалах,3,2
-page37_table10.csv,https://cpk.msu.ru/legal/prices/2024,Факультет фундаментальной медицины,4,3
-page37_table11.csv,https://cpk.msu.ru/legal/prices/2024,Исторический факультет,8,7
-page37_table12.csv,https://cpk.msu.ru/legal/prices/2024,Филологический факультет,7,6
-page37_table13.csv,https://cpk.msu.ru/legal/prices/2024,Философский факультет,8,7
-page37_table14.csv,https://cpk.msu.ru/legal/prices/2024,Экономический факультет,14,13
-page37_table15.csv,https://cpk.msu.ru/legal/prices/2024,Юридический факультет,7,6
-page37_table16.csv,https://cpk.msu.ru/legal/prices/2024,Факультет журналистики,6,5
-page37_table17.csv,https://cpk.msu.ru/legal/prices/2024,Факультет психологии,7,6
-page37_table18.csv,https://cpk.msu.ru/legal/prices/2024,Институт стран Азии и Африки,3,2
-page37_table19.csv,https://cpk.msu.ru/legal/prices/2024,Социологический факультет,4,3
-page37_table20.csv,https://cpk.msu.ru/legal/prices/2024,Факультет иностранных языков и регионоведения,11,10
-page37_table21.csv,https://cpk.msu.ru/legal/prices/2024,Факультет биоинженерии и биоинформатики,3,2
-page37_table22.csv,https://cpk.msu.ru/legal/prices/2024,Факультет фундаментальной физико-химической инженерии,3,2
-page37_table23.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа инновационного бизнеса,3,2
-page37_table24.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа государственного администрирования,6,5
-page37_table25.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа государственного аудита,5,4
-page37_table26.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа телевидения,4,3
-page37_table27.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа современных социальных наук,6,5
-page37_table28.csv,https://cpk.msu.ru/legal/prices/2024,Факультет политологии,9,8
-page37_table29.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа культурной политики и управления в гуманитарной сфере,7,6
-page37_table30.csv,https://cpk.msu.ru/legal/prices/2024,Факультет искусств,4,3
-page37_table31.csv,https://cpk.msu.ru/legal/prices/2024,Факультет государственного управления,9,8
-page37_table32.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа бизнеса,3,2
-page37_table33.csv,https://cpk.msu.ru/legal/prices/2024,Факультет мировой политики,3,2
-page37_table34.csv,https://cpk.msu.ru/legal/prices/2024,Московская школа экономики,5,4
-page37_table35.csv,https://cpk.msu.ru/legal/prices/2024,Факультет глобальных процессов,6,5
-page37_table36.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа перевода,4,3
-page37_table37.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа управления и инноваций,6,5
-page37_table38.csv,https://cpk.msu.ru/legal/prices/2024,Биотехнологический факультет,2,1
-page37_table39.csv,https://cpk.msu.ru/legal/prices/2024,Факультет космических исследований,3,2
-page37_table40.csv,https://cpk.msu.ru/legal/prices/2024,Факультет педагогического образования,4,3
-page37_table41.csv,https://cpk.msu.ru/legal/prices/2024,Филиал МГУ имени М.В. Ломоносова в городе Дубне,2,1
-page37_table42.csv,https://cpk.msu.ru/legal/prices/2024,Филиал в г. Грозном,4,3
-page37_table43.csv,https://cpk.msu.ru/legal/prices/2024,Филиал в г. Севастополе,5,4
-page38_table1.csv,https://cpk.msu.ru/legal/prices/2023,Механико-математический факультет,8,7
-page38_table2.csv,https://cpk.msu.ru/legal/prices/2023,Факультет вычислительной математики и кибернетики,7,6
-page38_table3.csv,https://cpk.msu.ru/legal/prices/2023,Физический факультет,4,3
-page38_table4.csv,https://cpk.msu.ru/legal/prices/2023,Химический факультет,7,6
-page38_table5.csv,https://cpk.msu.ru/legal/prices/2023,Биологический факультет,7,6
-page38_table6.csv,https://cpk.msu.ru/legal/prices/2023,Факультет почвоведения,5,4
-page38_table7.csv,https://cpk.msu.ru/legal/prices/2023,Геологический факультет,3,2
-page38_table8.csv,https://cpk.msu.ru/legal/prices/2023,Географический факультет,5,4
-page38_table9.csv,https://cpk.msu.ru/legal/prices/2023,Факультет наук о материалах,4,3
-page38_table10.csv,https://cpk.msu.ru/legal/prices/2023,Факультет Фундаментальной медицины,6,5
-page38_table11.csv,https://cpk.msu.ru/legal/prices/2023,Исторический факультет,14,13
-page38_table12.csv,https://cpk.msu.ru/legal/prices/2023,Филологический факультет,8,7
-page38_table13.csv,https://cpk.msu.ru/legal/prices/2023,Философский факультет,11,10
-page38_table14.csv,https://cpk.msu.ru/legal/prices/2023,Экономический факультет,14,13
-page38_table15.csv,https://cpk.msu.ru/legal/prices/2023,Юридический факультет,9,8
-page38_table16.csv,https://cpk.msu.ru/legal/prices/2023,Факультет журналистики,8,7
-page38_table17.csv,https://cpk.msu.ru/legal/prices/2023,Факультет психологии,8,7
-page38_table18.csv,https://cpk.msu.ru/legal/prices/2023,Институт стран Азии и Африки,4,3
-page38_table19.csv,https://cpk.msu.ru/legal/prices/2023,Социологический факультет,4,3
-page38_table20.csv,https://cpk.msu.ru/legal/prices/2023,Факультет иностранных языков и регионоведения,12,11
-page38_table21.csv,https://cpk.msu.ru/legal/prices/2023,Факультет биоинженерии и биоинформатики,2,1
-page38_table22.csv,https://cpk.msu.ru/legal/prices/2023,Факультет фундаментальной физико-химической инженерии,4,3
-page38_table23.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа инновационного бизнеса,3,2
-page38_table24.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа государственного администрирования,4,3
-page38_table25.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа государственного аудита,5,4
-page38_table26.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа телевидения(факультет),5,4
-page38_table27.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа современных социальных наук(факультет),7,6
-page38_table28.csv,https://cpk.msu.ru/legal/prices/2023,Факультет политологии,10,9
-page38_table29.csv,https://cpk.msu.ru/legal/prices/2023,Факультет высшая школа культурной политики и управления в гуманитарной сфере (факультет),7,6
-page38_table30.csv,https://cpk.msu.ru/legal/prices/2023,Факультет искусств,4,3
-page38_table31.csv,https://cpk.msu.ru/legal/prices/2023,Факультет государственного управления,12,11
-page38_table32.csv,https://cpk.msu.ru/legal/prices/2023,Факультет Высшая школа бизнеса,3,2
-page38_table33.csv,https://cpk.msu.ru/legal/prices/2023,Факультет мировой политики,3,2
-page38_table34.csv,https://cpk.msu.ru/legal/prices/2023,Факультет московская школа экономики,5,4
-page38_table35.csv,https://cpk.msu.ru/legal/prices/2023,Факультет глобальных процессов,5,4
-page38_table36.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа перевода,4,3
-page38_table37.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа управления и инноваций,5,4
-page38_table38.csv,https://cpk.msu.ru/legal/prices/2023,Биотехологический факультет,5,4
-page38_table39.csv,https://cpk.msu.ru/legal/prices/2023,Факультет космических исследований,5,4
-page38_table40.csv,https://cpk.msu.ru/legal/prices/2023,Факультет педагогического образования,2,1
-page38_table41.csv,https://cpk.msu.ru/legal/prices/2023,Филиал МГУ в г. Грозном,4,3
-page38_table42.csv,https://cpk.msu.ru/legal/prices/2023,Филиал МГУ в Севастополе,13,12
-page43_table1.csv,https://pk.math.msu.ru/abiturientam/speczialitet/prohodnye-bally-proshlyh-let/,Максимальная сумма баллов – 410,12,0
-page44_table1.csv,https://pk.math.msu.ru/abiturientam/speczialitet/varianty-dvi-proshlyh-let/,Также факультет выпустил учебное пособие для подготовки к ДВИ по математике.,16,0
-page46_table1.csv,https://pk.math.msu.ru/abiturientam/speczialitet/individualnye-dostizheniya-i-olimpiady/,Полный список преимуществ для победителей и призёров Перечневых олимпиад школьников при поступлении в МГУ можно найти здесь . Перечень олимпиад школьников на 2025/2026 учебный год и их уровней доступе,11,0
-page50_table1.csv,https://pk.cs.msu.ru/bak_exams,Это относится к следующим категориям поступающих:,3,0
-page50_table2.csv,https://pk.cs.msu.ru/bak_exams,Лица поступающие на базе среднего профессионального образования:,3,0
-page51_table1.csv,https://pk.cs.msu.ru/bak_past_entrance_examinations,Варианты ДВИ по математике,11,0
-page52_table1.csv,https://pk.cs.msu.ru/bak_educational_programs,Поступающим на основные образовательные программы:,13,12
-page52_table2.csv,https://pk.cs.msu.ru/bak_educational_programs,Поступающим на программы для иностранных граждан:,3,2
-page53_table1.csv,https://pk.cs.msu.ru/mag_educational_programs,Поступающим на основные образовательные программы:,4,3
-page53_table2.csv,https://pk.cs.msu.ru/mag_educational_programs,Поступающим на программы для иностранных граждан:,3,2
-page54_table1.csv,https://pk.cs.msu.ru/bak_past_passing_score,Проходные баллы прошлых лет,23,0
-page55_table1.csv,https://pk.cs.msu.ru/mag_past_passing_score,"Проходные баллы на направление ""Прикладная математика и информатика"" (бюджетное отделение) в 2015–2025 годах:",12,0
-page56_table1.csv,https://pk.cs.msu.ru/privilege,Олимпиады по математике,24,0
-page56_table2.csv,https://pk.cs.msu.ru/privilege,Олимпиады по информатике,27,0
-page56_table3.csv,https://pk.cs.msu.ru/privilege,Олимпиады по физике,18,0
-page59_table1.csv,https://pk.cs.msu.ru/node/409,Код абитуриента – последние 5 цифр номера заявления в системе webanketa.msu.ru,12,0
-page60_table1.csv,https://pk.cs.msu.ru/node/408,Код абитуриента – последние 5 цифр номера заявления в системе webanketa.msu.ru,230,0
-page69_table1.csv,https://pk.cs.msu.ru/mag_programs_tests,НАБОР И РАСПРЕДЕЛЕНИЕ ЗАВЕРШЕНЫ,9,0
-page69_table2.csv,https://pk.cs.msu.ru/mag_programs_tests,Прием на программу завершен.,12,0
-page69_table3.csv,https://pk.cs.msu.ru/mag_programs_tests,группа в ТГ,10,0
-page69_table4.csv,https://pk.cs.msu.ru/mag_programs_tests,Прием на программу завершен.,9,0
-page69_table5.csv,https://pk.cs.msu.ru/mag_programs_tests,Степаненко Виктор Михайлович v.stepanenko@rcc.msu.ru,3,0
-page77_table1.csv,https://cpk.msu.ru/exam/106,Список участников,794,0
-page78_table1.csv,https://cpk.msu.ru/exam/119,Список участников,1060,0
-page79_table1.csv,https://cpk.msu.ru/exam/126,Список участников,251,0
-page80_table1.csv,https://cpk.msu.ru/exam/125,Список участников,515,0
-page81_table1.csv,https://cpk.msu.ru/exam/130,Список участников,536,0
-page82_table1.csv,https://cpk.msu.ru/exam/135,Список участников,310,0
-page83_table1.csv,https://cpk.msu.ru/exam/139,Список участников,98,0
-page84_table1.csv,https://cpk.msu.ru/exam/140,Список участников,305,0
-page85_table1.csv,https://cpk.msu.ru/exam/162,Список участников,69,0
-page86_table1.csv,https://cpk.msu.ru/exam/161,Список участников,50,0
-page87_table1.csv,https://cpk.msu.ru/exam/163,Список участников,6,0
-page88_table1.csv,https://cpk.msu.ru/exam/167,Список участников,21,0
-page89_table1.csv,https://cpk.msu.ru/exam/169,Список участников,6,0
-page90_table1.csv,https://cpk.msu.ru/exam/165,Список участников,9,0
-page91_table1.csv,https://cpk.msu.ru/exam/105,Список участников,177,0
-page92_table1.csv,https://cpk.msu.ru/exam/110,Список участников,206,0
-page93_table1.csv,https://cpk.msu.ru/exam/109,Список участников,266,0
-page94_table1.csv,https://cpk.msu.ru/exam/115,Список участников,140,0
-page95_table1.csv,https://cpk.msu.ru/exam/114,Список участников,287,0
-page96_table1.csv,https://cpk.msu.ru/exam/121,Список участников,77,0
-page97_table1.csv,https://cpk.msu.ru/exam/122,Список участников,699,0
-page98_table1.csv,https://cpk.msu.ru/exam/127,Список участников,659,0
-page99_table1.csv,https://cpk.msu.ru/exam/170,Список участников,552,0
-page100_table1.csv,https://cpk.msu.ru/exam/131,Список участников,159,0
-page101_table1.csv,https://cpk.msu.ru/exam/136,Список участников,1624,0
-page102_table1.csv,https://cpk.msu.ru/exam/141,Список участников,80,0
-page103_table1.csv,https://cpk.msu.ru/exam/143,Список участников,176,0
-page104_table1.csv,https://cpk.msu.ru/exam/142,Список участников,108,0
-page105_table1.csv,https://cpk.msu.ru/exam/146,Список участников,105,0
-page106_table1.csv,https://cpk.msu.ru/exam/144,Список участников,151,0
-page107_table1.csv,https://cpk.msu.ru/exam/148,Список участников,30,0
-page108_table1.csv,https://cpk.msu.ru/exam/145,Список участников,53,0
-page109_table1.csv,https://cpk.msu.ru/exam/147,Список участников,56,0
-page110_table1.csv,https://cpk.msu.ru/exam/149,Список участников,130,0
-page111_table1.csv,https://cpk.msu.ru/exam/150,Список участников,23,0
-page112_table1.csv,https://cpk.msu.ru/exam/151,Список участников,23,0
-page113_table1.csv,https://www.phys.msu.ru/abiturienty-spetsialitet.php,В 2026 году на физическом факультете открыт набор на специалитет по следующим направлениям:,5,4
-page116_table1.csv,https://pk.chem.msu.ru/postuplenie/kontrolnye-cifry-priema,Сроки обучения:,11,9
-page120_table1.csv,https://pk.chem.msu.ru/admission/programs,"Compatriots and citizens of Belarus, Kazakhstan and Kyrgyzstan could apply for vacancies the same way as Russia citizens do.",5,4
-page122_table1.csv,http://soil.msu.ru/postuplenie/den-otkrytykh-dverej/2408-konkurs-i-prokhodnye-bally-na-fakultet-pochvovedeniya,Конкурс и проходные баллы на факультет почвоведения,29,0
-page124_table1.csv,https://soil.msu.ru/obrazovanie/studentu/obrazovatelnye-programmy-bakalavriat,Вложения:,4,4
-page124_table2.csv,https://soil.msu.ru/obrazovanie/studentu/obrazovatelnye-programmy-bakalavriat,Вложения:,9,2
-page124_table3.csv,https://soil.msu.ru/obrazovanie/studentu/obrazovatelnye-programmy-bakalavriat,Вложения:,2,2
-page127_table1.csv,https://soil.msu.ru/postuplenie/napravleniya-podgotovki,,1,1
-page130_table1.csv,http://soil.msu.ru/postuplenie/napravleniya-podgotovki,,1,1
-page134_table1.csv,http://soil.msu.ru/postuplenie/postupayushchim-v-bakalavriat/5359-dopolnitelnye-vstupitelnye-ispytaniya-2026,,1,1
-page137_table1.csv,https://soil.msu.ru/postuplenie/napravleniya-podgotovki/1006-20800,,1,1
-page143_table1.csv,http://soil.msu.ru/postuplenie/napravleniya-podgotovki/1006-20800,,1,1
+page2_table1.csv,https://cpk.msu.ru/,Уважаемые абитуриенты!,4,0
+page7_table1.csv,https://msu.ru/entrance/pr-b-2025.php,Проходные баллы в 2025 году на бюджетные места,86,0
+page8_table1.csv,https://msu.ru/entrance/pr-b-2024.php,Проходные баллы в 2024 году на бюджетные места,71,0
+page9_table1.csv,https://msu.ru/entrance/pr-b-2023.php,Проходные баллы в 2023 году на бюджетные места,67,0
+page43_table1.csv,http://www.ffl.msu.ru/apply/admissions-office/index.php,Структура приёма на факультет в 2026 году,6,0
+page47_table1.csv,http://biotech.msu.ru/dlya-postupayushchikh.html,"Информация о наличии направлений и программ биотехнологического факультета с указанием числа мест и вступительных экзаменов, на которые ведётся приём в 2026 году:",7,4
+page53_table1.csv,https://cpk.msu.ru/legal/prices/2025,Механико-математический факультет,13,12
+page53_table2.csv,https://cpk.msu.ru/legal/prices/2025,Факультет вычислительной математики и кибернетики,8,7
+page53_table3.csv,https://cpk.msu.ru/legal/prices/2025,Физический факультет,7,6
+page53_table4.csv,https://cpk.msu.ru/legal/prices/2025,Химический факультет,8,7
+page53_table5.csv,https://cpk.msu.ru/legal/prices/2025,Биологический факультет,12,11
+page53_table6.csv,https://cpk.msu.ru/legal/prices/2025,Факультет почвоведения,8,7
+page53_table7.csv,https://cpk.msu.ru/legal/prices/2025,Геологический факультет,4,3
+page53_table8.csv,https://cpk.msu.ru/legal/prices/2025,Географический факультет,8,7
+page53_table9.csv,https://cpk.msu.ru/legal/prices/2025,Факультет наук о материалах,4,3
+page53_table10.csv,https://cpk.msu.ru/legal/prices/2025,Факультет фундаментальной медицины,8,7
+page53_table11.csv,https://cpk.msu.ru/legal/prices/2025,Исторический факультет,13,12
+page53_table12.csv,https://cpk.msu.ru/legal/prices/2025,Филологический факультет,9,8
+page53_table13.csv,https://cpk.msu.ru/legal/prices/2025,Философский факультет,17,16
+page53_table14.csv,https://cpk.msu.ru/legal/prices/2025,Экономический факультет,28,27
+page53_table15.csv,https://cpk.msu.ru/legal/prices/2025,Юридический факультет,8,7
+page53_table16.csv,https://cpk.msu.ru/legal/prices/2025,Факультет журналистики,9,8
+page53_table17.csv,https://cpk.msu.ru/legal/prices/2025,Факультет психологии,10,9
+page53_table18.csv,https://cpk.msu.ru/legal/prices/2025,Институт стран Азии и Африки,6,5
+page53_table19.csv,https://cpk.msu.ru/legal/prices/2025,Социологический факультет,7,6
+page53_table20.csv,https://cpk.msu.ru/legal/prices/2025,Факультет иностранных языков и регионоведения,15,14
+page53_table21.csv,https://cpk.msu.ru/legal/prices/2025,Факультет биоинженерии и биоинформатики,5,4
+page53_table22.csv,https://cpk.msu.ru/legal/prices/2025,Факультет фундаментальной физико-химической инженерии,6,5
+page53_table23.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа государственного администрирования,7,6
+page53_table24.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа государственного аудита,9,8
+page53_table25.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа телевидения,7,6
+page53_table26.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа современных социальных наук,8,7
+page53_table27.csv,https://cpk.msu.ru/legal/prices/2025,Факультет политологии,20,19
+page53_table28.csv,https://cpk.msu.ru/legal/prices/2025,Факультет искусств,5,4
+page53_table29.csv,https://cpk.msu.ru/legal/prices/2025,Факультет государственного управления,18,17
+page53_table30.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа бизнеса,5,4
+page53_table31.csv,https://cpk.msu.ru/legal/prices/2025,Факультет мировой политики,5,4
+page53_table32.csv,https://cpk.msu.ru/legal/prices/2025,Московская школа экономики,10,9
+page53_table33.csv,https://cpk.msu.ru/legal/prices/2025,Факультет глобальных процессов,8,7
+page53_table34.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа перевода,6,5
+page53_table35.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа управления и инноваций,12,11
+page53_table36.csv,https://cpk.msu.ru/legal/prices/2025,Биотехнологический факультет,6,5
+page53_table37.csv,https://cpk.msu.ru/legal/prices/2025,Факультет космических исследований,4,3
+page53_table38.csv,https://cpk.msu.ru/legal/prices/2025,Факультет педагогического образования,5,4
+page53_table39.csv,https://cpk.msu.ru/legal/prices/2025,Высшая школа инновационного бизнеса,2,1
+page54_table1.csv,https://cpk.msu.ru/legal/prices/2024,Механико-математический факультет,6,5
+page54_table2.csv,https://cpk.msu.ru/legal/prices/2024,Факультет вычислительной математики и кибернетики,6,5
+page54_table3.csv,https://cpk.msu.ru/legal/prices/2024,Физический факультет,4,3
+page54_table4.csv,https://cpk.msu.ru/legal/prices/2024,Химический факультет,4,3
+page54_table5.csv,https://cpk.msu.ru/legal/prices/2024,Биологический факультет,6,5
+page54_table6.csv,https://cpk.msu.ru/legal/prices/2024,Факультет почвоведения,4,3
+page54_table7.csv,https://cpk.msu.ru/legal/prices/2024,Геологический факультет,2,1
+page54_table8.csv,https://cpk.msu.ru/legal/prices/2024,Географический факультет,4,3
+page54_table9.csv,https://cpk.msu.ru/legal/prices/2024,Факультет наук о материалах,3,2
+page54_table10.csv,https://cpk.msu.ru/legal/prices/2024,Факультет фундаментальной медицины,4,3
+page54_table11.csv,https://cpk.msu.ru/legal/prices/2024,Исторический факультет,8,7
+page54_table12.csv,https://cpk.msu.ru/legal/prices/2024,Филологический факультет,7,6
+page54_table13.csv,https://cpk.msu.ru/legal/prices/2024,Философский факультет,8,7
+page54_table14.csv,https://cpk.msu.ru/legal/prices/2024,Экономический факультет,14,13
+page54_table15.csv,https://cpk.msu.ru/legal/prices/2024,Юридический факультет,7,6
+page54_table16.csv,https://cpk.msu.ru/legal/prices/2024,Факультет журналистики,6,5
+page54_table17.csv,https://cpk.msu.ru/legal/prices/2024,Факультет психологии,7,6
+page54_table18.csv,https://cpk.msu.ru/legal/prices/2024,Институт стран Азии и Африки,3,2
+page54_table19.csv,https://cpk.msu.ru/legal/prices/2024,Социологический факультет,4,3
+page54_table20.csv,https://cpk.msu.ru/legal/prices/2024,Факультет иностранных языков и регионоведения,11,10
+page54_table21.csv,https://cpk.msu.ru/legal/prices/2024,Факультет биоинженерии и биоинформатики,3,2
+page54_table22.csv,https://cpk.msu.ru/legal/prices/2024,Факультет фундаментальной физико-химической инженерии,3,2
+page54_table23.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа инновационного бизнеса,3,2
+page54_table24.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа государственного администрирования,6,5
+page54_table25.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа государственного аудита,5,4
+page54_table26.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа телевидения,4,3
+page54_table27.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа современных социальных наук,6,5
+page54_table28.csv,https://cpk.msu.ru/legal/prices/2024,Факультет политологии,9,8
+page54_table29.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа культурной политики и управления в гуманитарной сфере,7,6
+page54_table30.csv,https://cpk.msu.ru/legal/prices/2024,Факультет искусств,4,3
+page54_table31.csv,https://cpk.msu.ru/legal/prices/2024,Факультет государственного управления,9,8
+page54_table32.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа бизнеса,3,2
+page54_table33.csv,https://cpk.msu.ru/legal/prices/2024,Факультет мировой политики,3,2
+page54_table34.csv,https://cpk.msu.ru/legal/prices/2024,Московская школа экономики,5,4
+page54_table35.csv,https://cpk.msu.ru/legal/prices/2024,Факультет глобальных процессов,6,5
+page54_table36.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа перевода,4,3
+page54_table37.csv,https://cpk.msu.ru/legal/prices/2024,Высшая школа управления и инноваций,6,5
+page54_table38.csv,https://cpk.msu.ru/legal/prices/2024,Биотехнологический факультет,2,1
+page54_table39.csv,https://cpk.msu.ru/legal/prices/2024,Факультет космических исследований,3,2
+page54_table40.csv,https://cpk.msu.ru/legal/prices/2024,Факультет педагогического образования,4,3
+page54_table41.csv,https://cpk.msu.ru/legal/prices/2024,Филиал МГУ имени М.В. Ломоносова в городе Дубне,2,1
+page54_table42.csv,https://cpk.msu.ru/legal/prices/2024,Филиал в г. Грозном,4,3
+page54_table43.csv,https://cpk.msu.ru/legal/prices/2024,Филиал в г. Севастополе,5,4
+page55_table1.csv,https://cpk.msu.ru/legal/prices/2023,Механико-математический факультет,8,7
+page55_table2.csv,https://cpk.msu.ru/legal/prices/2023,Факультет вычислительной математики и кибернетики,7,6
+page55_table3.csv,https://cpk.msu.ru/legal/prices/2023,Физический факультет,4,3
+page55_table4.csv,https://cpk.msu.ru/legal/prices/2023,Химический факультет,7,6
+page55_table5.csv,https://cpk.msu.ru/legal/prices/2023,Биологический факультет,7,6
+page55_table6.csv,https://cpk.msu.ru/legal/prices/2023,Факультет почвоведения,5,4
+page55_table7.csv,https://cpk.msu.ru/legal/prices/2023,Геологический факультет,3,2
+page55_table8.csv,https://cpk.msu.ru/legal/prices/2023,Географический факультет,5,4
+page55_table9.csv,https://cpk.msu.ru/legal/prices/2023,Факультет наук о материалах,4,3
+page55_table10.csv,https://cpk.msu.ru/legal/prices/2023,Факультет Фундаментальной медицины,6,5
+page55_table11.csv,https://cpk.msu.ru/legal/prices/2023,Исторический факультет,14,13
+page55_table12.csv,https://cpk.msu.ru/legal/prices/2023,Филологический факультет,8,7
+page55_table13.csv,https://cpk.msu.ru/legal/prices/2023,Философский факультет,11,10
+page55_table14.csv,https://cpk.msu.ru/legal/prices/2023,Экономический факультет,14,13
+page55_table15.csv,https://cpk.msu.ru/legal/prices/2023,Юридический факультет,9,8
+page55_table16.csv,https://cpk.msu.ru/legal/prices/2023,Факультет журналистики,8,7
+page55_table17.csv,https://cpk.msu.ru/legal/prices/2023,Факультет психологии,8,7
+page55_table18.csv,https://cpk.msu.ru/legal/prices/2023,Институт стран Азии и Африки,4,3
+page55_table19.csv,https://cpk.msu.ru/legal/prices/2023,Социологический факультет,4,3
+page55_table20.csv,https://cpk.msu.ru/legal/prices/2023,Факультет иностранных языков и регионоведения,12,11
+page55_table21.csv,https://cpk.msu.ru/legal/prices/2023,Факультет биоинженерии и биоинформатики,2,1
+page55_table22.csv,https://cpk.msu.ru/legal/prices/2023,Факультет фундаментальной физико-химической инженерии,4,3
+page55_table23.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа инновационного бизнеса,3,2
+page55_table24.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа государственного администрирования,4,3
+page55_table25.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа государственного аудита,5,4
+page55_table26.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа телевидения(факультет),5,4
+page55_table27.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа современных социальных наук(факультет),7,6
+page55_table28.csv,https://cpk.msu.ru/legal/prices/2023,Факультет политологии,10,9
+page55_table29.csv,https://cpk.msu.ru/legal/prices/2023,Факультет высшая школа культурной политики и управления в гуманитарной сфере (факультет),7,6
+page55_table30.csv,https://cpk.msu.ru/legal/prices/2023,Факультет искусств,4,3
+page55_table31.csv,https://cpk.msu.ru/legal/prices/2023,Факультет государственного управления,12,11
+page55_table32.csv,https://cpk.msu.ru/legal/prices/2023,Факультет Высшая школа бизнеса,3,2
+page55_table33.csv,https://cpk.msu.ru/legal/prices/2023,Факультет мировой политики,3,2
+page55_table34.csv,https://cpk.msu.ru/legal/prices/2023,Факультет московская школа экономики,5,4
+page55_table35.csv,https://cpk.msu.ru/legal/prices/2023,Факультет глобальных процессов,5,4
+page55_table36.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа перевода,4,3
+page55_table37.csv,https://cpk.msu.ru/legal/prices/2023,Высшая школа управления и инноваций,5,4
+page55_table38.csv,https://cpk.msu.ru/legal/prices/2023,Биотехологический факультет,5,4
+page55_table39.csv,https://cpk.msu.ru/legal/prices/2023,Факультет космических исследований,5,4
+page55_table40.csv,https://cpk.msu.ru/legal/prices/2023,Факультет педагогического образования,2,1
+page55_table41.csv,https://cpk.msu.ru/legal/prices/2023,Филиал МГУ в г. Грозном,4,3
+page55_table42.csv,https://cpk.msu.ru/legal/prices/2023,Филиал МГУ в Севастополе,13,12
+page63_table1.csv,https://msu.ru/sveden/eduStandarts/1989/,"Карточка образовательного стандарта ""Зарубежное регионоведение"" (код направления подготовки (специальности) 41.03.01, 41.04.01)",7,1
+page64_table1.csv,https://msu.ru/sveden/eduStandarts/1991/,"Карточка образовательного стандарта ""Международные отношения"" (код направления подготовки (специальности) 41.03.05, 41.04.05)",7,1
+page65_table1.csv,https://msu.ru/sveden/eduStandarts/1990/,"Карточка образовательного стандарта ""Зарубежное регионоведение"" (код направления подготовки (специальности) 41.04.01)",7,1
+page66_table1.csv,https://msu.ru/sveden/eduStandarts/1992/,"Карточка образовательного стандарта ""Международные отношения"" (код направления подготовки (специальности) 41.04.05)",7,1
+page67_table1.csv,https://msu.ru/sveden/education/informatsiya-o-chislennosti-obuchayushchikhsya-po-realizuemym-obrazovatelnym-programmam.php,Информация о численности обучающихся по реализуемым образовательным программам,169,121
