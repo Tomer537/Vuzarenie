@@ -28,12 +28,13 @@ def _podbor_url(data):
 
 @require_POST
 def interests_save(request):
-    """Форма фильтров подбора: сохраняет «Мои области» и предпочтения, потом открывает подбор.
+    """Форма фильтров подбора и выбор областей на главной: сохраняет «Мои области» и предпочтения, потом открывает подбор.
 
     Пишем только здесь, по POST: открытая чужая ссылка на подбор ничего не меняет (план, 3.4).
     Ни одного отмеченного чипа — «показать все области»: интересы снимаются без исключения
     (save_selected), и подбор, лента, главная дальше работают без них.
     Если в форме ошибка (например, цена −5), ничего не сохраняем — подбор покажет ошибку сам.
+    Предпочтения — только из полей, что пришли: главная шлёт одни области, город, места и цену она не трогает.
     """
     area_options = podbor_services.area_options()
     form = PodborForm(request.POST, area_options=area_options)
@@ -41,7 +42,10 @@ def interests_save(request):
         filters = form.filters()
         store = get_store(request)
         save_selected(store, filters["area_codes"], [a["code"] for a in area_options])
-        store.set_prefs(city=filters["city"], place=filters["place"], max_fee=filters["max_fee"])
+        prefs = {name: filters[name] for name in ("city", "place", "max_fee") if name in request.POST}
+        if prefs:
+            current = store.get_prefs()
+            store.set_prefs(**{**{name: current[name] for name in ("city", "place", "max_fee")}, **prefs})
     return redirect(_podbor_url(request.POST))
 
 

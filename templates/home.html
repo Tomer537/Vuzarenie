@@ -7,8 +7,10 @@
     Крупный абзац: начало чернилами, продолжение проявляется при прокрутке (.lightup)
     «Что вам интересно?» — все области абзацем; отмеченные залиты цветом своего типа (.fill)
     Справа: «Выбрано N областей · M программ», «Показать M программ», «Не знаю, пройти тест» / «Мой результат»
-  Форма GET /podbor/: чекбоксы areas и only_areas=on; без отмеченных — все программы. Без JS работает обычной
-  отправкой, числа и кнопка — с сервера; home.js пересчитывает их и зажигает лучи при каждом клике.
+  Форма POST interests_save, как фильтры подбора: отмеченное сохраняется «Моими областями» (и гостю, и вошедшему),
+  потом открывается /podbor/?areas=…&only_areas=on; без отмеченных — все области. Город, места и цену форма не шлёт —
+  они не меняются. Без JS работает обычной отправкой, числа и кнопка — с сервера; home.js пересчитывает их и зажигает
+  лучи при каждом клике.
   Контекст: areas [{code, name, type_code, programs_count, marked}], marked_count, marked_programs, lit_types, has_quiz.
 {% endcomment %}
 
@@ -27,7 +29,8 @@
     <p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. <span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>
   </section>
 
-  <form class="pick" method="get" action="{% url 'podbor' %}" aria-labelledby="pick-title" autocomplete="off" data-home-pick>
+  <form class="pick" method="post" action="{% url 'interests_save' %}" aria-labelledby="pick-title" autocomplete="off" data-home-pick>
+    {% csrf_token %}
     <div class="pick__q"><h2 id="pick-title">Что вам интересно?</h2></div>
     <p class="cloud">
       {% for a in areas %}<span class="item"><label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden" name="areas" value="{{ a.code }}" data-type="{{ a.type_code }}" data-count="{{ a.programs_count }}"{% if a.marked %} checked{% endif %}>{{ a.name }}</label>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
