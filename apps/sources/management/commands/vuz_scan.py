@@ -248,13 +248,16 @@ class Command(BaseCommand):
             text_pages = []
         # Страница проходных баллов без кодов направлений (МГУ: «Факультет | Направление | Балл») —
         # сохраняем все её таблицы, разберёт import_scan
-        if not useful_tables and SCORE_PAGE.search(f"{url} " + " ".join(t for _, t in text_pages)[:5000]):
+        score_page = bool(SCORE_PAGE.search(f"{url} " + " ".join(t for _, t in text_pages)[:5000]))
+        if not useful_tables and score_page:
             useful_tables = [t for t in found_tables if len(t["rows"]) >= 3]
         found_features = self.mark(features.find(text_pages), url)
         found_partners = self.mark(features.find_partners(text_pages), url)
 
         saved = ""
-        if page["explicit"] or useful_tables or found_features or found_partners:
+        # Страницу про проходные баллы сохраняем всегда, даже без таблиц: баллы бывают картинкой,
+        # блоками на странице или ссылкой на файл — по сохранённой странице видно, как дописать разбор
+        if page["explicit"] or useful_tables or found_features or found_partners or score_page:
             self.pages_saved += 1
             n = self.pages_saved
             saved = self.save_raw(f"page{n}", url, content)
