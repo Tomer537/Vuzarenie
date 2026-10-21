@@ -152,6 +152,8 @@ def podbor(request):
         "saved_ids": _saved_ids(request),
         # «Ещё N программ доступны только на платной основе»: ссылка — те же фильтры с «Только платное» (GET без JS)
         "paid_url": _filters_url({**filters, "place": "paid"}),
+        # «N программ не подходят по предметам»: «по предметам» — к баллам, без JS — /exams/ с возвратом на эти фильтры
+        "exams_url": f"{reverse('exams')}?{urlencode({'next': request.get_full_path()})}",
         # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
         "can_reset": bool(request.GET) or differs_from_quiz(get_store(request), quiz_result),
     })
