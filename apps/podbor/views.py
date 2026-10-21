@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django import forms
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -59,6 +60,22 @@ def exams(request):
     })
 
 
+def _without_invalid(form, data, saved_areas):
+    """Неверный параметр в адресе (город без программ, «abc» в цене, неизвестная область) отбрасывает только себя:
+    остальные фильтры и «Мои области» остаются. У списка (areas, unis) уходят только неверные значения; не осталось
+    ни одной области — «Мои области». Возвращает исправленную копию data."""
+    data = data.copy()
+    for name in form.errors:
+        field = form.fields.get(name)
+        if isinstance(field, forms.MultipleChoiceField):
+            valid = {str(value) for value, _ in field.choices}
+            kept = [value for value in data.getlist(name) if value in valid]
+            data.setlist(name, kept if kept or name != "areas" else saved_areas)
+        else:
+            data.pop(name, None)
+    return data
+
+
 def podbor(request):
     """Подбор программ: группы «надёжно / реально / мечта» с причинами."""
     profile = get_profile(request)  # «Мои области», предпочтения, баллы, список, лайки
@@ -81,6 +98,8 @@ def podbor(request):
         elif "areas" not in data:
             data.setlist("areas", saved_areas)
         form = PodborForm(data, area_options=area_options)
+        if not form.is_valid():
+            form = PodborForm(_without_invalid(form, data, saved_areas), area_options=area_options)
     else:
         # Обычный заход: отмечены «Мои области», фильтры как в прошлый раз
         form = PodborForm(initial={"areas": saved_areas, **prefs}, area_options=area_options)
@@ -90,7 +109,8 @@ def podbor(request):
     if form.is_bound and form.is_valid():
         filters = form.filters()
     else:
-        initial = form.initial
+        # Обычный заход; адрес, который не исправить, — тоже «Мои области» и прошлые фильтры
+        initial = {"areas": saved_areas, **prefs} if form.is_bound else form.initial
         filters = {
             "area_codes": initial.get("areas", []),
             "city": initial.get("city", ""),
