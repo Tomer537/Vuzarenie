@@ -19,6 +19,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=bind,source=requirements.txt,target=requirements.txt \
     python -m pip install -r requirements.txt
 
+# Встроенный браузер для сбора данных: страницы вузов, которые дорисовывает JavaScript (МГУ),
+# vuz_scan открывает в Chromium. Ставится в общую папку, чтобы его видел appuser
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN python -m playwright install --with-deps chromium-headless-shell && chmod -R a+rX /ms-playwright
+
 COPY --chown=appuser:appuser . .
 
 # Статику собираем прямо в образ: на сервере её отдаёт WhiteNoise, ничего запускать не нужно.

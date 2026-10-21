@@ -31,7 +31,7 @@ from urllib.parse import urljoin, urlsplit
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.sources import crawler, exams, features, pdfresults, sveden, tables
+from apps.sources import crawler, exams, features, pdfresults, render, sveden, tables
 
 DEFAULT_OUT = Path(settings.BASE_DIR) / "data" / "parsed"
 FOUND_COLUMNS = ["feature", "codes", "location", "source", "quote"]
@@ -84,6 +84,8 @@ class Command(BaseCommand):
                             help="Сохранённая страница или документ (тогда сайт не обходится)")
         parser.add_argument("--out", default=str(DEFAULT_OUT), help="Куда сохранить (папка)")
         parser.add_argument("--as-browser", action="store_true", help="Представиться браузером, если сайт не пускает бота")
+        parser.add_argument("--no-browser", action="store_true",
+                            help="Не открывать во встроенном браузере страницы, которые собирает JavaScript")
 
     def handle(self, *args, **options):
         site = options["site"] if "://" in options["site"] else f"https://{options['site']}"
@@ -93,6 +95,15 @@ class Command(BaseCommand):
         self.site = site
         self.out = Path(options["out"]) / domain / date.today().isoformat()
         self.as_browser = options["as_browser"]
+        self.browser = None if options["no_browser"] else render.Browser(log=self.stdout.write)
+        try:
+            self.run(options)
+        finally:
+            if self.browser is not None:
+                self.browser.close()
+
+    def run(self, options):
+        site, domain = self.site, urlsplit(self.site).netloc.removeprefix("www.")
         from apps.news import services
         services.DELAY = max(options["delay"], 0.5)  # вежливость: не чаще раза в полсекунды
         errors = []
@@ -180,6 +191,16 @@ class Command(BaseCommand):
         return self.fetch(url, max_size=DOC_MAX_SIZE)
 
     def fetch(self, url, max_size=None):
+        """Скачать страницу; пустую заготовку, которую дорисовывает JavaScript, — открыть во встроенном браузере."""
+        content = self.fetch_plain(url, max_size)
+        if self.browser is not None and render.needs_browser(content):
+            rendered = self.browser.render(url)
+            if rendered is not None:
+                self.stdout.write(f"  ↳ страница собирается скриптом — открыта во встроенном браузере")
+                return rendered
+        return content
+
+    def fetch_plain(self, url, max_size=None):
         """Скачать страницу. Многие сайты вузов (bmstu.ru) обрывают соединение с незнакомым ботом:
         если запрос от бота не прошёл, а от «браузера» прошёл — дальше весь обход идёт как браузер."""
         from apps.news.services import FetchError, fetch  # вежливо: пауза 2 с между запросами к сайту, таймаут

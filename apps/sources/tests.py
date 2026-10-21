@@ -1066,3 +1066,14 @@ class JsonScoresTests(SimpleTestCase):
                          (2023, "Прикладная математика и информатика", {("score", "budget"): 294}))
         self.assertEqual(new["rows"][0]["subjects"],
                          [("math", None, None), ("informatics", None, 1), ("physics", None, 1), ("russian", None, None)])
+
+
+class RenderTests(SimpleTestCase):
+    def test_empty_shell_needs_browser(self):
+        from . import render
+
+        shell = b'<html><body><main class="container"></main><script>kit.start(app)</script></body></html>'
+        self.assertTrue(render.needs_browser(shell))
+        self.assertFalse(render.needs_browser(b"<html><body><table>" + "<tr><td>Мехмат</td><td>324</td></tr>".encode() * 30
+                                              + b"</table><script>x()</script></body></html>"))
+        self.assertFalse(render.needs_browser(b"%PDF-1.4 ..."))

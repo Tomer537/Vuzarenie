@@ -17,3 +17,4 @@ whitenoise>=6.9
 pillow>=11.0
 pypdf>=5.0
 redis>=6.4,<7
+playwright==1.56.0  # встроенный браузер для страниц, которые собирает JavaScript (vuz_scan)
