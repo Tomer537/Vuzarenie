@@ -11,7 +11,8 @@
 //
 // exams:saved слушает страница: подбор (live-filter.js) обновляет сумму во фразе и выдачу; на других страницах здесь же
 // подменяются области [data-exams-refresh="…"] из свежей копии страницы — открытые папки и строки остаются открытыми.
-// Ссылка на /exams/ с [data-exams-open] (страница вуза, гайд) с JS не уводит, а показывает блок на месте.
+// Ссылка на /exams/ с [data-exams-open] (страница вуза, гайд, «по предметам» в подборе) с JS не уводит, а показывает
+// блок на месте; ссылки ловим на документе — и те, что пришли с живым обновлением (выдача подбора, абзац вуза).
 (() => {
   const form = document.querySelector('form[data-exams-inline]');
   if (!form || !window.fetch || !window.AbortController) return;
@@ -157,20 +158,26 @@
   syncMore();
 
   // Ссылка на /exams/ с data-exams-open: с JS — к блоку на этой странице (с клавиатуры — и фокус на первое число). На странице вуза блок скрыт до клика
-  // ([data-exams-host], над программами), в гайде виден всегда — ссылка просто ведёт к нему
+  // ([data-exams-host], над программами), в гайде виден всегда — ссылка просто ведёт к нему, в подборе блок в панели
+  // «Баллы ЕГЭ» под фразой ([data-sentence-panel]) — открываем её тем же словом фразы, что и человек (sentence.js)
   const host = form.closest('[data-exams-host]');
-  document.querySelectorAll('a[data-exams-open]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (host) {
-        // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
-        const panel = host.closest('[role="tabpanel"]');
-        if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
-        host.hidden = false;
-      }
-      (host || form).scrollIntoView({ block: host ? 'nearest' : 'center' });
-      if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
-    });
+  const sentencePanel = form.closest('[data-sentence-panel]');
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-exams-open]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (host) {
+      // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
+      const panel = host.closest('[role="tabpanel"]');
+      if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
+      host.hidden = false;
+    }
+    if (sentencePanel && !sentencePanel.classList.contains('is-open')) {
+      document.querySelector(`[aria-controls="${sentencePanel.id}"]`)?.click();
+    }
+    const target = host || sentencePanel || form;
+    target.scrollIntoView({ block: target === form ? 'center' : 'nearest' });
+    if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
   });
 
   // Другие страницы: после сохранения подменить их области [data-exams-refresh] из свежей копии страницы

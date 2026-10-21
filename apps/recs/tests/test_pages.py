@@ -5,7 +5,7 @@ import re
 from django.urls import reverse
 
 from apps.accounts.models import Favorite, User
-from apps.catalog.models import Direction, University
+from apps.catalog.models import Direction, Program, University
 from apps.podbor.models import SavedProgram
 from apps.podbor.services import save_user_exams
 from apps.recs.store import UserStore
@@ -901,6 +901,35 @@ class PodborPaperTests(PagesTestCase):
         start = html.index('<p class="sentence ')
         part = re.sub(r'<span class="sentence__narrow">[^<]*</span>', "", html[start:html.index("</p>", start)])
         return re.sub(r"<[^>]+>", "", part)
+
+    def test_unfit_by_subjects_line(self):
+        """Программы, где не подошли предметы, в группах не видны: тихая строка «N программ не подходят по предметам»
+        («по предметам» — к баллам); пустая выдача из-за предметов не советует менять город и области."""
+        self.program(self.a, self.phys, "Физика", SAFE)  # русский и математика
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        session = self.client.session
+        session["exam_scores"] = {"scores": {"russian": 80, "chemistry": 80}, "bonus": 0, "is_estimate": True}
+        session.save()
+        html = self.page("?all=1").content.decode()
+        self.assertIn('<p class="results__unfit">2 программы не подходят <a href="/exams/?next=%2Fpodbor%2F%3Fall%3D1" '
+                      'data-exams-open>по предметам</a></p>', html)
+        self.assertIn("Программы не найдены", html)
+        self.assertNotIn("Измените город, области или другие фильтры.", html)
+        # Есть подходящие — строка под вкладками; одна программа — «не подходит»
+        session["exam_scores"] = EXAMS
+        session.save()
+        self.program(self.b, self.econ, "Химия", SAFE)
+        from apps.scores.models import ProgramSubject
+        chem = Program.objects.get(name="Химия")
+        ProgramSubject.objects.filter(program=chem).delete()
+        ProgramSubject.objects.create(program=chem, subject=self.subjects["chemistry"])
+        html = self.page("?all=1").content.decode()
+        self.assertIn('<p class="results__unfit">1 программа не подходит <a href="/exams/?next=', html)
+        self.assertLess(html.index("results__unfit"), html.index("results__group"))
+        # Предметы ни при чём — прежний совет
+        empty = self.page("?city=Москва&areas=physics").content.decode()
+        self.assertIn("Измените город, области или другие фильтры.", empty)
+        self.assertNotIn("results__unfit", empty)
 
     def test_bad_param_drops_only_itself(self):
         """Неверный параметр в адресе (город без программ, «abc» в цене, неизвестная область) отбрасывает только себя:

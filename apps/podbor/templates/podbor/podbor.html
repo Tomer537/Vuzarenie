@@ -9,6 +9,9 @@
     Вкладки групп: Надёжно, Реально, С ДВИ, Мечта, Без оценки — только непустые (tabs.js, [data-tabs="local"]);
       под вкладкой подсказка группы (GROUPS в podbor/services.py), ниже строки программ components/_program_line.html.
       Без JS вкладки — ссылки на группы, группы идут подряд.
+    Тихие строки под вкладками: «N программ не подходят по предметам» (podbor/_unfit_line.html, ссылка — к баллам) и
+      «Ещё N программ доступны только на платной основе». Пусто — «Программы не найдены»: если не подошли предметы,
+      та же строка про предметы, иначе совет «Измените город, области или другие фильтры».
   Показать ещё: в группе сразу видны 9 строк, остальные data-extra (podbor-more.js), дальше по 12.
   Фильтры — POST на interests_save (redirect на /podbor/?…), имена полей как в PodborForm.
   Живой подбор (live-filter.js): форма применяется сама, ответ подменяет только области data-live="…":
@@ -16,7 +19,7 @@
   вкладки переинициализируются и остаются на выбранной группе. data-total — сумма программ во вкладках (result.shown):
   её пишет статус «Найдено N».
   Контекст: form, area_choices, selected_areas, sentence_areas, sentence_areas_narrow, sentence_city, best_sum, exams, bonus, has_exams,
-  uni_options, selected_unis, result, saved_ids, can_reset.
+  uni_options, selected_unis, result, saved_ids, paid_url, exams_url, can_reset.
 {% endcomment %}
 {% load static recs_tags labels_tags exams_tags %}
 
@@ -129,7 +132,8 @@
       {% if not result.shown %}
         <div class="results__empty">
           <p class="results__empty-title">Программы не найдены</p>
-          <p>Измените город, области или другие фильтры.</p>
+          {# Дело в предметах — так и говорим; совет про фильтры — только когда предметы ни при чём #}
+          {% if result.unfit_count %}{% include "podbor/_unfit_line.html" with n=result.unfit_count %}{% else %}<p>Измените город, области или другие фильтры.</p>{% endif %}
           {% if result.paid_only_count %}<p class="results__paid">Ещё {{ result.paid_only_count }} {{ result.paid_only_count|plural:"программа,программы,программ" }} {{ result.paid_only_count|plural:"доступна,доступны,доступны" }} только <a href="{{ paid_url }}" data-live-choose="place:paid" data-live-focus="[aria-controls=&quot;panel-more&quot;]">на платной основе</a></p>{% endif %}
           <form method="post" action="{% url 'interests_reset' %}" data-keep-scroll>
             {% csrf_token %}
@@ -143,7 +147,8 @@
         </nav>
         {% comment %}«Бюджет и платное»: бюджет недостижим, а платное проходит — таких программ в группах нет, их число — тихой строкой.
   «на платной основе» включает «Только платное»: без JS — ссылка с теми же фильтрами (GET), с JS — тот же выбор в панели
-  «Ещё условия» через live-filter.js (data-live-choose){% endcomment %}
+  «Ещё условия» через live-filter.js (data-live-choose). Над ней — «N программ не подходят по предметам» (_unfit_line.html){% endcomment %}
+        {% if result.unfit_count %}{% include "podbor/_unfit_line.html" with n=result.unfit_count %}{% endif %}
         {% if result.paid_only_count %}<p class="results__paid">Ещё {{ result.paid_only_count }} {{ result.paid_only_count|plural:"программа,программы,программ" }} {{ result.paid_only_count|plural:"доступна,доступны,доступны" }} только <a href="{{ paid_url }}" data-live-choose="place:paid" data-live-focus="[aria-controls=&quot;panel-more&quot;]">на платной основе</a></p>{% endif %}
 
         {% for group in result.groups %}

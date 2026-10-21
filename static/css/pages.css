@@ -250,9 +250,12 @@ form.is-live [data-live-submit] { display: none; }
 
 /* Результаты: вкладки групп, под ними подсказка группы и строки программ */
 .results__tabs { margin-top: 44px; }
-/* «Ещё N программ доступны только на платной основе» — тихая строка под вкладками, ссылка включает «Только платное» */
-.results__paid { margin-top: 14px; font-size: 15px; color: var(--text-2); }
-.results__paid a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* Тихие строки под вкладками: «Ещё N программ доступны только на платной основе» (ссылка включает «Только платное»)
+   и «N программ не подходят по предметам» (ссылка — к баллам) */
+.results__paid,
+.results__unfit { margin-top: 14px; font-size: 15px; color: var(--text-2); }
+.results__paid a,
+.results__unfit a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .results__group { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .results__group[hidden] { display: none; }
 .results__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
