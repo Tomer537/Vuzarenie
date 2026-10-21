@@ -2,7 +2,7 @@
 // в подборе, страница вуза, профиль, настройки и страница /exams/.
 // Прогрессивное улучшение: без JS работает кнопка формы (POST на exams → redirect по next), видны все предметы.
 //
-// Баллы сохраняются сами: через ~1,2 с после последнего ввода (сразу — при уходе из поля). Форма уходит в фоне
+// Баллы сохраняются сами: через ~1,2 с после последнего ввода (сразу — при уходе из поля и по Enter). Форма уходит в фоне
 // с X-Requested-With: fetch и получает JSON:
 //   {ok: true}                                    — «Сохранено», на документе событие exams:saved;
 //   {ok: false, errors: {поле: [текст]}, message} — текст ошибки под числом, aria-invalid, сообщение — в статус.
@@ -96,6 +96,14 @@
     schedule(TYPING_MS);
   });
   form.addEventListener('change', () => schedule(SOON_MS)); // ушли из поля — не ждём конца паузы
+  // Enter в поле — «сохранить сейчас», а не отправка формы: иначе браузер уносит на /exams/ или по next.
+  // Человек остаётся на месте, фокус — в поле. Так и на /exams/: уйти — только кнопкой «Готово»
+  form.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input')) return;
+    event.preventDefault();
+    clearTimeout(timer);
+    save();
+  });
   // Кнопка («Готово» на /exams/) отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
   form.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); });
 

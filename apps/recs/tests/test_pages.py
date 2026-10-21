@@ -1104,7 +1104,7 @@ class ExamsInlineTests(PagesTestCase):
         # Страница вуза: «Введите баллы» — ссылкой на /exams/ (без JS), с JS показывает скрытый блок над программами
         self.login({"physics": ("on", "manual")})
         uni = self.client.get(reverse("university_detail", args=["a"])).content.decode()
-        self.assertIn('<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>', uni)
+        self.assertIn('<a href="/exams/?next=/university/a/%23programs" data-exams-open>Введите баллы</a>', uni)
         self.assertRegex(uni, r'<div class="uni-exams" data-exams-host hidden>\s*' + re.escape(self.FORM))
         self.assertLess(uni.index("data-exams-host"), uni.index('data-exams-refresh="programs"'))
         self.assertIn("js/exams-autosave.js", uni)
@@ -1185,3 +1185,23 @@ class ExamsInlineTests(PagesTestCase):
         bad = self.client.post(reverse("exams"), {"subject_russian": 120, "bonus": 0, "next": "/podbor/"}).content.decode()
         self.assertIn('aria-describedby="id_subject_russian_error" aria-invalid="true">'
                       '<span class="exams-inline__error" id="id_subject_russian_error">От 0 до 100</span>', bad)
+        # После ошибки next не теряется: «Сохранить баллы» и «← Назад» ведут туда, откуда пришли (профиль, а не подбор)
+        bad = self.client.post(reverse("exams"), {"subject_chemistry": 1000, "next": "/profile/"}).content.decode()
+        self.assertIn('<input type="hidden" name="next" value="/profile/">', bad)
+        self.assertIn('<a href="/profile/">← Назад</a>', bad)
+
+    def test_next_is_the_page_itself(self):
+        """Без JS блок уходит на /exams/ и возвращается по next — на ту же страницу: подбор с фильтрами из адреса,
+        вуз — к вкладке «Программы» (#programs: якорь браузер серверу не шлёт), гайд, профиль, настройки."""
+        next_of = lambda html: re.search(re.escape(self.FORM) + r'.*?name="next" value="([^"]*)"', html, re.S).group(1)
+        self.assertEqual(next_of(self.client.get(reverse("podbor") + "?place=paid").content.decode()), "/podbor/?place=paid")
+        self.assertEqual(next_of(self.client.get(reverse("guide")).content.decode()), "/guide/")
+        self.login({"physics": ("on", "manual")})  # без баллов: у вуза просьба «Введите баллы» и скрытый блок
+        uni = self.client.get(reverse("university_detail", args=["a"])).content.decode()
+        self.assertEqual(next_of(uni), "/university/a/#programs")
+        for name in ("profile", "profile_edit"):
+            self.assertEqual(next_of(self.client.get(reverse(name)).content.decode()), reverse(name), name)
+        self.assertEqual(next_of(self.client.get(reverse("exams") + "?next=/university/a/%23programs").content.decode()),
+                         "/university/a/#programs")
+        response = self.client.post(reverse("exams"), {"subject_russian": 90, "next": "/university/a/#programs"})
+        self.assertRedirects(response, "/university/a/#programs", fetch_redirect_response=False)
