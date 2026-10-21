@@ -416,7 +416,7 @@ def home(request):
 
     Области — абзацем в порядке базы (как в фильтре подбора, только те, где есть программы: иначе подбор
     отклонил бы область). Отмечены сохранённые интересы — и у вошедшего, и у гостя (сессия): это его выбор.
-    Форма уходит в /podbor/?areas=…&only_areas=on — временный фильтр, интересы не меняются."""
+    Форма уходит POST на interests_save: выбор сохраняется «Моими областями», потом /podbor/?areas=…&only_areas=on."""
     profile = get_profile(request)
     order = {area.code: i for i, area in enumerate(profile.all_areas)}  # all_areas — по pk, как в базе
     areas = sorted(podbor_services.area_options(), key=lambda a: order.get(a["code"], len(order)))

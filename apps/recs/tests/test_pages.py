@@ -281,6 +281,26 @@ class HomeStartTests(PagesTestCase):
     def checked(self, html):
         return re.findall(r'name="areas" value="(\w+)"[^>]*checked', html)
 
+    def test_pick_is_saved_as_my_areas(self):
+        """Выбор на главной сохраняется «Моими областями» тем же путём, что фильтры подбора (interests_save), — и гостю,
+        и вошедшему; город, места и цену главная не шлёт, они не меняются."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        for who in ("guest", "user"):
+            if who == "user":
+                self.login()
+            podbor = reverse("podbor")
+            self.client.post(reverse("interests_save"), {"areas": ["physics"], "only_areas": "on", "city": "Москва", "place": "budget"})
+            response = self.client.post(reverse("interests_save"), {"areas": ["economics"], "only_areas": "on"})
+            self.assertRedirects(response, podbor + "?areas=economics&only_areas=on", fetch_redirect_response=False)
+            self.assertEqual(self.checked(self.client.get(reverse("home")).content.decode()), ["economics"], who)
+            plain = self.client.get(podbor)  # «Подбор» в шапке: те же области, город и места — прежние
+            self.assertEqual(plain.context["selected_areas"], ["economics"], who)
+            self.assertEqual(plain.context["sentence_city"], "Москве", who)
+            self.assertEqual(plain.context["form"].initial["place"], "budget", who)
+            self.client.post(reverse("interests_save"), {"only_areas": "on"})  # «Показать все программы»
+            self.assertEqual(self.checked(self.client.get(reverse("home")).content.decode()), [], who)
+
     def test_new_guest_has_hero_areas_and_form(self):
         response = self.client.get(reverse("home"))
         html = response.content.decode()
@@ -288,7 +308,7 @@ class HomeStartTests(PagesTestCase):
         self.assertContains(response, 'class="display" id="home-title">Поймите, кем хотите стать<svg class="flash" data-flash')
         self.assertContains(response, '<p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. '
                                       '<span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>')
-        self.assertContains(response, f'method="get" action="{reverse("podbor")}"')
+        self.assertContains(response, f'method="post" action="{reverse("interests_save")}"')
         self.assertContains(response, '<input type="hidden" name="only_areas" value="on">')
         # Области с программами, в порядке базы (физика раньше экономики), цвет типа у каждой, ничего не отмечено
         self.assertEqual([a["code"] for a in response.context["areas"]], ["physics", "economics"])
