@@ -1211,11 +1211,27 @@ class ExamsInlineTests(PagesTestCase):
             self.assertIn(self.FORM, html, name)
             self.assertNotIn('href="/exams/?next=', html, name)
             self.assertNotIn("Баллы сохранятся в этом браузере.", html, name)  # вошедшему — без строки про браузер
-        # Страница /exams/ — тот же блок с кнопкой «Подобрать программы»
+        # Страница /exams/ — тот же блок; пришли со страницы вуза — кнопка «Готово» (вернуться туда)
         exams = self.client.get(reverse("exams") + "?next=/university/a/").content.decode()
         self.assertIn(self.FORM, exams)
         self.assertIn('<input type="hidden" name="next" value="/university/a/">', exams)
-        self.assertIn("exams-inline__submit is-done\">Подобрать программы</button>", exams)
+        self.assertIn("exams-inline__submit is-done\">Готово</button>", exams)
+
+    def test_exams_page_says_where_you_came_from(self):
+        """Подпись /exams/ — место по next, кнопка без баллов «Подобрать программы» только из подбора."""
+        self.a.short_name = "МГТУ им. Н. Э. Баумана"
+        self.a.save()
+        cases = [("/profile/", "Профиль", "Готово"), ("/profile/edit/", "Профиль", "Готово"),
+                 ("/guide/", "Как это работает", "Готово"), ("/university/a/%23programs", "МГТУ им.\u00a0Н.\u00a0Э.\u00a0Баумана", "Готово"),
+                 ("/podbor/?areas=physics", "Подбор", "Подобрать программы"), ("", "Подбор", "Подобрать программы"),
+                 ("/university/nope/", "Подбор", "Готово"), ("https://evil.example/", "Подбор", "Подобрать программы")]
+        for next_url, label, button in cases:
+            html = self.client.get(reverse("exams") + (f"?next={next_url}" if next_url else "")).content.decode()
+            self.assertIn(f'<p class="label">{label}</p>', html, next_url)
+            self.assertIn(f'exams-inline__submit is-done">{button}</button>', html, next_url)
+        self.client.post(reverse("exams"), {"subject_russian": 80})  # баллы есть — везде «Готово»
+        html = self.client.get(reverse("exams") + "?next=/podbor/").content.decode()
+        self.assertIn('exams-inline__submit is-done">Готово</button>', html)
 
     def test_filled_subjects_in_line_rest_behind_more(self):
         """Абзац (подбор): «Русский язык 90, Физика 80, Достижения 2, ещё предметы» — заполненные первыми, пустые за

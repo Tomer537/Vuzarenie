@@ -1,15 +1,15 @@
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
 
 from apps.accounts.views import _safe_next, wanted_state
 from apps.catalog import labels
-from apps.catalog.models import Program
+from apps.catalog.models import Program, University
 from apps.quiz import services as quiz_services
 from apps.recs.interests import differs_from_quiz
 from apps.recs.profile import get_profile
@@ -26,6 +26,24 @@ def _saved_ids(request):
     if request.user.is_authenticated:
         return set(request.user.saved_programs.values_list("program_id", flat=True))
     return set()
+
+
+def _came_from(next_url):
+    """Подпись /exams/ — место, откуда пришли (по next): «Профиль» (и настройки), «Как это работает» (гайд), короткое
+    имя вуза, иначе «Подбор». Второе — пришли ли из подбора (кнопка «Подобрать программы» только тогда)."""
+    try:
+        match = resolve(urlsplit(next_url).path)
+    except Resolver404:
+        return "Подбор", True
+    if match.url_name in ("profile", "profile_edit"):
+        return "Профиль", False
+    if match.url_name == "guide":
+        return "Как это работает", False
+    if match.url_name == "university_detail":
+        university = University.objects.filter(slug=match.kwargs["slug"]).first()
+        if university:
+            return university.short_name or university.name, False
+    return "Подбор", match.url_name == "podbor"
 
 
 def exams(request):
@@ -52,11 +70,16 @@ def exams(request):
             })
     else:
         form = ExamsForm(initial=ExamsForm.initial_from(current))
+    back_url = _safe_next(request, reverse("podbor"))
+    place, from_podbor = _came_from(back_url)
     return render(request, "podbor/exams.html", {
         "form": form,
         "next": request.GET.get("next", ""),
-        "back_url": _safe_next(request, reverse("podbor")),
+        "back_url": back_url,
         "has_exams": bool(current["scores"]),
+        "place": place,  # подпись [ … ]: откуда пришли
+        # Кнопка: «Подобрать программы» — только первый ввод из подбора; иначе «Готово» (вернуться по next)
+        "done_label": "Подобрать программы" if from_podbor and not current["scores"] else "Готово",
     })
 
 

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load static exams_tags %}
+{% load static exams_tags labels_tags %}
 {% comment %}
-  Ввод баллов ЕГЭ (промт подбора 4.3; PROMPT 6.9): шапка как в профиле — «[ Подбор ]» и «← Назад», «Баллы ЕГЭ» крупно,
+  Ввод баллов ЕГЭ (промт подбора 4.3; PROMPT 6.9): шапка как в профиле — подпись места, откуда пришли (по next:
+  «[ Профиль ]», «[ Как это работает ]», «[ МГТУ им. Н. Э. Баумана ]», иначе «[ Подбор ]») и «← Назад», «Баллы ЕГЭ» крупно,
   абзац, ниже встроенный блок баллов (components/_exams_inline.html, тот же, что в подборе, на странице вуза и в профиле).
   Страница нужна для работы без JS и прямых ссылок: с JS блок стоит на месте там, где нужны баллы.
   Баллы сохраняются сами (js/exams-autosave.js): через ~1,2 с после последнего ввода. Кнопка — «Готово»
-  (уйти по next) и единственный способ сохранить без JS. Пустое поле значит «не сдаю».
-  Контекст: form (ExamsForm), next, back_url (безопасный адрес «Назад»), has_exams.
+  (уйти по next; «Подобрать программы» — только первый ввод из подбора) и единственный способ сохранить без JS.
+  Пустое поле значит «не сдаю».
+  Контекст: form (ExamsForm), next, back_url (безопасный адрес «Назад»), has_exams, place (подпись), done_label.
   Поля выведены вручную, имена и id — из формы.
 {% endcomment %}
 
@@ -17,14 +19,14 @@
 {% block content %}
   <section class="sheet" aria-labelledby="sheet-title">
     <div class="page-bar">
-      <p class="label">Подбор</p>
+      <p class="label">{{ place|initials }}</p>
       <div class="page-links"><a href="{{ back_url }}">← Назад</a></div>
     </div>
     <h1 class="big" id="sheet-title">Баллы ЕГЭ</h1>
     <p class="comp sheet__lead">Введите баллы по предметам, которые сдаёте. Можно указать примерные баллы и изменить их позже.</p>
 
     {# Тот же блок, что в подборе, на странице вуза и в профиле. Кнопка «Готово» видна и с JS: уйти по next #}
-    {% if has_exams %}{% exams_inline form=form next_url=back_url done_label="Готово" variant="grid" %}{% else %}{% exams_inline form=form next_url=back_url done_label="Подобрать программы" variant="grid" %}{% endif %}
+    {% exams_inline form=form next_url=back_url done_label=done_label variant="grid" %}
   </section>
 {% endblock %}
 
