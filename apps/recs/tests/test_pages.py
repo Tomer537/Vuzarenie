@@ -64,6 +64,40 @@ class FeedTests(PagesTestCase):
         return [[re.sub(r"<[^>]+>", "", seg) for seg in re.findall(r'<span class="sentence__seg">(.*?)</span>(?=</span>| <span)', row)]
                 for row in re.split(r'<span class="sentence__row">', sentence)[1:]]
 
+    def test_search_without_js(self):
+        """?q= без JS: сервер прячет неподошедшие строки (hidden data-search-miss) и пишет «Найдено N вузов»;
+        с JS их возвращает feed-search.js. q уходит с фильтрами и в ссылках сортировки, город — из формы в шапке."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        line = lambda html, slug: re.search(rf'<div class="prog"[^>]*>(?:(?!<div class="prog").)*?/university/{slug}/', html, re.S).group(0)
+        html = self.feed("?q=МОСКВ").content.decode()  # город, без регистра
+        self.assertNotIn("data-search-miss", line(html, "b"))
+        self.assertIn(" hidden data-search-miss>", line(html, "a"))
+        self.assertIn('data-search-count role="status" aria-live="polite">Найдено 1 вуз</p>', html)
+        self.assertIn('<input type="hidden" name="q" value="МОСКВ">', html)  # фильтры не теряют поиск
+        self.assertIn('class="results__empty" data-search-empty hidden>', html)
+        none = self.feed("?q=zzzz").content.decode()
+        self.assertIn('class="results__empty" data-search-empty>', none)  # «Вузы не найдены»
+        self.assertIn('data-search-count role="status" aria-live="polite" hidden></p>', none)
+        plain = self.feed().content.decode()
+        self.assertNotIn("data-search-miss", plain)
+        self.assertIn('data-search-count role="status" aria-live="polite" hidden></p>', plain)
+        # Название и сокращение, «ё» как «е»
+        self.a.short_name = "ЁЛКА"
+        self.a.save()
+        self.assertNotIn("data-search-miss", line(self.feed("?q=елка университет").content.decode(), "a"))
+        # Вошедший с баллами: сортировка ссылками несёт q; поиск в шапке на этой странице несёт город и сортировку
+        self.login({"physics": ("on", "manual")})
+        save_user_exams(User.objects.get(email="u@example.com"), EXAMS["scores"], 0)
+        html = self.feed("?city=Москва&q=б").content.decode()
+        self.assertIn('href="/feed/?city=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0&amp;sort=alpha&amp;q=%D0%B1"', html)
+        header = html[html.index("data-site-search"):html.index("</form>", html.index("data-site-search"))]
+        self.assertIn('<input type="hidden" name="city" value="Москва">', header)
+        self.assertIn('<input type="hidden" name="sort" value="score">', header)
+        other = self.client.get(reverse("podbor")).content.decode()
+        other_header = other[other.index("data-site-search"):other.index("</form>", other.index("data-site-search"))]
+        self.assertNotIn('type="hidden"', other_header)  # на других страницах поиск открывает Вузы как есть
+
     def test_guest_alphabet_without_tabs(self):
         self.program(self.a, self.phys, "Физика", SAFE)
         self.program(self.b, self.econ, "Экономика", SAFE - 10)

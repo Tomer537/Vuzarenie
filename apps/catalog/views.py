@@ -262,12 +262,25 @@ def university_lines(universities, items, has_areas):
     return universities
 
 
+def _search_words(query):
+    """Слова поиска вузов: без регистра и «ё», как в feed-search.js."""
+    return query.lower().replace("ё", "е").split()
+
+
+def _search_matches(university, words):
+    """Все слова есть в сокращении, названии или городе вуза (поиск без JS; с JS ищет feed-search.js)."""
+    text = f"{university.short_name} {university.name} {university.city}".lower().replace("ё", "е")
+    return all(word in text for word in words)
+
+
 def feed(request):
     """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр «Вузы по [вашим областям | всем областям] в [городе]»,
     сортировка «По вашим баллам» / «По алфавиту» и строки вузов.
 
     GET: city — город (нет в базе — любой); mine=0 — все вузы, иначе при отмеченных областях только вузы с программами
-    по ним; sort=score|alpha — «По вашим баллам» есть, только когда введены баллы, иначе по алфавиту."""
+    по ним; sort=score|alpha — «По вашим баллам» есть, только когда введены баллы, иначе по алфавиту;
+    q — поиск из шапки. Строки не прячем из выдачи, а помечаем (.search_miss → hidden): без JS видны только
+    найденные, с JS feed-search.js снимает пометку и ищет сам — после очистки поиска виден весь список."""
     profile = get_profile(request)
     cities = podbor_services.program_cities()  # только города, где есть программы
     city = request.GET.get("city", "")
@@ -279,6 +292,8 @@ def feed(request):
     sort = request.GET.get("sort") if request.GET.get("sort") in FEED_SORTS else "score"
     if not sortable:
         sort = "alpha"
+    search = request.GET.get("q", "").strip()
+    words = _search_words(search)
 
     stats = _feed_stats(recs_scoring.evaluate_programs(profile))
     universities = []
@@ -287,6 +302,7 @@ def feed(request):
         if city and university.city != city or mine and not row["mine"]:
             continue
         _set_line_numbers(university, row, has_areas)
+        university.search_miss = bool(words) and not _search_matches(university, words)
         universities.append(university)
 
     def name(university):
@@ -301,7 +317,8 @@ def feed(request):
         universities.sort(key=lambda u: (not u.programs_count, name(u)))
 
     def link(**changes):
-        params = {"city": city, "mine": "" if mine or not has_areas else "0", "sort": sort if sortable else "", **changes}
+        params = {"city": city, "mine": "" if mine or not has_areas else "0", "sort": sort if sortable else "",
+                  "q": search, **changes}
         query = urlencode([(k, v) for k, v in params.items() if v])
         return f"{reverse('feed')}?{query}" if query else reverse("feed")
 
@@ -318,6 +335,8 @@ def feed(request):
         "sort": sort,
         "sort_links": {"score": link(sort="score"), "alpha": link(sort="alpha")},
         "here": link(),  # адрес этого выбора без пустых параметров — для history.replaceState (live-filter.js)
+        "query": search,
+        "found": sum(not u.search_miss for u in universities) if words else None,  # без JS: «Найдено N вузов»
     })
 
 
