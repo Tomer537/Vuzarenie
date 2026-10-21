@@ -81,6 +81,8 @@
 .theme-toggle__moon,
 [data-theme="light"] .theme-toggle__sun { display: none; }
 [data-theme="light"] .theme-toggle__moon { display: block; }
+/* Тему переключает theme.js: без JS кнопка ничего бы не делала */
+html:not(.js) .theme-toggle { display: none; }
 
 /* ===== Ссылки в тексте: подчёркнуты тонко (1 px, --text-3), при наведении подчёркивание --text =====
    Текстовые кнопки (.btn--text) не подчёркиваются — у них подложка при наведении (12.4). */
