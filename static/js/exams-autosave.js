@@ -102,6 +102,9 @@
     if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input')) return;
     event.preventDefault();
     clearTimeout(timer);
+    // Баллы не менялись — запроса не будет, но нажатие не остаётся без ответа (пустой блок — сохранять нечего)
+    const some = [...form.querySelectorAll('.exams-inline__num')].some((input) => input.value.trim() !== '');
+    if (serialize() === saved && some) say('Сохранено');
     save();
   });
   // Кнопка («Готово» на /exams/) отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
