@@ -25,6 +25,8 @@
       <svg class="site-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <label class="visually-hidden" for="site-search-q">Найти вуз</label>
       <input type="search" class="site-search__input" id="site-search-q" name="q" placeholder="Найти вуз" autocomplete="off" spellcheck="false"{% if section == 'feed' %} value="{{ request.GET.q }}"{% endif %}>
+      {# На странице Вузов поиск без JS не сбрасывает фильтры (с JS форма здесь не уходит — ищет feed-search.js) #}
+      {% if section == 'feed' %}{% if city %}<input type="hidden" name="city" value="{{ city }}">{% endif %}{% if has_areas and not mine %}<input type="hidden" name="mine" value="0">{% endif %}{% if sortable %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}{% endif %}
     </form>
 
     <div class="site-header__actions">

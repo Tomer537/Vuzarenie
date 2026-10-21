@@ -6,8 +6,9 @@
   Необязательно: index — номер в ленте: с десятой ставим data-extra («Показать ещё», podbor-more.js);
   in_list — сколько программ вуза в «Моём списке» (профиль): «· 1 в списке».
   Хвост «, N в ваших областях» — только когда N > 0. data-search, data-short, data-name, data-city — для поиска в шапке (feed-search.js).
+  .search_miss (лента с ?q=) — строка не подошла под поиск: hidden data-search-miss, без JS её не видно.
 {% endcomment %}
-<div class="prog" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}"{% if index > 9 %} data-extra{% endif %}>
+<div class="prog" data-search="{{ university.short_name }} {{ university.name }} {{ university.city }}" data-short="{{ university.short_name }}" data-name="{{ university.name }}" data-city="{{ university.city }}"{% if index > 9 %} data-extra{% endif %}{% if university.search_miss %} hidden data-search-miss{% endif %}>
   <div class="row row--2">
     <div>
       <p class="pname"><a href="{% url 'university_detail' university.slug %}">{{ university.short_name|default:university.name|initials }}</a>{% if university.short_name and university.short_name != university.name %}<small>{{ university.name|initials }}</small>{% endif %}</p>
