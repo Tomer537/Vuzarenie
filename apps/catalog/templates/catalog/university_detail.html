@@ -38,6 +38,7 @@
           <form method="post" action="{% url 'toggle_favorite' university.slug %}" class="like-form" data-keep-scroll data-like-form data-like-key="uni-{{ university.slug }}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="hidden" name="on" value="{% if university.id in liked_ids %}0{% else %}1{% endif %}">
             <button type="submit" class="save" data-like-key="uni-{{ university.slug }}" data-on="Нравится" data-off="Нравится" aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}">Нравится</button>
           </form>
         {% else %}
