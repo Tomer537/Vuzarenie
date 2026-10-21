@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from apps.accounts.views import _safe_next
+from apps.accounts.views import _safe_next, wanted_state
 from apps.catalog import labels
 from apps.catalog.models import Program
 from apps.quiz import services as quiz_services
@@ -148,11 +148,14 @@ def _filters_url(filters):
 @login_required
 @require_POST
 def toggle_saved(request, pk):
-    """Добавить программу в «Мой список» или убрать из него."""
+    """Добавить программу в «Мой список» или убрать из него: on=1 / on=0 (wanted_state), без on — переключить."""
     program = get_object_or_404(Program, pk=pk)
-    saved, created = SavedProgram.objects.get_or_create(user=request.user, program=program)
-    if not created:
+    saved = SavedProgram.objects.filter(user=request.user, program=program)
+    liked = wanted_state(request, saved.exists())
+    if liked:
+        SavedProgram.objects.get_or_create(user=request.user, program=program)
+    else:
         saved.delete()
     if request.headers.get("X-Requested-With") == "fetch":  # like.js: без перезагрузки страницы
-        return JsonResponse({"liked": created})
+        return JsonResponse({"liked": liked})
     return redirect(_safe_next(request, reverse("podbor")))

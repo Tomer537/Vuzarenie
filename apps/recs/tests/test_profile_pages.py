@@ -417,6 +417,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(response.context["saved_ids"], {program.id})
         self.assertContains(response, f'name="next" value="/university/a/#program-{program.id}"')
         self.assertContains(response, 'class="save" aria-pressed="true"')
+        self.assertContains(response, '<input type="hidden" name="on" value="0">')  # без JS — снять: человек видит «В списке»
         redirect = self.client.post(reverse("toggle_saved", args=[program.id]),
                                     {"next": f"/university/a/#program-{program.id}"})
         self.assertRedirects(redirect, f"/university/a/#program-{program.id}", fetch_redirect_response=False)
