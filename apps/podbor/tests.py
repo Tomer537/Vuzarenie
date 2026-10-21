@@ -1,4 +1,5 @@
 """Тесты подбора: python manage.py test apps.podbor"""
+import io
 import json
 import tempfile
 from datetime import date
@@ -398,7 +399,7 @@ class ExportScoresTests(PodborTestCase):
     def test_roundtrip_with_natural_keys(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "scores.json"
-            call_command("export_scores", output=str(path), stdout=open("/dev/null", "w"))
+            call_command("export_scores", output=str(path), stdout=io.StringIO())
             data = json.loads(path.read_text(encoding="utf-8"))
             self.assertTrue(all("pk" not in row for row in data))
 

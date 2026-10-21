@@ -19,7 +19,10 @@ class RobotsTests(TestCase):
     def test_head_request_works(self):
         # Проверяющие сервисы и curl -I спрашивают HEAD: 405 им отвечать нельзя
         for path in ("/robots.txt", "/sitemap.xml", "/favicon.ico"):
-            self.assertEqual(self.client.head(path).status_code, 200, path)
+            response = self.client.head(path)
+            if response.streaming:  # /favicon.ico — FileResponse: дочитать, иначе файл остаётся открытым (ResourceWarning)
+                b"".join(response.streaming_content)
+            self.assertEqual(response.status_code, 200, path)
 
     def test_sitemap_url_is_https_behind_proxy(self):
         # Caddy передаёт схему заголовком; без этого в карте сайта были бы http-адреса
