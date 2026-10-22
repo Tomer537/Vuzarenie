@@ -214,7 +214,12 @@ if not DEBUG:
 # Письма с кодом подтверждения. Если в .env есть EMAIL_HOST — отправляем по-настоящему
 # через SMTP (почта Яндекса, Mail.ru, Unisender и т.п.). Если нет — письмо просто
 # печатается в терминале, где запущен runserver: для разработки этого хватает.
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Вузорение <noreply@localhost>")
+# Отправитель по умолчанию — сам SMTP-аккаунт: Яндекс и Mail.ru отклоняют письма
+# с чужого адреса (noreply@localhost), и код регистрации тогда не доходит.
+_smtp_user = os.environ.get("EMAIL_HOST_USER", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or (
+    f"Вузорение <{_smtp_user}>" if "@" in _smtp_user and os.environ.get("EMAIL_HOST") else "Вузорение <noreply@localhost>"
+)
 
 if os.environ.get("EMAIL_HOST"):
     MAILERS = {
