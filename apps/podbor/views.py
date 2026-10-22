@@ -29,7 +29,7 @@ def _saved_ids(request):
 
 
 def _came_from(next_url):
-    """Подпись /exams/ — место, откуда пришли (по next): «Профиль» (и настройки), «Как это работает» (гайд), короткое
+    """Подпись /exams/ — место, откуда пришли (по next): «Профиль» (и настройки), «Как пользоваться» (гайд — его же подпись), короткое
     имя вуза, иначе «Подбор». Второе — пришли ли из подбора (кнопка «Подобрать программы» только тогда)."""
     try:
         match = resolve(urlsplit(next_url).path)
@@ -38,7 +38,7 @@ def _came_from(next_url):
     if match.url_name in ("profile", "profile_edit"):
         return "Профиль", False
     if match.url_name == "guide":
-        return "Как это работает", False
+        return "Как пользоваться", False
     if match.url_name == "university_detail":
         university = University.objects.filter(slug=match.kwargs["slug"]).first()
         if university:

@@ -1240,7 +1240,7 @@ class ExamsInlineTests(PagesTestCase):
         self.a.short_name = "МГТУ им. Н. Э. Баумана"
         self.a.save()
         cases = [("/profile/", "Профиль", "Готово"), ("/profile/edit/", "Профиль", "Готово"),
-                 ("/guide/", "Как это работает", "Готово"), ("/university/a/%23programs", "МГТУ им.\u00a0Н.\u00a0Э.\u00a0Баумана", "Готово"),
+                 ("/guide/", "Как пользоваться", "Готово"), ("/university/a/%23programs", "МГТУ им.\u00a0Н.\u00a0Э.\u00a0Баумана", "Готово"),
                  ("/podbor/?areas=physics", "Подбор", "Подобрать программы"), ("", "Подбор", "Подобрать программы"),
                  ("/university/nope/", "Подбор", "Готово"), ("https://evil.example/", "Подбор", "Подобрать программы")]
         for next_url, label, button in cases:
