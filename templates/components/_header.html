@@ -6,7 +6,9 @@
   С JS до 900 px ссылки уходят в меню-бургер (nav.js), до 620 px — и поиск; без JS всё остаётся в шапке
   и переносится на новую строку. «Как пользоваться» — в подвале.
 {% endcomment %}
-{% with section=request.resolver_match.url_name %}
+{# Раздел — имя маршрута; /exams/ называет раздел, откуда пришли (nav_section), а без него — ничего: exams ни к чему не относится #}
+{# в два шага: аргумент фильтра не прощает пустой resolver_match (страница 404), обычная переменная — прощает #}
+{% with route=request.resolver_match.url_name %}{% with section=nav_section|default:route %}
 <header class="site-header">
   <div class="site-header__bar">
     <a href="{% url 'home' %}" class="site-header__logo">
@@ -15,7 +17,7 @@
     </a>
 
     <nav class="site-header__nav" aria-label="Основное меню">
-      <a href="{% url 'podbor' %}" class="site-header__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+      <a href="{% url 'podbor' %}" class="site-header__link"{% if section == 'podbor' %} aria-current="page"{% endif %}>Подбор</a>
       <a href="{% url 'feed' %}" class="site-header__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
       <a href="{% url 'quiz' %}" class="site-header__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     </nav>
@@ -61,7 +63,7 @@
   </form>
 
   <nav class="nav-panel__nav" aria-label="Меню">
-    <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' or section == 'exams' %} aria-current="page"{% endif %}>Подбор</a>
+    <a href="{% url 'podbor' %}" class="nav-panel__link"{% if section == 'podbor' %} aria-current="page"{% endif %}>Подбор</a>
     <a href="{% url 'feed' %}" class="nav-panel__link"{% if section == 'feed' or section == 'university_detail' %} aria-current="page"{% endif %}>Вузы</a>
     <a href="{% url 'quiz' %}" class="nav-panel__link"{% if section == 'quiz' or section == 'quiz_result' %} aria-current="page"{% endif %}>Тест</a>
     {% if user.is_authenticated %}
@@ -85,4 +87,4 @@
     {% endif %}
   </div>
 </div>
-{% endwith %}
+{% endwith %}{% endwith %}

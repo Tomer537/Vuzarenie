@@ -1235,6 +1235,20 @@ class ExamsInlineTests(PagesTestCase):
         self.assertIn('<input type="hidden" name="next" value="/university/a/">', exams)
         self.assertIn("exams-inline__submit is-done\">Готово</button>", exams)
 
+    def test_exams_header_section_follows_next(self):
+        """Шапка /exams/ подсвечивает раздел, откуда пришли: профиль — «Профиль», подбор — «Подбор», вуз — «Вузы»;
+        гайд и без next к подбору — ничего. На других страницах раздел — по их адресу, как раньше."""
+        self.login()
+        current = lambda html: re.findall(r'<a href="[^"]*" class="(?:site-header__link|btn btn--text btn--sm site-header__wide)" aria-current="page">([^<]+)</a>', html)
+        cases = [("/profile/", ["Профиль"]), ("/profile/edit/", ["Профиль"]), ("/podbor/?areas=physics", ["Подбор"]),
+                 ("/university/a/%23programs", ["Вузы"]), ("/guide/", []), ("https://evil.example/", ["Подбор"])]
+        for next_url, sections in cases:
+            html = self.client.get(reverse("exams") + f"?next={next_url}").content.decode()
+            self.assertEqual(current(html), sections, next_url)
+        self.assertEqual(current(self.client.get(reverse("podbor")).content.decode()), ["Подбор"])
+        self.assertEqual(current(self.client.get(reverse("profile")).content.decode()), ["Профиль"])
+        self.assertEqual(current(self.client.get(reverse("guide")).content.decode()), [])
+
     def test_exams_page_says_where_you_came_from(self):
         """Подпись /exams/ — место по next, кнопка без баллов «Подобрать программы» только из подбора."""
         self.a.short_name = "МГТУ им. Н. Э. Баумана"
