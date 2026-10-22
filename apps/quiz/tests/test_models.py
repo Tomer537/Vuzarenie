@@ -4,7 +4,9 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 
+from .. import services
 from ..models import InterestArea, InterestType, QuizItem, QuizResult
+from ..testing import make_quiz_result, quiz_result_data
 
 
 class QuizItemTests(TestCase):
@@ -67,3 +69,34 @@ class QuizItemAdminTests(TestCase):
         self.assertContains(response, "Собрать полку")
         self.assertContains(response, "Спаять схему")
         self.assertNotContains(response, "Нарисовать афишу")
+
+
+class GuestResultOnLoginTests(TestCase):
+    """Вход после теста гостем: свежее заменяет прежнее, но неясный результат гостя не ложится поверх ясного."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="quiz-login@example.com", password="pass12345")
+
+    def login_after_guest_quiz(self, data):
+        session = self.client.session
+        session[services.RESULT_KEY] = data
+        session.save()
+        self.client.force_login(self.user)
+        return services.latest_result(self.user)
+
+    def test_unclear_guest_keeps_clear_account_result(self):
+        make_quiz_result(self.user, ["social"], [])
+        latest = self.login_after_guest_quiz(quiz_result_data([], [], "unclear"))
+        self.assertEqual((latest.confidence, latest.top_types), ("clear", ["social"]))
+        self.assertEqual(self.user.quiz_results.count(), 1)
+
+    def test_clear_guest_replaces_as_before(self):
+        make_quiz_result(self.user, ["social"], [])
+        latest = self.login_after_guest_quiz(quiz_result_data(["artistic"], [], "mixed"))
+        self.assertEqual(latest.top_types, ["artistic"])
+
+    def test_unclear_guest_saved_when_account_has_no_clear_result(self):
+        self.assertEqual(self.login_after_guest_quiz(quiz_result_data([], [], "unclear")).confidence, "unclear")
+        make_quiz_result(self.user, [], [], "unclear")
+        self.assertEqual(self.login_after_guest_quiz(quiz_result_data([], [], "unclear")).confidence, "unclear")
+        self.assertEqual(self.user.quiz_results.count(), 3)

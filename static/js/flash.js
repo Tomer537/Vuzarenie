@@ -101,7 +101,11 @@
     if (mode === "load") play(svg, set);
     else if (mode === "view" && "IntersectionObserver" in window) {
       new IntersectionObserver(function (es, o) {
-        if (es[0].isIntersecting) { o.disconnect(); play(svg, set); svg.dispatchEvent(new CustomEvent("flash:play", { bubbles: true })); }
+        if (!es[0].isIntersecting) return;
+        o.disconnect(); play(svg, set);
+        // Отметка на svg, а не только событие: скрипт, подключённый позже (result.js), увидит, что вспышка уже загорелась
+        svg.dataset.played = String(performance.now());
+        svg.dispatchEvent(new CustomEvent("flash:play", { bubbles: true }));
       }, { threshold: 0.35 }).observe(svg);
     } else { var lv = levels(svg); for (var k in lv) set(k, lv[k], 0, true); }
     return set;

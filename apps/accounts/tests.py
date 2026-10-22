@@ -285,3 +285,11 @@ class FavoriteToggleTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.post(reverse("toggle_favorite", args=["uni"]))
         self.assertEqual(response.status_code, 302)
+
+    def test_on_sets_the_wanted_state(self):
+        """like.js и форма шлют нужное состояние: повтор (страница «назад» со старым видом) не делает обратного."""
+        self.client.force_login(self.user)
+        url = reverse("toggle_favorite", args=["uni"])
+        for on, liked in (("1", True), ("1", True), ("0", False), ("0", False)):
+            self.assertEqual(self.client.post(url, {"on": on}, HTTP_X_REQUESTED_WITH="fetch").json(), {"liked": liked}, on)
+            self.assertEqual(self.user.favorites.filter(university=self.uni).exists(), liked, on)

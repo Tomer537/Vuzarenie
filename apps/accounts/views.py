@@ -47,6 +47,14 @@ def _safe_next(request, default):
     return default
 
 
+def wanted_state(request, current):
+    """Нужное состояние «Нравится» / «В список»: on=1 — отметить, on=0 — снять (форма и like.js шлют то, что видит
+    человек). Повтор ничего не ломает: страница, открытая «назад» со старым состоянием, не сделает обратного.
+    Без on — переключить, как раньше."""
+    on = request.POST.get("on")
+    return on == "1" if on in ("0", "1") else not current
+
+
 def register(request):
     """Шаг 1 регистрации: форма. Аккаунт пока не создаём — сначала код на почту."""
     if request.user.is_authenticated:
@@ -261,13 +269,16 @@ def profile(request):
 @login_required
 @require_POST
 def toggle_favorite(request, slug):
-    """Поставить лайк, если его нет, или убрать, если есть."""
+    """Поставить или убрать лайк: on=1 / on=0 (wanted_state), без on — переключить."""
     university = get_object_or_404(University, slug=slug)
-    favorite, created = Favorite.objects.get_or_create(user=request.user, university=university)
-    if not created:
-        favorite.delete()
+    favorites = Favorite.objects.filter(user=request.user, university=university)
+    liked = wanted_state(request, favorites.exists())
+    if liked:
+        Favorite.objects.get_or_create(user=request.user, university=university)
+    else:
+        favorites.delete()
     if request.headers.get("X-Requested-With") == "fetch":  # like.js: без перезагрузки страницы
-        return JsonResponse({"liked": created})
+        return JsonResponse({"liked": liked})
     return redirect(_safe_next(request, reverse("university_detail", args=[university.slug])))
 
 

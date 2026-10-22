@@ -344,7 +344,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         # Шансов нет — в абзаце просьба ввести баллы ссылкой на /exams/ с возвратом сюда
         self.assertContains(response, '<p class="label">Долгопрудный · 2 программы</p>')
         self.assertContains(response, '<p class="comp uni-sum">Одна из них в вашей области. '
-                                      '<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</p>')
+                                      '<a href="/exams/?next=/university/a/%23programs" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.</p>')
         self.assertTrue(phys.id)
 
     def test_faculties_closed_by_default(self):
@@ -417,6 +417,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertEqual(response.context["saved_ids"], {program.id})
         self.assertContains(response, f'name="next" value="/university/a/#program-{program.id}"')
         self.assertContains(response, 'class="save" aria-pressed="true"')
+        self.assertContains(response, '<input type="hidden" name="on" value="0">')  # без JS — снять: человек видит «В списке»
         redirect = self.client.post(reverse("toggle_saved", args=[program.id]),
                                     {"next": f"/university/a/#program-{program.id}"})
         self.assertRedirects(redirect, f"/university/a/#program-{program.id}", fetch_redirect_response=False)
@@ -452,7 +453,7 @@ class ProgramsTabTests(ProfilePagesTestCase):
         with self.assertNumQueries(12):  # без запроса фигур (слоя фигур больше нет)
             self.page()
         self.login(exams=EXAMS, saved=[saved])
-        with self.assertNumQueries(20):
+        with self.assertNumQueries(21):  # +1 — лимит отзывов за час (comments.over_limit), виден до набора
             self.page()
 
 

@@ -82,6 +82,7 @@
     <form method="post" action="{% url 'toggle_saved' program.id %}" id="save-{{ pid }}" hidden data-keep-scroll data-like-form data-like-key="program-{{ program.id }}">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}#program-{{ program.id }}">
+      <input type="hidden" name="on" value="{% if program.id in saved_ids %}0{% else %}1{% endif %}">
     </form>
   {% endif %}
 </div>
