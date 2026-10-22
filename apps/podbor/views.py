@@ -29,21 +29,24 @@ def _saved_ids(request):
 
 
 def _came_from(next_url):
-    """Подпись /exams/ — место, откуда пришли (по next): «Профиль» (и настройки), «Как пользоваться» (гайд — его же подпись), короткое
-    имя вуза, иначе «Подбор». Второе — пришли ли из подбора (кнопка «Подобрать программы» только тогда)."""
+    """Откуда пришли на /exams/ (по next): (подпись, раздел шапки, из подбора ли).
+    Подпись — «Профиль» (и настройки), «Как пользоваться» (гайд — его же подпись), короткое имя вуза, иначе «Подбор».
+    Раздел шапки (имя маршрута, по которому она подсвечивает раздел) — profile, podbor или university_detail («Вузы»);
+    гайд и чужие адреса — "": ничего не подсвечено. Кнопка «Подобрать программы» — только когда пришли из подбора."""
     try:
         match = resolve(urlsplit(next_url).path)
     except Resolver404:
-        return "Подбор", True
+        return "Подбор", "", True
     if match.url_name in ("profile", "profile_edit"):
-        return "Профиль", False
+        return "Профиль", "profile", False
     if match.url_name == "guide":
-        return "Как пользоваться", False
+        return "Как пользоваться", "", False
     if match.url_name == "university_detail":
         university = University.objects.filter(slug=match.kwargs["slug"]).first()
         if university:
-            return university.short_name or university.name, False
-    return "Подбор", match.url_name == "podbor"
+            return university.short_name or university.name, "university_detail", False
+    from_podbor = match.url_name == "podbor"
+    return "Подбор", "podbor" if from_podbor else "", from_podbor
 
 
 def exams(request):
@@ -71,13 +74,14 @@ def exams(request):
     else:
         form = ExamsForm(initial=ExamsForm.initial_from(current))
     back_url = _safe_next(request, reverse("podbor"))
-    place, from_podbor = _came_from(back_url)
+    place, nav_section, from_podbor = _came_from(back_url)
     return render(request, "podbor/exams.html", {
         "form": form,
         "next": request.GET.get("next", ""),
         "back_url": back_url,
         "has_exams": bool(current["scores"]),
         "place": place,  # подпись [ … ]: откуда пришли
+        "nav_section": nav_section,  # раздел шапки по next (components/_header.html), "" — ничего не подсвечено
         # Кнопка: «Подобрать программы» — только первый ввод из подбора; иначе «Готово» (вернуться по next)
         "done_label": "Подобрать программы" if from_podbor and not current["scores"] else "Готово",
     })
