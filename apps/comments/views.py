@@ -14,6 +14,21 @@ from .models import Comment
 
 # Не больше LIMIT комментариев за последний час от одного пользователя
 LIMIT_PER_HOUR = 5
+LIMIT_MESSAGE = "Вы отправили слишком много отзывов и ответов за час. Попробуйте позже."
+# Текст, который не ушёл (короткий, лимит): {"slug", "parent", "text"} — страница вуза вернёт его в ту же форму
+DRAFT_KEY = "comment_draft"
+
+
+def over_limit(user):
+    """Лимит отзывов и ответов за час исчерпан: страница вуза говорит об этом до того, как человек начнёт писать."""
+    hour_ago = timezone.now() - timedelta(hours=1)
+    return user.comments.filter(created_at__gte=hour_ago).count() >= LIMIT_PER_HOUR
+
+
+def pop_draft(request, university):
+    """Неотправленный текст для этого вуза ({"parent": id исходного отзыва или None, "text"}) — один раз, или None."""
+    draft = request.session.pop(DRAFT_KEY, None)
+    return draft if draft and draft.get("slug") == university.slug else None
 
 
 @login_required
@@ -21,11 +36,6 @@ LIMIT_PER_HOUR = 5
 def add_comment(request, slug):
     university = get_object_or_404(University, slug=slug)
     back = reverse("university_detail", args=[slug]) + "#reviews"
-
-    hour_ago = timezone.now() - timedelta(hours=1)
-    if request.user.comments.filter(created_at__gte=hour_ago).count() >= LIMIT_PER_HOUR:
-        messages.error(request, "Вы отправили слишком много отзывов и ответов за час. Попробуйте позже.")
-        return redirect(back)
 
     # Ответ: parent должен быть видимым комментарием этого же вуза
     parent = None
@@ -37,6 +47,13 @@ def add_comment(request, slug):
         )
         parent = parent.parent or parent  # ответ на ответ → к исходному комментарию
 
+    def keep_draft():  # набранный текст не пропадает: страница вуза вернёт его в ту же форму
+        request.session[DRAFT_KEY] = {"slug": slug, "parent": parent.pk if parent else None,
+                                      "text": request.POST.get("text", "")}
+
+    if over_limit(request.user):  # о лимите говорит сама страница (over_limit), отдельного сообщения не нужно
+        keep_draft()
+        return redirect(back)
     form = CommentForm(request.POST)
     if form.is_valid():
         comment = form.save(commit=False)
@@ -46,6 +63,7 @@ def add_comment(request, slug):
         comment.save()
         messages.success(request, "Опубликовано.")
     else:
+        keep_draft()
         messages.error(request, " ".join(form.errors["text"]))
     return redirect(back)
 

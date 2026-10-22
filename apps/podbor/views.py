@@ -1,14 +1,15 @@
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
+from django import forms
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
 
-from apps.accounts.views import _safe_next
+from apps.accounts.views import _safe_next, wanted_state
 from apps.catalog import labels
-from apps.catalog.models import Program
+from apps.catalog.models import Program, University
 from apps.quiz import services as quiz_services
 from apps.recs.interests import differs_from_quiz
 from apps.recs.profile import get_profile
@@ -25,6 +26,27 @@ def _saved_ids(request):
     if request.user.is_authenticated:
         return set(request.user.saved_programs.values_list("program_id", flat=True))
     return set()
+
+
+def _came_from(next_url):
+    """Откуда пришли на /exams/ (по next): (подпись, раздел шапки, из подбора ли).
+    Подпись — «Профиль» (и настройки), «Как пользоваться» (гайд — его же подпись), короткое имя вуза, иначе «Подбор».
+    Раздел шапки (имя маршрута, по которому она подсвечивает раздел) — profile, podbor или university_detail («Вузы»);
+    гайд и чужие адреса — "": ничего не подсвечено. Кнопка «Подобрать программы» — только когда пришли из подбора."""
+    try:
+        match = resolve(urlsplit(next_url).path)
+    except Resolver404:
+        return "Подбор", "", True
+    if match.url_name in ("profile", "profile_edit"):
+        return "Профиль", "profile", False
+    if match.url_name == "guide":
+        return "Как пользоваться", "", False
+    if match.url_name == "university_detail":
+        university = University.objects.filter(slug=match.kwargs["slug"]).first()
+        if university:
+            return university.short_name or university.name, "university_detail", False
+    from_podbor = match.url_name == "podbor"
+    return "Подбор", "podbor" if from_podbor else "", from_podbor
 
 
 def exams(request):
@@ -51,12 +73,34 @@ def exams(request):
             })
     else:
         form = ExamsForm(initial=ExamsForm.initial_from(current))
+    back_url = _safe_next(request, reverse("podbor"))
+    place, nav_section, from_podbor = _came_from(back_url)
     return render(request, "podbor/exams.html", {
         "form": form,
         "next": request.GET.get("next", ""),
-        "back_url": _safe_next(request, reverse("podbor")),
+        "back_url": back_url,
         "has_exams": bool(current["scores"]),
+        "place": place,  # подпись [ … ]: откуда пришли
+        "nav_section": nav_section,  # раздел шапки по next (components/_header.html), "" — ничего не подсвечено
+        # Кнопка: «Подобрать программы» — только первый ввод из подбора; иначе «Готово» (вернуться по next)
+        "done_label": "Подобрать программы" if from_podbor and not current["scores"] else "Готово",
     })
+
+
+def _without_invalid(form, data, saved_areas):
+    """Неверный параметр в адресе (город без программ, «abc» в цене, неизвестная область) отбрасывает только себя:
+    остальные фильтры и «Мои области» остаются. У списка (areas, unis) уходят только неверные значения; не осталось
+    ни одной области — «Мои области». Возвращает исправленную копию data."""
+    data = data.copy()
+    for name in form.errors:
+        field = form.fields.get(name)
+        if isinstance(field, forms.MultipleChoiceField):
+            valid = {str(value) for value, _ in field.choices}
+            kept = [value for value in data.getlist(name) if value in valid]
+            data.setlist(name, kept if kept or name != "areas" else saved_areas)
+        else:
+            data.pop(name, None)
+    return data
 
 
 def podbor(request):
@@ -81,6 +125,8 @@ def podbor(request):
         elif "areas" not in data:
             data.setlist("areas", saved_areas)
         form = PodborForm(data, area_options=area_options)
+        if not form.is_valid():
+            form = PodborForm(_without_invalid(form, data, saved_areas), area_options=area_options)
     else:
         # Обычный заход: отмечены «Мои области», фильтры как в прошлый раз
         form = PodborForm(initial={"areas": saved_areas, **prefs}, area_options=area_options)
@@ -90,7 +136,8 @@ def podbor(request):
     if form.is_bound and form.is_valid():
         filters = form.filters()
     else:
-        initial = form.initial
+        # Обычный заход; адрес, который не исправить, — тоже «Мои области» и прошлые фильтры
+        initial = {"areas": saved_areas, **prefs} if form.is_bound else form.initial
         filters = {
             "area_codes": initial.get("areas", []),
             "city": initial.get("city", ""),
@@ -132,6 +179,8 @@ def podbor(request):
         "saved_ids": _saved_ids(request),
         # «Ещё N программ доступны только на платной основе»: ссылка — те же фильтры с «Только платное» (GET без JS)
         "paid_url": _filters_url({**filters, "place": "paid"}),
+        # «N программ не подходят по предметам»: «по предметам» — к баллам, без JS — /exams/ с возвратом на эти фильтры
+        "exams_url": f"{reverse('exams')}?{urlencode({'next': request.get_full_path()})}",
         # Кнопка «Сбросить фильтры» (POST interests_reset): есть что вернуть к тесту
         "can_reset": bool(request.GET) or differs_from_quiz(get_store(request), quiz_result),
     })
@@ -148,11 +197,14 @@ def _filters_url(filters):
 @login_required
 @require_POST
 def toggle_saved(request, pk):
-    """Добавить программу в «Мой список» или убрать из него."""
+    """Добавить программу в «Мой список» или убрать из него: on=1 / on=0 (wanted_state), без on — переключить."""
     program = get_object_or_404(Program, pk=pk)
-    saved, created = SavedProgram.objects.get_or_create(user=request.user, program=program)
-    if not created:
+    saved = SavedProgram.objects.filter(user=request.user, program=program)
+    liked = wanted_state(request, saved.exists())
+    if liked:
+        SavedProgram.objects.get_or_create(user=request.user, program=program)
+    else:
         saved.delete()
     if request.headers.get("X-Requested-With") == "fetch":  # like.js: без перезагрузки страницы
-        return JsonResponse({"liked": created})
+        return JsonResponse({"liked": liked})
     return redirect(_safe_next(request, reverse("podbor")))

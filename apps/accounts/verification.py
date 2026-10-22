@@ -57,7 +57,7 @@ class EmailCode:
         код не узнать. session_key в «соли» — чтобы код регистрации
         не подошёл для сброса пароля и наоборот.
         """
-        return salted_hmac(f"accounts.{self.session_key}", f"{email}:{code}").hexdigest()
+        return salted_hmac(f"accounts.{self.session_key}", f"{email}:{code}", algorithm="sha256").hexdigest()
 
     @staticmethod
     def _new_code():

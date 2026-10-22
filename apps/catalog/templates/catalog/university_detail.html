@@ -38,6 +38,7 @@
           <form method="post" action="{% url 'toggle_favorite' university.slug %}" class="like-form" data-keep-scroll data-like-form data-like-key="uni-{{ university.slug }}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="hidden" name="on" value="{% if university.id in liked_ids %}0{% else %}1{% endif %}">
             <button type="submit" class="save" data-like-key="uni-{{ university.slug }}" data-on="Нравится" data-off="Нравится" aria-pressed="{% if university.id in liked_ids %}true{% else %}false{% endif %}">Нравится</button>
           </form>
         {% else %}
@@ -46,11 +47,11 @@
         {% if university.website %}<a href="{{ university.website }}" class="save" target="_blank" rel="noopener">Сайт вуза ↗</a>{% endif %}
       </div>
     </div>
-    {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" id="uni-title">{{ title|initials }}</h1>{% endwith %}
+    {% with title=university.short_name|default:university.name %}<h1 class="giant uni-name{% if title|length > 10 %} uni-name--long{% endif %}" style="--word: {{ title|widest_em }}" id="uni-title">{{ title|initials }}</h1>{% endwith %}
     {% if university.short_name and university.short_name != university.name %}<p class="uni-fullname">{{ university.name|initials }}</p>{% endif %}
     {# «Введите баллы» без JS ведёт на /exams/, с JS показывает блок баллов на месте, над программами (data-exams-open) #}
     {# Абзац одним цветом: число программ — в подписи, здесь только про области и шансы (labels.uni_summary rest) #}
-    <div data-exams-refresh="uni-sum">{% if not programs %}<p class="comp uni-sum">{{ summary.lead }}</p>{% elif summary.rest or summary.ask_exams %}<p class="comp uni-sum">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.path|urlencode }}" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.{% endif %}</p>{% endif %}</div>
+    <div data-exams-refresh="uni-sum">{% if not programs %}<p class="comp uni-sum">{{ summary.lead }}</p>{% elif summary.rest or summary.ask_exams %}<p class="comp uni-sum">{{ summary.rest }}{% if summary.ask_exams %} <a href="{% url 'exams' %}?next={{ request.get_full_path|urlencode }}%23programs" data-exams-open>Введите баллы</a>, чтобы увидеть шансы.{% endif %}</p>{% endif %}</div>
 
     <nav class="tabs uni-tabs" aria-label="Разделы страницы" data-tabs>
       <a href="#programs">Программы{% if programs %} <span class="tabs__count">{{ programs|length }}</span>{% endif %}</a>
@@ -73,7 +74,7 @@
       {% comment %}Блок баллов (components/_exams_inline.html): скрыт, пока не нажали «Введите баллы» в абзаце выше.
         После сохранения exams-autosave.js подменяет абзац и список программ (data-exams-refresh) без перезагрузки,
         открытые папки и строки остаются открытыми{% endcomment %}
-      {% if summary.ask_exams %}<div class="uni-exams" data-exams-host hidden>{% exams_inline %}</div>{% endif %}
+      {% if summary.ask_exams %}<div class="uni-exams" data-exams-host hidden>{% with uni_next=request.get_full_path|add:"#programs" %}{% exams_inline next_url=uni_next %}{% endwith %}</div>{% endif %}
       <div data-exams-refresh="programs">
       {% if programs %}
         {% if program_groups %}
@@ -102,7 +103,7 @@
         {% endif %}
         <p class="svc uni-progs__note">Проходной балл прошлого года не гарантирует поступление. Точные условия проверяйте на сайте вуза.</p>
       {% else %}
-        <p class="uni-empty">Программы пока не внесены.</p>
+        <p class="uni-empty">Программ пока нет.</p>{# одна фраза везде: абзац под названием (labels.uni_summary), строка Вузов #}
       {% endif %}
       </div>
     </section>
@@ -184,6 +185,7 @@
         <p class="uni-reviews__message" role="status">{{ message }}</p>
       {% endfor %}
 
+      {% if comment_limit %}<p class="uni-reviews__message" role="status">{{ comment_limit_message }}</p>{% endif %}
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'add_comment' university.slug %}" class="form uni-review-form">
           {% csrf_token %}
@@ -191,7 +193,7 @@
             <label for="{{ comment_form.text.id_for_label }}" class="field__label">{{ comment_form.text.label }}</label>
             {{ comment_form.text }}
           </div>
-          <button type="submit" class="btn btn--sm">Отправить</button>
+          <button type="submit" class="btn btn--sm"{% if comment_limit %} disabled{% endif %}>Отправить</button>
         </form>
       {% else %}
         <p class="uni-reviews__login"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}%23reviews">Войдите</a>, чтобы оставить отзыв.</p>
@@ -215,13 +217,13 @@
 
             {% if user.is_authenticated %}
               {# <details> раскрывает форму без JavaScript #}
-              <details class="comment__reply">
+              <details class="comment__reply"{% if reply_draft.parent == comment.pk %} open{% endif %}>
                 <summary>Ответить</summary>
                 <form method="post" action="{% url 'add_comment' university.slug %}" class="form uni-review-form">
                   {% csrf_token %}
                   <input type="hidden" name="parent" value="{{ comment.pk }}">
-                  <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"></textarea>
-                  <button type="submit" class="btn btn--ghost btn--sm">Ответить</button>
+                  <textarea name="text" rows="3" maxlength="1000" required aria-label="Ваш ответ"{% if comment_limit %} readonly{% endif %}>{% if reply_draft.parent == comment.pk %}{{ reply_draft.text }}{% endif %}</textarea>
+                  <button type="submit" class="btn btn--ghost btn--sm"{% if comment_limit %} disabled{% endif %}>Ответить</button>
                 </form>
               </details>
             {% endif %}

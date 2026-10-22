@@ -5,7 +5,7 @@ import re
 from django.urls import reverse
 
 from apps.accounts.models import Favorite, User
-from apps.catalog.models import Direction, University
+from apps.catalog.models import Direction, Program, University
 from apps.podbor.models import SavedProgram
 from apps.podbor.services import save_user_exams
 from apps.recs.store import UserStore
@@ -63,6 +63,40 @@ class FeedTests(PagesTestCase):
         sentence = html[start:html.index("</p>", start)]
         return [[re.sub(r"<[^>]+>", "", seg) for seg in re.findall(r'<span class="sentence__seg">(.*?)</span>(?=</span>| <span)', row)]
                 for row in re.split(r'<span class="sentence__row">', sentence)[1:]]
+
+    def test_search_without_js(self):
+        """?q= без JS: сервер прячет неподошедшие строки (hidden data-search-miss) и пишет «Найдено N вузов»;
+        с JS их возвращает feed-search.js. q уходит с фильтрами и в ссылках сортировки, город — из формы в шапке."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        line = lambda html, slug: re.search(rf'<div class="prog"[^>]*>(?:(?!<div class="prog").)*?/university/{slug}/', html, re.S).group(0)
+        html = self.feed("?q=МОСКВ").content.decode()  # город, без регистра
+        self.assertNotIn("data-search-miss", line(html, "b"))
+        self.assertIn(" hidden data-search-miss>", line(html, "a"))
+        self.assertIn('data-search-count role="status" aria-live="polite">Найдено 1 вуз</p>', html)
+        self.assertIn('<input type="hidden" name="q" value="МОСКВ">', html)  # фильтры не теряют поиск
+        self.assertIn('class="results__empty" data-search-empty hidden>', html)
+        none = self.feed("?q=zzzz").content.decode()
+        self.assertIn('class="results__empty" data-search-empty>', none)  # «Вузы не найдены»
+        self.assertIn('data-search-count role="status" aria-live="polite" hidden></p>', none)
+        plain = self.feed().content.decode()
+        self.assertNotIn("data-search-miss", plain)
+        self.assertIn('data-search-count role="status" aria-live="polite" hidden></p>', plain)
+        # Название и сокращение, «ё» как «е»
+        self.a.short_name = "ЁЛКА"
+        self.a.save()
+        self.assertNotIn("data-search-miss", line(self.feed("?q=елка университет").content.decode(), "a"))
+        # Вошедший с баллами: сортировка ссылками несёт q; поиск в шапке на этой странице несёт город и сортировку
+        self.login({"physics": ("on", "manual")})
+        save_user_exams(User.objects.get(email="u@example.com"), EXAMS["scores"], 0)
+        html = self.feed("?city=Москва&q=б").content.decode()
+        self.assertIn('href="/feed/?city=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0&amp;sort=alpha&amp;q=%D0%B1"', html)
+        header = html[html.index("data-site-search"):html.index("</form>", html.index("data-site-search"))]
+        self.assertIn('<input type="hidden" name="city" value="Москва">', header)
+        self.assertIn('<input type="hidden" name="sort" value="score">', header)
+        other = self.client.get(reverse("podbor")).content.decode()
+        other_header = other[other.index("data-site-search"):other.index("</form>", other.index("data-site-search"))]
+        self.assertNotIn('type="hidden"', other_header)  # на других страницах поиск открывает Вузы как есть
 
     def test_guest_alphabet_without_tabs(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -197,7 +231,11 @@ class FeedTests(PagesTestCase):
             response = self.feed(f"?mine=0&sort={sort}")
             self.assertEqual(self.slugs(response.context["universities"])[-1], "empty", sort)
         html = response.content.decode()
-        self.assertIn('<p class="pmeta">Владивосток · 0 программ</p>', html)  # без «, 0 в ваших областях»
+        self.assertIn('<p class="pmeta">Владивосток · программ пока нет</p>', html)  # та же фраза, что у вуза; без «, 0 в ваших областях»
+        uni = self.client.get(reverse("university_detail", args=["empty"])).content.decode()
+        self.assertIn('<p class="comp uni-sum">Программ пока нет.</p>', uni)
+        self.assertIn('<p class="uni-empty">Программ пока нет.</p>', uni)
+        self.assertNotIn("не внесены", uni)
         self.assertIn('<p class="pmeta">Москва · 1 программа</p>', html)  # программы есть, но не в ваших областях
         self.assertIn('<p class="pmeta">Долгопрудный · 1 программа, <b>1</b> в ваших областях</p>', html)
 
@@ -247,6 +285,26 @@ class HomeStartTests(PagesTestCase):
     def checked(self, html):
         return re.findall(r'name="areas" value="(\w+)"[^>]*checked', html)
 
+    def test_pick_is_saved_as_my_areas(self):
+        """Выбор на главной сохраняется «Моими областями» тем же путём, что фильтры подбора (interests_save), — и гостю,
+        и вошедшему; город, места и цену главная не шлёт, они не меняются."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        for who in ("guest", "user"):
+            if who == "user":
+                self.login()
+            podbor = reverse("podbor")
+            self.client.post(reverse("interests_save"), {"areas": ["physics"], "only_areas": "on", "city": "Москва", "place": "budget"})
+            response = self.client.post(reverse("interests_save"), {"areas": ["economics"], "only_areas": "on"})
+            self.assertRedirects(response, podbor + "?areas=economics&only_areas=on", fetch_redirect_response=False)
+            self.assertEqual(self.checked(self.client.get(reverse("home")).content.decode()), ["economics"], who)
+            plain = self.client.get(podbor)  # «Подбор» в шапке: те же области, город и места — прежние
+            self.assertEqual(plain.context["selected_areas"], ["economics"], who)
+            self.assertEqual(plain.context["sentence_city"], "Москве", who)
+            self.assertEqual(plain.context["form"].initial["place"], "budget", who)
+            self.client.post(reverse("interests_save"), {"only_areas": "on"})  # «Показать все программы»
+            self.assertEqual(self.checked(self.client.get(reverse("home")).content.decode()), [], who)
+
     def test_new_guest_has_hero_areas_and_form(self):
         response = self.client.get(reverse("home"))
         html = response.content.decode()
@@ -254,7 +312,7 @@ class HomeStartTests(PagesTestCase):
         self.assertContains(response, 'class="display" id="home-title">Поймите, кем хотите стать<svg class="flash" data-flash')
         self.assertContains(response, '<p class="comp comp--home lightup">Отметьте, что вам интересно, и введите баллы ЕГЭ. '
                                       '<span class="g">Мы разложим программы на надёжные, реальные и мечту.</span></p>')
-        self.assertContains(response, f'method="get" action="{reverse("podbor")}"')
+        self.assertContains(response, f'method="post" action="{reverse("interests_save")}"')
         self.assertContains(response, '<input type="hidden" name="only_areas" value="on">')
         # Области с программами, в порядке базы (физика раньше экономики), цвет типа у каждой, ничего не отмечено
         self.assertEqual([a["code"] for a in response.context["areas"]], ["physics", "economics"])
@@ -813,6 +871,20 @@ class PodborPaperTests(PagesTestCase):
         self.guest_exams()
         self.assertIn(f"<b>{short}</b>", self.page("?all=1").content.decode())
 
+    def test_uni_title_fits_its_longest_word(self):
+        """Кегль имени вуза — по самому длинному неразрывному куску (--word, ширина в em): «им. Лобачевского» с «им.»
+        держится вместе, поэтому кусок один; короткие имена дают маленькое число и кегль не меняют."""
+        from apps.catalog.labels import widest_em
+
+        self.assertEqual(widest_em("ННГУ им. Лобачевского"), "8.45")  # «им. Лобачевского» шире «ННГУ»
+        self.assertEqual(widest_em("МГТУ им. Н. Э. Баумана"), "8.30")
+        self.assertEqual(widest_em("ЮФУ"), "2.22")
+        self.assertEqual(widest_em(""), "1.00")
+        uni = University.objects.create(name="Нижегородский университет", short_name="ННГУ им. Лобачевского",
+                                        slug="unn", city="Нижний Новгород")
+        html = self.client.get(reverse("university_detail", args=[uni.slug])).content.decode()
+        self.assertIn('<h1 class="giant uni-name uni-name--long" style="--word: 8.45" id="uni-title">', html)
+
     def test_uni_summary_numbers_in_words(self):
         """Абзац под названием вуза (PROMPT 6.7): числа до десяти словами, падеж после «по», «Обе/Все/Она»."""
         from apps.catalog.labels import uni_summary
@@ -867,6 +939,49 @@ class PodborPaperTests(PagesTestCase):
         start = html.index('<p class="sentence ')
         part = re.sub(r'<span class="sentence__narrow">[^<]*</span>', "", html[start:html.index("</p>", start)])
         return re.sub(r"<[^>]+>", "", part)
+
+    def test_unfit_by_subjects_line(self):
+        """Программы, где не подошли предметы, в группах не видны: тихая строка «N программ не подходят по предметам»
+        («по предметам» — к баллам); пустая выдача из-за предметов не советует менять город и области."""
+        self.program(self.a, self.phys, "Физика", SAFE)  # русский и математика
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        session = self.client.session
+        session["exam_scores"] = {"scores": {"russian": 80, "chemistry": 80}, "bonus": 0, "is_estimate": True}
+        session.save()
+        html = self.page("?all=1").content.decode()
+        self.assertIn('<p class="results__unfit">2 программы не подходят <a href="/exams/?next=%2Fpodbor%2F%3Fall%3D1" '
+                      'data-exams-open>по предметам</a></p>', html)
+        self.assertIn("Программы не найдены", html)
+        self.assertNotIn("Измените город, области или другие фильтры.", html)
+        # Есть подходящие — строка под вкладками; одна программа — «не подходит»
+        session["exam_scores"] = EXAMS
+        session.save()
+        self.program(self.b, self.econ, "Химия", SAFE)
+        from apps.scores.models import ProgramSubject
+        chem = Program.objects.get(name="Химия")
+        ProgramSubject.objects.filter(program=chem).delete()
+        ProgramSubject.objects.create(program=chem, subject=self.subjects["chemistry"])
+        html = self.page("?all=1").content.decode()
+        self.assertIn('<p class="results__unfit">1 программа не подходит <a href="/exams/?next=', html)
+        self.assertLess(html.index("results__unfit"), html.index("results__group"))
+        # Предметы ни при чём — прежний совет
+        empty = self.page("?city=Москва&areas=physics").content.decode()
+        self.assertIn("Измените город, области или другие фильтры.", empty)
+        self.assertNotIn("results__unfit", empty)
+
+    def test_bad_param_drops_only_itself(self):
+        """Неверный параметр в адресе (город без программ, «abc» в цене, неизвестная область) отбрасывает только себя:
+        «Мои области» и остальные фильтры остаются (раньше — «по всем областям в любом городе»)."""
+        self.program(self.a, self.phys, "Физика", SAFE)
+        self.program(self.b, self.phys, "Физика в Москве", SAFE)
+        self.program(self.b, self.econ, "Экономика", SAFE)
+        self.login({"physics": ("on", "manual")})
+        self.assertIn("по физике в любом городе", self.sentence(self.page("?city=Томск").content.decode()))
+        page = self.page("?city=Москва&max_fee=abc").content.decode()
+        self.assertIn("по физике в Москве", self.sentence(page))
+        self.assertIn("по физике в Москве", self.sentence(self.page("?areas=nope&city=Москва").content.decode()))
+        self.assertIn("по экономике в Москве", self.sentence(self.page("?areas=economics&areas=nope&city=Москва").content.decode()))
+        self.assertIn("по физике в любом городе", self.sentence(self.page("?place=nope").content.decode()))
 
     def test_sentence_states(self):
         self.program(self.a, self.phys, "Физика", SAFE)
@@ -1104,7 +1219,7 @@ class ExamsInlineTests(PagesTestCase):
         # Страница вуза: «Введите баллы» — ссылкой на /exams/ (без JS), с JS показывает скрытый блок над программами
         self.login({"physics": ("on", "manual")})
         uni = self.client.get(reverse("university_detail", args=["a"])).content.decode()
-        self.assertIn('<a href="/exams/?next=/university/a/" data-exams-open>Введите баллы</a>', uni)
+        self.assertIn('<a href="/exams/?next=/university/a/%23programs" data-exams-open>Введите баллы</a>', uni)
         self.assertRegex(uni, r'<div class="uni-exams" data-exams-host hidden>\s*' + re.escape(self.FORM))
         self.assertLess(uni.index("data-exams-host"), uni.index('data-exams-refresh="programs"'))
         self.assertIn("js/exams-autosave.js", uni)
@@ -1114,11 +1229,41 @@ class ExamsInlineTests(PagesTestCase):
             self.assertIn(self.FORM, html, name)
             self.assertNotIn('href="/exams/?next=', html, name)
             self.assertNotIn("Баллы сохранятся в этом браузере.", html, name)  # вошедшему — без строки про браузер
-        # Страница /exams/ — тот же блок с кнопкой «Подобрать программы»
+        # Страница /exams/ — тот же блок; пришли со страницы вуза — кнопка «Готово» (вернуться туда)
         exams = self.client.get(reverse("exams") + "?next=/university/a/").content.decode()
         self.assertIn(self.FORM, exams)
         self.assertIn('<input type="hidden" name="next" value="/university/a/">', exams)
-        self.assertIn("exams-inline__submit is-done\">Подобрать программы</button>", exams)
+        self.assertIn("exams-inline__submit is-done\">Готово</button>", exams)
+
+    def test_exams_header_section_follows_next(self):
+        """Шапка /exams/ подсвечивает раздел, откуда пришли: профиль — «Профиль», подбор — «Подбор», вуз — «Вузы»;
+        гайд и без next к подбору — ничего. На других страницах раздел — по их адресу, как раньше."""
+        self.login()
+        current = lambda html: re.findall(r'<a href="[^"]*" class="(?:site-header__link|btn btn--text btn--sm site-header__wide)" aria-current="page">([^<]+)</a>', html)
+        cases = [("/profile/", ["Профиль"]), ("/profile/edit/", ["Профиль"]), ("/podbor/?areas=physics", ["Подбор"]),
+                 ("/university/a/%23programs", ["Вузы"]), ("/guide/", []), ("https://evil.example/", ["Подбор"])]
+        for next_url, sections in cases:
+            html = self.client.get(reverse("exams") + f"?next={next_url}").content.decode()
+            self.assertEqual(current(html), sections, next_url)
+        self.assertEqual(current(self.client.get(reverse("podbor")).content.decode()), ["Подбор"])
+        self.assertEqual(current(self.client.get(reverse("profile")).content.decode()), ["Профиль"])
+        self.assertEqual(current(self.client.get(reverse("guide")).content.decode()), [])
+
+    def test_exams_page_says_where_you_came_from(self):
+        """Подпись /exams/ — место по next, кнопка без баллов «Подобрать программы» только из подбора."""
+        self.a.short_name = "МГТУ им. Н. Э. Баумана"
+        self.a.save()
+        cases = [("/profile/", "Профиль", "Готово"), ("/profile/edit/", "Профиль", "Готово"),
+                 ("/guide/", "Как пользоваться", "Готово"), ("/university/a/%23programs", "МГТУ им.\u00a0Н.\u00a0Э.\u00a0Баумана", "Готово"),
+                 ("/podbor/?areas=physics", "Подбор", "Подобрать программы"), ("", "Подбор", "Подобрать программы"),
+                 ("/university/nope/", "Подбор", "Готово"), ("https://evil.example/", "Подбор", "Подобрать программы")]
+        for next_url, label, button in cases:
+            html = self.client.get(reverse("exams") + (f"?next={next_url}" if next_url else "")).content.decode()
+            self.assertIn(f'<p class="label">{label}</p>', html, next_url)
+            self.assertIn(f'exams-inline__submit is-done">{button}</button>', html, next_url)
+        self.client.post(reverse("exams"), {"subject_russian": 80})  # баллы есть — везде «Готово»
+        html = self.client.get(reverse("exams") + "?next=/podbor/").content.decode()
+        self.assertIn('exams-inline__submit is-done">Готово</button>', html)
 
     def test_filled_subjects_in_line_rest_behind_more(self):
         """Абзац (подбор): «Русский язык 90, Физика 80, Достижения 2, ещё предметы» — заполненные первыми, пустые за
@@ -1185,3 +1330,23 @@ class ExamsInlineTests(PagesTestCase):
         bad = self.client.post(reverse("exams"), {"subject_russian": 120, "bonus": 0, "next": "/podbor/"}).content.decode()
         self.assertIn('aria-describedby="id_subject_russian_error" aria-invalid="true">'
                       '<span class="exams-inline__error" id="id_subject_russian_error">От 0 до 100</span>', bad)
+        # После ошибки next не теряется: «Сохранить баллы» и «← Назад» ведут туда, откуда пришли (профиль, а не подбор)
+        bad = self.client.post(reverse("exams"), {"subject_chemistry": 1000, "next": "/profile/"}).content.decode()
+        self.assertIn('<input type="hidden" name="next" value="/profile/">', bad)
+        self.assertIn('<a href="/profile/">← Назад</a>', bad)
+
+    def test_next_is_the_page_itself(self):
+        """Без JS блок уходит на /exams/ и возвращается по next — на ту же страницу: подбор с фильтрами из адреса,
+        вуз — к вкладке «Программы» (#programs: якорь браузер серверу не шлёт), гайд, профиль, настройки."""
+        next_of = lambda html: re.search(re.escape(self.FORM) + r'.*?name="next" value="([^"]*)"', html, re.S).group(1)
+        self.assertEqual(next_of(self.client.get(reverse("podbor") + "?place=paid").content.decode()), "/podbor/?place=paid")
+        self.assertEqual(next_of(self.client.get(reverse("guide")).content.decode()), "/guide/")
+        self.login({"physics": ("on", "manual")})  # без баллов: у вуза просьба «Введите баллы» и скрытый блок
+        uni = self.client.get(reverse("university_detail", args=["a"])).content.decode()
+        self.assertEqual(next_of(uni), "/university/a/#programs")
+        for name in ("profile", "profile_edit"):
+            self.assertEqual(next_of(self.client.get(reverse(name)).content.decode()), reverse(name), name)
+        self.assertEqual(next_of(self.client.get(reverse("exams") + "?next=/university/a/%23programs").content.decode()),
+                         "/university/a/#programs")
+        response = self.client.post(reverse("exams"), {"subject_russian": 90, "next": "/university/a/#programs"})
+        self.assertRedirects(response, "/university/a/#programs", fetch_redirect_response=False)

@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from apps.catalog import labels
+from apps.comments import views as comments
 from apps.comments.forms import CommentForm
 from apps.comments.models import Comment
 from apps.news import services as news_services
@@ -37,6 +38,23 @@ def _with_counts(queryset):
         likes_count=Count("favorites", distinct=True),
         comments_count=Count("comments", filter=Q(comments__status="published"), distinct=True),
     )
+
+
+def _comment_forms(request, university):
+    """Форма отзыва и ответы: неотправленный текст (короткий, лимит) возвращается в ту же форму — в отзыв
+    (comment_form) или в «Ответить» исходного отзыва (reply_draft); лимит за час исчерпан — comment_limit: поля
+    только для чтения, кнопки неактивны, над формой LIMIT_MESSAGE."""
+    draft = comments.pop_draft(request, university)
+    limit = request.user.is_authenticated and comments.over_limit(request.user)
+    form = CommentForm(initial={"text": draft["text"]} if draft and not draft["parent"] else None)
+    if limit:
+        form.fields["text"].widget.attrs["readonly"] = True
+    return {
+        "comment_form": form,
+        "reply_draft": draft if draft and draft["parent"] else None,
+        "comment_limit": limit,
+        "comment_limit_message": comments.LIMIT_MESSAGE,
+    }
 
 
 def _comments_for(university):
@@ -211,7 +229,7 @@ def university_detail(request, slug):
         "saved_ids": profile.saved_program_ids,  # «В список» / «В списке» (для гостя пусто)
         "liked_ids": profile.liked_university_ids,
         "comments": _comments_for(university),
-        "comment_form": CommentForm(),
+        **_comment_forms(request, university),
         # Вкладка «Новости»: опубликованные новости вуза строками, новые сверху. Сразу 9, дальше
         # «Показать ещё» по 12 (podbor-more.js). [NewsItem(id, title, url, published_at, summary)]
         "news": news_services.for_university(university, limit=49),
@@ -262,12 +280,25 @@ def university_lines(universities, items, has_areas):
     return universities
 
 
+def _search_words(query):
+    """Слова поиска вузов: без регистра и «ё», как в feed-search.js."""
+    return query.lower().replace("ё", "е").split()
+
+
+def _search_matches(university, words):
+    """Все слова есть в сокращении, названии или городе вуза (поиск без JS; с JS ищет feed-search.js)."""
+    text = f"{university.short_name} {university.name} {university.city}".lower().replace("ё", "е")
+    return all(word in text for word in words)
+
+
 def feed(request):
     """Вузы (docs/redesign-v5/PROMPT.md, 6.6): фраза-фильтр «Вузы по [вашим областям | всем областям] в [городе]»,
     сортировка «По вашим баллам» / «По алфавиту» и строки вузов.
 
     GET: city — город (нет в базе — любой); mine=0 — все вузы, иначе при отмеченных областях только вузы с программами
-    по ним; sort=score|alpha — «По вашим баллам» есть, только когда введены баллы, иначе по алфавиту."""
+    по ним; sort=score|alpha — «По вашим баллам» есть, только когда введены баллы, иначе по алфавиту;
+    q — поиск из шапки. Строки не прячем из выдачи, а помечаем (.search_miss → hidden): без JS видны только
+    найденные, с JS feed-search.js снимает пометку и ищет сам — после очистки поиска виден весь список."""
     profile = get_profile(request)
     cities = podbor_services.program_cities()  # только города, где есть программы
     city = request.GET.get("city", "")
@@ -279,6 +310,8 @@ def feed(request):
     sort = request.GET.get("sort") if request.GET.get("sort") in FEED_SORTS else "score"
     if not sortable:
         sort = "alpha"
+    search = request.GET.get("q", "").strip()
+    words = _search_words(search)
 
     stats = _feed_stats(recs_scoring.evaluate_programs(profile))
     universities = []
@@ -287,6 +320,7 @@ def feed(request):
         if city and university.city != city or mine and not row["mine"]:
             continue
         _set_line_numbers(university, row, has_areas)
+        university.search_miss = bool(words) and not _search_matches(university, words)
         universities.append(university)
 
     def name(university):
@@ -301,7 +335,8 @@ def feed(request):
         universities.sort(key=lambda u: (not u.programs_count, name(u)))
 
     def link(**changes):
-        params = {"city": city, "mine": "" if mine or not has_areas else "0", "sort": sort if sortable else "", **changes}
+        params = {"city": city, "mine": "" if mine or not has_areas else "0", "sort": sort if sortable else "",
+                  "q": search, **changes}
         query = urlencode([(k, v) for k, v in params.items() if v])
         return f"{reverse('feed')}?{query}" if query else reverse("feed")
 
@@ -318,6 +353,8 @@ def feed(request):
         "sort": sort,
         "sort_links": {"score": link(sort="score"), "alpha": link(sort="alpha")},
         "here": link(),  # адрес этого выбора без пустых параметров — для history.replaceState (live-filter.js)
+        "query": search,
+        "found": sum(not u.search_miss for u in universities) if words else None,  # без JS: «Найдено N вузов»
     })
 
 
@@ -379,7 +416,7 @@ def home(request):
 
     Области — абзацем в порядке базы (как в фильтре подбора, только те, где есть программы: иначе подбор
     отклонил бы область). Отмечены сохранённые интересы — и у вошедшего, и у гостя (сессия): это его выбор.
-    Форма уходит в /podbor/?areas=…&only_areas=on — временный фильтр, интересы не меняются."""
+    Форма уходит POST на interests_save: выбор сохраняется «Моими областями», потом /podbor/?areas=…&only_areas=on."""
     profile = get_profile(request)
     order = {area.code: i for i, area in enumerate(profile.all_areas)}  # all_areas — по pk, как в базе
     areas = sorted(podbor_services.area_options(), key=lambda a: order.get(a["code"], len(order)))

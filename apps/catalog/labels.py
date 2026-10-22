@@ -159,3 +159,20 @@ def glue_initials(text):
     if not text:
         return text
     return _INITIAL.sub(r"\1" + NBSP, _AFTER_NAMED.sub(r"\1" + NBSP, text))
+
+
+# Ширина знака в em у заголовка вуза (.giant, Inter Tight 800 с разрядкой −0.05…−0.055em), замер 21.10.2026 на 32 вузах:
+# заглавная ~0.65–0.78, строчная ~0.5–0.56, точка и пробел — узкие. Веса с запасом: длинные куски («им. Лобачевского»)
+# выходят на 4–8 % шире настоящих, поэтому слово точно помещается
+_EM_UPPER, _EM_LOWER, _EM_NARROW = 0.74, 0.55, 0.28
+
+
+def widest_em(title):
+    """Ширина в em самого длинного неразрывного куска заголовка вуза (после glue_initials «им.» и инициалы держатся
+    за фамилию: «им. Лобачевского» — один кусок) — для --word: кегль не больше, чем помещается этот кусок.
+    Строкой с точкой («8.45»): число встаёт в style и не должно получить запятую от локали."""
+    chunks = glue_initials(title or "").split(" ")
+    width = max((sum(_EM_NARROW if ch in ".,-\u00a0" else _EM_UPPER if ch.isupper() else _EM_LOWER for ch in chunk)
+                 for chunk in chunks), default=0)
+    return f"{max(width, 1):.2f}"  # пустое имя — не делить на ноль в CSS
+

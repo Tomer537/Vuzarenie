@@ -2,7 +2,7 @@
 // в подборе, страница вуза, профиль, настройки и страница /exams/.
 // Прогрессивное улучшение: без JS работает кнопка формы (POST на exams → redirect по next), видны все предметы.
 //
-// Баллы сохраняются сами: через ~1,2 с после последнего ввода (сразу — при уходе из поля). Форма уходит в фоне
+// Баллы сохраняются сами: через ~1,2 с после последнего ввода (сразу — при уходе из поля и по Enter). Форма уходит в фоне
 // с X-Requested-With: fetch и получает JSON:
 //   {ok: true}                                    — «Сохранено», на документе событие exams:saved;
 //   {ok: false, errors: {поле: [текст]}, message} — текст ошибки под числом, aria-invalid, сообщение — в статус.
@@ -11,7 +11,8 @@
 //
 // exams:saved слушает страница: подбор (live-filter.js) обновляет сумму во фразе и выдачу; на других страницах здесь же
 // подменяются области [data-exams-refresh="…"] из свежей копии страницы — открытые папки и строки остаются открытыми.
-// Ссылка на /exams/ с [data-exams-open] (страница вуза, гайд) с JS не уводит, а показывает блок на месте.
+// Ссылка на /exams/ с [data-exams-open] (страница вуза, гайд, «по предметам» в подборе) с JS не уводит, а показывает
+// блок на месте; ссылки ловим на документе — и те, что пришли с живым обновлением (выдача подбора, абзац вуза).
 (() => {
   const form = document.querySelector('form[data-exams-inline]');
   if (!form || !window.fetch || !window.AbortController) return;
@@ -96,6 +97,17 @@
     schedule(TYPING_MS);
   });
   form.addEventListener('change', () => schedule(SOON_MS)); // ушли из поля — не ждём конца паузы
+  // Enter в поле — «сохранить сейчас», а не отправка формы: иначе браузер уносит на /exams/ или по next.
+  // Человек остаётся на месте, фокус — в поле. Так и на /exams/: уйти — только кнопкой «Готово»
+  form.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input')) return;
+    event.preventDefault();
+    clearTimeout(timer);
+    // Баллы не менялись — запроса не будет, но нажатие не остаётся без ответа (пустой блок — сохранять нечего)
+    const some = [...form.querySelectorAll('.exams-inline__num')].some((input) => input.value.trim() !== '');
+    if (serialize() === saved && some) say('Сохранено');
+    save();
+  });
   // Кнопка («Готово» на /exams/) отправляет форму как обычно: незаконченное сохранение не нужно, сервер сохранит сам
   form.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); });
 
@@ -146,20 +158,26 @@
   syncMore();
 
   // Ссылка на /exams/ с data-exams-open: с JS — к блоку на этой странице (с клавиатуры — и фокус на первое число). На странице вуза блок скрыт до клика
-  // ([data-exams-host], над программами), в гайде виден всегда — ссылка просто ведёт к нему
+  // ([data-exams-host], над программами), в гайде виден всегда — ссылка просто ведёт к нему, в подборе блок в панели
+  // «Баллы ЕГЭ» под фразой ([data-sentence-panel]) — открываем её тем же словом фразы, что и человек (sentence.js)
   const host = form.closest('[data-exams-host]');
-  document.querySelectorAll('a[data-exams-open]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (host) {
-        // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
-        const panel = host.closest('[role="tabpanel"]');
-        if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
-        host.hidden = false;
-      }
-      (host || form).scrollIntoView({ block: host ? 'nearest' : 'center' });
-      if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
-    });
+  const sentencePanel = form.closest('[data-sentence-panel]');
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-exams-open]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (host) {
+      // Блок стоит во вкладке «Программы»: если открыта другая — переключаемся на неё
+      const panel = host.closest('[role="tabpanel"]');
+      if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
+      host.hidden = false;
+    }
+    if (sentencePanel && !sentencePanel.classList.contains('is-open')) {
+      document.querySelector(`[aria-controls="${sentencePanel.id}"]`)?.click();
+    }
+    const target = host || sentencePanel || form;
+    target.scrollIntoView({ block: target === form ? 'center' : 'nearest' });
+    if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
   });
 
   // Другие страницы: после сохранения подменить их области [data-exams-refresh] из свежей копии страницы
