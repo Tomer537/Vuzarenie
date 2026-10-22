@@ -147,6 +147,19 @@ def parse_kcp(content):
         starts = [(y, t) for y, x, t in _lines([i for i in items if PROGRAM_COLUMN[0] <= i[1] <= 200
                                                  and table_bottom <= i[0] < table_top])
                   if PROGRAM_START.match(t)]
+        # Часть строк программ pypdf отдаёт без координат (0, 0). Такую строку ставим на высоту кода направления
+        # в левой колонке, у которого своей строки программы рядом нет — по порядку сверху вниз
+        lost = [t for y, x, t in items if y == 0 and x == 0 and PROGRAM_START.match(t)]
+        codes = sorted((y for y, x, t in items if x < LEFT and CODE.match(t) and table_bottom <= y < table_top),
+                       reverse=True)
+        fixed = {}
+        for code_y in codes:
+            if not lost:
+                break
+            if not any(code_y - 15 <= y <= code_y + 60 for y, _ in starts):
+                starts.append((code_y + 10, lost[0]))
+                fixed[code_y + 10] = lost.pop(0)
+        starts.sort(key=lambda s: -s[0])
         if not starts or not (headings or carried):
             problems.append(f"страница {number}: не нашёл факультет или строки программ")
             continue
@@ -157,8 +170,9 @@ def parse_kcp(content):
             continue
         for n, (y, _) in enumerate(starts):
             bottom = starts[n + 1][0] + 12 if n + 1 < len(starts) else -1
-            text = " ".join(t for ly, lx, t in _lines([i for i in items if PROGRAM_COLUMN[0] <= i[1] <= 200])
-                            if bottom < ly <= y + 12 and not t.startswith("в том числе"))
+            text = fixed.get(y) or " ".join(
+                t for ly, lx, t in _lines([i for i in items if PROGRAM_COLUMN[0] <= i[1] <= 200])
+                if bottom < ly <= y + 12 and not t.startswith("в том числе"))
             exams = parse_exam_block(blocks[n])
             if exams is None:
                 problems.append(f"страница {number}: {text[:70]} — испытания не разобраны: {blocks[n]}")

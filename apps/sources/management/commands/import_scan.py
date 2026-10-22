@@ -756,14 +756,17 @@ class Command(BaseCommand):
                 faculty = kcptables.stem(row["faculty"])
                 candidates = [p for c in by_name.get(nametables.key(direction_name), ())
                               for p in self.by_direction.get(c, []) if p.faculty and kcptables.stem(p.faculty.name) == faculty]
+                # Конкурс, названный как направление («Лингвистика», «История (группа образовательных программ)»):
+                # программы перечня («Межкультурная коммуникация») учатся внутри него
+                general = [p for p in candidates
+                           if kcptables.stem(re.sub(r"\(.*?\)", "", p.name)) == kcptables.stem(direction_name)]
                 if program_names:
                     wanted = {kcptables.stem(n) for n in program_names}
                     exact = [p for p in candidates if kcptables.stem(p.name) in wanted]
-                    candidates = exact if len(exact) == 1 else [p for p in candidates if any(
-                        w in kcptables.stem(p.name) for w in wanted)] if not exact else exact
+                    partial = [p for p in candidates if any(w in kcptables.stem(p.name) for w in wanted)]
+                    candidates = exact or partial or general or (candidates if len(candidates) == 1 else [])
                 else:
-                    same = [p for p in candidates if kcptables.stem(p.name) == kcptables.stem(direction_name)]
-                    candidates = same or (candidates if len(candidates) == 1 else [])
+                    candidates = general or (candidates if len(candidates) == 1 else [])
                 if len(candidates) != 1:
                     self.note("Предметы МГУ: не нашёл единственный конкурс — не записаны", label)
                     continue
