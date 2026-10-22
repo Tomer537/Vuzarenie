@@ -237,9 +237,9 @@
 form.is-live [data-live-submit] { display: none; }
 
 /* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все.
-   Раскрытие мгновенное (v4, раздел 10): закрытая панель — display: none, недоступна с клавиатуры и дикторам */
+   Панель стоит в обёртке .fold [data-sentence-panel] (components.css, fold.js): раскрывается и закрывается за --dur-ui,
+   закрытая после хода — hidden, недоступна с клавиатуры и дикторам */
 .podbor-panel { margin: 24px 0 0; padding: 18px 0 0; border: 0; border-top: 1.5px solid var(--text); min-width: 0; }
-.js .podbor-panel:not(.is-open) { display: none; }
 .podbor-panel__title { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--text-2); }
 .podbor-panel__title + * { clear: both; }
 .podbor-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--sp-4) var(--sp-5); max-width: 900px; }
@@ -399,7 +399,7 @@ html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
 .uni-empty { font-size: 17px; color: var(--text-2); }
 
 /* ===== Программы: факультеты <details class="faculty"> с заголовком .fac, строки catalog/_program_row.html =====
-   Раскрытие мгновенное, как у обычного <details> (v4, раздел 10) */
+   Раскрытие — fold.js: содержимое <details> в обёртке .fold, за --dur-ui; без JS — обычный <details> */
 /* Закрытые папки идут плотно: заголовок .fac (линия 1.5 px, название 22 px, подпись) и стрелка справа */
 .faculty .fac { flex-wrap: nowrap; margin-top: 0; padding-block: 14px 16px; list-style: none; cursor: pointer; }
 /* Название и подпись переносятся внутри своего блока, стрелка всегда справа в первой строке */
@@ -416,10 +416,11 @@ html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
   height: 20px;
   margin: 4px 0 0 auto;
   color: var(--text-3);
-  transition: color var(--dur-ui) var(--ease-ui-open);
+  transition: color var(--dur-ui) var(--ease-ui-open), transform var(--dur-ui) var(--ease-ui-open);   /* поворот — вместе с раскрытием */
 }
 .fac:hover .fac__chevron { color: var(--text); }
-.faculty[open] .fac__chevron { transform: rotate(180deg); }
+.faculty[open]:not(.is-closing) .fac__chevron { transform: rotate(180deg); }
+.faculty.is-closing .fac__chevron { transition-timing-function: var(--ease-ui-close); }   /* закрытие — той же кривой, что высота */
 .faculty__programs { padding-bottom: 8px; }
 /* Вуз без факультетов: над списком линия 1.5 px, как над папкой */
 .uni-progs { border-top: 1.5px solid var(--text); }

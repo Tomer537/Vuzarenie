@@ -6,6 +6,7 @@
 // следующие STEP за нажатие; когда всё открыто, блок убираем. У каждой группы счётчик свой.
 // Живой подбор подменяет results целиком — его скрипт вызывает window.navPodborMore(node) для новых узлов,
 // а число открытых начинается заново (состояние хранится в самих узлах, новые приходят уже свёрнутыми).
+// Список длинный, поэтому высоту не анимируем: открытые строки встают сразу и только проявляются (fold.js, appear).
 (() => {
   const STEP = 12;
   const hiddenExtras = (group) => [...group.querySelectorAll('[data-extra][hidden]')];
@@ -40,6 +41,7 @@
     batch.forEach((el) => {
       el.hidden = false;
     });
+    window.vzFold?.appear(batch);
     render(group);
     // Кнопка исчезла — фокус на первой открытой карточке, а не в никуда
     if (group.querySelector('[data-more-box]')?.hidden) {

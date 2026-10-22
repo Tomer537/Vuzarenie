@@ -188,7 +188,8 @@ html:not(.js) .theme-toggle { display: none; }
    Без JS — обычный <select>. С JS (select.js) родной <select> скрыт, вместо него кнопка-поле .select__button и
    список .select__list на бумаге: фон страницы, сверху линия 1.5 px чернилами, строки через --line, без скруглений,
    теней и плашек. Выбранный — чернила и полужирный (смысл не только цветом); наведение и активный с клавиатуры —
-   чернила и линия слева 2 px. Список появляется сразу, без анимации; вверх — .select--up */
+   чернила и линия слева 2 px. Список раскрывается тем же механизмом, что панели (.fold, fold.js): обёртка
+   .select__drop стоит на месте списка, вверх (.select--up) прижата снизу и растёт вверх */
 .select { position: relative; display: block; }
 .select select {
   appearance: none;
@@ -206,7 +207,7 @@ html:not(.js) .theme-toggle { display: none; }
   color: var(--text-2);
   transform: translateY(-50%);
   pointer-events: none;
-  transition: color var(--dur-ui) var(--ease-ui-open);
+  transition: color var(--dur-ui) var(--ease-ui-open), transform var(--dur-ui) var(--ease-ui-open);   /* поворот — вместе с раскрытием */
 }
 .select__button {
   display: flex;
@@ -220,12 +221,15 @@ html:not(.js) .theme-toggle { display: none; }
 .select__button:focus-visible { outline: var(--border-strong) solid var(--focus); outline-offset: var(--focus-offset); }
 .select.is-open .select__button { border-color: var(--text-3); }
 .select.is-open .select__chevron { transform: translateY(-50%) rotate(180deg); color: var(--text); }
-.select__list {
+.select:not(.is-open) .select__chevron { transition-timing-function: var(--ease-ui-close); }   /* закрытие — той же кривой, что высота */
+.select__drop {
   position: absolute;
   z-index: var(--z-header);
   top: calc(100% + var(--sp-1));
   left: 0;
   right: 0;
+}
+.select__list {
   max-height: min(18rem, 60vh);
   margin: 0;
   padding: 0;
@@ -237,10 +241,8 @@ html:not(.js) .theme-toggle { display: none; }
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
   list-style: none;
-  display: none;
 }
-.select--up .select__list { top: auto; bottom: calc(100% + var(--sp-1)); }
-.select.is-open .select__list { display: block; }   /* раскрытие мгновенное (v4, раздел 10) */
+.select--up .select__drop { top: auto; bottom: calc(100% + var(--sp-1)); }
 .select__option {
   display: flex;
   align-items: center;
@@ -258,6 +260,21 @@ html:not(.js) .theme-toggle { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .select__chevron { transition: none; }
 }
+
+/* ===== Раскрытие (static/js/fold.js; v4, раздел 10): обёртка .fold — grid 0fr → 1fr, её единственный ребёнок обрезает
+   содержимое и меняет прозрачность. Отступы, рамки и линии — внутри ребёнка: у grid-элемента свой контекст, при 0fr
+   остатка нет. Открытие — высота и прозрачность вместе, --ease-ui-open. Закрытие — высота ровно (--ease-ui-close),
+   текст гаснет в конце (--ease-ui-fade-out), то же время. Смена панели панелью (.is-swap) — одна кривая высоты у обеих.
+   В покое открытая обёртка ничего не обрезает (фокус, выпадающие края). Без JS правил нет — всё раскрыто ===== */
+.js .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-ui) var(--ease-ui-close); }
+.js .fold > * { min-width: 0; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--dur-ui) var(--ease-ui-fade-out); }
+.js .fold.is-open { grid-template-rows: 1fr; transition-timing-function: var(--ease-ui-open); }
+.js .fold.is-open > * { opacity: 1; transition-timing-function: var(--ease-ui-open); }
+.js .fold.is-swap { transition-timing-function: var(--ease-ui-close); }
+.js .fold.is-open:not(.is-moving) > * { overflow: visible; }
+.js .fold.is-instant,
+.js .fold.is-instant > * { transition: none; }
+.fold[hidden] { display: none; }
 
 /* Панель «Как посчитали» под рядом карточек (podbor-detail.js): вставляется в сетку на всю ширину после последней
    карточки ряда, поэтому ряды остаются ровными. Раскрывается по высоте (grid-template-rows 0fr → 1fr) и проявляется;

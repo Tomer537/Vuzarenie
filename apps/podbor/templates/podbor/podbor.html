@@ -52,7 +52,9 @@
         <p class="sentence-actions__status" role="status" aria-live="polite" data-live-status data-busy="Обновляем программы…" data-longest="Обновляем программы…|Найдено 1000 программ">Найдено {{ result.shown }} {{ result.shown|plural:"программа,программы,программ" }}</p>
       </div>
 
-      <fieldset class="podbor-panel" id="panel-areas" data-sentence-panel>
+      {# Каждая панель — в обёртке .fold (раскрытие общее, fold.js): id и data-sentence-panel у обёртки, без JS всё раскрыто #}
+      <div class="fold" id="panel-areas" data-sentence-panel><div>
+      <fieldset class="podbor-panel">
         <legend class="podbor-panel__title">{{ form.areas.label }}</legend>
         <p class="cloud">
           {% for a in area_choices %}<span class="item"><label class="fill{{ a.type_code|type_class }}"><input type="checkbox" class="visually-hidden" name="{{ form.areas.html_name }}" value="{{ a.code }}"{% if a.code in selected_areas %} checked{% endif %}>{{ a.name }}</label>{% if not forloop.last %}, {% endif %}</span> {% endfor %}
@@ -60,13 +62,17 @@
         {# Отмеченные области всегда сужают список; ничего не отмечено — все области (services.podbor) #}
         <input type="hidden" name="{{ form.only_areas.html_name }}" value="on">
       </fieldset>
+      </div></div>
 
-      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
+      <div class="fold" id="panel-city" data-sentence-panel><div>
+      <fieldset class="podbor-panel">
         <legend class="podbor-panel__title">{{ form.city.label }}</legend>
         {% include "components/_choices.html" with name=form.city.html_name options=form.city.field.choices current=form.city.value|default:"" %}
       </fieldset>
+      </div></div>
 
-      <div class="podbor-panel" id="panel-more" data-sentence-panel>
+      <div class="fold" id="panel-more" data-sentence-panel><div>
+      <div class="podbor-panel">
         <p class="podbor-panel__title">Ещё условия</p>
         <div class="podbor-more">
           {# Места — тем же абзацем вариантов, что город (components/_choices.html); варианты после первого со строчной #}
@@ -117,15 +123,18 @@
           </div>
         </dialog>
       </div>
+      </div></div>
     </form>
 
     {% comment %}Баллы ЕГЭ — встроенным блоком (components/_exams_inline.html) со своей формой, поэтому панель стоит после
       формы фильтров: формы не вкладываются. С JS открыта, как и другие, словом «для суммы [N]»; после сохранения
       live-filter.js обновляет сумму во фразе и выдачу, панель остаётся открытой{% endcomment %}
-    <div class="podbor-panel" id="panel-sum" data-sentence-panel>
+    <div class="fold" id="panel-sum" data-sentence-panel><div>
+    <div class="podbor-panel">
       <p class="podbor-panel__title">Баллы ЕГЭ</p>
       {% exams_inline %}
     </div>
+    </div></div>
 
     <div class="results" aria-label="Программы" data-live="results" data-total="{{ result.shown }}">
       {# shown — программы во вкладках: «Найдено N» совпадает с суммой вкладок #}

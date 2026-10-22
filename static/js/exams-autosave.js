@@ -114,7 +114,9 @@
   // «ещё предметы» / «скрыть» (в сетке — «+ предмет» / «Скрыть»; подписи — data-more / data-less, aria-expanded):
   // раскрыть предметы без балла и (с клавиатуры) встать на первый из них; «скрыть» прячет предметы без балла — стёртый балл значит
   // «предмет убран». «Достижения» в строке только если > 0, подсказка про них — только когда они видны. Пока строка
-  // раскрыта, ничего не исчезает. Кнопки нет, когда прятать или раскрывать нечего
+  // раскрыта, ничего не исчезает. Кнопки нет, когда прятать или раскрывать нечего.
+  // Раскрытие — общее (fold.js, resize): пары стоят в абзаце через запятую, поэтому плавно меняется высота блока,
+  // новые пары проявляются, уходящие гаснут и прячутся в конце хода. Состояние — aria-expanded кнопки, сразу
   const more = form.querySelector('[data-exams-more]');
   const items = [...form.querySelectorAll('[data-subject]')];
   const hint = form.querySelector('[data-bonus-hint]');
@@ -133,18 +135,24 @@
     const visible = items.filter((item) => expanded || !item.classList.contains('is-extra'));
     items.forEach((item) => item.classList.toggle('is-last', more.hidden && item === visible[visible.length - 1]));
   };
+  const withHint = (list) => (hint && list.some((item) => item.hasAttribute('data-bonus')) ? [...list, hint] : list);
   more?.addEventListener('click', () => {
-    if (form.classList.contains('is-all')) {
-      items.forEach((item) => item.classList.toggle('is-extra', !filled(item)));
-      form.classList.remove('is-all');
-      syncMore();
-      if (more.hidden && window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus(); // кнопки больше нет
+    if (more.getAttribute('aria-expanded') === 'true') {
+      more.setAttribute('aria-expanded', 'false');
+      window.vzFold.resize(form, () => {
+        items.forEach((item) => item.classList.toggle('is-extra', !filled(item)));
+        form.classList.remove('is-all');
+        syncMore();
+        if (more.hidden && window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus(); // кнопки больше нет
+      }, { open: false, items: withHint(items.filter((item) => !filled(item))) });
       return;
     }
-    const first = items.find((item) => item.classList.contains('is-extra'));
-    form.classList.add('is-all');
-    syncMore();
-    if (window.navKeyboard?.()) first?.querySelector('input').focus(); // фокус — только после клавиатуры (input-mode.js)
+    const entering = form.classList.contains('is-all') ? [] : items.filter((item) => item.classList.contains('is-extra'));
+    window.vzFold.resize(form, () => {
+      form.classList.add('is-all');
+      syncMore();
+    }, { items: withHint(entering) });
+    if (window.navKeyboard?.()) entering[0]?.querySelector('input').focus(); // фокус — только после клавиатуры (input-mode.js)
   });
 
   // Абзац: число шириной по содержимому («100», «—»), где браузер не умеет field-sizing: content
@@ -172,11 +180,12 @@
       if (panel?.hidden) document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
       host.hidden = false;
     }
-    if (sentencePanel && !sentencePanel.classList.contains('is-open')) {
-      document.querySelector(`[aria-controls="${sentencePanel.id}"]`)?.click();
-    }
+    const opening = sentencePanel && !sentencePanel.classList.contains('is-open');
+    if (opening) document.querySelector(`[aria-controls="${sentencePanel.id}"]`)?.click();
     const target = host || sentencePanel || form;
-    target.scrollIntoView({ block: target === form ? 'center' : 'nearest' });
+    const reveal = () => target.scrollIntoView({ block: target === form ? 'center' : 'nearest' });
+    // Панель только начала раскрываться (fold.js) — докручиваем, когда она в полной высоте
+    if (opening) sentencePanel.addEventListener('fold:end', reveal, { once: true }); else reveal();
     if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
   });
 
