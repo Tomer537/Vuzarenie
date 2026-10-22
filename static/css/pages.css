@@ -110,7 +110,7 @@
 .question__none:disabled { opacity: 1; cursor: default; }   /* пока уходит ответ — вид тот же, что у занятий */
 
 /* Смена вопроса: старый блок уходит влево, новый приходит справа (quiz.js); при «уменьшить движение» — сразу */
-[data-quiz-slot] { transition: opacity var(--dur-step) var(--ease), transform var(--dur-step) var(--ease); }
+[data-quiz-slot] { transition: opacity var(--dur-ui) var(--ease-ui-open), transform var(--dur-ui) var(--ease-ui-open); }
 [data-quiz-slot].is-leaving { opacity: 0; transform: translateX(calc(-1 * var(--step-shift))); }
 [data-quiz-slot].is-entering { opacity: 0; transform: translateX(var(--step-shift)); transition: none; }
 
@@ -416,7 +416,7 @@ html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
   height: 20px;
   margin: 4px 0 0 auto;
   color: var(--text-3);
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-ui) var(--ease-ui-open);
 }
 .fac:hover .fac__chevron { color: var(--text); }
 .faculty[open] .fac__chevron { transform: rotate(180deg); }
@@ -743,7 +743,7 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
   position: relative; display: flex; flex-direction: column; gap: var(--sp-1); height: 100%;
   padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
   border: 1px solid var(--line); border-radius: 12px; background: none;
-  cursor: pointer; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  cursor: pointer; transition: background-color var(--dur-ui) var(--ease-ui-open), border-color var(--dur-ui) var(--ease-ui-open);
 }
 .unis-dialog__item:hover { border-color: var(--text-3); }
 .unis-dialog__item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
@@ -753,9 +753,9 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 .unis-dialog__item::after {   /* галочка в углу выбранного */
   content: ""; position: absolute; top: var(--sp-3); right: var(--sp-3); width: 18px; height: 18px; border-radius: 50%;
   background: var(--on-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat;
-  opacity: 0; transform: scale(.6); transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  opacity: 0; transition: opacity var(--dur-ui) var(--ease-ui-open);   /* только прозрачность: служебное не растёт */
 }
-.unis-dialog__item:has(input:checked)::after { opacity: 1; transform: none; }
+.unis-dialog__item:has(input:checked)::after { opacity: 1; }
 [data-theme="light"] .unis-dialog__item::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111113' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E"); }
 .unis-dialog__short { font-weight: 600; font-size: var(--fs-body); line-height: var(--lh-body); padding-right: var(--sp-5); }
 .unis-dialog__name { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
