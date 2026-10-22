@@ -29,6 +29,9 @@ x-app: &app
   volumes:
     - appdata:/app/var
     - media:/app/media   # фото вузов (fetch_photos)
+    # Сбор данных (vuz_scan, collect) пишет сюда — папка на диске компьютера, не внутри контейнера:
+    # пересборка не стирает собранное, и docker compose cp больше не нужен
+    - ./data/parsed:/app/data/parsed
   depends_on:
     db:
       condition: service_healthy
