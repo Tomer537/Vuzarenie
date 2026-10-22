@@ -1019,18 +1019,25 @@ class PodborPaperTests(PagesTestCase):
         self.assertNotIn("data-reserve>Программы", html)
         self.assertNotIn('<p class="sentence sentence--rows" data-reserve', html)  # резерва у фразы больше нет
 
-    def test_panels_open_instantly(self):
-        """Раскрытие мгновенное (этап 3а): панель — один элемент, закрытая — display: none, без переходов и обёрток."""
+    def test_panels_open_by_one_mechanism(self):
+        """Раскрытие одним механизмом (design/motion, этап 2): панель — в обёртке .fold (id и data-sentence-panel у неё),
+        переход только в общем .fold (components.css, --dur-ui), у sentence.js своего механизма нет — он зовёт fold.js.
+        Без JS у .fold правил нет — панели раскрыты."""
         import pathlib
         self.program(self.a, self.phys, "Физика", SAFE)
         html = self.page().content.decode()
         for panel, tag in (("panel-areas", "fieldset"), ("panel-city", "fieldset"), ("panel-sum", "div"), ("panel-more", "div")):
-            self.assertIn(f'<{tag} class="podbor-panel" id="{panel}" data-sentence-panel>', html)
+            self.assertRegex(html, rf'<div class="fold" id="{panel}" data-sentence-panel><div>\s*<{tag} class="podbor-panel">')
         self.assertNotIn("podbor-panel__clip", html)
-        css = pathlib.Path("static/css/pages.css").read_text()
-        self.assertIn(".js .podbor-panel:not(.is-open) { display: none; }", css)
-        self.assertNotIn("grid-template-rows var(--dur", css)
+        self.assertIn("js/fold.js", html)
+        pages = pathlib.Path("static/css/pages.css").read_text()
+        self.assertNotIn(".podbor-panel:not(.is-open)", pages)
+        self.assertNotIn("grid-template-rows", pages)  # своего раскрытия у панелей нет
+        components = pathlib.Path("static/css/components.css").read_text()
+        self.assertIn(".js .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-ui) var(--ease-ui-close); }", components)
+        self.assertNotIn("html:not(.js) .fold", components)
         sentence = pathlib.Path("static/js/sentence.js").read_text()
+        self.assertIn("window.vzFold.set(panel, open, options);", sentence)
         self.assertNotIn("transitionend", sentence)
         self.assertNotIn("is-settled", sentence)
 
@@ -1065,7 +1072,7 @@ class PodborPaperTests(PagesTestCase):
         self.assertNotIn('class="select"', html)
         self.assertNotIn("choices__item", html)  # колоночного списка с линиями больше нет
         self.assertNotIn("js/select.js", html)  # выпадающий список остался только в настройках профиля
-        self.assertIn('<fieldset class="podbor-panel" id="panel-city" data-sentence-panel>', html)
+        self.assertIn('<div class="fold" id="panel-city" data-sentence-panel><div>\n      <fieldset class="podbor-panel">', html)
         self.assertIn('<legend class="podbor-panel__title">Город</legend>', html)
         radio = '<span class="item"><label class="fill"><input type="radio" class="visually-hidden" name="{}" value="{}"{}>{}</label>'
         self.assertIn('<p class="cloud" data-choices>' + radio.format("city", "", "", "Любой город") + ",</span> <span class=\"item\">",
@@ -1208,7 +1215,7 @@ class ExamsInlineTests(PagesTestCase):
 
     def test_block_on_podbor_uni_profile_settings_and_exams_page(self):
         podbor = self.client.get(reverse("podbor")).content.decode()
-        panel = podbor[podbor.index('<div class="podbor-panel" id="panel-sum" data-sentence-panel>'):podbor.index('class="results"')]
+        panel = podbor[podbor.index('<div class="fold" id="panel-sum" data-sentence-panel>'):podbor.index('class="results"')]
         self.assertIn(self.FORM, panel)
         self.assertLess(podbor.index("</form>", podbor.index("data-live-form")), podbor.index('id="panel-sum"'))  # формы не вложены
         self.assertIn('<input type="hidden" name="next" value="/podbor/">', podbor)

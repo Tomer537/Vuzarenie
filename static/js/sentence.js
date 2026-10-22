@@ -1,8 +1,10 @@
 // Фраза-фильтр (docs/redesign-v5/PROMPT.md, 6.5): слова в скобках — кнопки [data-sentence-toggle], каждая раскрывает
 // свою панель [data-sentence-panel] (id в aria-controls) с полями формы. Открыта одна панель: другая закрывается.
-// Раскрытие мгновенное, без анимации.
-// Повторный клик и Esc закрывают (фокус возвращается на кнопку). Состояние — aria-expanded у кнопки и .is-open у панели.
-// Без JS панели открыты все (CSS прячет закрытые только при html.js), форма работает обычной отправкой.
+// Панель — обёртка .fold, раскрытие общее (fold.js): за --dur-ui, смена панели панелью — обе одновременно, одной кривой
+// высоты. Закрытые при загрузке — сразу, без перехода.
+// Повторный клик и Esc закрывают (фокус возвращается на кнопку). Состояние — aria-expanded у кнопки (сразу) и .is-open
+// у панели; закрытая после хода — hidden.
+// Без JS панели открыты все (у .fold без html.js правил нет), форма работает обычной отправкой.
 // Выбор применяет live-filter.js (подбор и Вузы обновляются на месте, без перезагрузки).
 //
 // Высота без скачков ([data-reserve], строка «Ещё условия · Сбросить фильтры · Найдено N» под фразой подбора; строки самой
@@ -59,19 +61,22 @@
   if (!toggles.length) return;
   const panelOf = (toggle) => document.getElementById(toggle.getAttribute('aria-controls'));
 
-  // Раскрытие мгновенное (v4, раздел 10): .is-open показывает панель, закрытая — display: none
-  function set(toggle, open) {
+  // Раскрытие — fold.js; options: { instant } — начальное состояние, { swap } — панель сменяет панель
+  function set(toggle, open, options) {
     const panel = panelOf(toggle);
     if (!panel) return;
     toggle.setAttribute('aria-expanded', String(open));
-    panel.classList.toggle('is-open', open);
+    window.vzFold.set(panel, open, options);
   }
+  toggles.forEach((toggle) => { if (toggle.getAttribute('aria-expanded') !== 'true') set(toggle, false, { instant: true }); });
 
   toggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
       const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggles.forEach((other) => { if (other !== toggle) set(other, false); });
-      set(toggle, open);
+      const others = toggles.filter((other) => other !== toggle && other.getAttribute('aria-expanded') === 'true');
+      const swap = open && others.length > 0;
+      others.forEach((other) => set(other, false, { swap }));
+      set(toggle, open, { swap });
       // Панель со списком вариантов, открытая с клавиатуры, — фокус сразу на отмеченный вариант, как у выпадающего
       // списка: в разметке панели стоят ниже всех слов фразы, и Tab до списка шёл бы через всю форму. Открыли мышью или
       // пальцем — фокус остаётся на слове (общее правило: скрипт ставит фокус только после клавиатуры, input-mode.js)

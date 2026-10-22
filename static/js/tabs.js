@@ -129,7 +129,7 @@ const keepVisible = (tab) => {
   let flashTimer;
   let flashed;
   function reveal(target, { smooth = false } = {}) {
-    // Раскрываем мгновенно, как и всё на сайте
+    // Из кода — сразу, без анимации: вне хода fold.js держит содержимое <details> раскрытым
     for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
     const row = target.matches('.prow') ? target.closest('.prog') : null;
