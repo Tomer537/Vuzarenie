@@ -365,10 +365,17 @@ html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
 .uni-bar__acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .uni-bar__acts .like-form .save,
 .uni-bar__acts > .save { margin-top: 0; }
-.uni-name { margin-top: 22px; overflow-wrap: break-word; hyphens: auto; } /* длинное слово — переносом по слогам, а не в любом месте */
+/* Самый длинный неразрывный кусок имени («им. Лобачевского») целиком помещается в строку, как имена в результате теста:
+   кегль не больше, чем ширина колонки / --word (его ширина в em, labels.widest_em). Короткие имена — как были:
+   у них этот предел больше обычного кегля. Перенос по слогам — запасной (Firefox не переносит слова с заглавной) */
+.uni-name {
+  --uni-fit: calc(min(100vw - 2 * var(--gutter), var(--container)) / var(--word, 1));
+  margin-top: 22px; overflow-wrap: break-word; hyphens: auto;
+  font-size: min(clamp(40px, 12.2vw, 158px), var(--uni-fit));
+}
 /* Имя длиннее 10 знаков («МГТУ им. Н. Э. Баумана», вуз без сокращения): кегль как у имени в профиле (.big) —
    в .giant такое имя ломается на две строки и наезжает на полное имя */
-.uni-name--long { font-size: clamp(44px, 7vw, 94px); line-height: .92; letter-spacing: -.05em; text-wrap: balance; }
+.uni-name--long { font-size: min(clamp(44px, 7vw, 94px), var(--uni-fit)); line-height: .92; letter-spacing: -.05em; text-wrap: balance; }
 .uni-fullname { margin-top: 20px; max-width: 60ch; font-size: 17px; color: var(--text-2); }
 .uni-sum { margin-top: 36px; max-width: 38ch; }
 .uni-sum a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
