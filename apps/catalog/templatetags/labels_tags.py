@@ -12,6 +12,12 @@ def area_short(code, name=""):
     return labels.area_short(code, name)
 
 
+@register.filter
+def widest_em(title):
+    """Ширина самого длинного неразрывного куска имени вуза в em: style="--word: {{ title|widest_em }}" (labels.widest_em)."""
+    return labels.widest_em(title)
+
+
 @register.filter(is_safe=True)
 def initials(name):
     """Имя вуза с неразрывными пробелами в инициалах: {{ university.name|initials }} (labels.glue_initials)."""

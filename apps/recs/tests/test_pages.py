@@ -871,6 +871,20 @@ class PodborPaperTests(PagesTestCase):
         self.guest_exams()
         self.assertIn(f"<b>{short}</b>", self.page("?all=1").content.decode())
 
+    def test_uni_title_fits_its_longest_word(self):
+        """Кегль имени вуза — по самому длинному неразрывному куску (--word, ширина в em): «им. Лобачевского» с «им.»
+        держится вместе, поэтому кусок один; короткие имена дают маленькое число и кегль не меняют."""
+        from apps.catalog.labels import widest_em
+
+        self.assertEqual(widest_em("ННГУ им. Лобачевского"), "8.45")  # «им. Лобачевского» шире «ННГУ»
+        self.assertEqual(widest_em("МГТУ им. Н. Э. Баумана"), "8.30")
+        self.assertEqual(widest_em("ЮФУ"), "2.22")
+        self.assertEqual(widest_em(""), "1.00")
+        uni = University.objects.create(name="Нижегородский университет", short_name="ННГУ им. Лобачевского",
+                                        slug="unn", city="Нижний Новгород")
+        html = self.client.get(reverse("university_detail", args=[uni.slug])).content.decode()
+        self.assertIn('<h1 class="giant uni-name uni-name--long" style="--word: 8.45" id="uni-title">', html)
+
     def test_uni_summary_numbers_in_words(self):
         """Абзац под названием вуза (PROMPT 6.7): числа до десяти словами, падеж после «по», «Обе/Все/Она»."""
         from apps.catalog.labels import uni_summary
