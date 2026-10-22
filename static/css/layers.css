@@ -23,6 +23,6 @@
 /* ===== Уменьшенное движение: состояния остаются, переходы мгновенные ===== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
-  /* смены цвета остаются, не дольше --dur-base */
-  body { transition-duration: var(--dur-base) !important; }
+  /* смена темы — только цвет, без движения: остаётся --dur-ui */
+  body { transition-duration: var(--dur-ui) !important; }
 }

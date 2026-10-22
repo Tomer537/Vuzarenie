@@ -31,10 +31,10 @@
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    transform var(--dur-press) var(--ease);
+    background-color var(--dur-ui) var(--ease-ui-open),
+    border-color var(--dur-ui) var(--ease-ui-open),
+    color var(--dur-ui) var(--ease-ui-open),
+    transform var(--dur-press) var(--ease-ui-open);
 }
 .btn:hover { --btn-bg: var(--accent-hover); color: var(--btn-fg); }
 .btn:active { transform: scale(var(--press-scale)); }
@@ -96,7 +96,7 @@ html:not(.js) .theme-toggle { display: none; }
   text-decoration-thickness: var(--border);
   text-decoration-color: var(--text-3);
   text-underline-offset: var(--sp-1);
-  transition: text-decoration-color var(--dur-fast) var(--ease);
+  transition: text-decoration-color var(--dur-ui) var(--ease-ui-open);
 }
 .note a:hover,
 .field__hint a:hover,
@@ -126,7 +126,7 @@ html:not(.js) .theme-toggle { display: none; }
   color: var(--text);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  transition: border-color var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-ui) var(--ease-ui-open);
 }
 .form textarea { resize: vertical; }
 /* Числовое поле без браузерных стрелок: баллы и цену вводят с клавиатуры */
@@ -168,7 +168,7 @@ html:not(.js) .theme-toggle { display: none; }
   border-radius: var(--r-sm);
   background: var(--field-bg);
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-ui) var(--ease-ui-open), border-color var(--dur-ui) var(--ease-ui-open);
 }
 .checkbox input:checked { border-color: var(--accent); background: var(--accent); }
 /* Галочка: два края повёрнутого прямоугольника */
@@ -206,7 +206,7 @@ html:not(.js) .theme-toggle { display: none; }
   color: var(--text-2);
   transform: translateY(-50%);
   pointer-events: none;
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-ui) var(--ease-ui-open);
 }
 .select__button {
   display: flex;
@@ -299,7 +299,7 @@ html:not(.js) .theme-toggle { display: none; }
   letter-spacing: -.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition: color var(--dur-ui) var(--ease-ui-open), border-color var(--dur-ui) var(--ease-ui-open);
 }
 /* число в вкладке: «Надёжно 12» */
 .tabs a span,
@@ -357,7 +357,7 @@ html:not(.js) .theme-toggle { display: none; }
   color: var(--text-2);
   font-size: var(--fs-small);
   cursor: pointer;
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-ui) var(--ease-ui-open);
 }
 .comment__reply summary:hover { color: var(--text); }
 .comment__reply form { margin-top: var(--sp-3); }
@@ -371,7 +371,7 @@ html:not(.js) .theme-toggle { display: none; }
   z-index: var(--z-header);
   flex: none;
   background: var(--grain) 0 0 / var(--grain-size) var(--grain-size) repeat fixed, var(--bg);
-  transition: transform var(--dur-base) var(--ease);
+  transition: transform var(--dur-ui) var(--ease-ui-open);
 }
 .js .site-header {
   position: fixed;
@@ -408,7 +408,7 @@ html:not(.js) .theme-toggle { display: none; }
   color: var(--text-2);
   font-size: 15px;
   font-weight: var(--fw-medium);
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-ui) var(--ease-ui-open);
 }
 .site-header__link:hover,
 .site-header__link[aria-current] { color: var(--text); }
@@ -493,7 +493,7 @@ html:not(.js) .theme-toggle { display: none; }
     max(var(--gutter), env(safe-area-inset-left, 0px));
   background: var(--grain) 0 0 / var(--grain-size) var(--grain-size) repeat fixed, var(--bg);
   opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease);
+  transition: opacity var(--dur-ui) var(--ease-ui-open);
 }
 .nav-panel.is-open { opacity: 1; }
 .nav-panel__search { flex: none; }
@@ -520,7 +520,7 @@ html:not(.js) .theme-toggle { display: none; }
   font-weight: var(--fw-semibold);
   line-height: 1.2;
   letter-spacing: -.03em;
-  transition: color var(--dur-fast) var(--ease);
+  transition: color var(--dur-ui) var(--ease-ui-open);
 }
 .nav-panel__link[aria-current],
 .nav-panel__link:hover { color: var(--text); }
@@ -640,7 +640,7 @@ html:not(.js) .theme-toggle { display: none; }
   font-weight: var(--fw-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-ui) var(--ease-ui-open), color var(--dur-ui) var(--ease-ui-open), border-color var(--dur-ui) var(--ease-ui-open);
 }
 .save:hover { border-color: var(--text-3); color: var(--text); }
 .save[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
