@@ -189,17 +189,21 @@
     if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });
   });
 
-  // Другие страницы: после сохранения подменить их области [data-exams-refresh] из свежей копии страницы
+  // Другие страницы: после сохранения подменить их области [data-exams-refresh] из свежей копии страницы.
+  // Пока идёт запрос, области — aria-busy и бледнеют до 0.5 (pages.css); новые встают бледными и светлеют до 1
   const regions = () => [...document.querySelectorAll('[data-exams-refresh]')];
   if (!regions().length) return;
+  const busy = (on) => regions().forEach((el) => { if (on) el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy'); });
   let refreshing = null;
+  window.addEventListener('pagehide', () => { refreshing?.abort(); busy(false); }); // «назад» из bfcache — не бледной
   document.addEventListener('exams:saved', async () => {
     refreshing?.abort();
     const mine = new AbortController();
     refreshing = mine;
+    busy(true);
     try {
       const response = await fetch(location.href, { credentials: 'same-origin', signal: mine.signal });
-      if (!response.ok) return;
+      if (!response.ok) { busy(false); return; }
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (refreshing !== mine) return;
       // Какие папки и строки были открыты — те и останутся (строки по id, папки по заголовку)
@@ -213,11 +217,14 @@
           const key = keyOf(d);
           if (key) d.open = openKeys.has(key);
         });
+        node.setAttribute('aria-busy', 'true');
         old.replaceWith(node);
       });
+      document.body.getBoundingClientRect(); // новые области отрисованы бледными — светлеют с 0.5
+      busy(false);
       window.navLightup?.(); // проявление серого продолжения абзаца — для нового абзаца тоже
     } catch (error) {
-      /* не вышло — числа обновятся при следующем заходе */
+      if (error.name !== 'AbortError') busy(false); /* не вышло — числа обновятся при следующем заходе */
     }
   });
 })();

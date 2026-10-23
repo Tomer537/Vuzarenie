@@ -14,7 +14,10 @@
 //   ссылки [data-live-link] (вкладки сортировки Вузов) — сразу, тем же GET, что и переход по ним;
 //   ссылка [data-live-choose] отмечает вариант в форме и применяет его, как выбор в панели.
 // Статус [data-live-status]: пока идёт запрос — его data-busy, потом текст статуса из ответа («Найдено N …»).
+// Пока идёт запрос, области data-live — aria-busy и бледнеют до 0.5 (pages.css, --dur-ui); новые встают на место
+// бледными и светлеют до 1. Без провала в ноль; высота меняется сразу.
 // Новый запрос отменяет предыдущий. Ошибка сети — обычная отправка формы или переход по ссылке.
+// Ушли со страницы посреди запроса — он отменяется; вернулись «назад» (bfcache) — выбор применяется заново.
 // После подмены и смены адреса на документе событие live:updated (поиск в ленте пересобирает свой список).
 (() => {
   const form = document.querySelector('form[data-live-form]');
@@ -27,6 +30,11 @@
   const isGet = form.method.toLowerCase() === 'get';
   let timer = null;
   let controller = null;
+  let again = null; // запрос, оборванный уходом со страницы: повторить при возврате из bfcache
+
+  const busy = (on) => document.querySelectorAll('[data-live]').forEach((el) => {
+    if (on) el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
+  });
 
   // Подбор: поле цены нужно, только если есть платные места (места — радиокнопки фразой в «Ещё условиях»)
   const feeField = form.querySelector('[data-fee-field]');
@@ -69,6 +77,7 @@
       if (!fresh) return;
       if (old.hasAttribute('data-live-patch') && patch(old, fresh)) return;
       const node = document.importNode(fresh, true);
+      node.setAttribute('aria-busy', 'true'); // встаёт бледной, как старая, и светлеет вместе со всеми
       old.replaceWith(node);
       window.navPodborMore?.(node); // «Показать ещё»: лишние строки снова свёрнуты
       window.navTabs?.(node, selected); // вкладки групп заново, на прежней группе
@@ -81,6 +90,8 @@
       });
     }
     say(doc.querySelector('[data-live-status]')?.textContent.trim() || '');
+    document.body.getBoundingClientRect(); // новые области сначала отрисованы бледными — переход к 1 идёт с 0.5
+    busy(false);
   };
 
   // Один запрос за раз: url — куда, init — метод и тело; fallback — что делать, если сеть подвела
@@ -88,20 +99,44 @@
     controller?.abort();
     const mine = new AbortController();
     controller = mine;
+    again = () => load(url, init, fallback, { address });
     say(status?.dataset.busy || '');
+    busy(true);
     try {
       const response = await fetch(url, { ...init, credentials: 'same-origin', signal: mine.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (controller !== mine) return; // пока читали ответ, ушёл новый запрос
+      again = null;
       swap(doc);
       if (address) history.replaceState(null, '', doc.querySelector('[data-live-url]')?.dataset.liveUrl || response.url);
       document.dispatchEvent(new CustomEvent('live:updated')); // после адреса: поиск в ленте допишет в него ?q=
     } catch (error) {
       if (error.name === 'AbortError') return;
+      again = null;
+      busy(false);
       fallback();
     }
   }
+
+  // Уход со страницы посреди запроса: отменить, области не оставлять бледными; «назад» из bfcache — тот же запрос заново
+  window.addEventListener('pagehide', () => {
+    if (!again) return;
+    controller?.abort();
+    busy(false);
+  });
+  // Повтор — когда смена страниц закончилась (pagereveal, переход между страницами), иначе выдача бледнела бы
+  // поверх перехода; браузеры без pagereveal — сразу
+  let restored = false;
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !again) return;
+    if ('onpagereveal' in window) restored = true; else again();
+  });
+  window.addEventListener('pagereveal', (event) => {
+    if (!restored) return;
+    restored = false;
+    Promise.resolve(event.viewTransition?.finished).catch(() => {}).then(() => again?.());
+  });
 
   function apply() {
     clearTimeout(timer);

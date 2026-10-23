@@ -26,3 +26,17 @@
   /* смена темы — только цвет, без движения: остаётся --dur-ui */
   body { transition-duration: var(--dur-ui) !important; }
 }
+
+/* ===== Переход между страницами (Chrome, Edge, Safari): старая страница сменяется новой прозрачностью за --dur-ui.
+   Шапка — своим слоем и без анимации, поэтому не мигает: старый снимок не рисуется, новый стоит сразу.
+   Firefox и браузеры без поддержки правило не знают — переход как раньше. «Уменьшить движение» — без перехода ===== */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--dur-ui); animation-timing-function: var(--ease-ui-open); }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header),
+::view-transition-new(site-header) { animation: none; }
+::view-transition-old(site-header) { display: none; }
