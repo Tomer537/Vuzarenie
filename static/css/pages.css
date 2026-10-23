@@ -235,6 +235,13 @@
 .sentence-actions__status { font-size: 13px; color: var(--text-3); }
 /* Живой фильтр (live-filter.js, подбор и Вузы): форма применяется сама — кнопка «Показать программы» / «Показать» не нужна */
 form.is-live [data-live-submit] { display: none; }
+/* Обновление на месте (live-filter.js; после сохранения баллов — exams-autosave.js): пока идёт запрос, области
+   бледнеют до 0.5, новое содержимое встаёт на то же место бледным и светлеет до 1. Без провала в ноль и без задержки;
+   высота меняется сразу. «Уменьшить движение» — мгновенно (layers.css) */
+[data-live],
+[data-exams-refresh] { transition: opacity var(--dur-ui) var(--ease-ui-open); }
+[data-live][aria-busy="true"],
+[data-exams-refresh][aria-busy="true"] { opacity: .5; }
 
 /* Панели под фразой: над панелью линия 1.5 px; с JS открыта одна (sentence.js), без JS — все.
    Панель стоит в обёртке .fold [data-sentence-panel] (components.css, fold.js): раскрывается и закрывается за --dur-ui,
