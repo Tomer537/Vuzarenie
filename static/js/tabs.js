@@ -7,7 +7,7 @@
 // прокручивают к ряду вкладок; «назад» возвращает прежнюю вкладку (popstate / hashchange).
 //
 // Строка программы (#program-<id>: ссылки из подбора и «Моего списка»): открывается вкладка «Программы», папка факультета и сама строка,
-// строка встаёт под шапку (scroll-margin-top в pages.css) и на 2 с подсвечивается (.is-target).
+// строка встаёт под шапку (scroll-margin-top в base.css, от видимой шапки) и на 2 с подсвечивается (.is-target).
 // Адрес остаётся #program-<id>. Такой программы на странице нет — просто вкладка «Программы».
 // Старый #scores (вкладки «Баллы» больше нет) открывает «Программы».
 // Вкладки без адреса — [data-tabs="local"] (подбор: группы шансов, docs/redesign-v5/PROMPT.md 6.5).
@@ -19,6 +19,9 @@
 // Сменили вкладку — новая панель проявляется за --dur-ui (только прозрачность, fold.js appear). Начальный выбор и
 // вкладки после живого обновления подбора — без проявления: там уже светлеет вся выдача.
 {
+// Прокрутка к месту — через шапку (header.js): отступ от видимой шапки, без полосы над целью
+const scrollToPlace = (el, options) => (window.navScrollTo ? window.navScrollTo(el, options) : el.scrollIntoView(options));
+
 const keepVisible = (tab) => {
   const list = tab.parentElement;
   if (list.scrollWidth <= list.clientWidth) return;
@@ -137,7 +140,7 @@ const keepVisible = (tab) => {
   function reveal(target, { smooth = false } = {}) {
     // Из кода — сразу, без анимации: вне хода fold.js держит содержимое <details> раскрытым
     for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-    target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
+    scrollToPlace(target, { behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
     const row = target.matches('.prow') ? target.closest('.prog') : null;
     if (!row) return;
     clearTimeout(flashTimer);
@@ -181,7 +184,7 @@ const keepVisible = (tab) => {
     event.preventDefault();
     select(index, { history: 'push', hash: target ? link.hash : `#${panels[index].id}` });
     if (target) reveal(target, { smooth: true });
-    else bar.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    else scrollToPlace(bar, { behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
   });
 
   // «Назад» / «вперёд» и ручная смена хеша: только выбрать вкладку. Прокрутку при «назад»

@@ -1,4 +1,8 @@
 // На телефоне освобождаем место при чтении. На ПК и без JS шапка закреплена.
+// --header-visible — сколько шапка сейчас закрывает сверху (её высота или 0, если спрятана): от него считается отступ
+// прокрутки к месту (scroll-margin-top в base.css). window.navScrollTo(el, options) — прокрутка из скриптов (вкладки,
+// #program-…, панель баллов): шапка заранее встаёт так, как окажется после прокрутки (вниз дальше DOWN — прячется,
+// вверх дальше UP — показывается), поэтому над целью нет пустой полосы и цель не уходит под показавшуюся шапку.
 (() => {
   const header = document.querySelector('.site-header');
   if (!header) return;
@@ -25,7 +29,9 @@
     topZone = height * 2;
   }
 
-  const show = () => header.classList.remove('is-hidden');
+  const visible = (on) => html.style.setProperty('--header-visible', on ? 'var(--header-space)' : '0px');
+  const show = () => { header.classList.remove('is-hidden'); visible(true); };
+  const hide = () => { header.classList.add('is-hidden'); visible(false); };
   const editing = () => document.activeElement?.matches('input, textarea, select') || document.activeElement?.isContentEditable;
   const pinned = () => html.classList.contains('nav-open') || keyboard || editing()
     || (header.contains(document.activeElement) && document.activeElement.matches(':focus-visible'));
@@ -54,9 +60,37 @@
     const next = Math.sign(delta);
     if (next !== direction) { distance = 0; direction = next; }
     distance += Math.abs(delta);
-    if (direction > 0 && distance >= DOWN) header.classList.add('is-hidden');
+    if (direction > 0 && distance >= DOWN) hide();
     else if (direction < 0 && distance >= UP) show();
   }
+
+  // Насколько сдвинется окно, если прокрутить к el (block: start | nearest | center, как у scrollIntoView)
+  function shiftTo(el, block, gap) {
+    const rect = el.getBoundingClientRect();
+    const line = header.classList.contains('is-hidden') ? 0 : measuredHeight;
+    if (block === 'center') return rect.top + rect.height / 2 - window.innerHeight / 2;
+    if (block === 'nearest') {
+      if (rect.top < line + gap) return rect.top - line - gap;
+      if (rect.bottom > window.innerHeight) return Math.min(rect.bottom - window.innerHeight, rect.top - gap);
+      return 0;
+    }
+    return rect.top - gap;
+  }
+
+  window.navScrollTo = (el, options = {}) => {
+    if (phone.matches && !pinned()) {
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      const gap = margin - (header.classList.contains('is-hidden') ? 0 : measuredHeight); // отступ без шапки
+      const shift = shiftTo(el, options.block || 'start', gap);
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const dest = Math.max(0, Math.min(window.scrollY + shift, maxY));
+      if (dest > topZone && dest - window.scrollY >= DOWN) hide();
+      else if (dest <= topZone || window.scrollY - dest >= UP) show();
+      distance = 0; // дальше прокрутка в ту же сторону — состояние то же
+      direction = Math.sign(dest - window.scrollY);
+    }
+    el.scrollIntoView(options);
+  };
 
   function onScroll() {
     if (frame === null) frame = requestAnimationFrame(update);
