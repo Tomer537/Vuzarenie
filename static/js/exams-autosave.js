@@ -183,7 +183,9 @@
     const opening = sentencePanel && !sentencePanel.classList.contains('is-open');
     if (opening) document.querySelector(`[aria-controls="${sentencePanel.id}"]`)?.click();
     const target = host || sentencePanel || form;
-    const reveal = () => target.scrollIntoView({ block: target === form ? 'center' : 'nearest' });
+    const options = { block: target === form ? 'center' : 'nearest' };
+    // Через шапку (header.js): отступ от видимой шапки, без полосы над целью
+    const reveal = () => (window.navScrollTo ? window.navScrollTo(target, options) : target.scrollIntoView(options));
     // Панель только начала раскрываться (fold.js) — докручиваем, когда она в полной высоте
     if (opening) sentencePanel.addEventListener('fold:end', reveal, { once: true }); else reveal();
     if (window.navKeyboard?.()) form.querySelector('.exams-inline__num')?.focus({ preventScroll: true });

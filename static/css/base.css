@@ -24,7 +24,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Без синего прямоугольника при касании на мобильных (клавиатурный фокус остаётся через :focus-visible) */
 html { -webkit-tap-highlight-color: transparent; }
 /* Прокрутка к месту — якорь (#program-…, группа подбора, глава гайда), вкладка, панель фразы, блок баллов:
-   верх встаёт под закреплённой шапкой, а не уходит под неё (её высоту пишет header.js в --header-space) */
+   верх встаёт под видимой шапкой, а не уходит под неё; спрятана (телефон) — пустой полосы нет (--header-visible, header.js) */
 [data-tabs],
 [role="tabpanel"],
 [data-sentence-panel],
@@ -32,7 +32,7 @@ html { -webkit-tap-highlight-color: transparent; }
 [data-exams-inline],
 .prow,
 .results__group,
-.chap { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
+.chap { scroll-margin-top: calc(var(--header-visible) + var(--header-offset) + var(--sp-4)); }
 
 /* 3. Основа */
 body {
