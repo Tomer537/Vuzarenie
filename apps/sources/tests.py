@@ -1135,3 +1135,19 @@ class KcpTablesTests(SimpleTestCase):
         self.assertEqual(kcptables.minimum_for(rules, "Исторический факультет", "Лингвистика"), ({}, None))
         self.assertEqual(kcptables.row_names('Специальность "Физика" (образовательная программа "Теория") (очная форма)'),
                          ("Физика", ["Теория"]))
+
+
+class MephiTablesTests(SimpleTestCase):
+    def test_year_from_tab_and_subject_rows(self):
+        html = ('<div id="2024"><p>Проходные баллы по направлениям</p><table><tr><th>Код</th><th>Проходной балл</th></tr>'
+                '<tr><td>01.03.02</td><td>305</td></tr></table></div>')
+        [table] = tables.find_tables(html.encode())
+        self.assertIn("2024", table["title"])
+        rows = [["ОСП", "Код", "Направление", "Вступительное испытание (общеобразовательное)",
+                 "Минимальный балл (бюджет)", "Минимальный балл (платники)"],
+                ["НИЯУ МИФИ (г.Москва)", "01.03.02", "ПМИ", "Математика", "75", "70"],
+                ["НИЯУ МИФИ (г.Москва)", "01.03.02", "ПМИ", "Физика/Информатика", "75/70", "70/70"],
+                ["НИЯУ МИФИ (г.Москва)", "01.03.02", "ПМИ", "Русский язык", "70", "65"],
+                ["ОТИ", "09.03.01", "ИВТ", "Математика", "40", "40"]]
+        self.assertEqual(exams.parse_subject_rows(rows, "Москва"), [{"direction": "01.03.02", "department": "", "subjects": [
+            ("math", 75, None), ("physics", 75, 1), ("informatics", 70, 1), ("russian", 70, None)]}])

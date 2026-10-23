@@ -332,14 +332,14 @@ class Command(BaseCommand):
     def table_title(self, t, rows):
         """Заголовок таблицы из tables.csv; пустой (старый vuz_scan не видел заголовок за пустыми <b> страниц
         из Word) — ищем ту же таблицу на сохранённой странице ещё раз."""
-        if t["title"]:
+        if t["title"] and scoretables.YEAR.search(t["title"]):
             return t["title"]
         page = self.folder / (t["file"].split("_table")[0] + ".html")
         if page.exists():
             for table in tables.find_tables(page.read_bytes()):
                 if table["rows"] == rows:
                     return table["title"]
-        return ""
+        return t["title"]
 
     def name_tables(self):
         """Таблицы баллов без кодов направлений (МГУ) → таблицы как у import_groups. Код направления —
@@ -674,7 +674,9 @@ class Command(BaseCommand):
                 continue
             with open(path, encoding="utf-8-sig", newline="") as f:
                 rows = list(csv.reader(f))
-            found += [{**r, "source": t["source"]} for r in exams.parse_table(rows)]
+            # «строка на предмет» (МИФИ) — иначе обычный разбор
+            per_subject = exams.parse_subject_rows(rows, self.university.city)
+            found += [{**r, "source": t["source"]} for r in per_subject or exams.parse_table(rows)]
         names = dict(Direction.objects.values_list("code", "name"))
         for name, url, pages in self.documents:
             # перечень испытаний по программам (СПбГУ) или таблица минимальных баллов по предметам (Бауманка)
@@ -848,7 +850,7 @@ class Command(BaseCommand):
                 continue
             with open(path, encoding="utf-8-sig", newline="") as f:
                 rows = list(csv.reader(f))
-            result = scoretables.interpret(rows, t["title"], year=self.options["year"])
+            result = scoretables.interpret(rows, self.table_title(t, rows), year=self.options["year"])
             for problem in result["problems"]:
                 self.note("Таблицы: не всё понятно", f"{t['file']} ({source}): {problem}")
             if result["columns"]:
@@ -882,7 +884,9 @@ class Command(BaseCommand):
                     prices.setdefault(p.pk, (p, r["value"], r["source"]))
                 continue
             programs = self.find(r["direction"], r["department"])
-            if not programs and r["department"] and self.create and r["year"] == latest.get(r["source"]):
+            # Вуз без конкурсов в базе и без кафедр в таблице (МИФИ: балл на направление) — конкурс на направление
+            fresh = self.create and r["year"] == latest.get(r["source"])
+            if not programs and fresh and (r["department"] or not self.by_direction.get(r["direction"])):
                 created = self.create_program(r["direction"], r["department"],
                                               direction_name=r.get("direction_name", ""))
                 programs = [created] if created else []

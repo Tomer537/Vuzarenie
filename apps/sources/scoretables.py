@@ -145,7 +145,9 @@ def _value(text, kind):
             number = Decimal(text.replace(",", "."))
         except InvalidOperation:
             return None
-        return number.quantize(Decimal("0.01")) if 0 < number <= 500 else None
+        # Средний балл на один предмет (МИФИ 2025: «97,41», ИТМО) рядом с проходной суммой путает — берём только
+        # среднюю сумму баллов
+        return number.quantize(Decimal("0.01")) if 100 < number <= 500 else None
     if not text.isdigit():
         return None
     number = int(text)

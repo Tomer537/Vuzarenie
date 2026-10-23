@@ -251,6 +251,48 @@ def parse_matrix(pages):
     return found
 
 
+def parse_subject_rows(rows, city=""):
+    """Таблица «строка на предмет» (МИФИ): ОСП | Код | Направление | … | Вступительное испытание
+    (общеобразовательное) | Минимальный балл (бюджет) | … | Приоритетность.
+    «Физика/Информатика» и «75/75» — предметы на выбор со своими минимумами.
+    Строки чужих подразделений (филиалы: ОСП без города вуза) пропускаются.
+    → [{"direction", "department": "", "subjects"}] или [], если таблица не такая."""
+    if not rows:
+        return []
+    header = [c.strip().lower() for c in rows[0]]
+
+    def column(pattern, exclude=None):
+        return next((i for i, c in enumerate(header) if re.search(pattern, c) and not (exclude and re.search(exclude, c))),
+                    None)
+
+    exam = column(r"общеобразовательн|^вступительн\w* испытани\w*$")
+    score = column(r"минимальн\w* балл", r"платн|профильн|максимальн")
+    unit = column(r"^осп$|подразделени|филиал")
+    if exam is None or score is None or not any(DIRECTION.search(c) for c in rows[1] if c):
+        return []
+    by_direction, order = {}, []
+    for row in rows[1:]:
+        code = next((DIRECTION.search(c).group(1) for c in row if DIRECTION.search(c)), None)
+        if code is None or exam >= len(row) or code[3:5] not in ("03", "05"):
+            continue
+        if unit is not None and city and city.lower() not in row[unit].lower():
+            continue
+        names = [n.strip() for n in row[exam].split("/") if n.strip()]
+        scores = [int(x) for x in re.findall(r"\d{2,3}", row[score])] if score < len(row) else []
+        found = [SUBJECT.fullmatch(n.lower()) or SUBJECT.search(n.lower()) for n in names]
+        if not names or None in found:
+            continue
+        if code not in by_direction:
+            by_direction[code] = []
+            order.append(code)
+        group = (max([g for _, _, g in by_direction[code] if g] or [0]) + 1) if len(names) > 1 else None
+        for i, m in enumerate(found):
+            value = scores[i] if len(scores) == len(names) else (scores[0] if len(scores) == 1 else None)
+            by_direction[code].append((m.lastgroup, value, group))
+    return [{"direction": code, "department": "", "subjects": _unique(by_direction[code])}
+            for code in order if len(by_direction[code]) >= 2]
+
+
 def _only_subject(label):
     """Шапка колонки — название предмета, может быть с пометкой: «Математика (мин. балл)»."""
     label = re.sub(r"\(.*?\)|мин\w*\.?\s*балл\w*|балл\w*", "", label, flags=re.IGNORECASE).strip(" ,.-–")

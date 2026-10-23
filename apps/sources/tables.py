@@ -42,6 +42,19 @@ def _clean(text):
 
 
 def _title(table):
+    title = _plain_title(table)
+    # Таблица на вкладке года (МИФИ: <div id="2025"> … <table>): год только в разметке вкладки
+    if not re.search(r"(?<!\d)20[1-3]\d(?!\d)", title):
+        for parent in table.parents:
+            for attr in ("id", "data-year", "data-tab", "aria-labelledby"):
+                value = parent.get(attr) if hasattr(parent, "get") else None
+                match = re.fullmatch(r"\D{0,12}(20[1-3]\d)\D{0,12}", str(value or ""))
+                if match:
+                    return f"{title} ({match.group(1)})".strip()
+    return title
+
+
+def _plain_title(table):
     caption = table.find("caption")
     if caption is not None:
         return _clean(caption.get_text(" "))
