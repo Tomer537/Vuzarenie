@@ -23,6 +23,16 @@ img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 /* Без синего прямоугольника при касании на мобильных (клавиатурный фокус остаётся через :focus-visible) */
 html { -webkit-tap-highlight-color: transparent; }
+/* Прокрутка к месту — якорь (#program-…, группа подбора, глава гайда), вкладка, панель фразы, блок баллов:
+   верх встаёт под закреплённой шапкой, а не уходит под неё (её высоту пишет header.js в --header-space) */
+[data-tabs],
+[role="tabpanel"],
+[data-sentence-panel],
+[data-exams-host],
+[data-exams-inline],
+.prow,
+.results__group,
+.chap { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 
 /* 3. Основа */
 body {
