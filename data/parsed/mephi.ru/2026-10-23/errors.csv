@@ -1,0 +1,11 @@
+﻿url,error
+https://tashkent.mephi.ru/priem/napravleniya,404 Client Error: Not Found for url: https://tashkent.mephi.ru/priem/napravleniya
+http://web-dev3.mephi.ru/node/1833,404 Client Error: Not Found for url: https://web-dev3.mephi.ru/node/1833
+https://web-dev3.mephi.ru/olympiads/junior/program,404 Client Error: Not Found for url: https://web-dev3.mephi.ru/olympiads/junior/program
+https://open.mephi.ru/unit/9,404 Client Error: Not Found for url: https://open.mephi.ru/unit/9
+https://web-dev3.mephi.ru/olympiads/junior/school,404 Client Error: Not Found for url: https://web-dev3.mephi.ru/olympiads/junior/school
+http://school.mephi.ru/activity/olympiads/junior/training,403 Client Error: Forbidden for url: https://school.mephi.ru/activity/olympiads/junior/training
+https://web-dev3.mephi.ru/olympiads/engineer/prev,404 Client Error: Not Found for url: https://web-dev3.mephi.ru/olympiads/engineer/prev
+https://www.sti.mephi.ru/education.html,"HTTPSConnectionPool(host='www.sti.mephi.ru', port=443): Max retries exceeded with url: /education.html (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate ver"
+https://web-dev3.mephi.ru/admission/baccalaureate-and-specialty/rules,404 Client Error: Not Found for url: https://web-dev3.mephi.ru/admission/baccalaureate-and-specialty/rules
+https://web-dev3.mephi.ru/admission/magistracy/rules,404 Client Error: Not Found for url: https://web-dev3.mephi.ru/admission/magistracy/rules
