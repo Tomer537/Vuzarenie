@@ -256,7 +256,6 @@ form.is-live [data-live-submit] { display: none; }
 .results__unfit { margin-top: 14px; font-size: 15px; color: var(--text-2); }
 .results__paid a,
 .results__unfit a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.results__group { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .results__group[hidden] { display: none; }
 .results__more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
 .results__more-note { font-size: 13px; color: var(--text-3); }
@@ -427,7 +426,6 @@ html:not(.js) .exams-inline--para [data-bonus] .exams-inline__comma,
 .uni-progs__note { margin-top: 24px; }
 
 /* Строка программы: сетка .row (название и мета | число | «В список»), без ссылки в названии; вся строка — summary */
-.prow { scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
 .prow__sum { list-style: none; }
 summary.prow__sum { cursor: pointer; }
 .prow__sum::-webkit-details-marker { display: none; }
@@ -708,7 +706,7 @@ summary.prow__sum:hover .pname { text-decoration: underline; text-decoration-thi
 /* ===== Как пользоваться (PROMPT 6.9): заголовок .display, главы — [ Шаг N ], h2.big, абзац .comp, кнопка,
    ниже содержимое главы строками на бумаге (типы, группы, вузы, новости) ===== */
 .guide__title { margin-top: 22px; max-width: 14ch; text-wrap: balance; }
-.chap { margin-top: 120px; scroll-margin-top: calc(var(--header-space) + var(--header-offset) + var(--sp-4)); }
+.chap { margin-top: 120px; }
 .chap .big { margin-top: 18px; text-wrap: balance; }
 .chap > .comp { margin-top: 24px; }
 .chap__note { margin-top: 14px; max-width: 60ch; font-size: 15px; color: var(--text-2); }
