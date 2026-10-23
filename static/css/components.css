@@ -264,13 +264,13 @@ html:not(.js) .theme-toggle { display: none; }
 /* ===== Раскрытие (static/js/fold.js; v4, раздел 10): обёртка .fold — grid 0fr → 1fr, её единственный ребёнок обрезает
    содержимое и меняет прозрачность. Отступы, рамки и линии — внутри ребёнка: у grid-элемента свой контекст, при 0fr
    остатка нет. Открытие — высота и прозрачность вместе, --ease-ui-open. Закрытие — высота ровно (--ease-ui-close),
-   текст гаснет в конце (--ease-ui-fade-out), то же время. Смена панели панелью (.is-swap) — одна кривая высоты у обеих.
+   текст гаснет в конце (--ease-ui-fade-out), то же время. Смена панели панелью — замена на месте (fold.js, swap): ход
+   по явной высоте обёртки, от высоты старой к своей.
    В покое открытая обёртка ничего не обрезает (фокус, выпадающие края). Без JS правил нет — всё раскрыто ===== */
 .js .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-ui) var(--ease-ui-close); }
 .js .fold > * { min-width: 0; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--dur-ui) var(--ease-ui-fade-out); }
 .js .fold.is-open { grid-template-rows: 1fr; transition-timing-function: var(--ease-ui-open); }
 .js .fold.is-open > * { opacity: 1; transition-timing-function: var(--ease-ui-open); }
-.js .fold.is-swap { transition-timing-function: var(--ease-ui-close); }
 .js .fold.is-open:not(.is-moving) > * { overflow: visible; }
 .js .fold.is-instant,
 .js .fold.is-instant > * { transition: none; }

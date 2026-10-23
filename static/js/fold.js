@@ -8,10 +8,13 @@
 // Без JS правил у .fold нет: всё раскрыто, как раньше. «Уменьшить движение» — переходы 0.01ms (layers.css).
 //
 // window.vzFold:
-//   set(fold, open, { instant, swap, done }) — открыть или закрыть обёртку. instant — без перехода (начальное состояние
-//     страницы). swap — панель сменяет панель (sentence.js): у обеих высота идёт одной кривой (.is-swap), иначе их сумма
-//     вздувается и строка под ними уходит вниз и возвращается. done — после конца хода; тогда же на обёртке
-//     событие fold:end (exams-autosave.js докручивает к панели, когда она в полной высоте).
+//   set(fold, open, { instant, done }) — открыть или закрыть обёртку. instant — без перехода (начальное состояние
+//     страницы). done — после конца хода; тогда же на обёртке событие fold:end (exams-autosave.js докручивает к панели,
+//     когда она в полной высоте).
+//   swap(from, to) — замена на месте, как у вкладок (панель фразы сменяет панель, sentence.js): старые закрываются сразу,
+//     новая открывается не с нуля, а с их высоты — высота идёт к своей за --dur-ui (--ease-ui-open), содержимое
+//     проявляется 0 → 1. Обе панели не видны ни в один кадр, строка под ними движется в одну сторону. Такой ход идёт
+//     по явной высоте обёртки (glide); повторное нажатие посреди него закрывает или открывает с текущего места.
 //   resize(box, apply, { open, items }) — когда обернуть нельзя (пары «предмет число» стоят в абзаце через запятую):
 //     анимируется высота самого блока. open — apply() сразу, items проявляются; закрытие — items гаснут, блок
 //     сжимается до высоты без них, apply() — в конце.
@@ -44,14 +47,61 @@
     runs.set(el, { stop });
   }
 
-  function set(fold, open, { instant = false, swap = false, done } = {}) {
+  const end = (fold, done) => { done?.(); fold.dispatchEvent(new CustomEvent('fold:end')); };
+  const unglide = (fold) => {
+    const child = fold.firstElementChild;
+    fold.style.height = '';
+    fold.style.transition = '';
+    if (child) { child.style.opacity = ''; child.style.transition = ''; }
+  };
+
+  // Ход по явной высоте обёртки: от высоты from (и прозрачности opacity) к своей высоте или к нулю
+  function glide(fold, open, from, opacity, done) {
+    const child = fold.firstElementChild;
+    runs.get(fold)?.stop();
+    fold.hidden = false;
+    fold.style.transition = 'none';
+    child.style.transition = 'none';
+    fold.style.height = '';
+    fold.classList.add('is-open', 'is-moving');
+    const to = open ? fold.getBoundingClientRect().height : 0; // своя высота открытой
+    fold.style.height = `${from}px`;
+    child.style.opacity = opacity;
+    fold.getBoundingClientRect();
+    fold.style.transition = `height var(--dur-ui) ${open ? 'var(--ease-ui-open)' : 'var(--ease-ui-close)'}`;
+    child.style.transition = `opacity var(--dur-ui) ${open ? 'var(--ease-ui-open)' : 'var(--ease-ui-fade-out)'}`;
+    fold.style.height = `${to}px`;
+    child.style.opacity = open ? '1' : '0';
+    track(fold, 'height', () => {
+      unglide(fold);
+      if (open) fold.classList.remove('is-moving');
+      else set(fold, false, { instant: true });
+      end(fold, done);
+    });
+  }
+
+  function swap(from, to) {
+    const folds = [].concat(from).filter((fold) => fold !== to && !fold.hidden);
+    const height = folds.reduce((sum, fold) => sum + fold.getBoundingClientRect().height, 0);
+    folds.forEach((fold) => set(fold, false, { instant: true }));
+    if (!height) { set(to, true); return; } // закрывать было нечего — обычное открытие с нуля
+    glide(to, true, height, '0');
+  }
+
+  function set(fold, open, { instant = false, done } = {}) {
     const still = !runs.has(fold) && fold.classList.contains('is-open') === open && fold.hidden === !open;
     if (still && !instant) { done?.(); return; } // уже так: хода нет
+    // Посреди замены на месте (ход по явной высоте) — дальше тем же ходом, с текущего места
+    if (fold.style.height && !instant) {
+      glide(fold, open, fold.getBoundingClientRect().height, getComputedStyle(fold.firstElementChild).opacity, done);
+      return;
+    }
     runs.get(fold)?.stop();
     if (instant) {
+      unglide(fold);
       fold.classList.add('is-instant');
       fold.classList.toggle('is-open', open);
-      fold.classList.remove('is-moving', 'is-swap');
+      fold.classList.remove('is-moving');
       fold.hidden = !open;
       fold.getBoundingClientRect();
       fold.classList.remove('is-instant');
@@ -62,14 +112,12 @@
       fold.hidden = false;
       fold.getBoundingClientRect(); // закрытое состояние (0fr, прозрачно) применяется до перехода
     }
-    fold.classList.toggle('is-swap', swap);
     fold.classList.add('is-moving');
     fold.classList.toggle('is-open', open);
     track(fold, 'grid-template-rows', () => {
-      fold.classList.remove('is-moving', 'is-swap');
+      fold.classList.remove('is-moving');
       if (!open) fold.hidden = true;
-      done?.();
-      fold.dispatchEvent(new CustomEvent('fold:end'));
+      end(fold, done);
     });
   }
 
@@ -170,5 +218,5 @@
     toggle(details);
   });
 
-  window.vzFold = { set, resize, appear };
+  window.vzFold = { set, swap, resize, appear };
 })();

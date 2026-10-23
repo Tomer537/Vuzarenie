@@ -1038,6 +1038,9 @@ class PodborPaperTests(PagesTestCase):
         self.assertNotIn("html:not(.js) .fold", components)
         sentence = pathlib.Path("static/js/sentence.js").read_text()
         self.assertIn("window.vzFold.set(panel, open, options);", sentence)
+        # Смена панели панелью — замена на месте (23.10): старая сразу, новая растёт от её высоты; не «обе одновременно»
+        self.assertIn("window.vzFold.swap(others.map(panelOf), panelOf(toggle));", sentence)
+        self.assertNotIn("is-swap", components)
         self.assertNotIn("transitionend", sentence)
         self.assertNotIn("is-settled", sentence)
 
