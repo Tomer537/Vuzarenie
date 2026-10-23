@@ -7,7 +7,7 @@
 // прокручивают к ряду вкладок; «назад» возвращает прежнюю вкладку (popstate / hashchange).
 //
 // Строка программы (#program-<id>: ссылки из подбора и «Моего списка»): открывается вкладка «Программы», папка факультета и сама строка,
-// строка встаёт под шапку (scroll-margin-top в pages.css) и на 2 с подсвечивается (.is-target).
+// строка встаёт под шапку (scroll-margin-top в base.css, от видимой шапки) и на 2 с подсвечивается (.is-target).
 // Адрес остаётся #program-<id>. Такой программы на странице нет — просто вкладка «Программы».
 // Старый #scores (вкладки «Баллы» больше нет) открывает «Программы».
 // Вкладки без адреса — [data-tabs="local"] (подбор: группы шансов, docs/redesign-v5/PROMPT.md 6.5).
@@ -16,7 +16,12 @@
 // window.navTabs(новый узел, hash выбранной вкладки) — выбранная группа сохраняется, если она ещё есть.
 // Ряд вкладок, который не помещается (телефон), прокручивается вбок внутри себя (components.css); выбранная
 // вкладка подкручивается в видимую часть ряда целиком. Страница вбок не прокручивается.
+// Сменили вкладку — новая панель проявляется за --dur-ui (только прозрачность, fold.js appear). Начальный выбор и
+// вкладки после живого обновления подбора — без проявления: там уже светлеет вся выдача.
 {
+// Прокрутка к месту — через шапку (header.js): отступ от видимой шапки, без полосы над целью
+const scrollToPlace = (el, options) => (window.navScrollTo ? window.navScrollTo(el, options) : el.scrollIntoView(options));
+
 const keepVisible = (tab) => {
   const list = tab.parentElement;
   if (list.scrollWidth <= list.clientWidth) return;
@@ -34,12 +39,14 @@ const keepVisible = (tab) => {
       const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1)));
       if (!tabs.length || panels.some((panel) => !panel)) return;
       list.setAttribute('role', 'tablist');
-      const select = (index, focus = false) => {
+      const select = (index, focus = false, appear = true) => {
+        const fresh = appear && tabs[index].getAttribute('aria-selected') !== 'true';
         tabs.forEach((tab, i) => {
           tab.setAttribute('aria-selected', String(i === index));
           tab.tabIndex = i === index ? 0 : -1;
           panels[i].hidden = i !== index;
         });
+        if (fresh) window.vzFold?.appear([panels[index]]); // после показа: переход идёт от уже видимой панели
         keepVisible(tabs[index]);
     if (focus) tabs[index].focus();
       };
@@ -61,7 +68,7 @@ const keepVisible = (tab) => {
         select(next, true);
       });
       const kept = tabs.findIndex((tab) => tab.hash === keep);
-      select(kept === -1 ? 0 : kept);
+      select(kept === -1 ? 0 : kept, false, false);
     });
   }
   window.navTabs = init;
@@ -95,13 +102,15 @@ const keepVisible = (tab) => {
 
   // history: 'replace' — клик по вкладке, 'push' — переход с плитки, false — адрес уже нужный.
   // hash — что записать в адрес (по умолчанию id панели; для строки программы — #program-<id>)
-  function select(index, { focus = false, history: mode = 'replace', hash = `#${panels[index].id}` } = {}) {
+  function select(index, { focus = false, history: mode = 'replace', hash = `#${panels[index].id}`, appear = true } = {}) {
+    const fresh = appear && tabs[index].getAttribute('aria-selected') !== 'true';
     tabs.forEach((tab, i) => {
       const active = i === index;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
       panels[i].hidden = !active;
     });
+    if (fresh) window.vzFold?.appear([panels[index]]); // после показа: переход идёт от уже видимой панели
     if (mode === 'push' && location.hash !== hash) history.pushState(null, '', hash);
     else if (mode) history.replaceState(null, '', hash);
     keepVisible(tabs[index]);
@@ -129,9 +138,9 @@ const keepVisible = (tab) => {
   let flashTimer;
   let flashed;
   function reveal(target, { smooth = false } = {}) {
-    // Раскрываем мгновенно, как и всё на сайте
+    // Из кода — сразу, без анимации: вне хода fold.js держит содержимое <details> раскрытым
     for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-    target.scrollIntoView({ behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
+    scrollToPlace(target, { behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto', block: 'start' });
     const row = target.matches('.prow') ? target.closest('.prog') : null;
     if (!row) return;
     clearTimeout(flashTimer);
@@ -175,7 +184,7 @@ const keepVisible = (tab) => {
     event.preventDefault();
     select(index, { history: 'push', hash: target ? link.hash : `#${panels[index].id}` });
     if (target) reveal(target, { smooth: true });
-    else bar.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    else scrollToPlace(bar, { behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
   });
 
   // «Назад» / «вперёд» и ручная смена хеша: только выбрать вкладку. Прокрутку при «назад»
@@ -191,7 +200,7 @@ const keepVisible = (tab) => {
 
   // Начальная вкладка — из адреса
   const initial = resolve(location.hash);
-  select(initial.index, { history: initial.alias ? 'replace' : false });
+  select(initial.index, { history: initial.alias ? 'replace' : false, appear: false });
   if (initial.target) {
     reveal(initial.target);
     // При первом открытии адреса браузер может прокрутить к якорю ещё раз после

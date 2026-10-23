@@ -432,13 +432,16 @@ class ProgramsTabTests(ProfilePagesTestCase):
         self.assertNotContains(page, "uni-tile__link")  # плиток шапки больше нет
         self.assertNotContains(page, "#scores")  # вкладки «Баллы» больше нет
 
-    def test_disclosure_is_instant(self):
-        """Раскрытие мгновенное (этап 3а): disclosure.js удалён, tabs.js открывает <details> сам, без анимации."""
+    def test_disclosure_by_one_mechanism(self):
+        """<details> раскрывает общий fold.js (design/motion, этап 2), старого disclosure.js нет; tabs.js по-прежнему
+        открывает <details> сам (d.open = true) — вне хода обёртка раскрыта, поэтому по ссылке на программу сразу."""
         import pathlib
         self.program(self.a, self.phys, "Физика", SAFE)
         html = self.page().content.decode()
         self.assertNotIn("js/disclosure.js", html)
         self.assertFalse(pathlib.Path("static/js/disclosure.js").exists())
+        self.assertIn("js/fold.js", html)
+        self.assertIn("const DETAILS = 'details.faculty, details.prow, details.comment__reply';", pathlib.Path("static/js/fold.js").read_text())
         self.assertIn("d = d.parentElement.closest('details')) d.open = true;", pathlib.Path("static/js/tabs.js").read_text())
 
     def test_no_query_per_program(self):

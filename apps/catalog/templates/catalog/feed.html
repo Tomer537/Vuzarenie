@@ -38,17 +38,22 @@
       <p class="sentence sentence--rows"><span class="sentence__row"><span class="sentence__seg">Вузы</span> <span class="sentence__seg">по {% if has_areas %}<button type="button" aria-expanded="false" aria-controls="panel-mine" data-sentence-toggle><span data-live="s-areas">{% if mine %}вашим областям{% else %}всем областям{% endif %}</span></button>{% else %}всем областям{% endif %}</span></span> <span class="sentence__row"><span class="sentence__seg">в <button type="button" aria-expanded="false" aria-controls="panel-city" data-sentence-toggle><span data-live="s-city">{{ sentence_city }}</span></button></span></span></p>
 
       {# Панели в порядке слов фразы: без JS они идут подряд под ней #}
+      {# Каждая панель — в обёртке .fold (раскрытие общее, fold.js): id и data-sentence-panel у обёртки, без JS всё раскрыто #}
       {% if has_areas %}
-        <fieldset class="podbor-panel" id="panel-mine" data-sentence-panel>
+        <div class="fold" id="panel-mine" data-sentence-panel><div>
+        <fieldset class="podbor-panel">
           <legend class="podbor-panel__title">Какие вузы показать</legend>
           {% include "components/_choices.html" with name="mine" options=mine_options current=mine|yesno:"1,0" %}
         </fieldset>
+        </div></div>
       {% endif %}
 
-      <fieldset class="podbor-panel" id="panel-city" data-sentence-panel>
+      <div class="fold" id="panel-city" data-sentence-panel><div>
+      <fieldset class="podbor-panel">
         <legend class="podbor-panel__title">Город</legend>
         {% include "components/_choices.html" with name="city" options=city_options current=city %}
       </fieldset>
+      </div></div>
 
       <button type="submit" class="btn btn--sm unis-form__submit" data-live-submit>Показать</button>
     </form>

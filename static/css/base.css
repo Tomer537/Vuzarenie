@@ -23,6 +23,16 @@ img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 /* Без синего прямоугольника при касании на мобильных (клавиатурный фокус остаётся через :focus-visible) */
 html { -webkit-tap-highlight-color: transparent; }
+/* Прокрутка к месту — якорь (#program-…, группа подбора, глава гайда), вкладка, панель фразы, блок баллов:
+   верх встаёт под видимой шапкой, а не уходит под неё; спрятана (телефон) — пустой полосы нет (--header-visible, header.js) */
+[data-tabs],
+[role="tabpanel"],
+[data-sentence-panel],
+[data-exams-host],
+[data-exams-inline],
+.prow,
+.results__group,
+.chap { scroll-margin-top: calc(var(--header-visible) + var(--header-offset) + var(--sp-4)); }
 
 /* 3. Основа */
 body {
@@ -36,7 +46,7 @@ body {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
-  transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
+  transition: background-color var(--dur-ui) var(--ease-ui-open), color var(--dur-ui) var(--ease-ui-open);
 }
 
 /* Зерно бумаги (PROMPT 3.4): SVG-шум плиткой (--grain в теме) на неподвижном слое под контентом.
@@ -146,7 +156,7 @@ h1, h2 { text-wrap: balance; }
   text-underline-offset: .14em;
   text-decoration-color: var(--text-3);
   cursor: pointer;
-  transition: text-decoration-color var(--dur-fast) var(--ease);
+  transition: text-decoration-color var(--dur-ui) var(--ease-ui-open);
 }
 .sentence button:hover,
 .sentence a:hover { color: var(--text); text-decoration-color: var(--text); }
@@ -165,7 +175,7 @@ h1, h2 { text-wrap: balance; }
 /* Цифры в таблицах, баллах, счётчиках */
 .num { font-variant-numeric: tabular-nums; }
 
-a { color: var(--text); text-decoration: none; transition: color var(--dur-fast) var(--ease); }
+a { color: var(--text); text-decoration: none; transition: color var(--dur-ui) var(--ease-ui-open); }
 a:hover { color: var(--accent-hover); }
 
 /* 5. Фокус с клавиатуры: виден на всём интерактивном */

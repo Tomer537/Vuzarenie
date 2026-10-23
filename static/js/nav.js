@@ -18,7 +18,7 @@
   const behind = () => document.querySelectorAll('.skip-link, .page');
   const setInert = (on) => behind().forEach((el) => { el.inert = on; });
 
-  // Длительность перехода панели из CSS (0.4s; при «уменьшить движение» почти 0)
+  // Длительность перехода панели из CSS (--dur-ui; при «уменьшить движение» почти 0)
   const panelDuration = () => parseFloat(getComputedStyle(panel).transitionDuration) * 1000 || 0;
 
   function open() {

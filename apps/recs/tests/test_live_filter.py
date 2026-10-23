@@ -152,6 +152,21 @@ class LiveFeedTests(ScoringTestCase):
         self.assertIn("a[data-live-link]", js)
         self.assertIn("live:updated", pathlib.Path("static/js/feed-search.js").read_text())  # поиск пересобирает список
 
+    def test_update_in_place_dims_and_pages_cross_fade(self):
+        """design/motion, этап 3: пока идёт запрос, области бледнеют до 0.5 (aria-busy), новые встают бледными и светлеют;
+        переход между страницами — прозрачностью за --dur-ui, шапка своим слоем без анимации, при «уменьшить движение» — нет."""
+        pages = pathlib.Path("static/css/pages.css").read_text()
+        self.assertIn('[data-exams-refresh][aria-busy="true"] { opacity: .5; }', pages)
+        self.assertIn("[data-exams-refresh] { transition: opacity var(--dur-ui) var(--ease-ui-open); }", pages)
+        for path in ("static/js/live-filter.js", "static/js/exams-autosave.js"):
+            js = pathlib.Path(path).read_text()
+            self.assertIn("node.setAttribute('aria-busy', 'true');", js, path)  # новое встаёт бледным, без провала в ноль
+            self.assertIn("pagehide", js, path)  # «назад» из bfcache — не бледной
+        layers = pathlib.Path("static/css/layers.css").read_text()
+        self.assertIn("@media (prefers-reduced-motion: no-preference) {\n  @view-transition { navigation: auto; }\n}", layers)
+        self.assertIn(".site-header { view-transition-name: site-header; }", layers)
+        self.assertIn("::view-transition-old(site-header) { display: none; }", layers)
+
 
 class FocusRuleTests(ScoringTestCase):
     """Общее правило: скрипт ставит фокус только после действия с клавиатуры (input-mode.js, window.navKeyboard)."""

@@ -7,6 +7,7 @@
 // список вариантов role="listbox". Клавиатура: Enter, Пробел и стрелка вниз открывают; стрелки, Home и End двигают
 // выбор; Enter и Пробел подтверждают; Esc закрывает и возвращает фокус на кнопку; буква — к первому варианту на неё.
 // Клик мимо закрывает. Не помещается снизу, а сверху места больше — список открывается вверх.
+// Раскрытие — общее (fold.js): список в обёртке .select__drop.fold, за --dur-ui; aria-expanded меняется сразу.
 (() => {
   let openedBox = null;
   let uid = 0;
@@ -34,6 +35,10 @@
     list.tabIndex = -1;
     list.id = `${id}-list`;
     button.setAttribute('aria-controls', list.id);
+    const drop = document.createElement('div');
+    drop.className = 'select__drop fold';
+    drop.append(document.createElement('div'));
+    drop.firstChild.append(list);
     if (label) {
       if (!label.id) label.id = `${id}-label`;
       button.setAttribute('aria-labelledby', `${label.id} ${button.id}`);
@@ -70,7 +75,8 @@
     };
     const close = (focus = false) => {
       if (!box.classList.contains('is-open')) return;
-      box.classList.remove('is-open', 'select--up');
+      box.classList.remove('is-open'); // .select--up остаётся до конца закрытия: список уходит туда же, откуда пришёл
+      window.vzFold.set(drop, false);
       button.setAttribute('aria-expanded', 'false');
       button.removeAttribute('aria-activedescendant');
       if (openedBox === box) openedBox = null;
@@ -80,6 +86,7 @@
       if (openedBox && openedBox !== box) openedBox.dispatchEvent(new Event('select:close'));
       openedBox = box;
       box.classList.add('is-open');
+      window.vzFold.set(drop, true);
       button.setAttribute('aria-expanded', 'true');
       // Места снизу меньше высоты списка, а сверху больше — открываем вверх
       const rect = button.getBoundingClientRect();
@@ -147,7 +154,8 @@
     native.tabIndex = -1;
     native.setAttribute('aria-hidden', 'true');
     box.classList.add('select--custom');
-    box.append(button, list);
+    box.append(button, drop);
+    window.vzFold.set(drop, false, { instant: true });
     show();
   }
 

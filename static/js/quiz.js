@@ -5,7 +5,7 @@
 // Сервер присылает {html} — новый блок вопроса — или {redirect, lead_type} — адрес результата.
 // Озарение (docs/redesign-v5/PROMPT.md, 6.3):
 //   клик — выбранное занятие заливается цветом своего типа (.is-on у .fill) и держится ~600 мс,
-//   затем блок уходит влево за 220 мс; «Не могу выбрать» — без заливки и без паузы;
+//   затем блок уходит влево за 200 мс (--dur-ui); «Не могу выбрать» — без заливки и без паузы;
 //   {html} — новый блок приходит справа; мини-вспышка у счётчика берёт новые доли лучей (data-levels),
 //   счётчик, «Начать заново» и текст для программ чтения с экрана обновляются; фокус — на первое занятие;
 //   {redirect} — финал: луч типа-лидера загорается полностью, блок гаснет, через 600 мс переход.
@@ -92,15 +92,15 @@
       go();
       return;
     }
-    // Блок уже уходит (переход 220 мс начался при клике): останавливаем его там, где он сейчас,
-    // и гасим на месте за --dur-slow — сменой длительности уже идущий переход не продлить
+    // Блок уже уходит (переход --dur-ui начался при клике): останавливаем его там, где он сейчас,
+    // и гасим на месте за --dur-ui, уже без сдвига
     const now = getComputedStyle(slot);
     slot.style.transition = 'none';
     slot.style.opacity = now.opacity;
     slot.style.transform = now.transform;
     slot.classList.remove('is-leaving');
     slot.getBoundingClientRect();
-    slot.style.transition = 'opacity var(--dur-slow) var(--ease)';
+    slot.style.transition = 'opacity var(--dur-ui) var(--ease-ui-open)';
     slot.style.opacity = '0';
     setTimeout(go, HOLD);
   }
@@ -129,10 +129,10 @@
       return response.json();
     });
     pick(form, button, true);
-    // Залитый ответ держим HOLD мс, потом блок уходит (220 мс); «Не могу выбрать» — уходит сразу
+    // Залитый ответ держим HOLD мс, потом блок уходит (--dur-ui); «Не могу выбрать» — уходит сразу
     const hold = reduce.matches || button.value === 'none' ? 0 : HOLD;
     const leave = reduce.matches ? Promise.resolve()
-      : wait(hold).then(() => { slot.classList.add('is-leaving'); return wait(ms('--dur-step', 220)); });
+      : wait(hold).then(() => { slot.classList.add('is-leaving'); return wait(ms('--dur-ui', 200)); });
 
     try {
       const answer = await request;
@@ -140,7 +140,7 @@
         finish(answer);
         return;
       }
-      await leave;  // новый блок — когда старый ушёл (и ответ, и 220 мс)
+      await leave;  // новый блок — когда старый ушёл (и ответ, и --dur-ui)
       show(answer.html);
     } catch (error) {
       slot.classList.remove('is-leaving');
