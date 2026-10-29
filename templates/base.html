@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}Вузорение{% endblock %}</title>
+  <title>{% block title %}Вузарение{% endblock %}</title>
   <meta name="description" content="{% block description %}Подберите программы вузов по баллам ЕГЭ и интересам. Сравните проходные баллы и оценку шансов.{% endblock %}">
   {% block robots %}{% endblock %}
   {% comment %}Поисковики: canonical без параметров (подбор с фильтрами — это та же страница), превью для соцсетей и мессенджеров, иконки.
@@ -20,10 +20,10 @@
   <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.png' %}">
   {% endif %}
-  <meta property="og:site_name" content="Вузорение">
+  <meta property="og:site_name" content="Вузарение">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}Вузорение — куда поступить с вашими баллами{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}Вузарение — куда поступить с вашими баллами{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и оценку шансов.{% endblock %}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -65,7 +65,7 @@
 
     {% comment %}
       Подвал (docs/redesign-v5/PROMPT.md, 6.1): над ним линия 1.5 px чернилами, строка ссылок и справа источник
-      проходных с годом (footer_year — последний год в базе, кэш на час). Огромное «Вузорение» со вспышкой — только
+      проходных с годом (footer_year — последний год в базе, кэш на час). Огромное «Вузарение» со вспышкой — только
       на главной: home.html переопределяет блок footer_mark (docs/Визуальный-план-v4.md, раздел 9).
     {% endcomment %}
     <footer class="site-footer">

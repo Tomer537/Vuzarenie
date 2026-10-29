@@ -230,7 +230,7 @@ a:hover { color: var(--accent-hover); }
 }
 .main > * + * { margin-top: var(--sp-5); }
 
-/* 9. Подвал (PROMPT 6.1): линия 1.5 px чернилами, строка ссылок с источником справа, огромное «Вузорение» со вспышкой */
+/* 9. Подвал (PROMPT 6.1): линия 1.5 px чернилами, строка ссылок с источником справа, огромное «Вузарение» со вспышкой */
 .site-footer { margin-top: var(--sp-5); padding-bottom: var(--sp-5); }
 .site-footer__row {
   display: flex;

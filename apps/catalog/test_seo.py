@@ -68,7 +68,7 @@ class MetaTagsTests(TestCase):
             website="https://tu.example", description="Старейший вуз.",
         )
         html = self.client.get("/university/tu/").content.decode()
-        self.assertIn("<title>ТУ: программы и проходные баллы — Вузорение</title>", html)
+        self.assertIn("<title>ТУ: программы и проходные баллы — Вузарение</title>", html)
         self.assertIn("ТУ, Москва: программы, проходные баллы", html)
         self.assertIn("Старейший вуз.", html)
         self.assertIn('<link rel="canonical" href="http://testserver/university/tu/">', html)

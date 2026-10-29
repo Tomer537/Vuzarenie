@@ -753,7 +753,7 @@ class PaperPagesTests(PagesTestCase):
             self.assertNotIn(gone, html, gone)
 
     def test_public_pages(self):
-        pages = {"guide": "Подберите вуз по баллам ЕГЭ", "about": "Команда Вузорения", "login": "Вход",
+        pages = {"guide": "Подберите вуз по баллам ЕГЭ", "about": "Команда Вузарения", "login": "Вход",
                  "register": "Регистрация", "password_reset": "Восстановление пароля", "exams": "Баллы ЕГЭ",
                  "privacy": "Политика обработки персональных данных", "terms": "Пользовательское соглашение",
                  "consent": "Согласие на обработку персональных данных"}
@@ -831,7 +831,7 @@ class HeaderFooterTests(PagesTestCase):
             self.assertIn(f'href="{reverse(name)}"', footer)
         self.assertIn(">Как это работает</a>", footer)
         self.assertIn("Проходные баллы с сайтов вузов, приём ", footer)
-        self.assertIn('class="wordmark site-footer__mark">Вузорение', footer)
+        self.assertIn('class="wordmark site-footer__mark">Вузарение', footer)
         # Вспышка: все шесть лучей по очереди при появлении
         self.assertIn('data-lit="realistic investigative artistic social enterprising conventional"', footer)
         self.assertIn('data-play="view"', footer)

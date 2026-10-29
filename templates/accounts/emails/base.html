@@ -1,5 +1,5 @@
 {% comment %}
-  Каркас HTML-письма в стиле сайта (тёмная тема, Golos Text, логотип Вузорения).
+  Каркас HTML-письма в стиле сайта (тёмная тема, Golos Text, логотип Вузарения).
   Почтовые клиенты не читают внешний CSS и режут <style>, поэтому стили — прямо в атрибутах,
   вёрстка — таблицами. Цвета те же, что в static/css/tokens.css (--bg, --surface-1…3, --text, --text-2).
   Шрифт: Golos Text, если стоит у получателя; иначе системный (веб-шрифты Gmail не грузит).
@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="supported-color-schemes" content="dark">
-<title>{% block title %}Вузорение{% endblock %}</title>
+<title>{% block title %}Вузарение{% endblock %}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#0F0F0F;color:#E2E2DF;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0F0F0F" style="background-color:#0F0F0F;">
@@ -19,7 +19,7 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
         <tr>
           <td style="padding:0 4px 20px 4px;font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:18px;font-weight:600;letter-spacing:-0.01em;color:#E2E2DF;">
-            {% if site_url %}<img src="{{ site_url }}{% static 'img/logo-light.png' %}" width="20" height="20" alt="" style="display:inline-block;vertical-align:middle;border:0;">&nbsp; {% endif %}Вузорение
+            {% if site_url %}<img src="{{ site_url }}{% static 'img/logo-light.png' %}" width="20" height="20" alt="" style="display:inline-block;vertical-align:middle;border:0;">&nbsp; {% endif %}Вузарение
           </td>
         </tr>
         <tr>
@@ -31,7 +31,7 @@
         {% block code_tile %}{% endblock %}
         <tr>
           <td style="padding:16px 4px 0 4px;font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.4;color:#8E8E8B;">
-            Это автоматическое письмо от Вузорения.
+            Это автоматическое письмо от Вузарения.
           </td>
         </tr>
       </table>

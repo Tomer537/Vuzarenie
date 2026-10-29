@@ -14,11 +14,11 @@
   Контекст: areas [{code, name, type_code, programs_count, marked}], marked_count, marked_programs, lit_types, has_quiz.
 {% endcomment %}
 
-{% block title %}Вузорение — куда поступить с вашими баллами{% endblock %}
+{% block title %}Вузарение — куда поступить с вашими баллами{% endblock %}
 {% block description %}Подберите программы по баллам ЕГЭ, интересам и городу. Сравните проходные баллы и сохраните подходящие варианты.{% endblock %}
 {% block head_extra %}
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebSite","name":"Вузорение","alternateName":"Vuzorenie","url":"{{ request.scheme }}://{{ request.get_host }}/","inLanguage":"ru"}
+  {"@context":"https://schema.org","@type":"WebSite","name":"Вузарение","alternateName":"Vuzorenie","url":"{{ request.scheme }}://{{ request.get_host }}/","inLanguage":"ru"}
   </script>
 {% endblock %}
 
@@ -48,8 +48,8 @@
   </form>
 {% endblock %}
 
-{# Огромное «Вузорение» в подвале — только здесь: все шесть лучей загораются по очереди, когда подвал появляется #}
-{% block footer_mark %}<p class="wordmark site-footer__mark">Вузорение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>{% endblock %}
+{# Огромное «Вузарение» в подвале — только здесь: все шесть лучей загораются по очереди, когда подвал появляется #}
+{% block footer_mark %}<p class="wordmark site-footer__mark">Вузaрение{% include "components/_flash.html" with play="view" lit="realistic investigative artistic social enterprising conventional" start="200" step="180" %}</p>{% endblock %}
 
 {% block scripts %}
   <script src="{% static 'js/home.js' %}?v={{ asset_v }}" defer></script>
