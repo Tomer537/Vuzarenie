@@ -1,6 +1,6 @@
 {% extends "admin/base_site.html" %}
 {% comment %}
-  Оформление админки под Вузорение. Django ищет шаблоны сначала в templates/,
+  Оформление админки под Вузарение. Django ищет шаблоны сначала в templates/,
   поэтому этот файл подменяет стандартный, а {% extends %} на то же имя
   берёт оригинал из Django — меняем только нужные блоки.
   Стили — static/admin_theme/admin.css (шрифт как на сайте; цвета — прежняя палитра, см. комментарий в начале файла).
@@ -19,7 +19,7 @@
 <div id="site-name">
   <a href="{% url 'admin:index' %}" class="nav-brand">
     {% include "components/_logo.html" with logo_class="nav-brand__mark" %}
-    <span>Вузорение</span><span class="nav-brand__tag">админка</span>
+    <span>Вузарение</span><span class="nav-brand__tag">админка</span>
   </a>
 </div>
 {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
