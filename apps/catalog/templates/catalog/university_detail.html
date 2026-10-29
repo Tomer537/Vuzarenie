@@ -15,9 +15,9 @@
 {% endcomment %}
 {% load exams_tags static recs_tags labels_tags %}
 
-{% block title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузорение{% endblock %}
+{% block title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузарение{% endblock %}
 {% block description %}{{ university.short_name|default:university.name }}{% if university.city %}, {{ university.city }}{% endif %}: программы, проходные баллы и места по годам, новости и отзывы. {{ university.description|striptags|truncatechars:110 }}{% endblock %}
-{% block og_title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузорение{% endblock %}
+{% block og_title %}{{ university.short_name|default:university.name }}: программы и проходные баллы — Вузарение{% endblock %}
 {% block og_description %}{{ university.short_name|default:university.name }}{% if university.city %}, {{ university.city }}{% endif %}: программы, проходные баллы и места по годам, новости и отзывы. {{ university.description|striptags|truncatechars:110 }}{% endblock %}
 {% block head_extra %}
   {# Для Google: что это за организация. escapejs даёт экранирование, допустимое и в JSON #}

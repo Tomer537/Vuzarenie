@@ -218,7 +218,7 @@ if not DEBUG:
 # с чужого адреса (noreply@localhost), и код регистрации тогда не доходит.
 _smtp_user = os.environ.get("EMAIL_HOST_USER", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or (
-    f"Вузорение <{_smtp_user}>" if "@" in _smtp_user and os.environ.get("EMAIL_HOST") else "Вузорение <noreply@localhost>"
+    f"Вузарение <{_smtp_user}>" if "@" in _smtp_user and os.environ.get("EMAIL_HOST") else "Вузарение <noreply@localhost>"
 )
 
 if os.environ.get("EMAIL_HOST"):

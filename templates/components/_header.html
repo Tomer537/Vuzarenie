@@ -1,6 +1,6 @@
 {% comment %}
   Шапка и меню (docs/redesign-v5/PROMPT.md, 6.1): одна строка на бумаге, снизу тонкая линия.
-  Знак и «Вузорение», ссылки «Подбор», «Вузы», «Тест», справа поиск-пилюля, тема и «Войти» (или «Профиль»).
+  Знак и «Вузарение», ссылки «Подбор», «Вузы», «Тест», справа поиск-пилюля, тема и «Войти» (или «Профиль»).
   Поиск — обычная форма GET /feed/?q=: в базе ищутся только вузы. На /feed/ то же поле фильтрует ленту на лету
   (feed-search.js находит его по data-site-search).
   С JS до 900 px ссылки уходят в меню-бургер (nav.js), до 620 px — и поиск; без JS всё остаётся в шапке
@@ -13,7 +13,7 @@
   <div class="site-header__bar">
     <a href="{% url 'home' %}" class="site-header__logo">
       {% include "components/_logo.html" with logo_class="site-header__mark" %}
-      <span>Вузорение</span>
+      <span>Вузарение</span>
     </a>
 
     <nav class="site-header__nav" aria-label="Основное меню">
